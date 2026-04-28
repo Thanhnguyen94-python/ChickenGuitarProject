@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-	<string name="app_name">ChitkenGuitar</string>
+	<string name="app_name">ChickenGuitar</string>
 	<string name="app_version">1.0.0</string>
 
 	<!-- =================================================================== -->
@@ -539,7 +539,7 @@
 	<string name="transport_mode_dlg_loop_range_to_default">To the end</string>
 
 	<!-- About dialog -->
-	<string name="about_dlg_title">About ChitkenGuitar</string>
-	<string name="about_dlg_description">ChitkenGuitar is a music score editor for Android. This project is inspired by and references the ChickenGuitar open source project. It aims to provide a convenient tool for music students and creators to write and learn music anywhere.\n\nCredits to the original ChickenGuitar developers for their amazing work.</string>
+	<string name="about_dlg_title">About ChickenGuitar</string>
+	<string name="about_dlg_description">ChickenGuitar is a music score editor for Android. This project is inspired by and references the ChickenGuitar open source project. It aims to provide a convenient tool for music students and creators to write and learn music anywhere.\n\nCredits to the original ChickenGuitar developers for their amazing work.</string>
 
 </resources>
