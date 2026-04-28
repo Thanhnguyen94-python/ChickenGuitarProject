@@ -63,16 +63,14 @@ public class TGSafProvider implements TGStorageProvider {
 
 		List<TGFileFormat> commonFormats = fileFormatManager.findWriteFileFormats(true);
 		for (TGFileFormat format : commonFormats) {
-			// Lọc bỏ các định dạng có tên chứa "ChickenGuitar"
-			if (format.getName() != null && !format.getName().contains("ChickenGuitar")) {
+			if (format.getName() != null && !isOldChickenGuitarVersion(format.getName())) {
 				options.add(new TGChooserDialogOption<TGFileFormat>(format.getName(), format));
 			}
 		}
 
 		List<TGFileFormat> nonCommonFormats = fileFormatManager.findWriteFileFormats(false);
 		for (TGFileFormat format : nonCommonFormats) {
-			// Lọc bỏ các định dạng có tên chứa "ChickenGuitar"
-			if (format.getName() != null && !format.getName().contains("ChickenGuitar")) {
+			if (format.getName() != null && !isOldChickenGuitarVersion(format.getName())) {
 				options.add(new TGChooserDialogOption<TGFileFormat>(
 						this.getActivity().getString(R.string.storage_export_to, format.getName()),
 						format));
@@ -92,6 +90,20 @@ public class TGSafProvider implements TGStorageProvider {
 			});
 		}
 		// Nếu options.size() == 0 (không còn format nào), bạn có thể thông báo hoặc bỏ qua
+	}
+
+	private boolean isOldChickenGuitarVersion(String name) {
+		if (name.startsWith("ChickenGuitar ")) {
+			try {
+				String versionStr = name.substring("ChickenGuitar ".length());
+				double version = Double.parseDouble(versionStr);
+				return version < 2.0;
+			} catch (NumberFormatException e) {
+				// Nếu không parse được phiên bản, vẫn hiển thị
+				return false;
+			}
+		}
+		return false;
 	}
 
 	public void saveDocument() {

@@ -51,14 +51,14 @@
 				<data android:scheme="file" />
 				<data android:host="*" />
 
-				<data android:mimeType="application/x-chickenguitar" />
-				<data android:pathPattern=".*\\.cg" />
-				<data android:pathPattern=".*\\..*\\.cg" />
-				<data android:pathPattern=".*\\..*\\..*\\.cg" />
-				<data android:pathPattern=".*\\..*\\..*\\..*\\.cg" />
-				<data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.cg" />
-				<data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\.cg" />
-				<data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\.cg" />
+<!--				<data android:mimeType="application/x-chickenguitar" />-->
+<!--				<data android:pathPattern=".*\\.cg" />-->
+<!--				<data android:pathPattern=".*\\..*\\.cg" />-->
+<!--				<data android:pathPattern=".*\\..*\\..*\\.cg" />-->
+<!--				<data android:pathPattern=".*\\..*\\..*\\..*\\.cg" />-->
+<!--				<data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.cg" />-->
+<!--				<data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\.cg" />-->
+<!--				<data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\.cg" />-->
 
 				<data android:mimeType="application/x-tuxguitar" />
 				<data android:pathPattern=".*\\.tg" />

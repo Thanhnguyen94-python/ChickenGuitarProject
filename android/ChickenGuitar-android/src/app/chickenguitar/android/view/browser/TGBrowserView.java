@@ -138,7 +138,7 @@ public class TGBrowserView extends RelativeLayout {
 	}
 
 	public String createFormatLabel(TGFileFormat format) {
-		return createExtension(format, format.getName());
+		return format.getName();
 	}
 
 	public String createFormatDropDownLabel(TGFileFormat format) {
@@ -156,7 +156,7 @@ public class TGBrowserView extends RelativeLayout {
 		for (TGFileFormat format : commonFormats) {
 			String name = format.getName();
 			android.util.Log.d("TGBrowserView", "common format: " + name);
-			if (name != null && !name.contains("ChickenGuitar")) {
+			if (name != null && !isOldChickenGuitarVersion(name)) {
 				selectableItems.add(new TGSelectableItem(format, createFormatLabel(format), createFormatDropDownLabel(format)));
 			}
 		}
@@ -165,12 +165,26 @@ public class TGBrowserView extends RelativeLayout {
 		for (TGFileFormat format : nonCommonFormats) {
 			String name = format.getName();
 			android.util.Log.d("TGBrowserView", "non-common format: " + name);
-			if (name != null && !name.contains("ChickenGuitar")) {
+			if (name != null && !isOldChickenGuitarVersion(name)) {
 				selectableItems.add(new TGSelectableItem(format, createFormatLabel(format), createFormatExportDropDownLabel(format)));
 			}
 		}
 
 		return selectableItems;
+	}
+
+	private boolean isOldChickenGuitarVersion(String name) {
+		if (name.startsWith("ChickenGuitar ")) {
+			try {
+				String versionStr = name.substring("ChickenGuitar ".length());
+				double version = Double.parseDouble(versionStr);
+				return version < 2.0;
+			} catch (NumberFormatException e) {
+				// Nếu không parse được phiên bản, vẫn hiển thị
+				return false;
+			}
+		}
+		return false;
 	}
 
 	public void fillListView() {

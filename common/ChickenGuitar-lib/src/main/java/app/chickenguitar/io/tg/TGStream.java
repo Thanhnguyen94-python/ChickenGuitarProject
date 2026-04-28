@@ -40,7 +40,7 @@ public class TGStream {
 
 	public static final String TG_FORMAT_NAME = ("ChickenGuitar File Format");
 	public static final String TG_FORMAT_CODE = ("tg");
-	public static final TGFileFormat TG_FORMAT = new TGFileFormat("ChickenGuitar 2.0", "application/x-chickenguitar", new String[]{ TG_FORMAT_CODE });
+	public static final TGFileFormat TG_FORMAT = new TGFileFormat("ChickenGuitar 2.0", "application/x-tuxguitar", new String[]{ TG_FORMAT_CODE });
 
 	// XML tags and values of enums
 	protected static final String CONTENT_FILE_NAME = "content.xml";
