@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Màu Teal hiện đại -->
+    <color name="darkestColor">#4db6ac</color> <!-- Teal rất đậm cho Header -->
+    <color name="darkColor">#00796b</color>    <!-- Teal chủ đạo -->
+    <color name="mediumColor">#004d40</color>  <!-- Teal nhạt cho nút bấm -->
+    <color name="lightColor">#e0f2f1</color>   <!-- Nền xanh rất nhạt -->
+    <color name="lightestColor">#ffffff</color>
+    <color name="colorPrimary">#4db6ac</color>
+    <!-- AppBar & Toolbar -->
+    <color name="appbar_background">#2C2C2C</color>
+    <color name="secondary_toolbar_background">#383838</color>
+    <color name="toolbar_title_color">#FFC107</color>
+    <color name="toolbar_divider_color">#555555</color>
+
+    <!-- Icon tints -->
+    <color name="icon_tint_default">#FFFFFF</color>
+    <color name="icon_tint_toggle_layout">#FFEB3B</color>
+    <color name="icon_tint_transport_player">#03A9F4</color>
+    <color name="icon_tint_lyrics">#03A9F4</color>
+    <color name="icon_tint_metronome_enabled">#4db6ac</color>
+    <color name="icon_tint_metronome_disabled">#FFFFFF</color>
+    <color name="icon_tint_mute_off">#FFFFFF</color>
+    <color name="icon_tint_mute_on">#FF0000</color>
+
+    <!-- Drawer -->
+    <color name="drawer_background">?attr/darkestColor</color>
+
+    <!-- Content -->
+    <color name="content_background">#FFFFFF</color>
+</resources>

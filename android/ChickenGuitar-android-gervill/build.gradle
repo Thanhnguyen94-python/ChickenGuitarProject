@@ -1,0 +1,37 @@
+apply plugin: 'com.android.library'
+
+android {
+
+	namespace = 'app.chickenguitar.android.gervill'
+
+	compileSdkVersion 33
+
+	compileOptions {
+		sourceCompatibility JavaVersion.VERSION_17
+		targetCompatibility JavaVersion.VERSION_17
+	}
+
+	defaultConfig {
+		minSdkVersion 24
+		targetSdkVersion 33
+		versionCode 1
+		versionName "1.0"
+	}
+
+	buildTypes {
+		release {
+			minifyEnabled false
+		}
+	}
+
+	sourceSets {
+		main {
+			manifest.srcFile 'AndroidManifest.xml'
+			java.srcDirs = ['src']
+		}
+	}
+}
+
+dependencies {
+	compileOnly project(':chickenguitar-android')
+}

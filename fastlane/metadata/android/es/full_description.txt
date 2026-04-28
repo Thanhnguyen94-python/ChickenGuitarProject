@@ -1,0 +1,3 @@
+ChickenGuitar es un editor y reproductor de tablaturas multipista de guitarra. Puede abrir archivos Guitar Pro, Power Tab Editor, TablEdit y MIDI.
+
+ChickenGuitar está escrito en Java y está disponible bajo una licencia de código abierto.

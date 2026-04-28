@@ -1,0 +1,14 @@
+include ':apk',
+		':chickenguitar-android',
+		':chickenguitar-android-gervill',
+		':chickenguitar-android-resources',
+		':chickenguitar-android-midi',
+		':chickenguitar-android-browser-saf',
+		':chickenguitar-android-gervill-soundbank'
+
+project(':chickenguitar-android').projectDir = new File(settingsDir, '../../ChickenGuitar-android')
+project(':chickenguitar-android-resources').projectDir = new File(settingsDir, '../../ChickenGuitar-android-resources')
+project(':chickenguitar-android-gervill').projectDir = new File(settingsDir, '../../ChickenGuitar-android-gervill')
+project(':chickenguitar-android-midi').projectDir = new File(settingsDir, '../../ChickenGuitar-android-midi')
+project(':chickenguitar-android-browser-saf').projectDir = new File(settingsDir, '../../ChickenGuitar-android-browser-saf')
+project(':chickenguitar-android-gervill-soundbank').projectDir = new File(settingsDir, '../../ChickenGuitar-android-gervill-soundbank')

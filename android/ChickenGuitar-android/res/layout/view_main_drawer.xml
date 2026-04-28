@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<app.chickenguitar.android.drawer.main.TGMainDrawer
+	xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+    style="?attr/mainDrawerStyle">
+
+    <!-- Footer -->
+    <RelativeLayout
+        android:id="@+id/main_drawer_bottom"
+        style="?attr/mainDrawerTransportPanelStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true">
+
+        <ImageButton
+            android:id="@+id/main_drawer_transport_mixer"
+            style="?attr/mainDrawerImageButtonMixerStyle"
+            android:layout_alignParentLeft="true"
+            android:contentDescription="@string/action_view_channel_list" />
+
+        <ImageButton
+            android:id="@+id/main_drawer_song_info"
+            style="?attr/mainDrawerImageButtonInfoStyle"
+            android:layout_alignParentRight="true"
+            android:contentDescription="@string/action_change_properties" />
+    </RelativeLayout>
+
+    <!-- Body -->
+    <RelativeLayout
+        android:id="@+id/main_drawer_center"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_above="@id/main_drawer_bottom"
+        android:layout_alignParentTop="true">
+
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/main_drawer_tabHost"
+            style="?attr/mainDrawerToolbarStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true" />
+
+        <FrameLayout
+            android:id="@+id/main_drawer_tabContent"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_below="@+id/main_drawer_tabHost">
+
+            <FrameLayout
+                android:id="@+id/main_drawer_file_tab"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone">
+                <ListView
+                    android:id="@+id/main_drawer_file_items"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:id="@+id/main_drawer_track_tab"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone">
+                <ListView
+                    android:id="@+id/main_drawer_track_items"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+                <com.google.android.material.floatingactionbutton.FloatingActionButton
+                    android:id="@+id/main_drawer_track_add_button"
+                    style="?attr/mainDrawerFloatingButtonAddTrackStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="end|bottom"
+                    android:layout_margin="16dp" />
+            </FrameLayout>
+
+            <ScrollView
+                android:id="@+id/main_drawer_tools_tab"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="20dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:layout_toLeftOf="@+id/chicken_mascot_container"
+                            android:layout_marginRight="10dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="TÀI KHOẢN"
+                                android:textSize="12sp"
+                                android:textStyle="bold"
+                                android:textColor="#2196F3"
+                                android:layout_marginBottom="8dp"/>
+
+                            <TextView
+                                android:id="@+id/user_email_text"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Email: user@example.com"
+                                android:textSize="14sp"
+                                android:textColor="#FFFFFF"
+                                android:layout_marginBottom="4dp"/>
+
+                            <TextView
+                                android:id="@+id/account_type_text"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Loại: Đang tải..."
+                                android:textSize="15sp"
+                                android:textStyle="bold"
+                                android:textColor="#EEEEEE"
+                                android:layout_marginBottom="4dp"/>
+
+                            <TextView
+                                android:id="@+id/device_count_text"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Thiết bị: Đang tải..."
+                                android:textColor="#CCCCCC"
+                                android:textSize="14sp"/>
+                        </LinearLayout>
+
+                        <FrameLayout
+                            android:id="@+id/chicken_mascot_container"
+                            android:layout_width="60dp"
+                            android:layout_height="60dp"
+                            android:layout_alignParentRight="true"
+                            android:layout_centerVertical="true">
+                            <ImageView
+                                android:id="@+id/chicken_mascot_image"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:scaleType="centerInside"
+                                android:src="@drawable/chickenguitar_image"
+                                android:visibility="gone"/>
+                        </FrameLayout>
+                    </RelativeLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="#444444"
+                        android:layout_marginBottom="20dp" />
+
+                    <Button
+                        android:id="@+id/btn_manage_devices"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:text="Quản lý thiết bị"
+                        android:textColor="#FFFFFF"
+                        android:backgroundTint="#2E7D32"
+                        android:textAllCaps="false"
+                        android:textStyle="bold"
+                        android:layout_marginBottom="12dp"/>
+
+                    <Button
+                        android:id="@+id/btn_logout"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:text="Đăng xuất"
+                        android:textColor="#FFFFFF"
+                        android:backgroundTint="#D32F2F"
+                        android:textAllCaps="false"
+                        android:textStyle="bold"/>
+
+                </LinearLayout>
+            </ScrollView>
+        </FrameLayout>
+    </RelativeLayout>
+
+</app.chickenguitar.android.drawer.main.TGMainDrawer>

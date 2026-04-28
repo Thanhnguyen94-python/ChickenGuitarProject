@@ -1,0 +1,201 @@
+import java.util.Date
+import java.util.ArrayList
+import java.util.List
+
+
+plugins {
+	id 'base'
+	id 'com.android.application'
+	id 'com.google.gms.google-services'
+	id 'com.google.firebase.appdistribution'
+}
+
+def getAutoVersionCode() {
+    return (int)(new Date().getTime() / 10000)
+}
+
+def getAutoVersionName() {
+    return "1.0." + new Date().format('yyMMdd.HHmm')
+}
+
+base {
+	archivesName = "ChickenGuitar-" + getAutoVersionName() + "-Release"
+}
+
+def plugins = [
+	'ChickenGuitar-android-gervill-plugin',
+	'ChickenGuitar-android-midi-plugin',
+	'ChickenGuitar-android-browser-saf-plugin',
+]
+
+def plugins_common = [
+		'ChickenGuitar-gtp',
+		'ChickenGuitar-gpx',
+		'ChickenGuitar-ptb',
+		'ChickenGuitar-lilypond',
+		'ChickenGuitar-pdf',
+		'ChickenGuitar-ascii',
+]
+
+android {
+	namespace = 'chitkenguitar.music.editor'
+	compileSdkVersion 35
+
+	compileOptions {
+		sourceCompatibility JavaVersion.VERSION_17
+		targetCompatibility JavaVersion.VERSION_17
+	}
+
+	defaultConfig {
+		applicationId "app.chickenguitar.android"
+		minSdkVersion 24
+		targetSdkVersion 33
+		multiDexEnabled true
+		versionCode getAutoVersionCode()
+		versionName getAutoVersionName()
+	}
+
+	signingConfigs {
+		release {
+			storeFile file(System.getProperty("user.home") + "/.android/debug.keystore")
+			storePassword "android"
+			keyAlias "androiddebugkey"
+			keyPassword "android"
+		}
+	}
+
+	buildTypes {
+		release {
+			signingConfig signingConfigs.release
+			minifyEnabled true
+			shrinkResources true
+			proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+			zipAlignEnabled true
+
+			firebaseAppDistribution {
+				groups = "testers" // Tên nhóm tester trên Firebase Console của bạn
+				serviceCredentialsFile = "service-account.json" // Đường dẫn tới file JSON key nếu bạn dùng CI
+			}
+		}
+		debug {
+			debuggable true
+			minifyEnabled true
+			shrinkResources true
+			proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+		}
+	}
+
+	sourceSets {
+		main {
+			java.srcDirs = ['./build/generated/chickenguitar-android-apk-src/src']
+			resources.srcDirs = ['./build/generated/chickenguitar-android-apk-src/share']
+		}
+	}
+}
+
+task generateSources {
+	doLast {
+		plugins.each { plugin ->
+			copy {
+				from '../../../' + plugin
+				into './build/generated/chickenguitar-android-apk-src'
+				exclude '**/META-INF/services/app.chickenguitar.util.plugin.TGPlugin'
+			}
+		}
+		plugins_common.each { plugin ->
+			copy {
+				from '../../../../common/' + plugin
+				into './build/generated/chickenguitar-android-apk-src'
+				exclude '**/META-INF/services/app.chickenguitar.util.plugin.TGPlugin'
+			}
+		}
+		copy {
+			from '../../../../common/ChickenGuitar-compat/share/META-INF/chickenguitar-compat.info'
+			into './build/generated/chickenguitar-android-apk-src/share/META-INF/'
+		}
+		copy {
+			from '../../../../common/ChickenGuitar-compat/src/main/java'
+			into './build/generated/chickenguitar-android-apk-src/src'
+		}
+		copy {
+			from '../../../../common/ChickenGuitar-midi/share/META-INF/chickenguitar-midi.info'
+			into './build/generated/chickenguitar-android-apk-src/share/META-INF/'
+		}
+		copy {
+			from '../../../../common/ChickenGuitar-midi/src/main/java'
+			into './build/generated/chickenguitar-android-apk-src/src'
+		}
+
+		List<String> fileNames = new ArrayList<String>()
+		plugins.each { plugin ->
+			fileNames.add('../../../' + plugin + '/share/META-INF/services/app.chickenguitar.util.plugin.TGPlugin')
+		}
+		plugins_common.each { plugin ->
+			fileNames.add('../../../../common/' + plugin + '/share/META-INF/services/app.chickenguitar.util.plugin.TGPlugin')
+		}
+		fileNames.add('../../../../common/ChickenGuitar-compat/share/META-INF/services/app.chickenguitar.util.plugin.TGPlugin')
+		fileNames.add('../../../../common/ChickenGuitar-midi/share/META-INF/services/app.chickenguitar.util.plugin.TGPlugin')
+
+		File file = new File(projectDir, 'build/generated/chickenguitar-android-apk-src/share/META-INF/services/app.chickenguitar.util.plugin.TGPlugin');
+		file.getParentFile().mkdirs()
+		file.text = files(fileNames).collect{ it.exists() ? it.getText() : "" }.join("\n")
+	}
+}
+
+//// Lệnh đặc biệt: Tự động copy file APK ra thư mục gốc sau khi build xong
+//android.applicationVariants.all { variant ->
+//    variant.outputs.all { output ->
+//        def taskName = "copy${variant.name.capitalize()}Apk"
+//        task(taskName) {
+//            doLast {
+//                // Sử dụng đường dẫn tương đối để linh hoạt hơn
+//                def targetDir = file("../../../")
+//                copy {
+//                    from output.outputFile
+//                    into targetDir
+//                    rename { "CHICKEN_GUITAR_FINAL.apk" }
+//                }
+//                println "--- APK đã được đưa ra: ${targetDir.absolutePath}/CHICKEN_GUITAR_FINAL.apk ---"
+//            }
+//        }
+//        variant.assembleProvider.get().finalizedBy(taskName)
+//    }
+//}
+
+project.afterEvaluate {
+    tasks.findByName('preBuild')?.dependsOn(generateSources)
+}
+
+dependencies {
+
+	implementation fileTree(include: ['*.jar'], dir: 'libs')
+	implementation project(':chickenguitar-android')
+	implementation project(':chickenguitar-android-resources')
+	implementation project(':chickenguitar-android-gervill')
+	implementation project(':chickenguitar-android-midi')
+	implementation project(':chickenguitar-android-browser-saf')
+	implementation project(':chickenguitar-android-gervill-soundbank')
+
+	implementation 'com.itextpdf:itextpdf:5.5.13.3'
+	implementation 'com.itextpdf.tool:xmlworker:5.5.13.1'
+	implementation 'org.apache.commons:commons-compress:1.26.0'
+	implementation 'commons-io:commons-io:2.16.1'
+	implementation 'org.apache.commons:commons-lang3:3.17.0'
+	
+	// Firebase & Authentication
+	implementation platform('com.google.firebase:firebase-bom:33.1.2')
+	implementation 'com.google.firebase:firebase-auth-ktx'
+	implementation 'com.google.android.gms:play-services-auth:21.2.0'
+	implementation 'com.google.firebase:firebase-firestore-ktx'
+	
+	// Google Play Billing (Premium)
+	implementation 'com.android.billingclient:billing-ktx:7.0.0'
+	
+	implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
+	implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3'
+
+	implementation 'androidx.gridlayout:gridlayout:1.0.0'
+	implementation 'androidx.appcompat:appcompat:1.6.1'
+
+}
+apply plugin: 'com.google.gms.google-services'

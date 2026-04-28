@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "897580847687",
+    "project_id": "chickenguitar-app",
+    "storage_bucket": "chickenguitar-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:897580847687:android:82a2e1838e827ce67dd762",
+        "android_client_info": {
+          "package_name": "app.chickenguitar.android"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB9LMo7_j85APJpYms7h1SxYZwxvvV3JmE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:897580847687:android:131da58146490e3e7dd762",
+        "android_client_info": {
+          "package_name": "app.chickenguitar.android"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB9LMo7_j85APJpYms7h1SxYZwxvvV3JmE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,97 @@
+package app.chickenguitar.android.activity
+
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.tasks.await
+
+object DeviceManager {
+    private const val MAX_DEVICES = 2
+
+    suspend fun canRegisterOnThisDevice(deviceId: String): Boolean {
+        return try {
+            val deviceDoc = FirebaseFirestore.getInstance()
+                .collection("device_trials")
+                .document(deviceId)
+                .get()
+                .await()
+            !deviceDoc.exists()
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    suspend fun registerDeviceForUser(userId: String, deviceId: String, deviceName: String): RegistrationResult {
+        val db = FirebaseFirestore.getInstance()
+        val userRef = db.collection("users").document(userId)
+
+        return try {
+            val userDoc = userRef.get().await()
+            if (!userDoc.exists()) {
+                return RegistrationResult.FAILURE("User document not found")
+            }
+
+            val devices = userDoc.get("devices") as? List<Map<String, Any>> ?: emptyList()
+            val currentDeviceIds = devices.mapNotNull { it["deviceId"] as? String }
+
+            // Kiểm tra nếu thiết bị đã tồn tại
+            if (currentDeviceIds.contains(deviceId)) {
+                // Cập nhật lastActive
+                val updatedDevices = devices.map {
+                    if (it["deviceId"] == deviceId) {
+                        it.toMutableMap().apply {
+                            this["lastActive"] = FieldValue.serverTimestamp()
+                        }
+                    } else it
+                }
+                userRef.update("devices", updatedDevices).await()
+                return RegistrationResult.SUCCESS
+            }
+
+            // Kiểm tra giới hạn
+            if (currentDeviceIds.size >= MAX_DEVICES) {
+                return RegistrationResult.DEVICE_LIMIT_REACHED(MAX_DEVICES)
+            }
+
+            // Thêm thiết bị mới
+            val newDevice = mapOf(
+                "deviceId" to deviceId,
+                "name" to deviceName,
+                "lastActive" to System.currentTimeMillis()
+            )
+
+            // Khi cập nhật lastActive cho thiết bị cũ
+            val updatedDevices = devices.map {
+                if (it["deviceId"] == deviceId) {
+                    it.toMutableMap().apply {
+                        this["lastActive"] = System.currentTimeMillis()
+                    }
+                } else it
+            }
+            val newDevicesList = devices + newDevice
+            userRef.update("devices", newDevicesList).await()
+            RegistrationResult.SUCCESS
+        } catch (e: Exception) {
+            RegistrationResult.FAILURE(e.message ?: "Unknown error")
+        }
+    }
+
+    suspend fun isDeviceAuthorized(userId: String, deviceId: String): Boolean {
+        return try {
+            val userDoc = FirebaseFirestore.getInstance()
+                .collection("users")
+                .document(userId)
+                .get()
+                .await()
+            val devices = userDoc.get("devices") as? List<Map<String, Any>> ?: emptyList()
+            devices.any { it["deviceId"] == deviceId }
+        } catch (e: Exception) {
+            false
+        }
+    }
+}
+
+sealed class RegistrationResult {
+    object SUCCESS : RegistrationResult()
+    data class DEVICE_LIMIT_REACHED(val max: Int) : RegistrationResult()
+    data class FAILURE(val message: String) : RegistrationResult()
+}

@@ -1,0 +1,315 @@
+<resources xmlns:android="http://schemas.android.com/apk/res/android">
+
+	<!-- ========================================================= -->
+	<!-- [SECTION 1] CORE THEMES                                   -->
+	<!-- ========================================================= -->
+
+	<!-- Theme cơ bản của ứng dụng -->
+	<style name="AppBaseTheme" parent="Theme.AppCompat.Light.NoActionBar"/>
+	<style name="AppBaseWidget.Spinner" parent="Widget.AppCompat.Spinner.Underlined"/>
+
+	<style name="TGTheme" parent="AppBaseTheme">
+		<!-- Palette & Colors -->
+		<item name="darkestColor">@color/darkestColor</item>
+		<item name="darkColor">@color/darkColor</item>
+		<item name="mediumColor">@color/mediumColor</item>
+		<item name="lightColor">@color/lightColor</item>
+		<item name="lightestColor">@color/lightestColor</item>
+		<item name="textLightColorSelector">@color/color_text_light</item>
+
+		<!-- Android System Overrides -->
+		<item name="android:panelBackground">@color/darkestColor</item>
+		<item name="android:colorBackground">@color/darkestColor</item>
+		<item name="android:textColorPrimary">#FFFFFF</item>
+		<item name="android:textColorSecondary">#EEEEEE</item>
+		<item name="android:itemBackground">@color/darkestColor</item>
+
+		<!-- Widget Styles Mapping -->
+		<item name="android:textViewStyle">@style/TGWidget.TextView</item>
+		<item name="android:spinnerStyle">@style/TGWidget.Spinner</item>
+
+		<!-- Custom Attr Mapping (Giữ nguyên để tương thích với code cũ) -->
+		<item name="dialogStyle">@style/TGDialog.Container</item>
+		<item name="dialogVerticalSpacerStyle">@style/TGDialog.Spacer</item>
+<!--		<item name="dialogImageButtonStyle">@style/TGImageButton.Base</item>-->
+		<item name="dialogImageButtonSettingsStyle">@style/TGImageButton.Settings</item>
+
+		<!-- Main Toolbar Buttons -->
+		<item name="mainImageButtonStyle">@style/TGImageButton</item>
+		<item name="mainImageButtonPlayStyle">@style/TGImageButton.Play</item>
+		<item name="mainImageButtonStopStyle">@style/TGImageButton.Pause</item>
+		<item name="mainFloatingButtonAddStyle">@style/TGFloatingButton.Add</item>
+
+		<!-- Keyboard -->
+		<item name="tabKeyBoardStyle">@style/TGKeyBoard.Container</item>
+		<item name="tabKeyBoardImageButtonKey0Style">@style/TGKeyBoard.Button.Key0</item>
+		<item name="tabKeyBoardImageButtonKey1Style">@style/TGKeyBoard.Button.Key1</item>
+		<item name="tabKeyBoardImageButtonKey2Style">@style/TGKeyBoard.Button.Key2</item>
+		<item name="tabKeyBoardImageButtonKey3Style">@style/TGKeyBoard.Button.Key3</item>
+		<item name="tabKeyBoardImageButtonKey4Style">@style/TGKeyBoard.Button.Key4</item>
+		<item name="tabKeyBoardImageButtonKey5Style">@style/TGKeyBoard.Button.Key5</item>
+		<item name="tabKeyBoardImageButtonKey6Style">@style/TGKeyBoard.Button.Key6</item>
+		<item name="tabKeyBoardImageButtonKey7Style">@style/TGKeyBoard.Button.Key7</item>
+		<item name="tabKeyBoardImageButtonKey8Style">@style/TGKeyBoard.Button.Key8</item>
+		<item name="tabKeyBoardImageButtonKey9Style">@style/TGKeyBoard.Button.Key9</item>
+		<item name="tabKeyBoardImageButtonInsertStyle">@style/TGKeyBoard.Button.Insert</item>
+		<item name="tabKeyBoardImageButtonDeleteStyle">@style/TGKeyBoard.Button.Delete</item>
+		<item name="tabKeyBoardImageButtonDurationStyle">@style/TGKeyBoard.Button.Duration</item>
+		<item name="tabKeyBoardImageButtonDurationIncrementStyle">@style/TGKeyBoard.Button.DurationIncrement</item>
+		<item name="tabKeyBoardImageButtonDurationDecrementStyle">@style/TGKeyBoard.Button.DurationDecrement</item>
+		<item name="tabKeyBoardImageButtonRightStyle">@style/TGKeyBoard.Button.Right</item>
+		<item name="tabKeyBoardImageButtonLeftStyle">@style/TGKeyBoard.Button.Left</item>
+		<item name="tabKeyBoardImageButtonUpStyle">@style/TGKeyBoard.Button.Up</item>
+		<item name="tabKeyBoardImageButtonDownStyle">@style/TGKeyBoard.Button.Down</item>
+		<item name="tabKeyBoardImageButtonSelectStyle">@style/TGKeyBoard.Button.Select</item>
+
+		<!-- Drawer -->
+		<item name="mainDrawerStyle">@style/TGDrawer.Container</item>
+		<item name="mainDrawerListItemStyle">@style/TGDrawer.ListItem</item>
+		<item name="mainDrawerImageButtonMixerStyle">@style/TGImageButton.Mixer</item>
+		<item name="mainDrawerImageButtonInfoStyle">@style/TGImageButton.Info</item>
+		<item name="mainDrawerFloatingButtonAddTrackStyle">?attr/mainFloatingButtonAddStyle</item>
+		<item name="mainDrawerToolbarStyle">@style/TGDrawer.Toolbar</item>
+		<item name="mainDrawerTransportPanelStyle">@style/TGDrawer.TransportPanel</item>
+
+		<!-- Browser -->
+		<item name="browserSaveImageButtonStyle">@style/TGImageButton.Save</item>
+		<item name="browserElementIconStyle">@style/TGBrowser.ElementIcon</item>
+		<item name="browserElementIconFileStyle">@style/TGBrowser.ElementIcon.File</item>
+		<item name="browserElementIconFolderStyle">@style/TGBrowser.ElementIcon.Folder</item>
+		<item name="browserElementNameStyle">@style/TGBrowser.ElementName</item>
+		<item name="browserCollectionsDlgImageButtonSubmitStyle">@style/TGImageButton.Submit</item>
+		<item name="browserCollectionsDlgImageButtonDeleteStyle">@style/TGImageButton.Delete</item>
+
+		<!-- Channel List -->
+		<item name="channelListStyle">@style/TGChannel.List</item>
+		<item name="channelListItemStyle">@style/TGChannel.ListItem</item>
+		<item name="channelListItemTextViewStyle">@style/TGChannel.ListItemText</item>
+		<item name="channelListItemImageButtonStyle">@style/TGChannel.ListItemButton</item>
+		<item name="channelListItemDividerStyle">@style/TGChannel.ListItemDivider</item>
+	</style>
+
+	<!-- ========================================================= -->
+	<!-- [SECTION 2] BASE WIDGETS (TextView, Spinner)              -->
+	<!-- ========================================================= -->
+
+	<style name="TGWidget" parent="android:Widget" />
+
+	<style name="TGWidget.TextView">
+		<item name="android:typeface">normal</item>
+		<item name="android:textStyle">normal</item>
+		<item name="android:textSize">18sp</item>
+	</style>
+
+	<style name="TGWidget.Spinner" parent="AppBaseWidget.Spinner" />
+
+	<!-- ========================================================= -->
+	<!-- [SECTION 3] IMAGE BUTTONS (Consolidated)                  -->
+	<!-- ========================================================= -->
+
+	<!-- Style gốc cho tất cả ImageButton trong App -->
+	<style name="TGImageButton" parent="android:Widget.ImageButton">
+		<item name="android:layout_width">48dp</item>
+		<item name="android:layout_height">48dp</item>
+		<item name="android:padding">8dp</item>
+		<item name="android:background">?android:selectableItemBackground</item>
+		<item name="android:scaleType">fitCenter</item>
+		<item name="android:tint">?attr/textLightColorSelector</item> <!-- Thêm tint mặc định -->
+	</style>
+
+	<!-- Các style con chỉ việc kế thừa và đổi icon / tint -->
+	<style name="TGImageButton.Save"><item name="android:src">@drawable/ic_save_gray_24dp</item></style>
+	<style name="TGImageButton.Submit"><item name="android:src">@drawable/ic_send_gray_24dp</item></style>
+	<style name="TGImageButton.Delete"><item name="android:src">@drawable/ic_delete_gray_24dp</item></style>
+	<style name="TGImageButton.Mixer"><item name="android:src">@drawable/ic_volume_up_white_24dp</item></style>
+	<style name="TGImageButton.Info"><item name="android:src">@drawable/ic_info_outline_white_24dp</item></style>
+	<style name="TGImageButton.Settings"><item name="android:src">@drawable/ic_settings_gray_24dp</item></style>
+	<style name="TGImageButton.Play"><item name="android:src">@drawable/ic_play_circle_outline_white_24dp</item></style>
+	<style name="TGImageButton.Pause"><item name="android:src">@drawable/ic_pause_circle_outline_white_24dp</item></style>
+
+	<style name="TGFloatingButton" />
+	<style name="TGFloatingButton.Add">
+		<item name="android:src">@drawable/ic_add_white_24dp</item>
+	</style>
+
+	<!-- ========================================================= -->
+	<!-- [SECTION 4] KEYBOARD BUTTONS (All keys)                   -->
+	<!-- ========================================================= -->
+
+	<style name="TGKeyBoard" />
+
+	<style name="TGKeyBoard.Container">
+		<item name="android:background">?attr/darkColor</item>
+		<item name="android:padding">2dp</item>
+	</style>
+
+	<style name="TGKeyBoard.Button">
+		<item name="android:typeface">normal</item>
+		<item name="android:textStyle">normal</item>
+		<item name="android:textSize">16sp</item>
+		<item name="android:textColor">?attr/textLightColorSelector</item>
+		<item name="android:layout_width">42dp</item>
+		<item name="android:layout_height">42dp</item>
+		<item name="android:layout_margin">2dp</item>
+		<item name="android:padding">6dp</item>
+		<item name="android:background">@drawable/rounded_button_dark</item>
+		<item name="android:scaleType">fitCenter</item>
+	</style>
+
+	<!-- Các nút số -->
+	<style name="TGKeyBoard.Button.Key0"><item name="android:src">@drawable/ic_keyboard_key_0_gray_24dp</item></style>
+	<style name="TGKeyBoard.Button.Key1"><item name="android:src">@drawable/ic_keyboard_key_1_gray_24dp</item></style>
+	<style name="TGKeyBoard.Button.Key2"><item name="android:src">@drawable/ic_keyboard_key_2_gray_24dp</item></style>
+	<style name="TGKeyBoard.Button.Key3"><item name="android:src">@drawable/ic_keyboard_key_3_gray_24dp</item></style>
+	<style name="TGKeyBoard.Button.Key4"><item name="android:src">@drawable/ic_keyboard_key_4_gray_24dp</item></style>
+	<style name="TGKeyBoard.Button.Key5"><item name="android:src">@drawable/ic_keyboard_key_5_gray_24dp</item></style>
+	<style name="TGKeyBoard.Button.Key6"><item name="android:src">@drawable/ic_keyboard_key_6_gray_24dp</item></style>
+	<style name="TGKeyBoard.Button.Key7"><item name="android:src">@drawable/ic_keyboard_key_7_gray_24dp</item></style>
+	<style name="TGKeyBoard.Button.Key8"><item name="android:src">@drawable/ic_keyboard_key_8_gray_24dp</item></style>
+	<style name="TGKeyBoard.Button.Key9"><item name="android:src">@drawable/ic_keyboard_key_9_gray_24dp</item></style>
+
+	<!-- Các nút điều khiển -->
+	<style name="TGKeyBoard.Button.Insert"><item name="android:src">@drawable/ic_keyboard_arrow_right_gray_24dp</item></style>
+	<style name="TGKeyBoard.Button.Delete"><item name="android:src">@drawable/ic_keyboard_arrow_left_gray_24dp</item></style>
+	<style name="TGKeyBoard.Button.Duration"><item name="android:src">@drawable/ic_music_note_gray_24dp</item></style>
+	<style name="TGKeyBoard.Button.DurationIncrement"><item name="android:src">@drawable/ic_keyboard_arrow_up_gray_24dp</item></style>
+	<style name="TGKeyBoard.Button.DurationDecrement"><item name="android:src">@drawable/ic_keyboard_arrow_down_gray_24dp</item></style>
+	<style name="TGKeyBoard.Button.Right"><item name="android:src">@drawable/ic_keyboard_arrow_right_gray_24dp</item></style>
+	<style name="TGKeyBoard.Button.Left"><item name="android:src">@drawable/ic_keyboard_arrow_left_gray_24dp</item></style>
+	<style name="TGKeyBoard.Button.Up"><item name="android:src">@drawable/ic_keyboard_arrow_up_gray_24dp</item></style>
+	<style name="TGKeyBoard.Button.Down"><item name="android:src">@drawable/ic_keyboard_arrow_down_gray_24dp</item></style>
+	<style name="TGKeyBoard.Button.Select"><item name="android:src">@drawable/ic_keyboard_select_gray_24dp</item></style>
+
+	<!-- ========================================================= -->
+	<!-- [SECTION 5] DRAWER & TOOLBAR STYLES                       -->
+	<!-- ========================================================= -->
+
+	<style name="TGDrawer" />
+
+	<style name="TGDrawer.Container">
+		<item name="android:background">?attr/darkestColor</item>
+	</style>
+
+	<style name="TGDrawer.ListItem">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:textSize">16sp</item>
+		<item name="android:padding">8sp</item>
+		<item name="android:textColor">?attr/textLightColorSelector</item>
+	</style>
+
+	<style name="TGDrawer.Toolbar">
+		<item name="android:background">?attr/mediumColor</item>
+		<item name="android:textColor">?attr/textLightColorSelector</item>
+		<item name="android:padding">0dp</item>
+	</style>
+
+	<style name="TGDrawer.TransportPanel">
+		<item name="android:background">?attr/mediumColor</item>
+	</style>
+
+	<!-- ========================================================= -->
+	<!-- [SECTION 6] BROWSER STYLES                                -->
+	<!-- ========================================================= -->
+
+	<style name="TGBrowser" />
+
+	<style name="TGBrowser.ElementIcon">
+		<item name="android:layout_width">24dp</item>
+		<item name="android:layout_height">24dp</item>
+		<item name="android:scaleType">fitCenter</item>
+	</style>
+	<style name="TGBrowser.ElementIcon.File">
+		<item name="android:src">@drawable/ic_music_note_gray_24dp</item>
+	</style>
+	<style name="TGBrowser.ElementIcon.Folder">
+		<item name="android:src">@drawable/ic_browser_folder</item>
+	</style>
+
+	<style name="TGBrowser.ElementName">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:textSize">16sp</item>
+		<item name="android:padding">8sp</item>
+	</style>
+
+	<!-- ========================================================= -->
+	<!-- [SECTION 7] CHANNEL LIST STYLES                           -->
+	<!-- ========================================================= -->
+
+	<style name="TGChannel" />
+
+	<style name="TGChannel.List">
+		<item name="android:background">?attr/darkestColor</item>
+	</style>
+	<style name="TGChannel.ListItem">
+		<item name="android:paddingTop">12dp</item>
+		<item name="android:background">@drawable/background_selector_darkest</item>
+	</style>
+	<style name="TGChannel.ListItemText">
+		<item name="android:typeface">normal</item>
+		<item name="android:textStyle">normal</item>
+		<item name="android:textSize">18sp</item>
+		<item name="android:textColor">?attr/textLightColorSelector</item>
+	</style>
+	<style name="TGChannel.ListItemButton">
+		<item name="android:layout_width">42dp</item>
+		<item name="android:layout_height">42dp</item>
+		<item name="android:scaleType">fitCenter</item>
+	</style>
+	<style name="TGChannel.ListItemDivider">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">1dp</item>
+		<item name="android:background">?attr/lightColor</item>
+	</style>
+
+	<!-- ========================================================= -->
+	<!-- [SECTION 8] DIALOGS                                       -->
+	<!-- ========================================================= -->
+
+	<style name="TGDialog" />
+
+	<style name="TGDialog.Container">
+		<item name="android:padding">12dp</item>
+		<item name="android:background">@color/darkestColor</item>
+	</style>
+
+	<style name="TGDialog.Spacer">
+		<item name="android:layout_height">24dp</item>
+	</style>
+
+	<!-- Custom Alert Themes -->
+	<style name="TGDialog.Alert" parent="Theme.AppCompat.Light.Dialog.Alert">
+		<item name="android:windowBackground">@android:color/transparent</item>
+		<item name="android:windowIsFloating">true</item>
+		<item name="colorAccent">@color/mediumColor</item>
+	</style>
+
+	<style name="TGDialog.Alert.Primary" parent="TGDialog.Alert">
+		<item name="android:background">@drawable/rounded_dialog_bg_1</item>
+	</style>
+
+	<style name="TGDialog.Alert.Secondary" parent="TGDialog.Alert">
+		<item name="android:background">@drawable/rounded_dialog_bg_2</item>
+	</style>
+
+	<style name="TGDialog.Alert.Teal" parent="TGDialog.Alert">
+		<item name="android:background">@drawable/background_selector_darkest</item>
+		<item name="colorAccent">@color/darkColor</item>
+	</style>
+
+	<!-- Compatibility Aliases -->
+	<style name="MyCustomAlertDialogTheme" parent="TGDialog.Alert.Primary" />
+	<style name="MyCustomAlertDialogTheme_2" parent="TGDialog.Alert.Secondary" />
+	<style name="MyCustomAlertDialogTheme_3" parent="TGDialog.Alert.Teal" />
+
+	<!-- ========================================================= -->
+	<!-- [SECTION 9] ADDITIONAL LAYOUT STYLES (if needed)          -->
+	<!-- ========================================================= -->
+
+	<!-- Main Toolbar style (used by Activity) có thể thêm nếu cần -->
+	<style name="MainToolbarStyle" parent="Widget.AppCompat.Toolbar">
+		<item name="android:background">@color/darkestColor</item>
+	</style>
+
+</resources>

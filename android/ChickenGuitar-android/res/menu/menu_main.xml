@@ -1,0 +1,67 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+      xmlns:app="http://schemas.android.com/apk/res-auto"
+      xmlns:tools="http://schemas.android.com/tools"
+      tools:context="chickenguitar.android.activity.TGActivity" >
+
+    <item
+        android:id="@+id/action_undo"
+        android:icon="@drawable/undo_image"
+        android:title="@string/action_undo"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/action_redo"
+        android:icon="@drawable/redo_image"
+        android:title="@string/action_redo"
+        app:showAsAction="always" />
+
+
+    <item
+        android:id="@+id/action_tab_keyboard_toggle"
+        android:icon="@drawable/composition_image"
+        android:title="@string/action_tab_keyboard_toggle"
+        app:showAsAction="always" />
+
+
+    <item
+        android:id="@+id/action_transport_play"
+        android:icon="@drawable/ic_play_circle_outline_white_24dp"
+        android:title="@string/action_transport_play"
+        app:showAsAction="always" />
+
+    <!-- Overflow Menu Items -->
+    <item
+        android:id="@+id/action_menu_edit"
+        android:title="@string/action_menu_edit"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_menu_composition"
+        android:title="@string/action_menu_composition"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_menu_track"
+        android:title="@string/action_menu_track"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_menu_measure"
+        android:title="@string/action_menu_measure"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_menu_beat"
+        android:title="@string/action_menu_beat"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_menu_duration"
+        android:title="@string/action_menu_duration"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_menu_dynamic"
+        android:title="@string/action_menu_dynamic"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_menu_effects"
+        android:title="@string/action_menu_effects"
+        app:showAsAction="never" />
+
+
+</menu>

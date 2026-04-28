@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8"?>
+<app.chickenguitar.android.view.layout.TGSingleFragmentLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root_layout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <com.google.android.material.appbar.AppBarLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#2C2C2C">
+
+            <!-- Toolbar chính -->
+            <androidx.appcompat.widget.Toolbar
+                android:id="@+id/toolbar"
+                android:layout_width="match_parent"
+                android:layout_height="?attr/actionBarSize"
+                android:background="#2C2C2C"
+                app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
+                app:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
+                app:titleTextColor="#FFC107" />
+
+            <!-- Thanh công cụ phụ -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:background="#4db6ac"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal"
+                    android:paddingLeft="8dp"
+                    android:paddingRight="8dp"
+                    android:gravity="center_vertical">
+
+                    <ImageButton
+                        android:id="@+id/btn_quick_save"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginLeft="8dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Save"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/save_button_image" />
+
+                    <ImageButton
+                        android:id="@+id/action_copy"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginLeft="8dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Copy"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/copy_image" />
+
+                    <ImageButton
+                        android:id="@+id/action_paste"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginLeft="8dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Paste"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_paste" />
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="24dp"
+                        android:layout_marginLeft="12dp"
+                        android:layout_marginRight="12dp"
+                        android:background="#555555" />
+
+                    <ImageButton
+                        android:id="@+id/action_song_info"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Properties"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/properties_edit_image" />
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="24dp"
+                        android:layout_marginLeft="12dp"
+                        android:layout_marginRight="12dp"
+                        android:background="#555555" />
+
+                    <ImageButton
+                        android:id="@+id/action_delete_note_or_rest"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Delete_note_or_rest"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_delete_note_24dp"/>
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="24dp"
+                        android:layout_marginLeft="12dp"
+                        android:layout_marginRight="12dp"
+                        android:background="#555555" />
+
+                    <ImageButton
+                        android:id="@+id/action_menu_view"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="View"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/view_image" />
+
+                    <ImageButton
+                        android:id="@+id/action_toggle_layout"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Toggle Layout"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/vertical_option_image"
+                        android:tint="#FFEB3B" />
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="24dp"
+                        android:layout_marginLeft="12dp"
+                        android:layout_marginRight="12dp"
+                        android:background="#555555" />
+
+                    <ImageButton
+                        android:id="@+id/action_transport_player"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Loop Options"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/repeat_image_2"/>
+
+
+                    <ImageButton
+                        android:id="@+id/action_transport_metronome"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Metronom"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/metronome_image"/>
+
+                    <ImageButton
+                        android:id="@+id/action_track_change_mute"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Track Mute"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:src="@android:drawable/ic_lock_silent_mode_off"/>
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="24dp"
+                        android:layout_marginLeft="12dp"
+                        android:layout_marginRight="12dp"
+                        android:background="#555555" />
+
+                    <ImageButton
+                        android:id="@+id/action_track_lyrics"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Lyric"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/lyrics_image"/>
+
+
+                    <ImageButton
+                        android:id="@+id/action_change_text"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Text"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/text_image"
+                        android:tint="#FFFFFF" />
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="24dp"
+                        android:layout_marginLeft="12dp"
+                        android:layout_marginRight="12dp"
+                        android:background="#555555" />
+
+                    <ImageButton
+                        android:id="@+id/add_chord"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Text"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/chord_image"/>
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="24dp"
+                        android:layout_marginLeft="12dp"
+                        android:layout_marginRight="12dp"
+                        android:background="#555555" />
+
+                    <ImageButton
+                        android:id="@+id/action_menu_about"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="About"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/chicken_image" />
+
+                    <ImageButton
+                        android:id="@+id/action_menu_shortcuts_help"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Help"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/help_image"
+                        android:tint="#FFFFFF" />
+
+                </LinearLayout>
+            </HorizontalScrollView>
+
+        </com.google.android.material.appbar.AppBarLayout>
+
+        <FrameLayout
+            android:id="@+id/content_frame"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+    </LinearLayout>
+
+    <!-- Mở rộng lên 300dp để hiển thị đủ các Tab -->
+    <FrameLayout
+        android:id="@+id/left_drawer"
+        android:layout_width="300dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        android:drawSelectorOnTop="false" />
+
+</app.chickenguitar.android.view.layout.TGSingleFragmentLayout>

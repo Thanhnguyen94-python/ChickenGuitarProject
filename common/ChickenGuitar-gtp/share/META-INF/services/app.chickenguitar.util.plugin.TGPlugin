@@ -1,0 +1,9 @@
+app.chickenguitar.io.gtp.GP1InputStreamPlugin
+app.chickenguitar.io.gtp.GP2InputStreamPlugin
+app.chickenguitar.io.gtp.GP3InputStreamPlugin
+app.chickenguitar.io.gtp.GP4InputStreamPlugin
+app.chickenguitar.io.gtp.GP5InputStreamPlugin
+
+app.chickenguitar.io.gtp.GP3OutputStreamPlugin
+app.chickenguitar.io.gtp.GP4OutputStreamPlugin
+app.chickenguitar.io.gtp.GP5OutputStreamPlugin

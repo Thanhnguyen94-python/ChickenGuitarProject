@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:background="#009688"
+	android:orientation="vertical"
+	android:padding="16dp">
+
+	<GridLayout
+		android:layout_width="fill_parent"
+		android:layout_height="wrap_content"
+		android:background="#009688"
+		android:columnCount="2">
+
+		<TextView
+			android:id="@+id/measure_copy_dlg_from_label"
+			android:layout_gravity="fill_horizontal|center_vertical"
+			android:text="@string/measure_copy_dlg_from_label" />
+
+		<Spinner
+			android:id="@+id/measure_copy_dlg_from_value"
+			android:layout_gravity="fill_horizontal|center_vertical" />
+
+		<TextView
+			android:id="@+id/measure_copy_dlg_to_label"
+			android:layout_gravity="fill_horizontal|center_vertical"
+			android:text="@string/measure_copy_dlg_to_label" />
+
+		<Spinner
+			android:id="@+id/measure_copy_dlg_to_value"
+			android:layout_gravity="fill_horizontal|center_vertical" />
+
+		<Space
+			style="?attr/dialogVerticalSpacerStyle"
+			android:layout_columnSpan="2"
+			android:layout_gravity="fill" />
+
+		<CheckBox
+			android:id="@+id/measure_copy_dlg_options_all_tracks"
+			android:layout_columnSpan="2"
+			android:layout_gravity="fill_horizontal|center_vertical"
+			android:text="@string/measure_copy_dlg_options_all_tracks" />
+	</GridLayout>
+</LinearLayout>
+

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    style="?attr/dialogStyle">
+
+    <TableLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:stretchColumns="1">
+
+        <!-- Header -->
+        <TableRow android:paddingBottom="8dp">
+            <TextView
+                android:text="shortcut_key"
+                android:textStyle="bold"
+                android:paddingRight="16dp"
+                android:textColor="?android:attr/textColorPrimary" />
+            <TextView
+                android:text="Chức năng:"
+                android:textStyle="bold"
+                android:textColor="?android:attr/textColorPrimary" />
+        </TableRow>
+
+        <!-- Nội dung các phím tắt, bỏ hardcode textColor -->
+        <TableRow><TextView android:text="Ctrl + S" /><TextView android:text="Lưu bài hát (Save)" /></TableRow>
+        <TableRow><TextView android:text="Ctrl + V" /><TextView android:text="Mở menu View" /></TableRow>
+        <TableRow><TextView android:text="Ctrl + Z" /><TextView android:text="Hoàn tác (Undo)" /></TableRow>
+        <TableRow><TextView android:text="Space / G" /><TextView android:text="Phát / Dừng nhạc" /></TableRow>
+        <TableRow><TextView android:text="L" /><TextView android:text="Mở nhập lời bài hát (Lyrics)" /></TableRow>
+        <TableRow><TextView android:text="↑ ↓ ← →" /><TextView android:text="Di chuyển con trỏ" /></TableRow>
+        <TableRow><TextView android:text="Shift + ↑ / ↓" /><TextView android:text="Dịch nốt lên/xuống dây" /></TableRow>
+        <TableRow><TextView android:text="Del" /><TextView android:text="Xóa nốt hoặc dấu lặng" /></TableRow>
+        <TableRow><TextView android:text="Tab" /><TextView android:text="Chèn dấu lặng (rest)" /></TableRow>
+        <TableRow><TextView android:text="0 - 9" /><TextView android:text="Đặt phím đàn (fret)" /></TableRow>
+        <TableRow><TextView android:text="- / Q" /><TextView android:text="Giảm trường độ (duration)" /></TableRow>
+        <TableRow><TextView android:text="= / A" /><TextView android:text="Tăng trường độ" /></TableRow>
+        <TableRow><TextView android:text="Shift + - / Q" /><TextView android:text="Giảm nửa cung (semitone)" /></TableRow>
+        <TableRow><TextView android:text="Shift + = / A" /><TextView android:text="Tăng nửa cung" /></TableRow>
+        <TableRow><TextView android:text=". (Period)" /><TextView android:text="Bật/tắt dấu chấm dôi (dotted)" /></TableRow>
+        <TableRow><TextView android:text="I" /><TextView android:text="Let Ring" /></TableRow>
+        <TableRow><TextView android:text="P" /><TextView android:text="Palm Mute" /></TableRow>
+        <TableRow><TextView android:text="V" /><TextView android:text="Vibrato" /></TableRow>
+        <TableRow><TextView android:text="D" /><TextView android:text="Xóa nốt (delete)" /></TableRow>
+        <TableRow><TextView android:text="M" /><TextView android:text="Menu thông minh (Smart Menu)" /></TableRow>
+        <TableRow><TextView android:text="T" /><TextView android:text="Chèn văn bản (TXT)" /></TableRow>
+
+    </TableLayout>
+</ScrollView>

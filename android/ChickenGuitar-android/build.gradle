@@ -1,0 +1,71 @@
+apply plugin: 'com.android.library'
+apply plugin: 'kotlin-android'
+android {
+
+	namespace = 'app.chickenguitar.android'
+
+	compileSdkVersion 33
+
+	compileOptions {
+		sourceCompatibility JavaVersion.VERSION_17
+		targetCompatibility JavaVersion.VERSION_17
+	}
+
+	kotlinOptions {
+		jvmTarget = '17'
+	}
+
+	defaultConfig {
+		minSdkVersion 24
+		targetSdkVersion 33
+		versionCode 1
+		versionName "1.0"
+	}
+
+	buildTypes {
+		release {
+			minifyEnabled false
+		}
+	}
+
+	sourceSets {
+		main {
+			manifest.srcFile 'AndroidManifest.xml'
+			java.srcDirs = [
+					'../../common/ChickenGuitar-lib/src/main/java',
+					'../../common/ChickenGuitar-editor-utils/src/main/java',
+					'../../common/ChickenGuitar-gm-utils/src',
+					'./src'
+			]
+			res.srcDirs = ['res']
+			assets.srcDirs = ['assets']
+		}
+	}
+}
+
+dependencies {
+
+	implementation "org.jetbrains.kotlin:kotlin-stdlib:1.9.24"
+	implementation fileTree(include: ['*.jar'], dir: 'libs')
+	implementation 'androidx.multidex:multidex:2.0.1'
+	implementation 'androidx.appcompat:appcompat:1.6.1'
+	implementation 'androidx.preference:preference:1.2.1'
+	implementation 'com.google.android.material:material:1.9.0'
+	implementation 'org.apache.commons:commons-compress:1.26.0'
+
+	// Lifecycle
+	implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.6.2'
+	
+	// Coroutines
+	implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
+	implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3'
+
+	// Firebase
+	implementation platform('com.google.firebase:firebase-bom:33.1.2')
+	implementation 'com.google.firebase:firebase-auth-ktx'
+	implementation 'com.google.firebase:firebase-firestore-ktx'
+
+	implementation 'androidx.gridlayout:gridlayout:1.0.0'
+
+}
+apply plugin: 'com.google.gms.google-services'

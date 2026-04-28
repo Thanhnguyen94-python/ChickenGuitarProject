@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="#00796B"> <!-- Màu xanh ngọc chủ đạo -->
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <EditText
+            android:id="@+id/chord_name_edit"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Tên Hợp Âm"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#B2DFDB"
+            android:backgroundTint="#FFFFFF"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:layout_marginBottom="24dp"/>
+
+        <!-- Bảng 4 ngăn đàn tối giản -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="320dp"
+            android:background="#00897B"
+            android:padding="0dp">
+
+            <!-- Vạch ngăn (Ngang - Màu trắng mảnh) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:paddingTop="25dp"
+                android:paddingBottom="15dp">
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="18dp"
+                    android:background="#FFFFFF" /> <!-- Lược đàn -->
+                <Space android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+                <View android:layout_width="match_parent" android:layout_height="3dp" android:background="#4DB6AC"/>
+                <Space android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+                <View android:layout_width="match_parent" android:layout_height="3dp" android:background="#4DB6AC"/>
+                <Space android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+                <View android:layout_width="match_parent" android:layout_height="3dp" android:background="#4DB6AC"/>
+                <Space android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+                <View android:layout_width="match_parent" android:layout_height="3dp" android:background="#4DB6AC"/>
+
+
+            </LinearLayout>
+
+            <!-- Dây đàn (Dọc - Màu trắng) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="horizontal"
+                android:paddingLeft="35dp"
+                android:paddingRight="35dp">
+
+                <View
+                    android:layout_width="6dp"
+                    android:layout_height="match_parent"
+                    android:background="#C6DAEA" />
+                <Space android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+
+                <View
+                    android:layout_width="5dp"
+                    android:layout_height="match_parent"
+                    android:background="#DD8D17" />
+                <Space android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+
+                <View
+                    android:layout_width="4dp"
+                    android:layout_height="match_parent"
+                    android:background="#FF5722" />
+                <Space android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+
+                <View
+                    android:layout_width="3dp"
+                    android:layout_height="match_parent"
+                    android:background="#9C27B0" />
+                <Space android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+
+                <View
+                    android:layout_width="2dp"
+                    android:layout_height="match_parent"
+                    android:background="#00BCD4" />
+                <Space android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+
+                <View
+                    android:layout_width="2dp"
+                    android:layout_height="match_parent"
+                    android:background="#E91E63" />
+            </LinearLayout>
+
+            <!-- Lưới tương tác -->
+            <androidx.gridlayout.widget.GridLayout
+                android:id="@+id/chord_grid"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:columnCount="6"
+                app:rowCount="5"
+                android:paddingLeft="20dp"
+                android:paddingRight="20dp">
+
+<!--                <View-->
+<!--                    android:layout_width="1.5dp"-->
+<!--                    android:layout_height="match_parent"-->
+<!--                    android:layout_weight="1"-->
+<!--                    android:background="#4DB6AC"-->
+<!--                    app:layout_column="0"-->
+<!--                    app:layout_row="0" />-->
+            </androidx.gridlayout.widget.GridLayout>
+
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="20dp"
+            android:padding="8dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ngăn đầu:" android:textColor="#E0F2F1" android:textStyle="bold"/>
+            <EditText android:id="@+id/first_fret_edit" android:layout_width="60dp" android:layout_height="wrap_content" android:inputType="number" android:text="1" android:textColor="#FFFFFF" android:backgroundTint="#FFFFFF" android:gravity="center" android:layout_marginStart="10dp"/>
+
+            <View android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1"/>
+
+            <Button
+                android:id="@+id/btn_save_to_library"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Lưu thư viện"
+                android:textSize="12sp"
+                android:backgroundTint="#004D40"
+                android:textColor="#FFFFFF"/>
+        </LinearLayout>
+
+        <!-- Hidden legacy hooks -->
+        <View android:id="@+id/fret_1" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/><View android:id="@+id/fret_2" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/><View android:id="@+id/fret_3" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/><View android:id="@+id/fret_4" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/><View android:id="@+id/fret_5" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/><View android:id="@+id/fret_6" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
+
+    </LinearLayout>
+</ScrollView>
