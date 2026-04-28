@@ -7,7 +7,9 @@ import app.chickenguitar.event.TGEventListener;
 import app.chickenguitar.event.TGEventManager;
 import app.chickenguitar.io.tg.TGFileFormatDetectorImpl;
 import app.chickenguitar.io.tg.TGSongReaderImpl;
+import app.chickenguitar.io.tg.TGSongReaderImplTG;
 import app.chickenguitar.io.tg.TGSongWriterImpl;
+import app.chickenguitar.io.tg.TGSongWriterImplTG;
 import app.chickenguitar.io.tg.TGStream;
 import app.chickenguitar.util.TGContext;
 import app.chickenguitar.util.singleton.TGSingletonFactory;
@@ -40,8 +42,11 @@ public class TGFileFormatManager {
 	private void addDefaults(){
 		this.addReader(new TGSongReaderImpl());
 		this.addWriter(new TGSongWriterImpl());
+		this.addReader(new TGSongReaderImplTG());
+		this.addWriter(new TGSongWriterImplTG());
 		this.addFileFormatDetector(new TGFileFormatDetectorImpl());
 		this.addCommonReadFileFormat(TGSongReaderImpl.TG_FORMAT);
+		this.addCommonReadFileFormat(TGStream.TG_FORMAT_TG);
 	}
 
 	public void read(TGSongReaderHandle handle) throws TGFileFormatException {
