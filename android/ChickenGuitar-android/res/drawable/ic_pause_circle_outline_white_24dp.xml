@@ -13,6 +13,6 @@
       android:fillType="evenOdd"/>
   <path
       android:pathData="m11,3a8,8 0,0 0,-8 8,8 8,0 0,0 8,8 8,8 0,0 0,8 -8,8 8,0 0,0 -8,-8zM11,4a7,7 0,0 1,7 7,7 7,0 0,1 -7,7 7,7 0,0 1,-7 -7,7 7,0 0,1 7,-7z"
-      android:fillColor="#ffffff"
+      android:fillColor="#03A9F4"
       android:fillType="evenOdd"/>
 </vector>
