@@ -8,6 +8,8 @@
     <color name="lightestColor">#ffffff</color>
     <color name="colorPrimary">#4db6ac</color>
 
+    <color name="dark_red">#D32F2F</color>
+
     <!-- Google Color -->
     <color name="google_blue">#FFFFFF</color>
 

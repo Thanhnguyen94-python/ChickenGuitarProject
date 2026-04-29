@@ -88,9 +88,19 @@
             style="@style/ModernButton"
             android:text="Đăng ký và dùng thử 30 ngày" />
 
+        <!-- Progress Indicator -->
+        <ProgressBar
+            android:id="@+id/registerProgressBar"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginTop="20dp"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/statusRegisterTextView"
-            style="@style/ModernErrorText" />
+            style="@style/ModernErrorText"
+            android:layout_marginTop="10dp"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/backToLoginTextView"

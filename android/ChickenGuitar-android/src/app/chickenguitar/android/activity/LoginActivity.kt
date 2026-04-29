@@ -7,7 +7,10 @@ import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
+import android.widget.ProgressBar
+import android.widget.ImageButton
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import app.chickenguitar.android.R
@@ -16,7 +19,6 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import android.text.InputType
-import android.widget.ImageButton
 import com.google.android.gms.auth.api.signin.GoogleSignIn
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import com.google.android.gms.auth.api.signin.GoogleSignInClient
@@ -30,6 +32,8 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var passwordEdit: EditText
     private lateinit var togglePassword: ImageButton
     private lateinit var googleSignInClient: GoogleSignInClient
+    private lateinit var loginProgressBar: ProgressBar
+    private lateinit var statusTxt: TextView
     private var isPasswordVisible = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -38,6 +42,8 @@ class LoginActivity : AppCompatActivity() {
 
         passwordEdit = findViewById(R.id.passwordEditText)
         togglePassword = findViewById(R.id.togglePasswordVisibility)
+        loginProgressBar = findViewById(R.id.loginProgressBar)
+        statusTxt = findViewById(R.id.statusTextView)
 
         togglePassword.setOnClickListener {
             isPasswordVisible = !isPasswordVisible
@@ -53,17 +59,15 @@ class LoginActivity : AppCompatActivity() {
         
         auth = FirebaseAuth.getInstance()
         db = FirebaseFirestore.getInstance()
-        
+
         val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
             .requestIdToken(getString(R.string.default_web_client_id))
             .requestEmail()
             .build()
         googleSignInClient = GoogleSignIn.getClient(this, gso)
         
-        val statusTxt = findViewById<TextView>(R.id.statusTextView)
-
         if (auth.currentUser != null) {
-            statusTxt.text = "Đang xác thực tài khoản..."
+            showLoading("Đang xác thực tài khoản...")
             findViewById<Button>(R.id.loginButton).visibility = View.INVISIBLE
             findViewById<TextView>(R.id.goToRegisterTextView).visibility = View.INVISIBLE
             
@@ -81,7 +85,7 @@ class LoginActivity : AppCompatActivity() {
 
             if (email.isNotEmpty() && pass.isNotEmpty()) {
                 loginBtn.isEnabled = false
-                statusTxt.text = "Đang đăng nhập..."
+                showLoading("Đang đăng nhập...")
                 
                 auth.signInWithEmailAndPassword(email, pass)
                     .addOnCompleteListener(this) { task ->
@@ -89,11 +93,14 @@ class LoginActivity : AppCompatActivity() {
                             checkUserStatusAndNavigate()
                         } else {
                             loginBtn.isEnabled = true
-                            statusTxt.text = "Lỗi: " + task.exception?.message
+                            hideLoading("Lỗi: " + task.exception?.message)
                         }
                     }
             } else {
+                statusTxt.visibility = View.VISIBLE
                 statusTxt.text = "Vui lòng nhập đầy đủ!"
+                statusTxt.setBackgroundResource(R.drawable.modern_error_bg)
+                statusTxt.setTextColor(ContextCompat.getColor(this, R.color.dark_red))
             }
         }
 
@@ -107,7 +114,28 @@ class LoginActivity : AppCompatActivity() {
         }
     }
 
+    private fun showLoading(message: String) {
+        loginProgressBar.visibility = View.VISIBLE
+        statusTxt.visibility = View.VISIBLE
+        statusTxt.text = message
+        statusTxt.setBackgroundResource(0) // Xóa background lỗi khi đang tải
+        statusTxt.setTextColor(ContextCompat.getColor(this, android.R.color.darker_gray))
+    }
+
+    private fun hideLoading(errorMessage: String? = null) {
+        loginProgressBar.visibility = View.GONE
+        if (errorMessage != null) {
+            statusTxt.visibility = View.VISIBLE
+            statusTxt.text = errorMessage
+            statusTxt.setBackgroundResource(R.drawable.modern_error_bg)
+            statusTxt.setTextColor(ContextCompat.getColor(this, R.color.dark_red))
+        } else {
+            statusTxt.visibility = View.GONE
+        }
+    }
+
     private fun signInWithGoogle() {
+        showLoading("Đang khởi động đăng nhập Google...")
         val signInIntent = googleSignInClient.signInIntent
         startActivityForResult(signInIntent, RC_SIGN_IN)
     }
@@ -121,14 +149,13 @@ class LoginActivity : AppCompatActivity() {
                 val account = task.getResult(ApiException::class.java)
                 firebaseAuthWithGoogle(account)
             } catch (e: ApiException) {
-                findViewById<TextView>(R.id.statusTextView).text = "Google Sign-In failed: ${e.message}"
+                hideLoading("Google Sign-In failed: ${e.message}")
             }
         }
     }
 
     private fun firebaseAuthWithGoogle(account: GoogleSignInAccount?) {
-        val statusTxt = findViewById<TextView>(R.id.statusTextView)
-        statusTxt.text = "Đang xác thực với Google..."
+        showLoading("Đang xác thực với Google...")
 
         val credential = GoogleAuthProvider.getCredential(account?.idToken, null)
         auth.signInWithCredential(credential)
@@ -141,16 +168,15 @@ class LoginActivity : AppCompatActivity() {
                         checkUserStatusAndNavigate()
                     }
                 } else {
-                    statusTxt.text = "Firebase auth failed: ${task.exception?.message}"
+                    hideLoading("Firebase auth failed: ${task.exception?.message}")
                 }
             }
     }
 
     private fun createGoogleUserProfile() {
         val user = auth.currentUser
-        val statusTxt = findViewById<TextView>(R.id.statusTextView)
-
         if (user != null) {
+            showLoading("Đang khởi tạo hồ sơ người dùng...")
             val deviceId = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)
             val deviceName = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}"
 
@@ -166,11 +192,11 @@ class LoginActivity : AppCompatActivity() {
                         navigateToMain()
                     }
                     is RegistrationResult.DEVICE_LIMIT_REACHED -> {
-                        statusTxt.text = "Bạn đã đăng nhập trên ${result.max} thiết bị."
+                        hideLoading("Bạn đã đăng nhập trên ${result.max} thiết bị.")
                         auth.signOut()
                     }
                     is RegistrationResult.FAILURE -> {
-                        statusTxt.text = "Lỗi: ${result.message}"
+                        hideLoading("Lỗi: ${result.message}")
                         auth.signOut()
                     }
                 }
@@ -180,9 +206,8 @@ class LoginActivity : AppCompatActivity() {
 
     private fun checkUserStatusAndNavigate() {
         val user = auth.currentUser
-        val statusTxt = findViewById<TextView>(R.id.statusTextView)
-
         if (user != null) {
+            showLoading("Đang kiểm tra trạng thái tài khoản...")
             user.reload().addOnCompleteListener { reloadTask ->
                 if (reloadTask.isSuccessful) {
                     val uid = user.uid
@@ -192,10 +217,11 @@ class LoginActivity : AppCompatActivity() {
                     lifecycleScope.launch {
                         val isAuthorized = DeviceManager.isDeviceAuthorized(uid, deviceId)
                         if (!isAuthorized) {
+                            showLoading("Đang đăng ký thiết bị...")
                             val result = DeviceManager.registerDeviceForUser(uid, deviceId, deviceName)
                             when (result) {
                                 is RegistrationResult.SUCCESS -> {
-                                    proceedToFetchUserData(uid, statusTxt)
+                                    proceedToFetchUserData(uid)
                                 }
                                 is RegistrationResult.DEVICE_LIMIT_REACHED -> {
                                     handleLogout("Bạn đã đăng nhập trên ${result.max} thiết bị.")
@@ -205,7 +231,7 @@ class LoginActivity : AppCompatActivity() {
                                 }
                             }
                         } else {
-                            proceedToFetchUserData(uid, statusTxt)
+                            proceedToFetchUserData(uid)
                         }
                     }
                 } else {
@@ -215,17 +241,12 @@ class LoginActivity : AppCompatActivity() {
         }
     }
 
-    /**
-     * Chỉ kiểm tra xem tài khoản có tồn tại trong Database không.
-     * Không chặn đăng nhập nếu hết hạn dùng thử, vì tính năng Premium sẽ được quản lý ở màn hình chính.
-     */
-    private suspend fun proceedToFetchUserData(uid: String, statusTxt: TextView) {
+    private suspend fun proceedToFetchUserData(uid: String) {
+        showLoading("Đang tải dữ liệu...")
         val db = FirebaseFirestore.getInstance()
         val document = db.collection("users").document(uid).get().await()
         
         if (document != null && document.exists()) {
-            // Cho phép vào màn hình chính. 
-            // Trạng thái Premium (isPremium, startDate) sẽ được PremiumFeatureManager xử lý sau.
             navigateToMain()
         } else {
             val currentUser = auth.currentUser
@@ -239,8 +260,7 @@ class LoginActivity : AppCompatActivity() {
 
     private fun handleLogout(message: String) {
         auth.signOut()
-        val statusTxt = findViewById<TextView>(R.id.statusTextView)
-        statusTxt?.text = message
+        hideLoading(message)
         showLoginFields()
     }
 

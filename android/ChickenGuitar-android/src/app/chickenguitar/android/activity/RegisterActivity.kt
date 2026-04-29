@@ -4,12 +4,15 @@ import android.annotation.SuppressLint
 import android.os.Bundle
 import android.provider.Settings
 import android.text.InputType
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
+import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FieldValue
@@ -23,6 +26,8 @@ class RegisterActivity : AppCompatActivity() {
     
     private var isPasswordVisible = false
     private var isConfirmPasswordVisible = false
+    private lateinit var registerProgressBar: ProgressBar
+    private lateinit var statusTxt: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,7 +40,8 @@ class RegisterActivity : AppCompatActivity() {
         val passwordEdit = findViewById<EditText>(R.id.passwordRegisterEditText)
         val confirmPasswordEdit = findViewById<EditText>(R.id.confirmPasswordEditText)
         val registerBtn = findViewById<Button>(R.id.registerButton)
-        val statusTxt = findViewById<TextView>(R.id.statusRegisterTextView)
+        statusTxt = findViewById(R.id.statusRegisterTextView)
+        registerProgressBar = findViewById(R.id.registerProgressBar)
         val backToLogin = findViewById<TextView>(R.id.backToLoginTextView)
         
         val togglePasswordMain = findViewById<ImageButton>(R.id.togglePasswordVisibilityMain)
@@ -75,14 +81,14 @@ class RegisterActivity : AppCompatActivity() {
             if (email.isNotEmpty() && pass.isNotEmpty() && confirmPass.isNotEmpty()) {
                 if (pass == confirmPass) {
                     registerBtn.isEnabled = false
-                    statusTxt.text = "Đang kiểm tra thiết bị..."
+                    showLoading("Đang kiểm tra thiết bị...")
                     
-                    checkDeviceAndRegister(email, pass, registerBtn, statusTxt)
+                    checkDeviceAndRegister(email, pass, registerBtn)
                 } else {
-                    statusTxt.text = "Mật khẩu không khớp!"
+                    showError("Mật khẩu không khớp!")
                 }
             } else {
-                statusTxt.text = "Vui lòng nhập đầy đủ!"
+                showError("Vui lòng nhập đầy đủ!")
             }
         }
 
@@ -91,38 +97,54 @@ class RegisterActivity : AppCompatActivity() {
         }
     }
 
+    private fun showLoading(message: String) {
+        registerProgressBar.visibility = View.VISIBLE
+        statusTxt.visibility = View.VISIBLE
+        statusTxt.text = message
+        statusTxt.setBackgroundResource(0)
+        statusTxt.setTextColor(ContextCompat.getColor(this, android.R.color.darker_gray))
+    }
+
+    private fun showError(errorMessage: String) {
+        registerProgressBar.visibility = View.GONE
+        statusTxt.visibility = View.VISIBLE
+        statusTxt.text = errorMessage
+        statusTxt.setBackgroundResource(R.drawable.modern_error_bg)
+        statusTxt.setTextColor(ContextCompat.getColor(this, R.color.dark_red))
+    }
+
     // Kiểm tra thiết bị và đăng ký
     @SuppressLint("HardwareIds")
-    private fun checkDeviceAndRegister(email: String, pass: String, btn: Button, status: TextView) {
+    private fun checkDeviceAndRegister(email: String, pass: String, btn: Button) {
         val deviceId = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)
 
         lifecycleScope.launch {
             val canRegister = DeviceManager.canRegisterOnThisDevice(deviceId)
             if (!canRegister) {
                 btn.isEnabled = true
-                status.text = "Thiết bị này đã được sử dụng để đăng ký dùng thử trước đây."
+                showError("Thiết bị này đã được sử dụng để đăng ký dùng thử trước đây.")
                 Toast.makeText(this@RegisterActivity, "Mỗi thiết bị chỉ được đăng ký dùng thử một lần!", Toast.LENGTH_LONG).show()
                 return@launch
             }
-            status.text = "Thiết bị hợp lệ. Đang tạo tài khoản..."
-            performFirebaseRegistration(email, pass, deviceId, btn, status)
+            showLoading("Thiết bị hợp lệ. Đang tạo tài khoản...")
+            performFirebaseRegistration(email, pass, deviceId, btn)
         }
     }
 
-    private fun performFirebaseRegistration(email: String, pass: String, deviceId: String, btn: Button, status: TextView) {
+    private fun performFirebaseRegistration(email: String, pass: String, deviceId: String, btn: Button) {
         auth.createUserWithEmailAndPassword(email, pass)
             .addOnCompleteListener(this) { task ->
                 if (task.isSuccessful) {
-                    status.text = "Đang hoàn tất hồ sơ..."
-                    saveUserAndDevice(email, deviceId, btn, status)
+                    showLoading("Đang hoàn tất hồ sơ...")
+                    saveUserAndDevice(email, deviceId, btn)
                 } else {
                     btn.isEnabled = true
-                    status.text = "Lỗi Đăng ký: ${task.exception?.message}"
+                    showError("Lỗi Đăng ký: ${task.exception?.message}")
                 }
             }
     }
 
-    private fun saveUserAndDevice(email: String, deviceId: String, btn: Button, status: TextView) {
+    private fun saveUserAndDevice(email: String, deviceId: String, btn: Button) {
         val uid = auth.currentUser?.uid ?: return
         val deviceName = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}"
         val currentTime = System.currentTimeMillis()
@@ -158,7 +180,7 @@ class RegisterActivity : AppCompatActivity() {
             }
             .addOnFailureListener { e ->
                 btn.isEnabled = true
-                status.text = "Lỗi lưu dữ liệu: ${e.message}"
+                showError("Lỗi lưu dữ liệu: ${e.message}")
             }
     }
 }
