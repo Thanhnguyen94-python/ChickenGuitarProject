@@ -13,17 +13,6 @@
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true">
 
-        <ImageButton
-            android:id="@+id/main_drawer_transport_mixer"
-            style="?attr/mainDrawerImageButtonMixerStyle"
-            android:layout_alignParentLeft="true"
-            android:contentDescription="@string/action_view_channel_list" />
-
-        <ImageButton
-            android:id="@+id/main_drawer_song_info"
-            style="?attr/mainDrawerImageButtonInfoStyle"
-            android:layout_alignParentRight="true"
-            android:contentDescription="@string/action_change_properties" />
     </RelativeLayout>
 
     <!-- Body: Tabs và Nội dung -->
