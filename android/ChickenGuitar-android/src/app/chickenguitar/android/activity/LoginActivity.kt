@@ -36,29 +36,24 @@ class LoginActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
 
-        // Tìm các view
         passwordEdit = findViewById(R.id.passwordEditText)
         togglePassword = findViewById(R.id.togglePasswordVisibility)
 
         togglePassword.setOnClickListener {
             isPasswordVisible = !isPasswordVisible
             if (isPasswordVisible) {
-                // Hiện mật khẩu
                 passwordEdit.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
                 togglePassword.setImageResource(R.drawable.eye_unhide_image)
             } else {
-                // Ẩn mật khẩu
                 passwordEdit.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
                 togglePassword.setImageResource(R.drawable.eye_hide_image)
             }
-            // Đưa con trỏ về cuối văn bản
             passwordEdit.setSelection(passwordEdit.text.length)
         }
         
         auth = FirebaseAuth.getInstance()
         db = FirebaseFirestore.getInstance()
         
-        // Configure Google Sign-In
         val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
             .requestIdToken(getString(R.string.default_web_client_id))
             .requestEmail()
@@ -67,10 +62,8 @@ class LoginActivity : AppCompatActivity() {
         
         val statusTxt = findViewById<TextView>(R.id.statusTextView)
 
-        // Nếu đã có user, thực hiện kiểm tra ngầm
         if (auth.currentUser != null) {
             statusTxt.text = "Đang xác thực tài khoản..."
-            // Ẩn các nút để tránh bấm nhầm khi đang check
             findViewById<Button>(R.id.loginButton).visibility = View.INVISIBLE
             findViewById<TextView>(R.id.goToRegisterTextView).visibility = View.INVISIBLE
             
@@ -78,7 +71,6 @@ class LoginActivity : AppCompatActivity() {
         }
 
         val emailEdit = findViewById<EditText>(R.id.emailEditText)
-        val passwordEdit = findViewById<EditText>(R.id.passwordEditText)
         val loginBtn = findViewById<Button>(R.id.loginButton)
         val goToRegister = findViewById<TextView>(R.id.goToRegisterTextView)
         val googleSignInBtn = findViewById<com.google.android.gms.common.SignInButton>(R.id.googleSignInButton)
@@ -142,13 +134,10 @@ class LoginActivity : AppCompatActivity() {
         auth.signInWithCredential(credential)
             .addOnCompleteListener(this) { task ->
                 if (task.isSuccessful) {
-                    // Check if this is a new user or existing
                     val isNewUser = task.result?.additionalUserInfo?.isNewUser ?: false
                     if (isNewUser) {
-                        // New user from Google Sign-In, create profile
                         createGoogleUserProfile()
                     } else {
-                        // Existing user, proceed with normal check
                         checkUserStatusAndNavigate()
                     }
                 } else {
@@ -166,7 +155,7 @@ class LoginActivity : AppCompatActivity() {
             val deviceName = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}"
 
             lifecycleScope.launch {
-                    val result = DeviceManager.createNewUserWithDevice(
+                val result = DeviceManager.createNewUserWithDevice(
                     user.uid,
                     user.email ?: "",
                     deviceId,
@@ -177,11 +166,11 @@ class LoginActivity : AppCompatActivity() {
                         navigateToMain()
                     }
                     is RegistrationResult.DEVICE_LIMIT_REACHED -> {
-                        statusTxt.text = "Bạn đã đăng nhập trên ${result.max} thiết bị. Hãy quản lý thiết bị trong ứng dụng."
+                        statusTxt.text = "Bạn đã đăng nhập trên ${result.max} thiết bị."
                         auth.signOut()
                     }
                     is RegistrationResult.FAILURE -> {
-                        statusTxt.text = "Lỗi xác thực thiết bị: ${result.message}"
+                        statusTxt.text = "Lỗi: ${result.message}"
                         auth.signOut()
                     }
                 }
@@ -201,58 +190,43 @@ class LoginActivity : AppCompatActivity() {
                     val deviceName = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}"
 
                     lifecycleScope.launch {
-                        // Kiểm tra xem thiết bị có được phép không
                         val isAuthorized = DeviceManager.isDeviceAuthorized(uid, deviceId)
                         if (!isAuthorized) {
-                            // Thử đăng ký thiết bị mới
                             val result = DeviceManager.registerDeviceForUser(uid, deviceId, deviceName)
                             when (result) {
                                 is RegistrationResult.SUCCESS -> {
-                                    // Đăng ký thành công, tiếp tục lấy thông tin user
                                     proceedToFetchUserData(uid, statusTxt)
                                 }
                                 is RegistrationResult.DEVICE_LIMIT_REACHED -> {
-                                    handleLogout("Bạn đã đăng nhập trên ${result.max} thiết bị. Hãy quản lý thiết bị trong ứng dụng (tính năng sắp có) hoặc liên hệ hỗ trợ.")
+                                    handleLogout("Bạn đã đăng nhập trên ${result.max} thiết bị.")
                                 }
                                 is RegistrationResult.FAILURE -> {
                                     handleLogout("Lỗi xác thực thiết bị: ${result.message}")
                                 }
                             }
                         } else {
-                            // Thiết bị đã được cấp quyền
                             proceedToFetchUserData(uid, statusTxt)
                         }
                     }
                 } else {
-                    handleLogout("Tài khoản của bạn đã bị xóa hoặc vô hiệu hóa!")
+                    handleLogout("Tài khoản của bạn không khả dụng!")
                 }
             }
         }
     }
 
+    /**
+     * Chỉ kiểm tra xem tài khoản có tồn tại trong Database không.
+     * Không chặn đăng nhập nếu hết hạn dùng thử, vì tính năng Premium sẽ được quản lý ở màn hình chính.
+     */
     private suspend fun proceedToFetchUserData(uid: String, statusTxt: TextView) {
         val db = FirebaseFirestore.getInstance()
         val document = db.collection("users").document(uid).get().await()
+        
         if (document != null && document.exists()) {
-            val isPremium = document.getBoolean("isPremium") ?: false
-            val startDate = document.getDate("startDate")
-
-            if (isPremium) {
-                navigateToMain()
-            } else if (startDate != null) {
-                val calendar = Calendar.getInstance()
-                calendar.time = startDate
-                calendar.add(Calendar.DAY_OF_YEAR, 30)
-                val expiryDate = calendar.time
-
-                if (Date().before(expiryDate)) {
-                    navigateToMain()
-                } else {
-                    handleLogout("Tài khoản dùng thử đã hết hạn!")
-                }
-            } else {
-                handleLogout("Thiếu thông tin ngày bắt đầu!")
-            }
+            // Cho phép vào màn hình chính. 
+            // Trạng thái Premium (isPremium, startDate) sẽ được PremiumFeatureManager xử lý sau.
+            navigateToMain()
         } else {
             val currentUser = auth.currentUser
             if (currentUser != null && currentUser.providerData.any { it.providerId == GoogleAuthProvider.PROVIDER_ID }) {
