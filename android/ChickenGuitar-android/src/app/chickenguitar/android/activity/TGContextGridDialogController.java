@@ -186,16 +186,6 @@ public class TGContextGridDialogController implements TGDialogController {
         populateGrid(view.findViewById(R.id.grid_dynamic), dynamicItems, activity);
         populateGrid(view.findViewById(R.id.grid_effect), effectItems, activity);
 
-//        this.dialog = new AlertDialog.Builder(activity)
-//
-//                .setView(view)
-////                .setNegativeButton("Close", (d, w) -> activity.resetDialogState())
-//                .create();
-//                if (this.dialog.getWindow() != null) {
-//                    this.dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-//                }
-//
-//        this.dialog.show();
         AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme_2);
         builder.setView(view);
         this.dialog = builder.create();
