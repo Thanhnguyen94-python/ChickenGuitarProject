@@ -25,7 +25,7 @@
 
     <item
         android:id="@+id/action_transport_play"
-        android:icon="@drawable/ic_play_circle_outline_white_24dp"
+        android:icon="@drawable/ic_play_circle_outline_white_32dp"
         android:title="@string/action_transport_play"
         app:showAsAction="always" />
 

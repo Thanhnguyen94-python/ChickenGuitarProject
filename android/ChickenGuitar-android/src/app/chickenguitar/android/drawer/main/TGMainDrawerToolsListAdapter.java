@@ -76,7 +76,7 @@ public class TGMainDrawerToolsListAdapter extends TGMainDrawerListAdapter {
 	private int getIconForTool(int labelResId) {
 	    if (labelResId == R.string.action_menu_edit) return R.drawable.ic_edit_white_24dp;
 	    if (labelResId == R.string.action_menu_effects) return R.drawable.ic_effect_vibrato_white_24dp;
-	    if (labelResId == R.string.action_menu_transport) return R.drawable.ic_play_circle_outline_white_24dp;
+	    if (labelResId == R.string.action_menu_transport) return R.drawable.ic_play_circle_outline_white_32dp;
 	    if (labelResId == R.string.action_menu_view) return R.drawable.ic_home_white_24dp;
 	    return 0;
 	}

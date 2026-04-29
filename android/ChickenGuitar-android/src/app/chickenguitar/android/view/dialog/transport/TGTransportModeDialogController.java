@@ -2,6 +2,7 @@ package app.chickenguitar.android.view.dialog.transport;
 
 import android.app.AlertDialog;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.AdapterView;
@@ -129,7 +130,7 @@ public class TGTransportModeDialogController implements TGDialogController {
 			public void onNothingSelected(AdapterView<?> parent) {}
 		});
 
-		AlertDialog.Builder builder = new AlertDialog.Builder(activity);
+		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
 		builder.setTitle(R.string.transport_mode_dlg_title);
 		builder.setView(view);
 		builder.setPositiveButton(R.string.global_button_ok, (dialog, which) -> {
@@ -169,7 +170,14 @@ public class TGTransportModeDialogController implements TGDialogController {
 		});
 		builder.setNegativeButton(R.string.global_button_cancel, (dialog, which) -> activity.resetDialogState());
 		builder.setOnDismissListener(dialog -> activity.resetDialogState());
-		builder.show();
+
+		AlertDialog dialog = builder.create();
+		// Thiết lập nền cửa sổ thành trong suốt để thấy được góc bo của drawable
+		if (dialog.getWindow() != null) {
+			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+		}
+
+		dialog.show();
 	}
 
 	private Integer[] createPercentValues() {

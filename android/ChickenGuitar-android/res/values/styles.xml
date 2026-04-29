@@ -156,8 +156,8 @@
 	<style name="TGImageButton.Mixer"><item name="android:src">@drawable/ic_volume_up_white_24dp</item></style>
 	<style name="TGImageButton.Info"><item name="android:src">@drawable/ic_info_outline_white_24dp</item></style>
 	<style name="TGImageButton.Settings"><item name="android:src">@drawable/ic_settings_gray_24dp</item></style>
-	<style name="TGImageButton.Play"><item name="android:src">@drawable/ic_play_circle_outline_white_24dp</item></style>
-	<style name="TGImageButton.Pause"><item name="android:src">@drawable/ic_pause_circle_outline_white_24dp</item></style>
+	<style name="TGImageButton.Play"><item name="android:src">@drawable/ic_play_circle_outline_white_32dp</item></style>
+	<style name="TGImageButton.Pause"><item name="android:src">@drawable/ic_pause_circle_outline_white_32dp</item></style>
 
 	<style name="TGFloatingButton" />
 	<style name="TGFloatingButton.Add">

@@ -108,7 +108,7 @@ public class TGContextGridDialogController implements TGDialogController {
 
         // --- Beat ---
         beatItems.add(new GridMenuItem(R.drawable.ic_tiednote_white_24dp, "Nối nốt", TGChangeTiedNoteAction.NAME));
-        beatItems.add(new GridMenuItem(R.drawable.ic_delete_note_24dp, "Xóa nốt", TGDeleteNoteOrRestAction.NAME));
+        beatItems.add(new GridMenuItem(R.drawable.ic_delete_note_24dp_organe, "Xóa nốt", TGDeleteNoteOrRestAction.NAME));
         beatItems.add(new GridMenuItem(R.drawable.thirty_second_note_rest, "Dấu nghỉ", TGInsertRestBeatAction.NAME,Color.WHITE));
         beatItems.add(new GridMenuItem(R.drawable.text_image, "Văn bản", TGTextDialogController.class.getName(),Color.WHITE));
         beatItems.add(new GridMenuItem(R.drawable.eraser_image, "Dọn phách", TGCleanBeatAction.NAME));
@@ -223,36 +223,6 @@ public class TGContextGridDialogController implements TGDialogController {
         }
     }
 
-
-//    private void executeAction(TGActivity activity, String actionName) {
-//        try {
-//            // Xử lý đặc biệt cho DivisionTypeDialog
-//            if (actionName.equals(TGDivisionTypeDialogController.class.getName())) {
-//                new TGDivisionTypeDialogController().showDialog(activity, null);
-//            }
-//            else if (actionName.contains("DialogController")) {
-//                try {
-//                    Class<?> clazz = Class.forName(actionName);
-//                    TGDialogController controller = (TGDialogController) clazz.newInstance();
-//                    activity.openDialog(controller);
-//                } catch (Exception e) {
-//                    e.printStackTrace();
-//                }
-//            } else {
-//                TGActionManager.getInstance(activity.findContext()).execute(actionName);
-//            }
-//
-//            // Lưu lịch sử (chỉ lưu tên action của item được bấm, không phải từng giá trị tuplet)
-//            saveRecentAction(activity, actionName);
-//
-//            if (this.dialog != null && this.dialog.isShowing()) {
-//                this.dialog.dismiss();
-//            }
-//            activity.resetDialogState();
-//        } catch (Exception e) {
-//            e.printStackTrace();
-//        }
-//    }
     private void executeAction(TGActivity activity, String actionName) {
         try {
             // Xử lý đặc biệt cho ChordDialog (cần context)
