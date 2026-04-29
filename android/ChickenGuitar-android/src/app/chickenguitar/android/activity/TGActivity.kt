@@ -86,12 +86,7 @@ import app.chickenguitar.util.TGMessagesManager
 import app.chickenguitar.util.TGSynchronizer
 import app.chickenguitar.util.error.TGErrorManager
 import app.chickenguitar.util.plugin.TGPluginManager
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FirebaseFirestore
-import java.util.Calendar
-import java.util.Date
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 import app.chickenguitar.android.view.dialog.text.TGTextDialogController
 import app.chickenguitar.editor.action.edit.TGUndoAction
 import app.chickenguitar.graphics.control.TGLayoutVertical
@@ -101,6 +96,7 @@ import app.chickenguitar.editor.action.note.TGChangeTiedNoteAction
 
 class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResultCallback {
     private lateinit var toggleLayoutButton: ImageButton
+    private lateinit var premiumManager: PremiumFeatureManager
     private var isHorizontal = false
     private var destroyed = false
     private var context: TGContext? = null
@@ -118,7 +114,6 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     private var isDialogShowing = false
 
 
-    // Khai báo local functions trước khi dùng
     private fun updateLayoutIcon() {
         if (isHorizontal) {
             toggleLayoutButton.setImageResource(R.drawable.vertical_option_image)
@@ -139,7 +134,6 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         }
         controller.setLayout(newLayout)
 
-        // Bật/tắt cuộn ngang dựa trên chế độ
         if (isHorizontal) {
             controller.setHorizontalScrollEnabled(true)
         } else {
@@ -148,9 +142,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
 
         controller.updateTablature()
         controller.redraw()
-        controller.scroll.x.maximum?.let { Log.d("ScrollX", "Maximum = $it") }
 
-        // Lưu trạng thái
         getSharedPreferences("app_prefs", Context.MODE_PRIVATE).edit().putBoolean("layout_horizontal", isHorizontal).apply()
         updateLayoutIcon()
     }
@@ -210,7 +202,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             }
 
             KeyEvent.KEYCODE_L -> {
-                this.openDialog(TGLyricsDialogController())
+                premiumManager.openLyricsDialog()
                 return true
             }
             KeyEvent.KEYCODE_DPAD_UP -> {
@@ -319,30 +311,26 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         this.createModules()
         this.setContentView(R.layout.activity_tg)
 
+        premiumManager = PremiumFeatureManager(this)
+
         toggleLayoutButton = findViewById(R.id.action_toggle_layout)
-        // Khôi phục trạng thái
         isHorizontal = getSharedPreferences("app_prefs", Context.MODE_PRIVATE).getBoolean("layout_horizontal", false)
         updateLayoutIcon()
         toggleLayoutButton.setOnClickListener {
             toggleLayout()
         }
 
-        // Thiết lập Toolbar mới
         val toolbar: Toolbar = findViewById(R.id.toolbar)
         setSupportActionBar(toolbar)
 
-        // Thiết lập sự kiện cho các nút công cụ nhanh
         findViewById<ImageButton>(R.id.action_track_lyrics).setOnClickListener {
-            requirePremiumFeature("Lyrics") {
-                this.openDialog(TGLyricsDialogController())
-            }
+            premiumManager.openLyricsDialog()
         }
         findViewById<ImageButton>(R.id.action_change_text).setOnClickListener {
             this.openDialog(TGTextDialogController())
         }
         findViewById<ImageButton>(R.id.action_song_info).setOnClickListener {
             this.openSongInfoDialog()
-//            Toast.makeText(this, "Chỉnh sửa thông tin bài hát", Toast.LENGTH_SHORT).show()
         }
 
         findViewById<ImageButton>(R.id.action_delete_note_or_rest).setOnClickListener {
@@ -351,16 +339,13 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
 
         findViewById<ImageButton>(R.id.btn_quick_save).setOnClickListener {
             TGActionManager.getInstance(findContext()).execute(TGSaveDocumentAction.NAME)
-
         }
 
         findViewById<ImageButton>(R.id.action_copy).setOnClickListener {
             this.openDialog(TGMeasureCopyDialogController())
-//            Toast.makeText(this, "Project Copy!", Toast.LENGTH_SHORT).show()
         }
         findViewById<ImageButton>(R.id.action_paste).setOnClickListener {
             this.openDialog(TGMeasurePasteDialogController())
-//            Toast.makeText(this, "Project Paste!", Toast.LENGTH_SHORT).show()
         }
         findViewById<ImageButton>(R.id.action_menu_view).setOnClickListener {
             this.openMenu(TGViewMenu(this))
@@ -372,39 +357,31 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         }
         findViewById<ImageButton>(R.id.action_menu_shortcuts_help).setOnClickListener {
             this.openDialog(TGShortcutsHelpDialogController())
-
         }
 
         findViewById<ImageButton>(R.id.add_chord).setOnClickListener {
-//            this.openDialog(TGChordDialogController())//TODO add_Chord
             Toast.makeText(this, "Đang phát triển", Toast.LENGTH_SHORT).show()
         }
 
         findViewById<ImageButton>(R.id.action_menu_about).setOnClickListener {
-            // Sử dụng openDialog và gọi constructor không tham số của Controller
             this.openDialog(TGAboutDialogController())
-//            Toast.makeText(this, "Hướng dẫn!", Toast.LENGTH_SHORT).show()
         }
 
         val metronomeButton = findViewById<ImageButton>(R.id.action_transport_metronome)
 
         fun updateMetronomeColor() {
-            val midiPlayer = MidiPlayer.getInstance(findContext()) // dùng findContext()
+            val midiPlayer = MidiPlayer.getInstance(findContext())
             val isEnabled = midiPlayer.isMetronomeEnabled
-            Log.d("Metronome", "Trạng thái hiện tại: isEnabled = $isEnabled")
             if (isEnabled) {
                 metronomeButton.setColorFilter(Color.parseColor("#004d40"))
-                Log.d("Metronome", "Màu xanh (đang bật)")
             } else {
                 metronomeButton.setColorFilter(Color.WHITE)
-//                Log.d("Metronome", "Màu trắng (đang tắt)")
             }
         }
 
         updateMetronomeColor()
 
         metronomeButton.setOnClickListener {
-            Log.d("Metronome", "Người dùng bấm nút")
             TGActionManager.getInstance(findContext()).execute(TGTransportMetronomeAction.NAME)
 
             metronomeButton.postDelayed({
@@ -469,51 +446,13 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         }
         this.loadDefaultFragment()
         
-        // Kiểm tra hạn dùng thử và hiển thị thông báo nhắc nhở
-        //TODO bỏ qua  login tạm thời
-//        checkSubscriptionStatus()
+        // Gọi check trạng thái subscription từ Manager
+        premiumManager.checkAndNotifySubscriptionStatus()
     }
     override fun onResume() {
         super.onResume()
-        // 1. Đảm bảo Activity này là instance đang hoạt động
         this.attachInstance()
-
-        // 2. Ép cập nhật lại tên bài hát mỗi khi màn hình này hiện ra
         this.updateSongTitle()
-    }
-
-    private fun checkSubscriptionStatus() {
-        val user = FirebaseAuth.getInstance().currentUser
-        if (user != null) {
-            val db = FirebaseFirestore.getInstance()
-            db.collection("users").document(user.uid).get()
-                .addOnSuccessListener { document ->
-                    if (document != null && document.exists()) {
-                        val isPremium = document.getBoolean("isPremium") ?: false
-                        val startDate = document.getDate("startDate")
-                        
-                        if (!isPremium && startDate != null) {
-                            val now = Date()
-                            val calendar = Calendar.getInstance()
-                            calendar.time = startDate
-                            calendar.add(Calendar.DAY_OF_YEAR, 30)
-                            val expiryDate = calendar.time
-                            
-                            val diffInMillies = expiryDate.time - now.time
-                            val daysLeft = TimeUnit.DAYS.convert(diffInMillies, TimeUnit.MILLISECONDS)
-                            
-                            if (daysLeft in 0..7) {
-                                val message = if (daysLeft == 0L) {
-                                    "Hôm nay là ngày cuối dùng thử! Liên hệ 0962.953.260 để nâng cấp ngay."
-                                } else {
-                                    "Tài khoản dùng thử của bạn còn $daysLeft ngày. Hãy nâng cấp để không bị gián đoạn!"
-                                }
-                                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
-                            }
-                        }
-                    }
-                }
-        }
     }
 
     override fun onDestroy() {
@@ -594,17 +533,14 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     fun createModules() {
         val context = this.findContext()
         
-        // Khởi tạo các thành phần cốt lõi trước
         TGThreadManager.getInstance(context).threadHandler = TGMultiThreadHandler()
         TGSynchronizer.getInstance(context).setController(TGSynchronizerControllerImpl(context))
         TGErrorManager.getInstance(context).addErrorHandler(TGErrorHandlerImpl(this))
         TGResourceManager.getInstance(context).resourceLoader = TGResourceLoaderImpl(this)
         
-        // Cài đặt EditorManager và Lock
         val editorManager = TGEditorManager.getInstance(context)
         editorManager.lockControl = TGLock(context)
         
-        // Khởi tạo Adapter
         TGActionAdapterManager.getInstance(context).initialize(this)
         TGVarAdapter.initialize(context)
         TGPropertiesAdapter.initialize(context, this)
@@ -621,26 +557,24 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     }
 
     fun findToolbarAndEnableMarquee() {
-        // Tìm trực tiếp Toolbar bằng ID bạn đã đặt trong layout
         val toolbar: Toolbar? = findViewById(R.id.toolbar)
         toolbar?.let { tb ->
             for (i in 0 until tb.childCount) {
                 val view = tb.getChildAt(i)
-                // Tìm TextView (thường là Title của Toolbar)
                 if (view is TextView) {
                     view.apply {
                         ellipsize = android.text.TextUtils.TruncateAt.MARQUEE
-                        marqueeRepeatLimit = -1 // Chạy vô hạn
+                        marqueeRepeatLimit = -1
                         isSingleLine = true
-                        isSelected = true // Quan trọng: Phải là true thì chữ mới chạy
+                        isSelected = true
                         isFocusable = true
                         isFocusableInTouchMode = true
-                        setHorizontallyScrolling(true) // Đảm bảo hỗ trợ cuộn ngang
+                        setHorizontallyScrolling(true)
                     }
                 }
             }
-            tb.requestLayout() // Ép tính toán lại kích thước
-            tb.invalidate()    // Ép vẽ lại màu sắc/chữ
+            tb.requestLayout()
+            tb.invalidate()
         }
     }
 
@@ -675,11 +609,9 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     fun updateSongTitle() {
         val song = TGDocumentManager.getInstance(this.findContext()).song
         val songName = if (song != null && !song.name.isNullOrEmpty()) song.name else "Chưa có tên."
-        Log.d("TGActivity", "Đang cập nhật tên bài hát thành: $songName")
         this.actionBarController.setTitle(songName)
-        supportActionBar?.title = songName // Thêm dòng này: Gán thẳng vào SupportActionBar của Toolbar
+        supportActionBar?.title = songName
 
-        // Gọi hàm chạy chữ sau khi tiêu đề đã được gán
         val toolbar: Toolbar? = findViewById(R.id.toolbar)
         toolbar?.post {
             this.findToolbarAndEnableMarquee()
@@ -744,81 +676,6 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             }
         }
         this.maintainDisplayON = displayOn
-    }
-    //TODO
-//    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-//        when (item.itemId) {
-//            R.id.action_lyric -> {
-//                showLyricsDialog()
-//                return true
-//            }
-//            android.R.id.home -> {
-//                callBackAction()
-//                return true
-//            }
-//        }
-//        return super.onOptionsItemSelected(item)
-//    }
-//
-//    private fun showLyricsDialog() {
-//        requirePremiumFeature("Lyrics") {
-//            this.openDialog(TGLyricsDialogController())
-//        }
-//    }
-    //TODO
-    private fun requirePremiumFeature(featureName: String, onPremium: () -> Unit) {
-        lateinit var billingManager: BillingManager
-        val callback = object : BillingManager.BillingCallback {
-            override fun onPurchaseSuccess(productId: String) {
-                Toast.makeText(this@TGActivity, "Premium unlocked!", Toast.LENGTH_SHORT).show()
-            }
-
-            override fun onPurchaseError(error: String) {
-                Toast.makeText(this@TGActivity, "Purchase failed: $error", Toast.LENGTH_SHORT).show()
-            }
-
-            override fun onBillingSetupFinished() {
-                billingManager.checkPremiumStatus { isPremium ->
-                    runOnUiThread {
-                        if (isPremium) {
-                            onPremium()
-                        } else {
-                            showPremiumPromptDialog(featureName)
-                        }
-                    }
-                }
-            }
-        }
-        billingManager = BillingManager(this, callback)
-        billingManager.initialize()
-    }
-
-    private fun showPremiumPromptDialog(featureName: String) {
-        // Show dialog with ad and upgrade option
-        val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle("Premium Feature")
-            .setMessage("$featureName is a premium feature.\n\nUpgrade to premium to unlock this and other advanced features.")
-            .setPositiveButton("Upgrade") { _, _ ->
-                lateinit var billingManager: BillingManager
-                val callback = object : BillingManager.BillingCallback {
-                    override fun onPurchaseSuccess(productId: String) {
-                        Toast.makeText(this@TGActivity, "Welcome to Premium!", Toast.LENGTH_SHORT).show()
-                    }
-
-                    override fun onPurchaseError(error: String) {
-                        Toast.makeText(this@TGActivity, "Purchase failed: $error", Toast.LENGTH_SHORT).show()
-                    }
-
-                    override fun onBillingSetupFinished() {
-                        billingManager.launchBillingFlow(this@TGActivity, "premium_monthly")
-                    }
-                }
-                billingManager = BillingManager(this, callback)
-                billingManager.initialize()
-            }
-            .setNegativeButton("Later", null)
-            .create()
-        dialog.show()
     }
 
     companion object {
