@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#40FFFFFF"> <!-- Hiệu ứng loang nước khi nhấn -->
+    <item>
+        <shape>
+            <solid android:color="#2196F3" />
+            <corners android:radius="30dp" />
+            <padding android:bottom="14dp" android:left="16dp" android:right="16dp" android:top="14dp" />
+        </shape>
+    </item>
+</ripple>

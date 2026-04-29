@@ -71,43 +71,75 @@
 		<item name="mainDrawerFloatingButtonAddTrackStyle">?attr/mainFloatingButtonAddStyle</item>
 		<item name="mainDrawerToolbarStyle">@style/TGDrawer.Toolbar</item>
 		<item name="mainDrawerTransportPanelStyle">@style/TGDrawer.TransportPanel</item>
-
-		<!-- Browser -->
-		<item name="browserSaveImageButtonStyle">@style/TGImageButton.Save</item>
-		<item name="browserElementIconStyle">@style/TGBrowser.ElementIcon</item>
-		<item name="browserElementIconFileStyle">@style/TGBrowser.ElementIcon.File</item>
-		<item name="browserElementIconFolderStyle">@style/TGBrowser.ElementIcon.Folder</item>
-		<item name="browserElementNameStyle">@style/TGBrowser.ElementName</item>
-		<item name="browserCollectionsDlgImageButtonSubmitStyle">@style/TGImageButton.Submit</item>
-		<item name="browserCollectionsDlgImageButtonDeleteStyle">@style/TGImageButton.Delete</item>
-
-		<!-- Channel List -->
-		<item name="channelListStyle">@style/TGChannel.List</item>
-		<item name="channelListItemStyle">@style/TGChannel.ListItem</item>
-		<item name="channelListItemTextViewStyle">@style/TGChannel.ListItemText</item>
-		<item name="channelListItemImageButtonStyle">@style/TGChannel.ListItemButton</item>
-		<item name="channelListItemDividerStyle">@style/TGChannel.ListItemDivider</item>
 	</style>
 
-	<!-- ========================================================= -->
-	<!-- [SECTION 2] BASE WIDGETS (TextView, Spinner)              -->
-	<!-- ========================================================= -->
+	<!-- Style cho EditText Hiện Đại -->
+	<style name="ModernEditText">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:background">@drawable/modern_edittext_bg</item>
+		<item name="android:padding">14dp</item>
+		<item name="android:textColor">#333333</item>
+		<item name="android:textColorHint">#999999</item>
+		<item name="android:textSize">16sp</item>
+		<item name="android:layout_marginBottom">12dp</item>
+	</style>
 
+	<!-- Style cho Nút Bấm Hiện Đại -->
+	<style name="ModernButton" parent="Widget.AppCompat.Button">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">56dp</item>
+		<item name="android:background">@drawable/modern_button_bg</item>
+		<item name="android:textColor">#FFFFFF</item>
+		<item name="android:textSize">16sp</item>
+		<item name="android:textStyle">bold</item>
+		<item name="android:textAllCaps">false</item>
+		<item name="android:stateListAnimator">@null</item> <!-- Bỏ bóng đổ mặc định để dùng bo góc mượt hơn -->
+		<item name="android:layout_marginBottom">16dp</item>
+	</style>
+
+	<style name="ModernButtonGoogleLogin" parent="Widget.MaterialComponents.Button">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">56dp</item>
+		<item name="android:backgroundTint">@color/google_blue</item> <!-- tuỳ màu -->
+		<item name="android:textColor">#FFFFFF</item>
+		<item name="android:textSize">16sp</item>
+		<item name="android:textStyle">bold</item>
+		<item name="cornerRadius">28dp</item> <!-- bo góc -->
+		<item name="android:stateListAnimator">@null</item>
+		<item name="android:layout_marginBottom">16dp</item>
+	</style>
+
+	<!-- Style cho Thông báo lỗi -->
+	<style name="ModernErrorText">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:background">@drawable/modern_error_bg</item>
+		<item name="android:textColor">#D32F2F</item>
+		<item name="android:textSize">14sp</item>
+		<item name="android:gravity">center</item>
+		<item name="android:layout_marginBottom">16dp</item>
+		<item name="android:visibility">gone</item> <!-- Mặc định ẩn, chỉ hiện khi có lỗi -->
+	</style>
+
+	<!-- Style cho Container Password (bao gồm EditText + Eye icon) -->
+	<style name="ModernInputContainer">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:background">@drawable/modern_edittext_bg</item>
+		<item name="android:orientation">horizontal</item>
+		<item name="android:gravity">center_vertical</item>
+		<item name="android:layout_marginBottom">12dp</item>
+	</style>
+
+	<!-- Các style cũ giữ lại bên dưới... -->
 	<style name="TGWidget" parent="android:Widget" />
-
 	<style name="TGWidget.TextView">
 		<item name="android:typeface">normal</item>
 		<item name="android:textStyle">normal</item>
 		<item name="android:textSize">18sp</item>
 	</style>
-
 	<style name="TGWidget.Spinner" parent="AppBaseWidget.Spinner" />
-
-	<!-- ========================================================= -->
-	<!-- [SECTION 3] IMAGE BUTTONS (Consolidated)                  -->
-	<!-- ========================================================= -->
-
-	<!-- Style gốc cho tất cả ImageButton trong App -->
 	<style name="TGImageButton" parent="android:Widget.ImageButton">
 		<item name="android:layout_width">48dp</item>
 		<item name="android:layout_height">48dp</item>
@@ -116,8 +148,6 @@
 		<item name="android:scaleType">fitCenter</item>
 		<item name="android:tint">?attr/textLightColorSelector</item> <!-- Thêm tint mặc định -->
 	</style>
-
-	<!-- Các style con chỉ việc kế thừa và đổi icon / tint -->
 	<style name="TGImageButton.Save"><item name="android:src">@drawable/ic_save_gray_24dp</item></style>
 	<style name="TGImageButton.Submit"><item name="android:src">@drawable/ic_send_gray_24dp</item></style>
 	<style name="TGImageButton.Delete"><item name="android:src">@drawable/ic_delete_gray_24dp</item></style>

@@ -1,160 +1,86 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fillViewport="true"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:gravity="center"
     android:background="#FFFFFF">
 
-    <LinearLayout
-        android:layout_width="match_parent"
+    <!-- Logo hoặc Tên ứng dụng -->
+    <ImageView
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:src="@drawable/ic_app_logo"
+        android:layout_marginBottom="16dp"/>
+
+    <TextView
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="24dp"
-        android:gravity="center">
+        android:text="CHICKEN GUITAR"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        android:textColor="#2196F3"
+        android:layout_marginBottom="40dp" />
 
-        <!-- Header / Logo Section -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
+    <!-- Email Field -->
+    <EditText
+        android:id="@+id/emailEditText"
+        style="@style/ModernEditText"
+        android:hint="Email"
+        android:inputType="textEmailAddress" />
 
-            <ImageView
-                android:layout_width="60dp"
-                android:layout_height="60dp"
-                android:layout_marginBottom="8dp"
-                android:src="@drawable/ic_app_logo" />
+    <!-- Password Field Container -->
+    <LinearLayout
+        style="@style/ModernInputContainer">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="ChickenGuitar"
-                android:textColor="#FF9800"
-                android:textSize="24sp"
-                android:textStyle="bold" />
-
-            <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:layout_marginTop="4dp"
-                android:src="@drawable/chickenguitar_image" />
-        </LinearLayout>
-
-        <!-- Input Fields -->
         <EditText
-            android:id="@+id/emailEditText"
-            android:layout_width="match_parent"
+            android:id="@+id/passwordEditText"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:hint="Email"
-            android:textColor="#000000"
+            android:layout_weight="1"
+            android:hint="Mật khẩu"
+            android:textColor="#333333"
             android:textColorHint="#999999"
-            android:inputType="textEmailAddress"
-            android:background="@android:drawable/editbox_background"
-            android:padding="12dp"
-            android:layout_marginBottom="12dp" />
+            android:inputType="textPassword"
+            android:background="@android:color/transparent"
+            android:padding="0dp" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:background="@android:drawable/editbox_background"
-            android:layout_marginBottom="20dp"
-            android:gravity="center_vertical">
-
-            <EditText
-                android:id="@+id/passwordEditText"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:hint="Mật khẩu"
-                android:textColor="#000000"
-                android:textColorHint="#999999"
-                android:inputType="textPassword"
-                android:background="@android:color/transparent"
-                android:padding="12dp" />
-
-            <ImageButton
-                android:id="@+id/togglePasswordVisibility"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:scaleType="centerInside"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Hiện/ẩn mật khẩu"
-                android:padding="8dp"
-                android:src="@drawable/eye_hide_image" />
-        </LinearLayout>
-
-        <!-- Buttons & Status -->
-        <Button
-            android:id="@+id/loginButton"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="Đăng nhập"
-            android:textAllCaps="false"
-            android:textSize="16sp"
-            android:backgroundTint="#2196F3"
-            android:textColor="#FFFFFF"
-            android:layout_marginBottom="12dp" />
-
-        <!-- Google Sign-In Button -->
-        <com.google.android.gms.common.SignInButton
-            android:id="@+id/googleSignInButton"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginBottom="12dp"
-            android:visibility="visible" />
-
-        <TextView
-            android:id="@+id/statusTextView"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:textColor="#FF0000"
-            android:gravity="center" />
-
-        <TextView
-            android:id="@+id/goToRegisterTextView"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Chưa có tài khoản? Đăng ký dùng thử"
-            android:textColor="#2196F3"
-            android:textStyle="bold"
-            android:padding="8dp"
-            android:layout_marginBottom="16dp" />
-
-        <!-- Support Info -->
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="#DDDDDD"
-            android:layout_marginBottom="16dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="HỖ TRỢ NÂNG CẤP TÀI KHOẢN"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:textColor="#666666" />
-
-        <TextView
-            android:id="@+id/contactInfoTextView"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:gravity="center"
-            android:text="Zalo/SĐT: 0962.953.260"
-            android:textColor="#333333" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Nếu app hữu ích với bạn hãy nhớ đến tôi nhé!"
-            android:textColor="#888888"
-            android:textSize="12sp"
-            android:layout_marginTop="4dp"
-            android:gravity="center" />
-
+        <ImageButton
+            android:id="@+id/togglePasswordVisibility"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Hiện/ẩn mật khẩu"
+            android:scaleType="centerInside"
+            android:src="@drawable/eye_hide_image" />
     </LinearLayout>
-</ScrollView>
+
+    <Button
+        android:id="@+id/loginButton"
+        style="@style/ModernButton"
+        android:text="Đăng nhập" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/googleSignInButton"
+        style="@style/ModernButtonGoogleLogin"
+        android:text="Đăng nhập với Google"
+        app:icon="@drawable/ic_google_logo"
+        app:iconGravity="textStart"
+        app:iconPadding="16dp" />
+
+    <TextView
+        android:id="@+id/statusTextView"
+        style="@style/ModernErrorText" />
+
+    <TextView
+        android:id="@+id/goToRegisterTextView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Chưa có tài khoản? Đăng ký ngay"
+        android:textColor="#2196F3"
+        android:textStyle="bold"
+        android:padding="8dp" />
+
+</LinearLayout>
