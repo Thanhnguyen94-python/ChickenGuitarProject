@@ -745,7 +745,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         }
         this.maintainDisplayON = displayOn
     }
-
+    //TODO
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
             R.id.action_lyric -> {
@@ -765,7 +765,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             this.openDialog(TGLyricsDialogController())
         }
     }
-
+    //TODO
     private fun requirePremiumFeature(featureName: String, onPremium: () -> Unit) {
         lateinit var billingManager: BillingManager
         val callback = object : BillingManager.BillingCallback {
