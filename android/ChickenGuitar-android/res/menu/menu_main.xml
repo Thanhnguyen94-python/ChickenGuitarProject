@@ -29,45 +29,7 @@
         android:title="@string/action_transport_play"
         app:showAsAction="always" />
 
-    <item
-        android:id="@+id/action_lyric"
-        android:icon="@drawable/ic_lyrics"
-        android:title="@string/action_lyric"
-        app:showAsAction="always" />
 
-    <!-- Overflow Menu Items -->
-    <item
-        android:id="@+id/action_menu_edit"
-        android:title="@string/action_menu_edit"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/action_menu_composition"
-        android:title="@string/action_menu_composition"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/action_menu_track"
-        android:title="@string/action_menu_track"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/action_menu_measure"
-        android:title="@string/action_menu_measure"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/action_menu_beat"
-        android:title="@string/action_menu_beat"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/action_menu_duration"
-        android:title="@string/action_menu_duration"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/action_menu_dynamic"
-        android:title="@string/action_menu_dynamic"
-        app:showAsAction="never" />
-    <item
-        android:id="@+id/action_menu_effects"
-        android:title="@string/action_menu_effects"
-        app:showAsAction="never" />
 
 
 </menu>

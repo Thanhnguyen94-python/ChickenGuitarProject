@@ -746,25 +746,25 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         this.maintainDisplayON = displayOn
     }
     //TODO
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.action_lyric -> {
-                showLyricsDialog()
-                return true
-            }
-            android.R.id.home -> {
-                callBackAction()
-                return true
-            }
-        }
-        return super.onOptionsItemSelected(item)
-    }
-
-    private fun showLyricsDialog() {
-        requirePremiumFeature("Lyrics") {
-            this.openDialog(TGLyricsDialogController())
-        }
-    }
+//    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+//        when (item.itemId) {
+//            R.id.action_lyric -> {
+//                showLyricsDialog()
+//                return true
+//            }
+//            android.R.id.home -> {
+//                callBackAction()
+//                return true
+//            }
+//        }
+//        return super.onOptionsItemSelected(item)
+//    }
+//
+//    private fun showLyricsDialog() {
+//        requirePremiumFeature("Lyrics") {
+//            this.openDialog(TGLyricsDialogController())
+//        }
+//    }
     //TODO
     private fun requirePremiumFeature(featureName: String, onPremium: () -> Unit) {
         lateinit var billingManager: BillingManager
