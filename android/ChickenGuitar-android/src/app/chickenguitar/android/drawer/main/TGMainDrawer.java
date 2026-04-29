@@ -26,6 +26,7 @@ import java.util.Calendar;
 import java.util.List;
 import java.util.Map;
 import app.chickenguitar.android.activity.LoginActivity;
+import app.chickenguitar.android.activity.DeviceManagementDialog;
 import app.chickenguitar.android.activity.PremiumFeatureManager;
 
 public class TGMainDrawer extends RelativeLayout {
@@ -36,7 +37,6 @@ public class TGMainDrawer extends RelativeLayout {
 	private TGMainDrawerListAdapter fileListAdapter;
 	private TGMainDrawerListAdapter trackListAdapter;
 	private TGMainDrawerListAdapter toolsListAdapter;
-	private PremiumFeatureManager premiumManager;
 	private PremiumFeatureManager premiumManager;
 
 	public TGMainDrawer(Context context, AttributeSet attrs) {
@@ -95,7 +95,7 @@ public class TGMainDrawer extends RelativeLayout {
 
 		ImageView chickenMascot = findViewById(R.id.chicken_mascot_image);
 
-		// 1. Loại tài khoản và thời gian dùng thử (lấy từ Firestore)
+		// 1. Loại tài khoản và thời gian dùng thử
 		Boolean isPremium = document.getBoolean("isPremium");
 		if (isPremium != null && isPremium) {
 			typeTxt.setText("Loại: Premium (Vĩnh viễn)");
