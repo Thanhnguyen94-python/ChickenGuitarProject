@@ -17,22 +17,25 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import android.text.InputType
 import android.widget.ImageButton
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount
+import com.google.android.gms.auth.api.signin.GoogleSignInClient
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.common.api.ApiException
+import com.google.firebase.auth.GoogleAuthProvider
 
 class LoginActivity : AppCompatActivity() {
     private lateinit var auth: FirebaseAuth
     private lateinit var db: FirebaseFirestore
     private lateinit var passwordEdit: EditText
     private lateinit var togglePassword: ImageButton
+    private lateinit var googleSignInClient: GoogleSignInClient
     private var isPasswordVisible = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_login)
 
-        // TODO bỏ qua đăng nhập tạm thời
-        navigateToMain()
-        return
-        ///// kết thúc TODO
         // Tìm các view
         passwordEdit = findViewById(R.id.passwordEditText)
         togglePassword = findViewById(R.id.togglePasswordVisibility)
@@ -55,6 +58,13 @@ class LoginActivity : AppCompatActivity() {
         auth = FirebaseAuth.getInstance()
         db = FirebaseFirestore.getInstance()
         
+        // Configure Google Sign-In
+        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+            .requestIdToken(getString(R.string.default_web_client_id))
+            .requestEmail()
+            .build()
+        googleSignInClient = GoogleSignIn.getClient(this, gso)
+        
         val statusTxt = findViewById<TextView>(R.id.statusTextView)
 
         // Nếu đã có user, thực hiện kiểm tra ngầm
@@ -71,6 +81,7 @@ class LoginActivity : AppCompatActivity() {
         val passwordEdit = findViewById<EditText>(R.id.passwordEditText)
         val loginBtn = findViewById<Button>(R.id.loginButton)
         val goToRegister = findViewById<TextView>(R.id.goToRegisterTextView)
+        val googleSignInBtn = findViewById<com.google.android.gms.common.SignInButton>(R.id.googleSignInButton)
 
         loginBtn.setOnClickListener {
             val email = emailEdit.text.toString().trim()
@@ -97,6 +108,100 @@ class LoginActivity : AppCompatActivity() {
         goToRegister.setOnClickListener {
             val intent = Intent(this, RegisterActivity::class.java)
             startActivity(intent)
+        }
+
+        googleSignInBtn.setOnClickListener {
+            signInWithGoogle()
+        }
+    }
+
+    private fun signInWithGoogle() {
+        val signInIntent = googleSignInClient.signInIntent
+        startActivityForResult(signInIntent, RC_SIGN_IN)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        if (requestCode == RC_SIGN_IN) {
+            val task = GoogleSignIn.getSignedInAccountFromIntent(data)
+            try {
+                val account = task.getResult(ApiException::class.java)
+                firebaseAuthWithGoogle(account)
+            } catch (e: ApiException) {
+                findViewById<TextView>(R.id.statusTextView).text = "Google Sign-In failed: ${e.message}"
+            }
+        }
+    }
+
+    private fun firebaseAuthWithGoogle(account: GoogleSignInAccount?) {
+        val statusTxt = findViewById<TextView>(R.id.statusTextView)
+        statusTxt.text = "Đang xác thực với Google..."
+
+        val credential = GoogleAuthProvider.getCredential(account?.idToken, null)
+        auth.signInWithCredential(credential)
+            .addOnCompleteListener(this) { task ->
+                if (task.isSuccessful) {
+                    // Check if this is a new user or existing
+                    val isNewUser = task.result?.additionalUserInfo?.isNewUser ?: false
+                    if (isNewUser) {
+                        // New user from Google Sign-In, create profile
+                        createGoogleUserProfile()
+                    } else {
+                        // Existing user, proceed with normal check
+                        checkUserStatusAndNavigate()
+                    }
+                } else {
+                    statusTxt.text = "Firebase auth failed: ${task.exception?.message}"
+                }
+            }
+    }
+
+    private fun createGoogleUserProfile() {
+        val user = auth.currentUser
+        val statusTxt = findViewById<TextView>(R.id.statusTextView)
+
+        if (user != null) {
+            val deviceId = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)
+            val deviceName = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}"
+
+            lifecycleScope.launch {
+                val result = DeviceManager.registerDeviceForUser(user.uid, deviceId, deviceName)
+                when (result) {
+                    is RegistrationResult.SUCCESS -> {
+                        // Create user document for Google user
+                        val userData = hashMapOf(
+                            "email" to (user.email ?: ""),
+                            "startDate" to com.google.firebase.firestore.FieldValue.serverTimestamp(),
+                            "isPremium" to false,
+                            "devices" to listOf(
+                                mapOf(
+                                    "deviceId" to deviceId,
+                                    "name" to deviceName,
+                                    "lastActive" to System.currentTimeMillis()
+                                )
+                            )
+                        )
+
+                        db.collection("users").document(user.uid).set(userData)
+                            .addOnSuccessListener {
+                                navigateToMain()
+                            }
+                            .addOnFailureListener { e ->
+                                statusTxt.text = "Lỗi tạo hồ sơ: ${e.message}"
+                                auth.signOut()
+                            }
+                    }
+                    is RegistrationResult.DEVICE_LIMIT_REACHED -> {
+                        statusTxt.text = "Bạn đã đăng nhập trên ${result.max} thiết bị. Hãy quản lý thiết bị trong ứng dụng."
+                        auth.signOut()
+                    }
+                    is RegistrationResult.FAILURE -> {
+                        statusTxt.text = "Lỗi xác thực thiết bị: ${result.message}"
+                        auth.signOut()
+                    }
+                }
+            }
         }
     }
 
@@ -188,3 +293,5 @@ class LoginActivity : AppCompatActivity() {
         finish()
     }
 }
+
+private const val RC_SIGN_IN = 9001

@@ -29,6 +29,12 @@
         android:title="@string/action_transport_play"
         app:showAsAction="always" />
 
+    <item
+        android:id="@+id/action_lyric"
+        android:icon="@drawable/ic_lyrics"
+        android:title="@string/action_lyric"
+        app:showAsAction="always" />
+
     <!-- Overflow Menu Items -->
     <item
         android:id="@+id/action_menu_edit"

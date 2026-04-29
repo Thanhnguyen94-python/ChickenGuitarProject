@@ -12,9 +12,9 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.WindowManager
+import android.widget.Toast
 import android.widget.ImageButton
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.app.ActivityCompat
@@ -333,7 +333,9 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
 
         // Thiết lập sự kiện cho các nút công cụ nhanh
         findViewById<ImageButton>(R.id.action_track_lyrics).setOnClickListener {
-            this.openDialog(TGLyricsDialogController())
+            requirePremiumFeature("Lyrics") {
+                this.openDialog(TGLyricsDialogController())
+            }
         }
         findViewById<ImageButton>(R.id.action_change_text).setOnClickListener {
             this.openDialog(TGTextDialogController())
@@ -548,11 +550,6 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         this.drawerManager.onConfigurationChanged(configuration)
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (this.drawerManager.onOptionsItemSelected(item)) return true
-        return super.onOptionsItemSelected(item)
-    }
-
     override fun onPrepareOptionsMenu(menu: Menu?): Boolean {
         if (menu != null && menu.javaClass.simpleName == "MenuBuilder") {
             try {
@@ -747,6 +744,81 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             }
         }
         this.maintainDisplayON = displayOn
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        when (item.itemId) {
+            R.id.action_lyric -> {
+                showLyricsDialog()
+                return true
+            }
+            android.R.id.home -> {
+                callBackAction()
+                return true
+            }
+        }
+        return super.onOptionsItemSelected(item)
+    }
+
+    private fun showLyricsDialog() {
+        requirePremiumFeature("Lyrics") {
+            this.openDialog(TGLyricsDialogController())
+        }
+    }
+
+    private fun requirePremiumFeature(featureName: String, onPremium: () -> Unit) {
+        lateinit var billingManager: BillingManager
+        val callback = object : BillingManager.BillingCallback {
+            override fun onPurchaseSuccess(productId: String) {
+                Toast.makeText(this@TGActivity, "Premium unlocked!", Toast.LENGTH_SHORT).show()
+            }
+
+            override fun onPurchaseError(error: String) {
+                Toast.makeText(this@TGActivity, "Purchase failed: $error", Toast.LENGTH_SHORT).show()
+            }
+
+            override fun onBillingSetupFinished() {
+                billingManager.checkPremiumStatus { isPremium ->
+                    runOnUiThread {
+                        if (isPremium) {
+                            onPremium()
+                        } else {
+                            showPremiumPromptDialog(featureName)
+                        }
+                    }
+                }
+            }
+        }
+        billingManager = BillingManager(this, callback)
+        billingManager.initialize()
+    }
+
+    private fun showPremiumPromptDialog(featureName: String) {
+        // Show dialog with ad and upgrade option
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("Premium Feature")
+            .setMessage("$featureName is a premium feature.\n\nUpgrade to premium to unlock this and other advanced features.")
+            .setPositiveButton("Upgrade") { _, _ ->
+                lateinit var billingManager: BillingManager
+                val callback = object : BillingManager.BillingCallback {
+                    override fun onPurchaseSuccess(productId: String) {
+                        Toast.makeText(this@TGActivity, "Welcome to Premium!", Toast.LENGTH_SHORT).show()
+                    }
+
+                    override fun onPurchaseError(error: String) {
+                        Toast.makeText(this@TGActivity, "Purchase failed: $error", Toast.LENGTH_SHORT).show()
+                    }
+
+                    override fun onBillingSetupFinished() {
+                        billingManager.launchBillingFlow(this@TGActivity, "premium_monthly")
+                    }
+                }
+                billingManager = BillingManager(this, callback)
+                billingManager.initialize()
+            }
+            .setNegativeButton("Later", null)
+            .create()
+        dialog.show()
     }
 
     companion object {

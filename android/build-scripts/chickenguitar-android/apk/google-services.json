@@ -12,7 +12,20 @@
           "package_name": "app.chickenguitar.android"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "897580847687-ohmsg1m5ai9p2bgd2eldh6mjr6va3m17.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.chickenguitar.android",
+            "certificate_hash": "5a44f6e22e30d2a30e681bb9ec3a63e5a3d5e20c"
+          }
+        },
+        {
+          "client_id": "897580847687-5i59ff3ei6bdl9adj45vtclmngt5hpud.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyB9LMo7_j85APJpYms7h1SxYZwxvvV3JmE"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "897580847687-5i59ff3ei6bdl9adj45vtclmngt5hpud.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     },
@@ -28,10 +46,23 @@
       "client_info": {
         "mobilesdk_app_id": "1:897580847687:android:131da58146490e3e7dd762",
         "android_client_info": {
-          "package_name": "app.chickenguitar.android"
+          "package_name": "app.tuxguitar.android"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "897580847687-9f6or6va98n3hnmr7v51chv2rd0l9vr1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.tuxguitar.android",
+            "certificate_hash": "5a44f6e22e30d2a30e681bb9ec3a63e5a3d5e20c"
+          }
+        },
+        {
+          "client_id": "897580847687-5i59ff3ei6bdl9adj45vtclmngt5hpud.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyB9LMo7_j85APJpYms7h1SxYZwxvvV3JmE"
@@ -39,7 +70,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "897580847687-5i59ff3ei6bdl9adj45vtclmngt5hpud.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
