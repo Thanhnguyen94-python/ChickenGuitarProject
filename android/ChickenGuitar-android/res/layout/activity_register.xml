@@ -25,16 +25,17 @@
 
     <!-- Password Field -->
     <LinearLayout
-        style="@style/ModernInputContainer">
+        style="@style/ModernInputContainer"
+        android:addStatesFromChildren="true">
 
         <EditText
             android:id="@+id/passwordRegisterEditText"
+            style="@style/ModernEditText"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:layout_marginBottom="0dp"
             android:hint="Mật khẩu"
-            android:textColor="#333333"
-            android:textColorHint="#999999"
             android:inputType="textPassword"
             android:background="@android:color/transparent"
             android:padding="0dp" />
@@ -52,16 +53,17 @@
     <!-- Confirm Password Field -->
     <LinearLayout
         style="@style/ModernInputContainer"
-        android:layout_marginBottom="24dp">
+        android:layout_marginBottom="24dp"
+        android:addStatesFromChildren="true">
 
         <EditText
             android:id="@+id/confirmPasswordEditText"
+            style="@style/ModernEditText"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:layout_marginBottom="0dp"
             android:hint="Xác nhận mật khẩu"
-            android:textColor="#333333"
-            android:textColorHint="#999999"
             android:inputType="textPassword"
             android:background="@android:color/transparent"
             android:padding="0dp" />
