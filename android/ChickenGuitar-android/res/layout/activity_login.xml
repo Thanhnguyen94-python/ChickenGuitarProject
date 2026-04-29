@@ -66,7 +66,7 @@
         android:id="@+id/googleSignInButton"
         style="@style/ModernButtonGoogleLogin"
         android:text="Đăng nhập với Google"
-        app:icon="@drawable/ic_google_logo"
+        app:icon="@drawable/common_google_signin_btn_text_light_focused"
         app:iconGravity="textStart"
         app:iconPadding="16dp" />
 

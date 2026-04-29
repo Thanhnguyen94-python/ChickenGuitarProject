@@ -7,6 +7,10 @@
     <color name="lightColor">#e0f2f1</color>   <!-- Nền xanh rất nhạt -->
     <color name="lightestColor">#ffffff</color>
     <color name="colorPrimary">#4db6ac</color>
+
+    <!-- Google Color -->
+    <color name="google_blue">#4285F4</color>
+
     <!-- AppBar & Toolbar -->
     <color name="appbar_background">#2C2C2C</color>
     <color name="secondary_toolbar_background">#383838</color>
