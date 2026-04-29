@@ -1,5 +1,6 @@
 package app.chickenguitar.android.drawer.main;
 
+import android.app.AlertDialog;
 import android.content.Context;
 import android.util.AttributeSet;
 import android.view.View;
@@ -25,7 +26,7 @@ import java.util.Calendar;
 import java.util.List;
 import java.util.Map;
 import app.chickenguitar.android.activity.LoginActivity;
-import app.chickenguitar.android.activity.DeviceManagementDialog;
+import app.chickenguitar.android.activity.PremiumFeatureManager;
 
 public class TGMainDrawer extends RelativeLayout {
 
@@ -35,6 +36,8 @@ public class TGMainDrawer extends RelativeLayout {
 	private TGMainDrawerListAdapter fileListAdapter;
 	private TGMainDrawerListAdapter trackListAdapter;
 	private TGMainDrawerListAdapter toolsListAdapter;
+	private PremiumFeatureManager premiumManager;
+	private PremiumFeatureManager premiumManager;
 
 	public TGMainDrawer(Context context, AttributeSet attrs) {
 		super(context, attrs);
@@ -43,6 +46,7 @@ public class TGMainDrawer extends RelativeLayout {
 		this.fileListAdapter = new TGMainDrawerFileListAdapter(this);
 		this.trackListAdapter = new TGMainDrawerTrackListAdapter(this);
 		this.toolsListAdapter = new TGMainDrawerToolsListAdapter(this);
+		this.premiumManager = new PremiumFeatureManager(findActivity());
 	}
 
 	public TGContext findContext() {
@@ -91,7 +95,7 @@ public class TGMainDrawer extends RelativeLayout {
 
 		ImageView chickenMascot = findViewById(R.id.chicken_mascot_image);
 
-		// 1. Loại tài khoản và thời gian dùng thử
+		// 1. Loại tài khoản và thời gian dùng thử (lấy từ Firestore)
 		Boolean isPremium = document.getBoolean("isPremium");
 		if (isPremium != null && isPremium) {
 			typeTxt.setText("Loại: Premium (Vĩnh viễn)");
@@ -216,8 +220,6 @@ public class TGMainDrawer extends RelativeLayout {
 	}
 
 	public void addActionListeners() {
-		this.findViewById(R.id.main_drawer_transport_mixer).setOnClickListener(this.getActionHandler().createOpenInstrumentsAction());
-		this.findViewById(R.id.main_drawer_song_info).setOnClickListener(this.getActionHandler().createOpenInfoAction());
 		this.findViewById(R.id.main_drawer_track_add_button).setOnClickListener(this.getActionHandler().createAddTrackAction());
 
 	}
