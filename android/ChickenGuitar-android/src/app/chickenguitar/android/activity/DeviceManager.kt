@@ -75,6 +75,45 @@ object DeviceManager {
         }
     }
 
+    suspend fun createNewUserWithDevice(userId: String, email: String, deviceId: String, deviceName: String): RegistrationResult {
+        val db = FirebaseFirestore.getInstance()
+        val userRef = db.collection("users").document(userId)
+        val deviceRef = db.collection("device_trials").document(deviceId)
+
+        return try {
+            val deviceDoc = deviceRef.get().await()
+            if (deviceDoc.exists()) {
+                return RegistrationResult.FAILURE("Thiết bị này đã được sử dụng để đăng ký dùng thử trước đây.")
+            }
+
+            val userData = hashMapOf(
+                "email" to email,
+                "startDate" to FieldValue.serverTimestamp(),
+                "isPremium" to false,
+                "devices" to listOf(
+                    mapOf(
+                        "deviceId" to deviceId,
+                        "name" to deviceName,
+                        "lastActive" to System.currentTimeMillis()
+                    )
+                )
+            )
+            val deviceData = hashMapOf(
+                "registeredEmail" to email,
+                "status" to "registered"
+            )
+
+            val batch = db.batch()
+            batch.set(userRef, userData)
+            batch.set(deviceRef, deviceData)
+            batch.commit().await()
+
+            RegistrationResult.SUCCESS
+        } catch (e: Exception) {
+            RegistrationResult.FAILURE(e.message ?: "Unknown error")
+        }
+    }
+
     suspend fun isDeviceAuthorized(userId: String, deviceId: String): Boolean {
         return try {
             val userDoc = FirebaseFirestore.getInstance()

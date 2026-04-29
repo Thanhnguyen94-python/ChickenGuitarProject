@@ -166,31 +166,15 @@ class LoginActivity : AppCompatActivity() {
             val deviceName = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}"
 
             lifecycleScope.launch {
-                val result = DeviceManager.registerDeviceForUser(user.uid, deviceId, deviceName)
+                    val result = DeviceManager.createNewUserWithDevice(
+                    user.uid,
+                    user.email ?: "",
+                    deviceId,
+                    deviceName
+                )
                 when (result) {
                     is RegistrationResult.SUCCESS -> {
-                        // Create user document for Google user
-                        val userData = hashMapOf(
-                            "email" to (user.email ?: ""),
-                            "startDate" to com.google.firebase.firestore.FieldValue.serverTimestamp(),
-                            "isPremium" to false,
-                            "devices" to listOf(
-                                mapOf(
-                                    "deviceId" to deviceId,
-                                    "name" to deviceName,
-                                    "lastActive" to System.currentTimeMillis()
-                                )
-                            )
-                        )
-
-                        db.collection("users").document(user.uid).set(userData)
-                            .addOnSuccessListener {
-                                navigateToMain()
-                            }
-                            .addOnFailureListener { e ->
-                                statusTxt.text = "Lỗi tạo hồ sơ: ${e.message}"
-                                auth.signOut()
-                            }
+                        navigateToMain()
                     }
                     is RegistrationResult.DEVICE_LIMIT_REACHED -> {
                         statusTxt.text = "Bạn đã đăng nhập trên ${result.max} thiết bị. Hãy quản lý thiết bị trong ứng dụng."
@@ -270,7 +254,12 @@ class LoginActivity : AppCompatActivity() {
                 handleLogout("Thiếu thông tin ngày bắt đầu!")
             }
         } else {
-            handleLogout("Tài khoản không tồn tại trên hệ thống!")
+            val currentUser = auth.currentUser
+            if (currentUser != null && currentUser.providerData.any { it.providerId == GoogleAuthProvider.PROVIDER_ID }) {
+                createGoogleUserProfile()
+            } else {
+                handleLogout("Tài khoản không tồn tại trên hệ thống!")
+            }
         }
     }
 
