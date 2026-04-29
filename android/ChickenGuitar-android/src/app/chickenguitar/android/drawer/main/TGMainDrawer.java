@@ -46,7 +46,6 @@ public class TGMainDrawer extends RelativeLayout {
 		this.fileListAdapter = new TGMainDrawerFileListAdapter(this);
 		this.trackListAdapter = new TGMainDrawerTrackListAdapter(this);
 		this.toolsListAdapter = new TGMainDrawerToolsListAdapter(this);
-		this.premiumManager = new PremiumFeatureManager(findActivity());
 	}
 
 	public TGContext findContext() {
@@ -59,12 +58,12 @@ public class TGMainDrawer extends RelativeLayout {
 
 	public void onFinishInflate() {
 		super.onFinishInflate();
+		this.premiumManager = new PremiumFeatureManager(findActivity());
 		updateUserInfo();
 		setupAccountButtons();
 		this.createTabs();
 		this.fillFileListView();
 		this.fillTrackListView();
-//		this.fillToolsListView();
 		this.addActionListeners();
 	}
 
@@ -72,19 +71,19 @@ public class TGMainDrawer extends RelativeLayout {
 		TextView emailText = findViewById(R.id.user_email_text);
 		TextView accountTypeText = findViewById(R.id.account_type_text);
 		TextView deviceCountText = findViewById(R.id.device_count_text);
-		
+
 		FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
 		if (user != null) {
 			if (emailText != null) emailText.setText("Email: " + user.getEmail());
-			
+
 			// Lấy dữ liệu từ Firestore
 			FirebaseFirestore.getInstance().collection("users").document(user.getUid())
-				.get()
-				.addOnSuccessListener(document -> {
-					if (document.exists()) {
-						displayAccountInfo(document, accountTypeText, deviceCountText);
-					}
-				});
+					.get()
+					.addOnSuccessListener(document -> {
+						if (document.exists()) {
+							displayAccountInfo(document, accountTypeText, deviceCountText);
+						}
+					});
 		} else {
 			if (emailText != null) emailText.setText("Chưa đăng nhập");
 		}
@@ -101,8 +100,8 @@ public class TGMainDrawer extends RelativeLayout {
 			typeTxt.setText("Loại: Premium (Vĩnh viễn)");
 			typeTxt.setTextColor(0xFFFF9800); // Màu Cam (Orange)
 			// Tạo hiệu ứng chữ nổi bằng shadow
-			typeTxt.setShadowLayer(3, 2, 2, 0x80000000); 
-			
+			typeTxt.setShadowLayer(3, 2, 2, 0x80000000);
+
 			// Hiển thị linh vật chú gà cho khách hàng tri ân
 			if (chickenMascot != null) {
 				chickenMascot.setVisibility(View.VISIBLE);
@@ -121,7 +120,7 @@ public class TGMainDrawer extends RelativeLayout {
 				cal.add(Calendar.DAY_OF_YEAR, 30);
 				long diff = cal.getTimeInMillis() - System.currentTimeMillis();
 				long days = diff / (24 * 60 * 60 * 1000);
-				
+
 				if (days > 0) {
 					typeTxt.setText("Loại: Dùng thử (Còn " + days + " ngày)");
 					typeTxt.setTextColor(0xFF2196F3); // Blue

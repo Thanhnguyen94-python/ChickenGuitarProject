@@ -29,7 +29,7 @@ public class DeviceManagementDialog extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity());
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity(), R.style.MyCustomAlertDialogTheme);
         View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_device_list, null);
         ListView listView = view.findViewById(R.id.device_list);
 
