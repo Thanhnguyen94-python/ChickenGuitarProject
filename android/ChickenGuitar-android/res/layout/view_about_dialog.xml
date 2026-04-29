@@ -49,14 +49,14 @@
         </LinearLayout>
 
         <!-- Nguồn gốc -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="- ChickenGuitar tự hào là phiên bản kế thừa và phát triển dựa trên mã nguồn mở mạnh mẽ của ChickenGuitar, mang sức mạnh của việc soạn thảo nhạc lý chuyên nghiệp lên thiết bị di động của bạn."
-            android:textSize="11sp"
-            android:textColor="#666666"
-            android:textStyle="italic"
-            android:layout_marginBottom="16dp" />
+<!--        <TextView-->
+<!--            android:layout_width="match_parent"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:text="- ChickenGuitar tự hào là phiên bản kế thừa và phát triển dựa trên mã nguồn mở mạnh mẽ của ChickenGuitar, mang sức mạnh của việc soạn thảo nhạc lý chuyên nghiệp lên thiết bị di động của bạn."-->
+<!--            android:textSize="11sp"-->
+<!--            android:textColor="#666666"-->
+<!--            android:textStyle="italic"-->
+<!--            android:layout_marginBottom="16dp" />-->
 
         <!-- Giới thiệu -->
         <TextView
@@ -219,7 +219,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="HỖ TRỢ NÂNG CẤP TÀI KHOẢN"
+                android:text="HỖ TRỢ KỸ THUẬT"
                 android:textSize="14sp"
                 android:textStyle="bold"
                 android:textColor="#666666" />
@@ -229,9 +229,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
                 android:gravity="center"
-                android:text="Zalo/SĐT: 0962.953.260\nNếu app hữu ích với bạn hãy nhớ đến tôi nhé!"
+                android:text="Zalo/SĐT: 0962.953.260\nNếu app hữu ích với bạn hãy nhớ nâng cấp lên Premium để có nhiều tính năng hơn nhé!"
                 android:textColor="#333333"
-                android:textSize="14sp" />
+                android:textSize="12sp" />
         </LinearLayout>
 
         <!-- Feedback -->
@@ -258,12 +258,8 @@
 
         <Button
             android:id="@+id/sendFeedbackButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Gửi phản hồi"
-            android:backgroundTint="#2196F3"
-            android:textColor="#FFFFFF"
-            android:textStyle="bold" />
+            style="@style/ModernButton"
+            android:text="Gửi phản hồi"/>
 
         <TextView
             android:layout_width="match_parent"
