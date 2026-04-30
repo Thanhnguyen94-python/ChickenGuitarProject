@@ -567,5 +567,8 @@
 	<string name="devices_dlg_error">Lỗi!</string>
 	<string name="devices_dlg_unknown">Thiết bị không xác định</string>
 
+	<!-- dialog_context_grid -->
+	<string name ="recent_title">Gần đây</string>
+
 
 </resources>

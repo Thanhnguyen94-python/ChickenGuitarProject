@@ -134,7 +134,7 @@
                         android:padding="8dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/vertical_option_image"
-                        android:tint="#FFEB3B" />
+                        app:tint="#FFEB3B" />
 
                     <View
                         android:layout_width="1dp"
@@ -151,7 +151,7 @@
                         android:contentDescription="Loop Options"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
-                        android:src="@drawable/repeat_image"/>
+                        android:src="@drawable/loop_image"/>
 
                     <ImageButton
                         android:id="@+id/action_track_change_mute"
@@ -161,7 +161,7 @@
                         android:contentDescription="Track Mute"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
-                        android:src="@android:drawable/ic_lock_silent_mode_off"/>
+                        android:src="@drawable/ic_volume_up_white_24dp_orange"/>
 
                     <ImageButton
                         android:id="@+id/action_transport_metronome"
@@ -200,7 +200,7 @@
                         android:padding="8dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/text_image"
-                        android:tint="#FFFFFF" />
+                        app:tint="#FFFFFF" />
 
                     <ImageButton
                         android:id="@+id/add_chord"

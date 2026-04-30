@@ -47,17 +47,6 @@
                 android:textColor="#888888"
                 android:textSize="14sp" />
         </LinearLayout>
-
-        <!-- Nguồn gốc -->
-<!--        <TextView-->
-<!--            android:layout_width="match_parent"-->
-<!--            android:layout_height="wrap_content"-->
-<!--            android:text="- ChickenGuitar tự hào là phiên bản kế thừa và phát triển dựa trên mã nguồn mở mạnh mẽ của ChickenGuitar, mang sức mạnh của việc soạn thảo nhạc lý chuyên nghiệp lên thiết bị di động của bạn."-->
-<!--            android:textSize="11sp"-->
-<!--            android:textColor="#666666"-->
-<!--            android:textStyle="italic"-->
-<!--            android:layout_marginBottom="16dp" />-->
-
         <!-- Giới thiệu -->
         <TextView
             android:layout_width="match_parent"

@@ -607,4 +607,13 @@
 	<string name="devices_dlg_error">Error!</string>
 	<string name="devices_dlg_unknown">Unknown Devices.</string>
 
+	<!-- Activity_tg -->
+	<string name="metronome_dlg_on">Turn On</string>
+	<string name="metronome_dlg_off">Turn Off</string>
+	<string name="metronome_dlg_toast">Metronome:</string>
+
+	<!-- dialog_context_grid -->
+	<string name ="recent_title">Recent</string>
+
+
 </resources>

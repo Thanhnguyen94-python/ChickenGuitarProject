@@ -369,28 +369,29 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
 
         val metronomeButton = findViewById<ImageButton>(R.id.action_transport_metronome)
 
-        fun updateMetronomeColor() {
+        fun updateMetronomeIcon() {
             val midiPlayer = MidiPlayer.getInstance(findContext())
             val isEnabled = midiPlayer.isMetronomeEnabled
             if (isEnabled) {
-                metronomeButton.setColorFilter(Color.parseColor("#004d40"))
+                metronomeButton.setImageResource(R.drawable.metronome_image_on)
             } else {
-                metronomeButton.setColorFilter(Color.WHITE)
+
+                metronomeButton.setImageResource(R.drawable.metronome_image)
             }
         }
 
-        updateMetronomeColor()
+        updateMetronomeIcon()
 
         metronomeButton.setOnClickListener {
             TGActionManager.getInstance(findContext()).execute(TGTransportMetronomeAction.NAME)
 
             metronomeButton.postDelayed({
-                updateMetronomeColor()
+                updateMetronomeIcon()
                 val midiPlayer = MidiPlayer.getInstance(findContext())
                 val isEnabled = midiPlayer.isMetronomeEnabled
-                val status = if (isEnabled) "Bật" else "Tắt"
+                val status = if (isEnabled) R.string.metronome_dlg_on else R.string.metronome_dlg_off
                 Toast.makeText(this, "Máy gõ nhịp: $status", Toast.LENGTH_SHORT).show()
-            }, 50)
+            }, 20)
         }
 
 
@@ -401,11 +402,9 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             val isMuted = track?.isMute ?: false
 
             if (isMuted) {
-                muteButton.setImageResource(android.R.drawable.ic_lock_silent_mode)
-                muteButton.setColorFilter(Color.RED)
+                muteButton.setImageResource(R.drawable.mute_image)
             } else {
-                muteButton.setImageResource(android.R.drawable.ic_lock_silent_mode_off)
-                muteButton.setColorFilter(Color.WHITE)
+                muteButton.setImageResource(R.drawable.ic_volume_up_white_24dp_orange)
             }
         }
 
@@ -424,7 +423,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
                     val isMutedNow = TGSongViewController.getInstance(findContext()).caret.track.isMute
                     val status = if (isMutedNow) "Đã tắt tiếng" else "Đã bật tiếng"
                     Toast.makeText(this@TGActivity, "Track: $status", Toast.LENGTH_SHORT).show()
-                }, 50)
+                }, 20)
             }
         }
 
