@@ -389,7 +389,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
                 updateMetronomeIcon()
                 val midiPlayer = MidiPlayer.getInstance(findContext())
                 val isEnabled = midiPlayer.isMetronomeEnabled
-                val status = if (isEnabled) R.string.metronome_dlg_on else R.string.metronome_dlg_off
+                val status = if (isEnabled) "Bật" else "Tắt"
                 Toast.makeText(this, "Máy gõ nhịp: $status", Toast.LENGTH_SHORT).show()
             }, 20)
         }
@@ -608,9 +608,6 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     fun updateSongTitle() {
         val song = TGDocumentManager.getInstance(this.findContext()).song
         val songName = if (song != null && !song.name.isNullOrEmpty()) song.name else "Chưa có tên."
-        this.actionBarController.setTitle(songName)
-        supportActionBar?.title = songName
-
         val toolbar: Toolbar? = findViewById(R.id.toolbar)
         toolbar?.post {
             this.findToolbarAndEnableMarquee()

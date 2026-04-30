@@ -570,5 +570,15 @@
 	<!-- dialog_context_grid -->
 	<string name ="recent_title">Gần đây</string>
 
+	<!-- Track lyrics dialog -->
+	<string name="track_lyrics_dlg_title">Lời nhạc</string>
+	<string name="track_lyrics_dlg_hint">Nhập lời bài hát (phân cách bằng dấu cách)</string>
+
+	<!-- Activity_tg -->
+	<string name="metronome_dlg_on">Bật</string>
+	<string name="metronome_dlg_off">Tắt</string>
+	<string name="metronome_dlg_toast">Metronome:</string>
+	<string name="song_untitled">Chưa có tên bài hát</string>
+
 
 </resources>

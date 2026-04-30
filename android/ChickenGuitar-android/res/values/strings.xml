@@ -564,6 +564,7 @@
 	<string name="login_dlg_hide_unhide_password">Hide/Show Password</string>
 	<string name="login_dlg_password">Password</string>
 	<string name="login_dlg_email">Email</string>
+	<string name="login_dlg_error_title">Error</string>
 	<string name="login_dlg_error_empty_username">Username cannot be empty</string>
 	<string name="login_dlg_error_empty_password">Password cannot be empty</string>
 	<string name="login_dlg_error_invalid_credentials">Invalid username or password</string>
@@ -611,6 +612,7 @@
 	<string name="metronome_dlg_on">Turn On</string>
 	<string name="metronome_dlg_off">Turn Off</string>
 	<string name="metronome_dlg_toast">Metronome:</string>
+	<string name="song_untitled">Untitled</string>
 
 	<!-- dialog_context_grid -->
 	<string name ="recent_title">Recent</string>
