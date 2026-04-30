@@ -190,7 +190,19 @@
 	<!-- =================================================================== -->
 
 	<string name="main_drawer_file">Tập tin</string>
-	<!-- <string name="main_drawer_tracks"></string> -->
+	<string name="main_drawer_tracks">Tracks</string>
+	<string name="main_drawer_user_management">Tài khoản</string>
+	<string name="main_drawer_guest">Chưa đăng nhập.</string>
+	<string name="main_drawer_user_type">Loại: Premium</string>
+	<string name="main_drawer_user_type_free">Loại: Miễn phí</string>
+	<string name="main_drawer_user_type_trial">Loại: Dùng thử(đã hết hạn)</string>
+	<string name="main_drawer_user_type_loading">Loại: Đang tải...</string>
+	<string name="main_drawer_user_devices_loading">Devices: Đang tải...</string>
+	<string name="main_drawer_user_logout">Đăng xuất</string>
+	<string name="main_drawer_user_devices">Quản lý thiết bị.</string>
+	<string name="main_drawer_user_title">TÀI KHOẢN:</string>
+
+	<string name="trial_status_active">Loại: Dùng thử (Còn %1$d ngày)</string>
 
 	<!-- =================================================================== -->
 	<!-- ========================= Storage ================================= -->
@@ -504,5 +516,56 @@
 
 	<!-- Toast dialog -->
 	<string name="save_success">Lưu thành công</string>
+
+
+	<!-- Login dialog - Hộp thoại đăng nhập -->
+	<string name="login_dlg_button">Đăng nhập</string>
+	<string name="login_dlg_username_label">Tên đăng nhập:</string>
+	<string name="login_dlg_password_label">Mật khẩu:</string>
+	<string name="login_dlg_hide_unhide_password">Ẩn/hiện mật khẩu</string>
+	<string name="login_dlg_password">Mật khẩu</string>
+	<string name="login_dlg_email">Email</string>
+	<string name="login_dlg_error_title">Lỗi</string>
+	<string name="login_dlg_error_empty_username">Tên đăng nhập không được để trống</string>
+	<string name="login_dlg_error_empty_password">Mật khẩu không được để trống</string>
+	<string name="login_dlg_error_invalid_credentials">Tên đăng nhập hoặc mật khẩu không đúng</string>
+	<string name="login_dlg_error_no_internet">Không có kết nối internet</string>
+	<string name="login_dlg_error_unknown">Lỗi không xác định</string>
+	<string name="login_dlg_transfer_register_message">Chưa có tài khoản? Đăng ký ngay!</string>
+
+	<!-- Register dialog - Hộp thoại đăng ký -->
+	<string name="register_dlg_title">ĐĂNG KÝ</string>
+	<string name="register_dlg_username_label">Tên đăng nhập:</string>
+	<string name="register_dlg_password_label">Mật khẩu:</string>
+	<string name="register_dlg_error_title">Lỗi</string>
+	<string name="register_dlg_error_empty_username">Tên đăng nhập không được để trống</string>
+	<string name="register_dlg_error_empty_password">Mật khẩu không được để trống</string>
+	<string name="register_dlg_error_invalid_username">Tên đăng nhập không hợp lệ</string>
+	<string name="register_dlg_error_invalid_password">Mật khẩu không hợp lệ</string>
+	<string name="register_dlg_error_username_exists">Tên đăng nhập đã tồn tại</string>
+	<string name="register_dlg_error_no_internet">Không có kết nối internet</string>
+	<string name="register_dlg_error_unknown">Lỗi không xác định</string>
+	<string name="register_dlg_success_title">Thành công</string>
+	<string name="register_dlg_success_message">Đăng ký thành công</string>
+	<string name="register_dlg_success_login_title">Đăng nhập</string>
+	<string name="register_dlg_success_login_message">Vui lòng đăng nhập bằng tài khoản mới của bạn</string>
+	<string name="register_dlg_button">Đăng ký</string>
+	<string name="register_dlg_back_to_login">Đã có tài khoản? Đăng nhập ngay!</string>
+
+	<!-- Devices manager -->
+	<string name="devices_manager_title">Quản lý thiết bị</string>
+	<string name="devices_manager_title_remove">Xác nhận xoá thiết bị</string>
+	<string name="devices_dlg_btn_Close">Đóng</string>
+	<string name="devices_dlg_btn_Cancel">Huỷ</string>
+	<string name="devices_dlg_btn_remove">Xoá</string>
+	<string name="devices_manager_add_device">Thêm thiết bị</string>
+	<string name="devices_manager_remove_device">Xoá thiết bị</string>
+	<string name="devices_manager_user_not_found">Tài khoản không tìm thấy</string>
+	<string name="devices_manager_trial_already_used">Thiết bị đã được đăng ký</string>
+	<string name="devices_manager_msg_confirm_remove">Bạn chắc muốn xoá thiết bị: \"%1$s\"?</string>
+	<string name="devices_dlg_removed">Xoá thiết bị</string>
+	<string name="devices_dlg_error">Lỗi!</string>
+	<string name="devices_dlg_unknown">Thiết bị không xác định</string>
+
 
 </resources>

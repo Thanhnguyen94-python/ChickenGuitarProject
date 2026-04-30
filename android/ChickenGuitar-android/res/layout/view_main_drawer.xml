@@ -96,7 +96,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="TÀI KHOẢN" />
+                                android:text="@string/main_drawer_user_title" />
 
                             <View
                                 android:layout_width="match_parent"
@@ -114,7 +114,7 @@
                                 android:id="@+id/account_type_text"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Loại: Đang tải..."
+                                android:text="@string/main_drawer_user_type_loading"
                                 android:textStyle="bold" />
 
                             <View
@@ -127,7 +127,7 @@
                                 android:id="@+id/device_count_text"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Thiết bị: Đang tải..."
+                                android:text="@string/main_drawer_user_devices_loading"
                                 android:textColor="#CCCCCC" />
                         </LinearLayout>
 
@@ -158,16 +158,16 @@
                         android:id="@+id/btn_manage_devices"
                         style="@style/ModernButton"
                         android:layout_height="50dp"
-                        android:layout_marginBottom="12dp"
+                        android:layout_marginBottom="18dp"
                         android:backgroundTint="#2E7D32"
-                        android:text="Quản lý thiết bị" />
+                        android:text="@string/main_drawer_user_devices" />
 
                     <Button
                         android:id="@+id/btn_logout"
                         style="@style/ModernButton"
                         android:layout_height="50dp"
                         android:backgroundTint="#D32F2F"
-                        android:text="Đăng xuất" />
+                        android:text="@string/main_drawer_user_logout" />
 
                 </LinearLayout>
             </ScrollView>

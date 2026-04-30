@@ -47,8 +47,8 @@ public class DeviceManagementDialog extends DialogFragment {
         });
 
         builder.setView(view)
-                .setTitle("Quản lý thiết bị")
-                .setPositiveButton("Đóng", null);
+                .setTitle(R.string.devices_manager_title)
+                .setPositiveButton(R.string.devices_dlg_btn_Close, null);
         
         AlertDialog dialog = builder.create();
         return dialog;
@@ -71,11 +71,12 @@ public class DeviceManagementDialog extends DialogFragment {
     }
 
     private void confirmRemoveDevice(String deviceId, String deviceName) {
+        String message = getContext().getString(R.string.devices_manager_msg_confirm_remove, deviceName);
         new AlertDialog.Builder(new android.view.ContextThemeWrapper(getContext(), android.R.style.Theme_DeviceDefault_Dialog_Alert))
-                .setTitle("Xác nhận xóa")
-                .setMessage("Bạn có chắc chắn muốn xóa thiết bị \"" + deviceName + "\"?")
-                .setPositiveButton("Xóa", (d, which) -> removeDevice(deviceId))
-                .setNegativeButton("Hủy", null)
+                .setTitle(R.string.devices_manager_title_remove)
+                .setMessage(message)
+                .setPositiveButton(R.string.devices_dlg_btn_remove, (d, which) -> removeDevice(deviceId))
+                .setNegativeButton(R.string.devices_dlg_btn_Cancel, null)
                 .show();
     }
 
@@ -96,11 +97,11 @@ public class DeviceManagementDialog extends DialogFragment {
                     FirebaseFirestore.getInstance().collection("users").document(uid)
                             .update("devices", newDevices)
                             .addOnSuccessListener(aVoid -> {
-                                Toast.makeText(getContext(), "Đã xóa thiết bị", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(getContext(), R.string.devices_dlg_removed, Toast.LENGTH_SHORT).show();
                                 loadDevices();
                             })
                             .addOnFailureListener(e -> {
-                                Toast.makeText(getContext(), "Lỗi: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                                Toast.makeText(getContext(), R.string.devices_dlg_error + e.getMessage(), Toast.LENGTH_SHORT).show();
                             });
                 });
     }

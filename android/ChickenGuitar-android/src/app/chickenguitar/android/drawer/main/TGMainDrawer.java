@@ -85,7 +85,7 @@ public class TGMainDrawer extends RelativeLayout {
 						}
 					});
 		} else {
-			if (emailText != null) emailText.setText("Chưa đăng nhập");
+			if (emailText != null) emailText.setText(R.string.main_drawer_guest);
 		}
 	}
 
@@ -97,7 +97,7 @@ public class TGMainDrawer extends RelativeLayout {
 		// 1. Loại tài khoản và thời gian dùng thử
 		Boolean isPremium = document.getBoolean("isPremium");
 		if (isPremium != null && isPremium) {
-			typeTxt.setText("Loại: Premium (Vĩnh viễn)");
+			typeTxt.setText(R.string.main_drawer_user_type);
 			typeTxt.setTextColor(0xFFFF9800); // Màu Cam (Orange)
 			// Tạo hiệu ứng chữ nổi bằng shadow
 			typeTxt.setShadowLayer(3, 2, 2, 0x80000000);
@@ -122,21 +122,22 @@ public class TGMainDrawer extends RelativeLayout {
 				long days = diff / (24 * 60 * 60 * 1000);
 
 				if (days > 0) {
-					typeTxt.setText("Loại: Dùng thử (Còn " + days + " ngày)");
+					String message = this.findActivity().getString(R.string.trial_status_active, days);
+					typeTxt.setText(message);
 					typeTxt.setTextColor(0xFF2196F3); // Blue
 				} else {
-					typeTxt.setText("Loại: Dùng thử (Đã hết hạn)");
+					typeTxt.setText(R.string.main_drawer_user_type_trial);
 					typeTxt.setTextColor(0xFFF44336); // Màu đỏ
 				}
 			} else {
-				typeTxt.setText("Loại: Miễn phí");
+				typeTxt.setText(R.string.main_drawer_user_type_free);
 			}
 		}
 
 		// 2. Số lượng thiết bị
 		List<Map<String, Object>> devices = (List<Map<String, Object>>) document.get("devices");
 		int count = (devices != null) ? devices.size() : 0;
-		deviceTxt.setText("Thiết bị: " + count + " / 2");
+		deviceTxt.setText("Divices: " + count + " / 2");
 	}
 
 	private void setupAccountButtons() {
@@ -179,7 +180,7 @@ public class TGMainDrawer extends RelativeLayout {
 		this.createTabSelectionListener(tabLayout);
 		this.createTab(tabLayout, R.id.main_drawer_file_tab, this.findActivity().getString(R.string.main_drawer_file), selectedTab);
 		this.createTab(tabLayout, R.id.main_drawer_track_tab, this.findActivity().getString(R.string.main_drawer_tracks), selectedTab);
-		this.createTab(tabLayout, R.id.main_drawer_tools_tab, "Tài khoản", selectedTab);
+		this.createTab(tabLayout, R.id.main_drawer_tools_tab, this.findActivity().getString(R.string.main_drawer_user_management), selectedTab);
 	}
 
 	public void createTab(TabLayout tabLayout, int layoutId, String indicator, Object selectedTab) {

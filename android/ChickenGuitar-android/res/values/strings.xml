@@ -191,6 +191,20 @@
 
 	<string name="main_drawer_file">File</string>
 	<string name="main_drawer_tracks">Tracks</string>
+	<string name="main_drawer_user_management">User Management</string>
+	<string name="main_drawer_guest">Not logged in</string>
+	<string name="main_drawer_user_type">Type: Premium</string>
+	<string name="main_drawer_user_type_free">Type: Free</string>
+	<string name="main_drawer_user_type_trial">Type: Trial (Expired)</string>
+	<string name="main_drawer_user_type_loading">Type: Loading...</string>
+	<string name="main_drawer_user_devices_loading">Devices: Loading...</string>
+	<string name="main_drawer_user_logout">Logout</string>
+	<string name="main_drawer_user_devices">Device Management</string>
+	<string name="main_drawer_user_title">USER:</string>
+
+	<string name="trial_status_active">Type: Trial (%1$d days left)</string>
+
+
 
 	<!-- =================================================================== -->
 	<!-- ========================= Storage ================================= -->
@@ -542,5 +556,55 @@
 	<!-- About dialog -->
 	<string name="about_dlg_title">About ChickenGuitar</string>
 	<string name="about_dlg_description">ChickenGuitar is a music score editor for Android. This project is inspired by and references the ChickenGuitar open source project. It aims to provide a convenient tool for music students and creators to write and learn music anywhere.\n\nCredits to the original ChickenGuitar developers for their amazing work.</string>
+
+	<!-- Login dialog -->
+	<string name="login_dlg_button">Login</string>
+	<string name="login_dlg_username_label">Username:</string>
+	<string name="login_dlg_password_label">Password:</string>
+	<string name="login_dlg_hide_unhide_password">Hide/Show Password</string>
+	<string name="login_dlg_password">Password</string>
+	<string name="login_dlg_email">Email</string>
+	<string name="login_dlg_error_empty_username">Username cannot be empty</string>
+	<string name="login_dlg_error_empty_password">Password cannot be empty</string>
+	<string name="login_dlg_error_invalid_credentials">Invalid username or password</string>
+	<string name="login_dlg_error_no_internet">No internet connection</string>
+	<string name="login_dlg_error_unknown">Unknown error</string>
+	<string name="login_dlg_transfer_register_message">Don\'t have an account yet? Sign up now!</string>
+
+	<!-- Register dialog -->
+	<string name="register_dlg_title">REGISTER</string>
+	<string name="register_dlg_username_label">Username:</string>
+	<string name="register_dlg_password_label">Password:</string>
+	<string name="register_dlg_password">Password</string>
+	<string name="register_dlg_password_confirm">Password confirmation</string>
+	<string name="register_dlg_error_title">Error</string>
+	<string name="register_dlg_error_empty_username">Username cannot be empty</string>
+	<string name="register_dlg_error_empty_password">Password cannot be empty</string>
+	<string name="register_dlg_error_invalid_username">Invalid username</string>
+	<string name="register_dlg_error_invalid_password">Invalid password</string>
+	<string name="register_dlg_error_username_exists">Username already exists</string>
+	<string name="register_dlg_error_no_internet">No internet connection</string>
+	<string name="register_dlg_error_unknown">Unknown error</string>
+	<string name="register_dlg_success_title">Success</string>
+	<string name="register_dlg_success_message">Registration successful</string>
+	<string name="register_dlg_success_login_title">Login</string>
+	<string name="register_dlg_success_login_message">Please login with your new credentials</string>
+	<string name="register_dlg_button">Register</string>
+	<string name="register_dlg_back_to_login">Already have an account? Login now!</string>
+
+	<!-- Devices manager -->
+	<string name="devices_manager_title">Devices</string>
+	<string name="devices_manager_title_remove">Remove Confirmation</string>
+	<string name="devices_dlg_btn_Close">Close</string>
+	<string name="devices_dlg_btn_Cancel">Cancel</string>
+	<string name="devices_dlg_btn_remove">Delete</string>
+	<string name="devices_manager_add_device">Add Device</string>
+	<string name="devices_manager_remove_device">Remove Device</string>
+	<string name="devices_manager_user_not_found">User document not found</string>
+	<string name="devices_manager_trial_already_used">Device already registered</string>
+	<string name="devices_manager_msg_confirm_remove">Do you want to remove device \"%1$s\"?</string>
+	<string name="devices_dlg_removed">Device removed</string>
+	<string name="devices_dlg_error">Error!</string>
+	<string name="devices_dlg_unknown">Unknown Devices.</string>
 
 </resources>
