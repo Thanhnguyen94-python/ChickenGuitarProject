@@ -51,7 +51,6 @@ public class TGSongInfoDialogController implements TGDialogController {
 		builder.setTitle(R.string.song_properties_dlg_title);
 		builder.setView(view);
 		builder.setPositiveButton(R.string.global_button_ok, (dialog, which) -> {
-			// Lưu thông tin bài hát
 			TGActionProcessor processor = new TGActionProcessor(activity.findContext(), TGChangeInfoAction.NAME);
 			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_SONG, song);
 			processor.setAttribute(TGChangeInfoAction.ATTRIBUTE_NAME, nameEdit.getText().toString());
@@ -63,9 +62,17 @@ public class TGSongInfoDialogController implements TGDialogController {
 			processor.setAttribute(TGChangeInfoAction.ATTRIBUTE_WRITER, writerEdit.getText().toString());
 			processor.setAttribute(TGChangeInfoAction.ATTRIBUTE_TRANSCRIBER, transcriberEdit.getText().toString());
 			processor.setAttribute(TGChangeInfoAction.ATTRIBUTE_COMMENTS, commentsEdit.getText().toString());
-			processor.processOnNewThread(); // giữ nguyên cách chạy thread như cũ
 
-			activity.resetDialogState(); // reset trạng thái activity
+			// Thêm callback khi action hoàn tất
+			processor.setOnFinish(() -> {
+				activity.runOnUiThread(() -> {
+					activity.updateSongTitle();                 // cập nhật title trên ActionBar
+//					TGSongViewController.getInstance(activity.findContext()).redraw(); // nếu cần vẽ lại bảng nhạc
+				});
+			});
+
+			processor.processOnNewThread();
+			activity.resetDialogState();
 		});
 		builder.setNegativeButton(R.string.global_button_cancel, (dialog, which) -> activity.resetDialogState());
 		builder.setOnDismissListener(dialog -> activity.resetDialogState());

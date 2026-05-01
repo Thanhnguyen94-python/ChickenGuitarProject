@@ -630,8 +630,15 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     fun updateSongTitle() {
         val song = TGDocumentManager.getInstance(this.findContext()).song
         val songName = if (song != null && !song.name.isNullOrEmpty()) song.name else "Chưa có tên."
-        val toolbar: Toolbar? = findViewById(R.id.toolbar)
-        toolbar?.post {
+
+        // Cập nhật ActionBar title
+        supportActionBar?.title = songName
+
+        // Cập nhật toolbar title
+        val toolbar = findViewById<Toolbar>(R.id.toolbar)
+        toolbar.title = songName
+
+        toolbar.post {
             this.findToolbarAndEnableMarquee()
         }
     }
