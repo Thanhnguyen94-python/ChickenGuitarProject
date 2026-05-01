@@ -47,6 +47,7 @@ import app.chickenguitar.android.action.impl.measure.TGGoFirstMeasureAction;
 import app.chickenguitar.android.action.impl.measure.TGGoLastMeasureAction;
 import app.chickenguitar.android.action.impl.measure.TGGoNextMeasureAction;
 import app.chickenguitar.android.action.impl.measure.TGGoPreviousMeasureAction;
+import app.chickenguitar.android.action.impl.shortcuts.TGShortcutsHelpAction;
 import app.chickenguitar.android.action.impl.storage.TGOpenDocumentAction;
 import app.chickenguitar.android.action.impl.storage.TGSaveDocumentAction;
 import app.chickenguitar.android.action.impl.storage.TGSaveDocumentAsAction;
@@ -193,6 +194,8 @@ public class TGActionInstaller {
 
 	public void installDefaultActions(){
 		TGContext context = this.manager.getContext();
+		//shortcuts actions
+		installAction(new TGShortcutsHelpAction(context));
 
 		//file actions
 		installAction(new TGLoadSongAction(context));

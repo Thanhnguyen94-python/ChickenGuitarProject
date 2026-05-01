@@ -22,10 +22,9 @@ public class TGShortcutsHelpDialogController implements TGDialogController {
 		builder.setView(view);
 		builder.setPositiveButton("Close", (dialog, which) -> activity.resetDialogState());
 		builder.setOnDismissListener(dialog -> activity.resetDialogState());
-
-
 		builder.setView(view);
 		this.dialog = builder.create();
 		this.dialog.show();
+
 	}
 }

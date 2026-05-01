@@ -92,6 +92,8 @@ import app.chickenguitar.editor.action.edit.TGUndoAction
 import app.chickenguitar.graphics.control.TGLayoutVertical
 import app.chickenguitar.graphics.control.TGLayoutHorizontal
 import android.content.Context
+import app.chickenguitar.android.action.impl.shortcuts.TGShortcutsHelpAction
+import app.chickenguitar.android.view.dialog.info.TGShortcutsHelpDialog
 import app.chickenguitar.editor.action.note.TGChangeTiedNoteAction
 
 class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResultCallback {
@@ -178,6 +180,11 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
 
             return true
         }
+        if (event.isCtrlPressed && keyCode ==KeyEvent.KEYCODE_SLASH){
+                // Gọi action để mở hộp thoại trợ giúp
+                tgActionManager.execute(TGShortcutsHelpAction.NAME)
+                return true
+        }
         if (event.isShiftPressed && keyCode == KeyEvent.KEYCODE_O) {
             this.openDialog(TGContextGridDialogController())
             return true
@@ -192,6 +199,9 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         }
 
         when (keyCode) {
+            KeyEvent.KEYCODE_ESCAPE -> {
+                this.callBackAction()
+            }
             KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_G -> {
                 tgActionManager.execute(TGTransportPlayAction.NAME)
                 return true
@@ -274,6 +284,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             }
             else -> return super.onKeyUp(keyCode, event)
         }
+        return true
     }
 
     fun openSongInfoDialog() {
@@ -391,7 +402,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
                 val isEnabled = midiPlayer.isMetronomeEnabled
                 val status = if (isEnabled) "Bật" else "Tắt"
                 Toast.makeText(this, "Máy gõ nhịp: $status", Toast.LENGTH_SHORT).show()
-            }, 20)
+            }, 8)
         }
 
 
@@ -423,7 +434,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
                     val isMutedNow = TGSongViewController.getInstance(findContext()).caret.track.isMute
                     val status = if (isMutedNow) "Đã tắt tiếng" else "Đã bật tiếng"
                     Toast.makeText(this@TGActivity, "Track: $status", Toast.LENGTH_SHORT).show()
-                }, 20)
+                }, 8)
             }
         }
 
@@ -617,6 +628,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     fun findContext(): TGContext {
         if (this.context == null) {
             this.context = TGContext()
+            this.context?.setAttribute(TGActivity::class.java.name, this)
         }
         return context!!
     }
