@@ -327,6 +327,17 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         toggleLayoutButton = findViewById(R.id.action_toggle_layout)
         isHorizontal = getSharedPreferences("app_prefs", Context.MODE_PRIVATE).getBoolean("layout_horizontal", false)
         updateLayoutIcon()
+        val controller = TGSongViewController.getInstance(findContext())
+        val currentStyle = controller.layout.style
+        val initialLayout = if (isHorizontal) {
+            TGLayoutHorizontal(controller, currentStyle)
+        } else {
+            TGLayoutVertical(controller, currentStyle)
+        }
+        controller.setLayout(initialLayout)
+        controller.setHorizontalScrollEnabled(isHorizontal)
+        controller.updateTablature()
+        controller.redraw()
         toggleLayoutButton.setOnClickListener {
             toggleLayout()
         }
