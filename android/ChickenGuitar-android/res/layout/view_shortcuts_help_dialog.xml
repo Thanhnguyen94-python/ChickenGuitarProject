@@ -26,8 +26,9 @@
         <TableRow><TextView android:text="Ctrl + S" /><TextView android:text="Lưu bài hát (Save)" /></TableRow>
         <TableRow><TextView android:text="Ctrl + V" /><TextView android:text="Mở menu View" /></TableRow>
         <TableRow><TextView android:text="Ctrl + Z" /><TextView android:text="Hoàn tác (Undo)" /></TableRow>
+        <TableRow><TextView android:text="Ctrl + /" /><TextView android:text="Mở hộp thoại phím tắt" /></TableRow>
+        <TableRow><TextView android:text="Esc" /><TextView android:text="Thoát ra màn hình chính" /></TableRow>
         <TableRow><TextView android:text="Space / G" /><TextView android:text="Phát / Dừng nhạc" /></TableRow>
-        <TableRow><TextView android:text="L" /><TextView android:text="Mở nhập lời bài hát (Lyrics)" /></TableRow>
         <TableRow><TextView android:text="↑ ↓ ← →" /><TextView android:text="Di chuyển con trỏ" /></TableRow>
         <TableRow><TextView android:text="Shift + ↑ / ↓" /><TextView android:text="Dịch nốt lên/xuống dây" /></TableRow>
         <TableRow><TextView android:text="Del" /><TextView android:text="Xóa nốt hoặc dấu lặng" /></TableRow>
@@ -38,6 +39,8 @@
         <TableRow><TextView android:text="Shift + - / Q" /><TextView android:text="Giảm nửa cung (semitone)" /></TableRow>
         <TableRow><TextView android:text="Shift + = / A" /><TextView android:text="Tăng nửa cung" /></TableRow>
         <TableRow><TextView android:text=". (Period)" /><TextView android:text="Bật/tắt dấu chấm dôi (dotted)" /></TableRow>
+        <TableRow><TextView android:text="L" /><TextView android:text="Mở nhập lời bài hát (Lyrics)" /></TableRow>
+        <TableRow><TextView android:text="N" /><TextView android:text="Nối note" /></TableRow>
         <TableRow><TextView android:text="I" /><TextView android:text="Let Ring" /></TableRow>
         <TableRow><TextView android:text="P" /><TextView android:text="Palm Mute" /></TableRow>
         <TableRow><TextView android:text="V" /><TextView android:text="Vibrato" /></TableRow>
