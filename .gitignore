@@ -6,3 +6,5 @@ local.properties
 *.apk
 *.hprof
 java_pid*
+*jks
+

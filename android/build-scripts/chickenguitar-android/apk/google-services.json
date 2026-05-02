@@ -14,11 +14,11 @@
       },
       "oauth_client": [
         {
-          "client_id": "897580847687-ohmsg1m5ai9p2bgd2eldh6mjr6va3m17.apps.googleusercontent.com",
+          "client_id": "897580847687-amecp7n2ujiilnjaopu0fr0ta9n6l6i4.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "app.chickenguitar.android",
-            "certificate_hash": "5a44f6e22e30d2a30e681bb9ec3a63e5a3d5e20c"
+            "certificate_hash": "c86a76df1df7d75cb320facbf650ad0256a695cc"
           }
         },
         {
