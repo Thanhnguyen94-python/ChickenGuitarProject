@@ -1,7 +1,6 @@
 package app.chickenguitar.android.view.dialog.track;
 
 import android.app.AlertDialog;
-import android.content.DialogInterface;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
@@ -23,20 +22,15 @@ import app.chickenguitar.song.models.TGTrack;
 
 public class TGLyricsDialogController implements TGDialogController {
 
-	public TGLyricsDialogController() {
-	}
-
 	@Override
 	public void showDialog(final TGActivity activity, final TGDialogContext context) {
-		final TGTrack track = (TGTrack) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_TRACK);
-		if (track == null) {
-			return;
-		}
+		// Tự lấy track từ Caret thay vì từ context
+		final TGTrack track = TGSongViewController.getInstance(activity.findContext()).getCaret().getTrack();
+		if (track == null) return;
 
 		LayoutInflater inflater = LayoutInflater.from(activity);
 		View view = inflater.inflate(R.layout.dialog_track_lyrics, null);
-
-		final EditText lyricsInput = (EditText) view.findViewById(R.id.dialog_lyrics_text);
+		final EditText lyricsInput = view.findViewById(R.id.dialog_lyrics_text);
 
 		if (track.getLyrics() != null) {
 			lyricsInput.setText(track.getLyrics().getLyrics());
@@ -45,49 +39,26 @@ public class TGLyricsDialogController implements TGDialogController {
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
 		builder.setTitle(R.string.track_lyrics_dlg_title);
 		builder.setView(view);
-		builder.setPositiveButton(R.string.global_button_ok, new DialogInterface.OnClickListener() {
-			@Override
-			public void onClick(DialogInterface dialog, int which) {
-				TGSongManager songManager = (TGSongManager) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_SONG_MANAGER);
-				if (songManager == null) {
-					songManager = TGDocumentManager.getInstance(activity.findContext()).getSongManager();
-				}
-				TGLyric newLyric = songManager.getFactory().newLyric();
-				newLyric.setLyrics(lyricsInput.getText().toString());
-				if( track.getLyrics() != null ) {
-					newLyric.setFrom(track.getLyrics().getFrom());
-				} else {
-					newLyric.setFrom(1);
-				}
+		builder.setPositiveButton(R.string.global_button_ok, (dialog, which) -> {
+			TGSongManager songManager = TGDocumentManager.getInstance(activity.findContext()).getSongManager();
+			TGLyric newLyric = songManager.getFactory().newLyric();
+			newLyric.setLyrics(lyricsInput.getText().toString());
+			newLyric.setFrom(track.getLyrics() != null ? track.getLyrics().getFrom() : 1);
 
-				TGActionProcessor processor = new TGActionProcessor(activity.findContext(), TGSetTrackLyricsAction.NAME);
-				processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_TRACK, track);
-				processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_LYRIC, newLyric);
-				processor.setOnFinish(new Runnable() {
-					@Override
-					public void run() {
-						activity.runOnUiThread(new Runnable() {
-							@Override
-							public void run() {
-								TGSongViewController controller = TGSongViewController.getInstance(activity.findContext());
-								controller.getLayout().updateSong();
-								controller.redraw();
-							}
-						});
-					}
-				});
-				// Sử dụng processOnCurrentThread để đảm bảo hành động thực thi đồng bộ với logic lưu của Android Studio hoặc xử lý undo
-				processor.processOnCurrentThread();
-			}
+			TGActionProcessor processor = new TGActionProcessor(activity.findContext(), TGSetTrackLyricsAction.NAME);
+			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_TRACK, track);
+			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_LYRIC, newLyric);
+			processor.setOnFinish(() -> activity.runOnUiThread(() -> {
+				TGSongViewController.getInstance(activity.findContext()).getLayout().updateSong();
+				TGSongViewController.getInstance(activity.findContext()).redraw();
+			}));
+			processor.processOnCurrentThread(); // Đảm bảo undo hoạt động
 		});
 		builder.setNegativeButton(R.string.global_button_cancel, null);
+		builder.setOnDismissListener(d -> activity.resetDialogState());
 		AlertDialog dialog = builder.create();
-
-		// Thiết lập nền cửa sổ thành trong suốt để thấy được góc bo của drawable
-		if (dialog.getWindow() != null) {
+		if (dialog.getWindow() != null)
 			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-		}
-
 		dialog.show();
 	}
 }

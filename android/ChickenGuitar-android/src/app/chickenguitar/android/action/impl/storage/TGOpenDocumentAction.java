@@ -2,6 +2,8 @@ package app.chickenguitar.android.action.impl.storage;
 
 import app.chickenguitar.action.TGActionContext;
 import app.chickenguitar.android.action.TGActionBase;
+import app.chickenguitar.android.activity.PremiumFeatureManager;
+import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.storage.TGStorageManager;
 import app.chickenguitar.util.TGContext;
 
@@ -14,6 +16,12 @@ public class TGOpenDocumentAction extends TGActionBase {
 	}
 
 	protected void processAction(final TGActionContext context) {
-		TGStorageManager.getInstance(this.getContext()).openDocument();
+		TGActivity activity = (TGActivity) getContext().getAttribute(TGActivity.class.getName());
+		if (activity == null) return;
+
+		PremiumFeatureManager premium = new PremiumFeatureManager(activity);
+		premium.requirePremiumFeature("OpenDocument", (Runnable) () -> {
+			TGStorageManager.getInstance(this.getContext()).openDocument();
+		});
 	}
 }

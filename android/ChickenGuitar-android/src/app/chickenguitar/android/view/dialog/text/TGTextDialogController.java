@@ -10,6 +10,7 @@ import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
+import app.chickenguitar.android.view.tablature.TGSongViewController;
 import app.chickenguitar.document.TGDocumentContextAttributes;
 import app.chickenguitar.editor.action.TGActionProcessor;
 import app.chickenguitar.editor.action.note.TGInsertTextAction;
@@ -20,7 +21,7 @@ public class TGTextDialogController implements TGDialogController {
 
 	@Override
 	public void showDialog(final TGActivity activity, final TGDialogContext context) {
-		final TGBeat beat = (TGBeat) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_BEAT);
+		final TGBeat beat = TGSongViewController.getInstance(activity.findContext()).getCaret().getSelectedBeat();
 		if (beat == null) return;
 
 		LayoutInflater inflater = LayoutInflater.from(activity);

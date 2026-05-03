@@ -12,8 +12,10 @@ import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
+import app.chickenguitar.android.view.tablature.TGSongViewController;
 import app.chickenguitar.android.view.util.TGSelectableItem;
 import app.chickenguitar.document.TGDocumentContextAttributes;
+import app.chickenguitar.document.TGDocumentManager;
 import app.chickenguitar.editor.action.TGActionProcessor;
 import app.chickenguitar.editor.action.composition.TGChangeTimeSignatureAction;
 import app.chickenguitar.song.managers.TGSongManager;
@@ -28,11 +30,14 @@ public class TGTimeSignatureDialogController implements TGDialogController {
 
 	@Override
 	public void showDialog(final TGActivity activity, final TGDialogContext context) {
-		final TGSong song = (TGSong) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_SONG);
-		final TGMeasureHeader header = (TGMeasureHeader) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_HEADER);
-		final TGSongManager songManager = (TGSongManager) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_SONG_MANAGER);
+		final TGSong song = TGDocumentManager.getInstance(activity.findContext()).getSong();
+		if (song == null) return;
 
-		if (song == null || header == null || songManager == null) return;
+		final TGMeasureHeader header = TGSongViewController.getInstance(activity.findContext()).getCaret().getMeasure().getHeader();
+		if (header == null) return;
+
+		final TGSongManager songManager = TGDocumentManager.getInstance(activity.findContext()).getSongManager();
+		if (songManager == null) return;
 
 		LayoutInflater inflater = LayoutInflater.from(activity);
 		View view = inflater.inflate(R.layout.view_time_signature_dialog, null);
@@ -64,7 +69,6 @@ public class TGTimeSignatureDialogController implements TGDialogController {
 		int currentNumerator = currentTs.getNumerator();
 		int currentDenominator = currentTs.getDenominator().getValue();
 
-		// Tìm vị trí trong spinner
 		for (int i = 0; i < numeratorItems.size(); i++) {
 			if ((int) numeratorItems.get(i).getItem() == currentNumerator) {
 				numeratorSpinner.setSelection(i);
@@ -98,19 +102,15 @@ public class TGTimeSignatureDialogController implements TGDialogController {
 			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_TIME_SIGNATURE, timeSignature);
 			processor.setAttribute(TGChangeTimeSignatureAction.ATTRIBUTE_APPLY_TO_END, applyToEnd);
 			processor.processOnNewThread();
-
 			activity.resetDialogState();
 		});
 		builder.setNegativeButton(R.string.global_button_cancel, (dialog, which) -> activity.resetDialogState());
 		builder.setOnDismissListener(dialog -> activity.resetDialogState());
 
 		AlertDialog dialog = builder.create();
-
-		// Thiết lập nền cửa sổ thành trong suốt để thấy được góc bo của drawable
 		if (dialog.getWindow() != null) {
 			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
 		}
-
 		dialog.show();
 	}
 }

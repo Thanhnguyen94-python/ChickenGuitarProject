@@ -25,6 +25,28 @@ import app.chickenguitar.android.action.impl.caret.TGGoRightAction;
 import app.chickenguitar.android.action.impl.caret.TGGoUpAction;
 import app.chickenguitar.android.action.impl.caret.TGMoveToAction;
 import app.chickenguitar.android.action.impl.caret.TGMoveToAxisPositionAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenBendDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenClefDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenDivisionTypeDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenGraceDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenHarmonicDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenKeySignatureDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenMeasureAddDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenMeasureCleanDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenMeasureCopyDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenMeasurePasteDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenMeasureRemoveDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenRepeatAlternativeDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenRepeatCloseDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenSongInfoDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenStrokeDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTempoDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTextDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTrackNameDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTremoloBarDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTremoloPickingDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTrillDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTripletFeelDialogAction;
 import app.chickenguitar.android.action.impl.edit.TGSetVoice1Action;
 import app.chickenguitar.android.action.impl.edit.TGSetVoice2Action;
 import app.chickenguitar.android.action.impl.gui.TGBackAction;
@@ -59,6 +81,7 @@ import app.chickenguitar.android.action.impl.track.TGGoLastTrackAction;
 import app.chickenguitar.android.action.impl.track.TGGoNextTrackAction;
 import app.chickenguitar.android.action.impl.track.TGGoPreviousTrackAction;
 import app.chickenguitar.android.action.impl.track.TGGoToTrackAction;
+import app.chickenguitar.android.action.impl.track.TGOpenLyricsDialogAction;
 import app.chickenguitar.android.action.impl.transport.TGTransportLoadSettingsAction;
 import app.chickenguitar.android.action.impl.transport.TGTransportPlayAction;
 import app.chickenguitar.android.action.impl.transport.TGTransportStopAction;
@@ -221,6 +244,12 @@ public class TGActionInstaller {
 		//song actions
 		installAction(new TGCopySongFromAction(context));
 		installAction(new TGClearSongAction(context));
+		installAction(new TGOpenTempoDialogAction(context));
+		installAction(new TGOpenClefDialogAction(context));
+		installAction(new TGOpenKeySignatureDialogAction(context));
+		installAction(new TGOpenRepeatCloseDialogAction(context));
+		installAction(new TGOpenRepeatAlternativeDialogAction(context));
+		installAction(new TGOpenTripletFeelDialogAction(context));
 
 		//track actions
 		installAction(new TGAddTrackAction(context));
@@ -246,6 +275,9 @@ public class TGActionInstaller {
 		installAction(new TGCopyTrackFromAction(context));
 		installAction(new TGChangeTrackPropertiesAction(context));
 		installAction(new TGSetTrackLyricsAction(context));
+		installAction(new TGOpenLyricsDialogAction(context));
+		installAction(new TGOpenSongInfoDialogAction(context));
+		installAction(new TGOpenTrackNameDialogAction(context));
 
 		//measure actions
 		installAction(new TGAddMeasureAction(context));
@@ -263,6 +295,13 @@ public class TGActionInstaller {
 		installAction(new TGCopyMeasureAction(context));
 		installAction(new TGPasteMeasureAction(context));
 		installAction(new TGFixMeasureVoiceAction(context));
+		installAction(new TGOpenMeasureCopyDialogAction(context));
+		installAction(new TGOpenMeasurePasteDialogAction(context));
+		installAction(new TGOpenMeasureAddDialogAction(context));
+		installAction(new TGOpenMeasureCleanDialogAction(context));
+		installAction(new TGOpenMeasureRemoveDialogAction(context));
+
+
 		//beat actions
 		installAction(new TGChangeNoteAction(context));
 		installAction(new TGChangeTiedNoteAction(context));
@@ -286,6 +325,8 @@ public class TGActionInstaller {
 		installAction(new TGChangeStrokeAction(context));
 		installAction(new TGInsertTextAction(context));
 		installAction(new TGRemoveTextAction(context));
+		installAction(new TGOpenTextDialogAction(context));
+		installAction(new TGOpenStrokeDialogAction(context));
 		// Thêm chord actions
 		installAction(new TGInsertChordAction(context));
 		installAction(new TGRemoveChordAction(context));
@@ -314,6 +355,12 @@ public class TGActionInstaller {
 		installAction(new TGChangeTremoloPickingAction(context));
 		installAction(new TGChangeTrillNoteAction(context));
 		installAction(new TGChangeVibratoNoteAction(context));
+		installAction(new TGOpenBendDialogAction(context));
+		installAction(new TGOpenTremoloBarDialogAction(context));
+		installAction(new TGOpenHarmonicDialogAction(context));
+		installAction(new TGOpenGraceDialogAction(context));
+		installAction(new TGOpenTrillDialogAction(context));
+		installAction(new TGOpenTremoloPickingDialogAction(context));
 
 		//duration actions
 		installAction(new TGSetDurationAction(context));
@@ -329,6 +376,7 @@ public class TGActionInstaller {
 		installAction(new TGChangeDoubleDottedDurationAction(context));
 		installAction(new TGIncrementDurationAction(context));
 		installAction(new TGDecrementDurationAction(context));
+		installAction(new TGOpenDivisionTypeDialogAction(context));
 
 		//composition actions
 		installAction(new TGChangeTempoAction(context));

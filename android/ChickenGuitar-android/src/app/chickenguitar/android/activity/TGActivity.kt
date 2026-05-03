@@ -92,7 +92,9 @@ import app.chickenguitar.editor.action.edit.TGUndoAction
 import app.chickenguitar.graphics.control.TGLayoutVertical
 import app.chickenguitar.graphics.control.TGLayoutHorizontal
 import android.content.Context
+import app.chickenguitar.android.action.impl.dialog.TGOpenSongInfoDialogAction
 import app.chickenguitar.android.action.impl.shortcuts.TGShortcutsHelpAction
+import app.chickenguitar.android.action.impl.track.TGOpenLyricsDialogAction
 import app.chickenguitar.android.view.dialog.info.TGShortcutsHelpDialog
 import app.chickenguitar.editor.action.note.TGChangeTiedNoteAction
 
@@ -149,7 +151,11 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         updateLayoutIcon()
     }
 
-
+    fun openPremiumDialog(controller: TGDialogController, featureName: String) {
+        premiumManager.requirePremiumFeature(featureName) {
+            openDialog(controller)
+        }
+    }
 
     fun resetDialogState() {
         isDialogShowing = false
@@ -212,7 +218,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             }
 
             KeyEvent.KEYCODE_L -> {
-                premiumManager.openLyricsDialog()
+                tgActionManager.execute(TGOpenLyricsDialogAction.NAME)
                 return true
             }
             KeyEvent.KEYCODE_DPAD_UP -> {
@@ -286,19 +292,6 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         }
         return true
     }
-
-    fun openSongInfoDialog() {
-        val song = TGDocumentManager.getInstance(findContext()).song
-        if (song != null) {
-            val controller = TGSongInfoDialogController()
-            val tgActionProcessor = TGActionProcessor(findContext(), TGOpenDialogAction.NAME)
-            tgActionProcessor.setAttribute(TGOpenDialogAction.ATTRIBUTE_DIALOG_CONTROLLER, controller)
-            tgActionProcessor.setAttribute(TGOpenDialogAction.ATTRIBUTE_DIALOG_ACTIVITY, this)
-            tgActionProcessor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_SONG, song)
-            tgActionProcessor.process()
-        }
-    }
-
     fun openDialog(controller: TGDialogController) {
         val tgActionProcessor = TGActionProcessor(findContext(), TGOpenDialogAction.NAME)
         tgActionProcessor.setAttribute(TGOpenDialogAction.ATTRIBUTE_DIALOG_CONTROLLER, controller)
@@ -312,7 +305,6 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         tgActionProcessor.setAttribute(TGOpenMenuAction.ATTRIBUTE_MENU_ACTIVITY, this)
         tgActionProcessor.process()
     }
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -346,13 +338,13 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         setSupportActionBar(toolbar)
 
         findViewById<ImageButton>(R.id.action_track_lyrics).setOnClickListener {
-            premiumManager.openLyricsDialog()
+            TGActionManager.getInstance(findContext()).execute(TGOpenLyricsDialogAction.NAME)
         }
         findViewById<ImageButton>(R.id.action_change_text).setOnClickListener {
             this.openDialog(TGTextDialogController())
         }
         findViewById<ImageButton>(R.id.action_song_info).setOnClickListener {
-            this.openSongInfoDialog()
+            TGActionManager.getInstance(findContext()).execute(TGOpenSongInfoDialogAction.NAME)
         }
 
         findViewById<ImageButton>(R.id.action_delete_note_or_rest).setOnClickListener {

@@ -32,7 +32,7 @@ public class TGMeasureCopyDialogController implements TGDialogController {
 		final TGSong song = TGDocumentManager.getInstance(activity.findContext()).getSong();
 		if (song == null) return;
 
-		final TGTrack track = (TGTrack) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_TRACK);
+		final TGTrack track = TGSongViewController.getInstance(activity.findContext()).getCaret().getTrack();
 		if (track == null) return;
 
 		final int measureCount = track.countMeasures();

@@ -121,14 +121,17 @@ class PremiumFeatureManager(private val activity: Activity) {
         }
         BillingManager(activity, callback).initialize()
     }
-
-    fun openLyricsDialog() {
-        requirePremiumFeature("Lyrics") {
-            if (activity is TGActivity) {
-                activity.openDialog(TGLyricsDialogController())
-            }
-        }
+    fun requirePremiumFeature(featureName: String, onPremium: Runnable) {
+        requirePremiumFeature(featureName) { onPremium.run() }
     }
+
+//    fun openLyricsDialog() {
+//        requirePremiumFeature("Lyrics") {
+//            if (activity is TGActivity) {
+//                activity.openDialog(TGLyricsDialogController())
+//            }
+//        }
+//    }
 
     fun openPremiumDialog(controller: TGDialogController, featureName: String) {
         requirePremiumFeature(featureName) {

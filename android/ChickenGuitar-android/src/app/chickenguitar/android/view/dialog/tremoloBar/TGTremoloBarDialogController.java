@@ -12,8 +12,10 @@ import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
+import app.chickenguitar.android.view.tablature.TGSongViewController;
 import app.chickenguitar.android.view.util.TGSelectableItem;
 import app.chickenguitar.document.TGDocumentContextAttributes;
+import app.chickenguitar.document.TGDocumentManager;
 import app.chickenguitar.editor.action.TGActionProcessor;
 import app.chickenguitar.editor.action.effect.TGChangeTremoloBarAction;
 import app.chickenguitar.song.factory.TGFactory;
@@ -32,20 +34,12 @@ public class TGTremoloBarDialogController implements TGDialogController {
 
 	@Override
 	public void showDialog(final TGActivity activity, final TGDialogContext context) {
-		final TGMeasure measure = (TGMeasure) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_MEASURE);
-		if (measure == null) return;
-
-		final TGBeat beat = (TGBeat) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_BEAT);
-		if (beat == null) return;
-
-		final TGNote note = (TGNote) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_NOTE);
-		if (note == null) return;
-
-		final TGString string = (TGString) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_STRING);
-		if (string == null) return;
-
-		final TGSongManager songManager = (TGSongManager) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_SONG_MANAGER);
-		if (songManager == null) return;
+		final TGMeasure measure = TGSongViewController.getInstance(activity.findContext()).getCaret().getMeasure();
+		final TGBeat beat = TGSongViewController.getInstance(activity.findContext()).getCaret().getSelectedBeat();
+		final TGNote note = TGSongViewController.getInstance(activity.findContext()).getCaret().getSelectedNote();
+		final TGString string = TGSongViewController.getInstance(activity.findContext()).getCaret().getSelectedString();
+		final TGSongManager songManager = TGDocumentManager.getInstance(activity.findContext()).getSongManager();
+		if (measure == null || beat == null || note == null || string == null || songManager == null) return;
 
 		LayoutInflater inflater = LayoutInflater.from(activity);
 		View view = inflater.inflate(R.layout.view_tremolo_bar_dialog, null);

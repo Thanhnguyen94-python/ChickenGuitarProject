@@ -14,6 +14,7 @@ import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
+import app.chickenguitar.android.view.tablature.TGSongViewController;
 import app.chickenguitar.android.view.util.TGSelectableItem;
 import app.chickenguitar.document.TGDocumentContextAttributes;
 import app.chickenguitar.editor.action.TGActionProcessor;
@@ -27,11 +28,9 @@ public class TGStrokeDialogController implements TGDialogController {
 
 	@Override
 	public void showDialog(final TGActivity activity, final TGDialogContext context) {
-		final TGMeasure measure = (TGMeasure) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_MEASURE);
-		if (measure == null) return;
-
-		final TGBeat beat = (TGBeat) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_BEAT);
-		if (beat == null) return;
+		final TGMeasure measure = TGSongViewController.getInstance(activity.findContext()).getCaret().getMeasure();
+		final TGBeat beat = TGSongViewController.getInstance(activity.findContext()).getCaret().getSelectedBeat();
+		if (measure == null || beat == null) return;
 
 		LayoutInflater inflater = LayoutInflater.from(activity);
 		View view = inflater.inflate(R.layout.view_stroke_dialog, null);

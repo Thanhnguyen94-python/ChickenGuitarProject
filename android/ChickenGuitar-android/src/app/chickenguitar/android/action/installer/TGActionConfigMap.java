@@ -24,6 +24,28 @@ import app.chickenguitar.android.action.impl.caret.TGGoRightAction;
 import app.chickenguitar.android.action.impl.caret.TGGoUpAction;
 import app.chickenguitar.android.action.impl.caret.TGMoveToAction;
 import app.chickenguitar.android.action.impl.caret.TGMoveToAxisPositionAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenBendDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenClefDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenDivisionTypeDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenGraceDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenHarmonicDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenKeySignatureDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenMeasureAddDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenMeasureCleanDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenMeasureCopyDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenMeasurePasteDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenMeasureRemoveDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenRepeatAlternativeDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenRepeatCloseDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenSongInfoDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenStrokeDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTempoDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTextDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTrackNameDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTremoloBarDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTremoloPickingDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTrillDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTripletFeelDialogAction;
 import app.chickenguitar.android.action.impl.edit.TGSetVoice1Action;
 import app.chickenguitar.android.action.impl.edit.TGSetVoice2Action;
 import app.chickenguitar.android.action.impl.gui.TGBackAction;
@@ -56,6 +78,7 @@ import app.chickenguitar.android.action.impl.track.TGGoLastTrackAction;
 import app.chickenguitar.android.action.impl.track.TGGoNextTrackAction;
 import app.chickenguitar.android.action.impl.track.TGGoPreviousTrackAction;
 import app.chickenguitar.android.action.impl.track.TGGoToTrackAction;
+import app.chickenguitar.android.action.impl.track.TGOpenLyricsDialogAction;
 import app.chickenguitar.android.action.impl.transport.TGTransportLoadSettingsAction;
 import app.chickenguitar.android.action.impl.transport.TGTransportPlayAction;
 import app.chickenguitar.android.action.impl.transport.TGTransportStopAction;
@@ -241,6 +264,7 @@ public class TGActionConfigMap extends TGActionMap<TGActionConfig> {
 	}
 
 	public void createConfigMap() {
+		//Bạn có thể thêm DISABLE_ON_PLAY nếu muốn vô hiệu khi đang phát nhạc.
 		//file actions
 		this.map(TGLoadSongAction.NAME, LOCKABLE | STOP_TRANSPORT | DISABLE_ON_PLAY, UPDATE_SONG_LOADED_CTL);
 		this.map(TGNewSongAction.NAME, LOCKABLE | STOP_TRANSPORT | DISABLE_ON_PLAY, UPDATE_ITEMS_CTL);
@@ -266,6 +290,15 @@ public class TGActionConfigMap extends TGActionMap<TGActionConfig> {
 		//song actions
 		this.map(TGCopySongFromAction.NAME, LOCKABLE, UPDATE_SONG_CTL, UNDOABLE_SONG_GENERIC);
 		this.map(TGClearSongAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_ITEMS_CTL);
+		this.map(TGOpenSongInfoDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenTempoDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenClefDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenKeySignatureDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenRepeatCloseDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenRepeatAlternativeDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenTripletFeelDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+
+
 
 		//track actions
 		this.map(TGAddTrackAction.NAME, LOCKABLE | DISABLE_ON_PLAY, new TGUpdateAddedTrackController(), new TGUndoableAddTrackController());
@@ -291,6 +324,9 @@ public class TGActionConfigMap extends TGActionMap<TGActionConfig> {
 		this.map(TGChangeTrackPropertiesAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_ITEMS_CTL);
 		this.map(TGCopyTrackFromAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_SONG_CTL, UNDOABLE_TRACK_GENERIC);
 		this.map(TGSetTrackLyricsAction.NAME, LOCKABLE, UPDATE_SONG_CTL, UNDOABLE_TRACK_GENERIC);
+		this.map(TGOpenLyricsDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenTrackNameDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+
 
 		//measure actions
 		this.map(TGAddMeasureAction.NAME, LOCKABLE | DISABLE_ON_PLAY, new TGUpdateAddedMeasureController(), new TGUndoableAddMeasureController());
@@ -308,6 +344,11 @@ public class TGActionConfigMap extends TGActionMap<TGActionConfig> {
 		this.map(TGCopyMeasureAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_ITEMS_CTL);
 		this.map(TGPasteMeasureAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_SONG_CTL, UNDOABLE_SONG_GENERIC);
 		this.map(TGFixMeasureVoiceAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_MEASURE_CTL, UNDOABLE_MEASURE_GENERIC);
+		this.map(TGOpenMeasureCopyDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenMeasurePasteDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenMeasureAddDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenMeasureCleanDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenMeasureRemoveDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
 
 		//beat actions
 		this.map(TGChangeNoteAction.NAME, LOCKABLE | DISABLE_ON_PLAY, new TGUpdateModifiedNoteController(), UNDOABLE_MEASURE_GENERIC);
@@ -332,6 +373,9 @@ public class TGActionConfigMap extends TGActionMap<TGActionConfig> {
 		this.map(TGChangeStrokeAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_MEASURE_CTL, UNDOABLE_MEASURE_GENERIC);
 		this.map(TGInsertTextAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_MEASURE_CTL, UNDOABLE_MEASURE_GENERIC);
 		this.map(TGRemoveTextAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_MEASURE_CTL, UNDOABLE_MEASURE_GENERIC);
+		this.map(TGOpenTextDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenStrokeDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+
 
 		//effect actions
 		this.map(TGChangeAccentuatedNoteAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_MEASURE_CTL, UNDOABLE_MEASURE_GENERIC);
@@ -354,6 +398,12 @@ public class TGActionConfigMap extends TGActionMap<TGActionConfig> {
 		this.map(TGChangeTremoloPickingAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_MEASURE_CTL, UNDOABLE_MEASURE_GENERIC);
 		this.map(TGChangeTrillNoteAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_MEASURE_CTL, UNDOABLE_MEASURE_GENERIC);
 		this.map(TGChangeVibratoNoteAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_MEASURE_CTL, UNDOABLE_MEASURE_GENERIC);
+		this.map(TGOpenBendDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenTremoloBarDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenHarmonicDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenGraceDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenTrillDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenTremoloPickingDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
 
 		//duration actions
 		this.map(TGSetDurationAction.NAME, LOCKABLE | DISABLE_ON_PLAY, new TGUpdateModifiedDurationController(), UNDOABLE_MEASURE_GENERIC);
@@ -369,6 +419,7 @@ public class TGActionConfigMap extends TGActionMap<TGActionConfig> {
 		this.map(TGChangeDoubleDottedDurationAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_ITEMS_CTL);
 		this.map(TGIncrementDurationAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_ITEMS_CTL);
 		this.map(TGDecrementDurationAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_ITEMS_CTL);
+		this.map(TGOpenDivisionTypeDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
 
 		//composition actions
 		this.map(TGChangeTempoAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_MEASURE_CTL, new TGUndoableTempoController());
