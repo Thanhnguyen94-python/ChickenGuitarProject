@@ -8,10 +8,10 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import app.chickenguitar.android.R
 import app.chickenguitar.android.view.dialog.TGDialogController
-import app.chickenguitar.android.view.dialog.track.TGLyricsDialogController
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import java.util.*
+import java.util.Calendar
+import java.util.Date
 import java.util.concurrent.TimeUnit
 
 /**
@@ -150,8 +150,12 @@ class PremiumFeatureManager(private val activity: Activity) {
             }
             .setNegativeButton("Để sau", null)
             .create()
-        
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+
+        // Thiết lập nền cửa sổ thành trong suốt để thấy được góc bo của drawable
+        if (dialog.getWindow() != null) {
+            dialog.getWindow()!!.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        }
+
         dialog.show()
     }
 
