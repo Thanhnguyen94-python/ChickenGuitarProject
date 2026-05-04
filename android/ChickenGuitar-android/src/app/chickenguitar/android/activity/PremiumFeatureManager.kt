@@ -1,8 +1,6 @@
 package app.chickenguitar.android.activity
 
 import android.app.Activity
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -61,7 +59,7 @@ class PremiumFeatureManager(private val activity: Activity) {
                 } else {
                     // Nếu chưa có expiry (user mới chưa được tạo) -> tạo trial rồi thử lại
                     if (expiry == null) {
-                        val trialExpiry = Timestamp(Date(System.currentTimeMillis() + 30L * 24 * 3600 * 1000))
+                        val trialExpiry = Timestamp(Date(System.currentTimeMillis() + Constants.PREMIUM_TRIAL_DAYS * 24 * 3600 * 1000))
                         document.reference.set(mapOf("premiumExpiry" to trialExpiry))
                             .addOnSuccessListener {
                                 requirePremiumFeature(featureName, onPremium) // thử lại lần nữa
@@ -103,7 +101,7 @@ class PremiumFeatureManager(private val activity: Activity) {
             .show()
     }
 
-    private fun launchPremiumUpgrade() {
+    fun launchPremiumUpgrade() {
         // Khởi tạo billing, mua hàng
         val callback = object : BillingManager.BillingCallback {
             override fun onPurchaseSuccess(productId: String) {

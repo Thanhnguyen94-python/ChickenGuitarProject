@@ -81,72 +81,11 @@
                     android:orientation="vertical"
                     android:padding="20dp">
 
-                    <RelativeLayout
-                        android:layout_width="match_parent"
+                    <!-- Thông tin user -->
+                    <TextView
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="20dp">
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginRight="10dp"
-                            android:layout_toLeftOf="@+id/chicken_mascot_container"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/main_drawer_user_title" />
-
-                            <View
-                                android:layout_width="match_parent"
-                                android:layout_height="1dp"
-                                android:layout_marginBottom="20dp"
-                                android:background="#444444" />
-
-                            <TextView
-                                android:id="@+id/user_email_text"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Email: user@example.com" />
-
-                            <TextView
-                                android:id="@+id/account_type_text"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/main_drawer_user_type_loading"
-                                android:textStyle="bold" />
-
-                            <View
-                                android:layout_width="match_parent"
-                                android:layout_height="1dp"
-                                android:layout_marginBottom="20dp"
-                                android:background="#444444" />
-
-                            <TextView
-                                android:id="@+id/device_count_text"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/main_drawer_user_devices_loading"
-                                android:textColor="#CCCCCC" />
-                        </LinearLayout>
-
-                        <FrameLayout
-                            android:id="@+id/chicken_mascot_container"
-                            android:layout_width="60dp"
-                            android:layout_height="60dp"
-                            android:layout_alignParentRight="true"
-                            android:layout_centerVertical="true">
-
-                            <ImageView
-                                android:id="@+id/chicken_mascot_image"
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent"
-                                android:scaleType="centerInside"
-                                android:src="@drawable/chickenguitar_image"
-                                android:visibility="gone" />
-                        </FrameLayout>
-                    </RelativeLayout>
+                        android:text="@string/main_drawer_user_title" />
 
                     <View
                         android:layout_width="match_parent"
@@ -154,19 +93,114 @@
                         android:layout_marginBottom="20dp"
                         android:background="#444444" />
 
+                    <TextView
+                        android:id="@+id/user_email_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Email: user@example.com" />
+
+                    <TextView
+                        android:id="@+id/account_type_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/main_drawer_user_type_loading"
+                        android:textStyle="bold" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginBottom="20dp"
+                        android:background="#444444" />
+
+                    <!-- Container nâng cấp -->
+                    <LinearLayout
+                        android:id="@+id/ll_upgrade_container"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="visible">
+
+                        <TextView
+                            android:id="@+id/tv_upgrade_desc"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Nâng cấp để lưu và mở file không giới hạn, hỗ trợ phát triển ứng dụng!"
+                            android:textColor="#CCCCCC"
+                            android:textSize="14sp"
+                            android:gravity="center"
+                            android:layout_marginBottom="16dp" />
+
+                        <Button
+                            android:id="@+id/btn_upgrade_premium"
+                            style="@style/ModernButton"
+                            android:layout_height="50dp"
+                            android:layout_marginBottom="18dp"
+                            android:backgroundTint="#FF9800"
+                            android:text="Nâng cấp Premium" />
+                    </LinearLayout>
+
+                    <!-- Container cảm ơn -->
+                    <LinearLayout
+                        android:id="@+id/ll_thanks_container"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:layout_marginBottom="18dp"
+                        android:visibility="gone"
+                        android:padding="10dp"
+                        android:background="@drawable/rounded_dialog_bg_1">
+
+                        <ImageView
+                            android:id="@+id/chicken_mascot_image"
+                            android:layout_width="60dp"
+                            android:layout_height="60dp"
+                            android:scaleType="centerInside"
+                            android:src="@drawable/chickenguitar_image" />
+
+                        <TextView
+                            android:id="@+id/tv_thanks_message"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Gà xin cảm ơn Bạn đã luôn tin tưởng và ủng hộ Gà. Chúc Bạn chơi nhạc vui vẻ."
+                            android:textColor="#FFD700"
+                            android:textSize="14sp"
+                            android:gravity="center"
+                            android:layout_marginTop="8dp" />
+                    </LinearLayout>
+                    <!-- Container quản lý thiết bị -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginBottom="20dp"
+                        android:background="#444444" />
+                    <TextView
+                        android:id="@+id/device_count_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/main_drawer_user_devices_loading"
+                        android:textColor="#CCCCCC" />
+
                     <Button
                         android:id="@+id/btn_manage_devices"
                         style="@style/ModernButton"
                         android:layout_height="50dp"
+                        android:layout_marginTop="18dp"
                         android:layout_marginBottom="18dp"
                         android:backgroundTint="#2E7D32"
                         android:text="@string/main_drawer_user_devices" />
+                    <!-- Container logout -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginBottom="20dp"
+                        android:background="#444444" />
 
                     <Button
                         android:id="@+id/btn_logout"
                         style="@style/ModernButton"
                         android:layout_height="50dp"
-                        android:backgroundTint="#D32F2F"
+                        android:backgroundTint="#917272"
                         android:text="@string/main_drawer_user_logout" />
 
                 </LinearLayout>

@@ -14,7 +14,6 @@ import androidx.core.content.ContextCompat
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import app.chickenguitar.android.R
-import java.util.*
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
@@ -182,6 +181,7 @@ class LoginActivity : AppCompatActivity() {
 
             lifecycleScope.launch {
                 val result = DeviceManager.createNewUserWithDevice(
+                    this@LoginActivity,  // Context
                     user.uid,
                     user.email ?: "",
                     deviceId,
@@ -218,7 +218,7 @@ class LoginActivity : AppCompatActivity() {
                         val isAuthorized = DeviceManager.isDeviceAuthorized(uid, deviceId)
                         if (!isAuthorized) {
                             showLoading("Đang đăng ký thiết bị...")
-                            val result = DeviceManager.registerDeviceForUser(uid, deviceId, deviceName)
+                            val result = DeviceManager.registerDeviceForUser(this@LoginActivity, uid, deviceId, deviceName)
                             when (result) {
                                 is RegistrationResult.SUCCESS -> {
                                     proceedToFetchUserData(uid)

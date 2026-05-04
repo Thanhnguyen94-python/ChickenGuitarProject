@@ -595,18 +595,19 @@
 
 	<!-- Devices manager -->
 	<string name="devices_manager_title">Devices</string>
-	<string name="devices_manager_title_remove">Remove Confirmation</string>
 	<string name="devices_dlg_btn_Close">Close</string>
-	<string name="devices_dlg_btn_Cancel">Cancel</string>
-	<string name="devices_dlg_btn_remove">Delete</string>
 	<string name="devices_manager_add_device">Add Device</string>
 	<string name="devices_manager_remove_device">Remove Device</string>
 	<string name="devices_manager_user_not_found">User document not found</string>
 	<string name="devices_manager_trial_already_used">Device already registered</string>
-	<string name="devices_manager_msg_confirm_remove">Do you want to remove device \"%1$s\"?</string>
-	<string name="devices_dlg_removed">Device removed</string>
-	<string name="devices_dlg_error">Error!</string>
 	<string name="devices_dlg_unknown">Unknown Devices.</string>
+	<string name="devices_manager_title_remove">Remove device</string>
+	<string name="devices_manager_msg_confirm_remove">Are you sure you want to remove device \'%s\'?</string>
+	<string name="devices_dlg_btn_remove">Remove</string>
+	<string name="devices_dlg_btn_Cancel">Cancel</string>
+	<string name="devices_dlg_removed">Device removed</string>
+	<string name="devices_dlg_error">Error: </string>
+	<string name="device_unknown_name">Unnamed device</string>
 
 	<!-- Activity_tg -->
 	<string name="metronome_dlg_on">Turn On</string>
@@ -617,12 +618,37 @@
 	<!-- dialog_context_grid -->
 	<string name ="recent_title">Recent</string>
 
-	<!-- PREMIUM DIALOG -->
+	<!-- Premium Feature Manager -->
 	<string name="premium_feature_title">Premium Feature</string>
 	<string name="premium_feature_message">The feature \'%s\' is only for Premium members.\n\nUpgrade now to experience all premium features.</string>
 	<string name="premium_upgrade_button">Upgrade now</string>
 	<string name="premium_later_button">Maybe later</string>
 	<string name="premium_welcome_toast">Welcome to Premium!</string>
 	<string name="premium_purchase_error">Purchase failed: %s</string>
+	<string name="premium_purchase_cancel">Purchase cancelled by user</string>
+
+	<!-- Billing Manager -->
+	<string name="billing_error_unknown">Unknown error</string>
+
+	<!-- Device Manager -->
+	<string name="device_limit_reached">You have reached the maximum of %d devices.</string>
+	<string name="device_already_registered">This device has already been used for a trial.</string>
+	<string name="user_doc_not_found">User document not found</string>
+	<string name="registration_failed">Registration failed: %s</string>
+
+	<!-- TGMainDrawer -->
+	<string name="drawer_guest">Guest</string>
+	<string name="drawer_not_logged_in">Not logged in</string>
+	<string name="drawer_email_prefix">Email: </string>
+	<string name="drawer_load_error">Failed to load info</string>
+	<string name="drawer_premium_label">Premium (%d days)</string>
+	<string name="drawer_trial_label">Trial (%d days)</string>
+	<string name="drawer_normal_account">Normal account</string>
+	<string name="drawer_upgrade_desc">Upgrade to save and open unlimited files, support app development!</string>
+	<string name="drawer_device_count">Devices: %d / 2</string>
+	<string name="drawer_logout_title">Confirm logout</string>
+	<string name="drawer_logout_message">Are you sure you want to logout?</string>
+	<string name="drawer_logout_confirm">Logout</string>
+	<string name="drawer_logout_cancel">Cancel</string>
 
 </resources>

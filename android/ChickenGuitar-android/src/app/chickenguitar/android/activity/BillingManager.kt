@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import java.util.Date
+import app.chickenguitar.android.R
 
 class BillingManager(private val context: Context, private val callback: BillingCallback) :
     PurchasesUpdatedListener {
@@ -141,9 +142,9 @@ class BillingManager(private val context: Context, private val callback: Billing
                 callback.onPurchaseSuccess(purchase.products[0])
             }
         } else if (billingResult.responseCode == BillingClient.BillingResponseCode.USER_CANCELED) {
-            callback.onPurchaseError("Purchase cancelled by user")
+            callback.onPurchaseError(context.getString(R.string.premium_purchase_cancel))
         } else {
-            callback.onPurchaseError("Purchase failed: ${billingResult.debugMessage}")
+            callback.onPurchaseError(context.getString(R.string.premium_purchase_error, billingResult.debugMessage))
         }
     }
 

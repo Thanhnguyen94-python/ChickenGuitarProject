@@ -554,7 +554,6 @@
 
 	<!-- Devices manager -->
 	<string name="devices_manager_title">Quản lý thiết bị</string>
-	<string name="devices_manager_title_remove">Xác nhận xoá thiết bị</string>
 	<string name="devices_dlg_btn_Close">Đóng</string>
 	<string name="devices_dlg_btn_Cancel">Huỷ</string>
 	<string name="devices_dlg_btn_remove">Xoá</string>
@@ -562,10 +561,10 @@
 	<string name="devices_manager_remove_device">Xoá thiết bị</string>
 	<string name="devices_manager_user_not_found">Tài khoản không tìm thấy</string>
 	<string name="devices_manager_trial_already_used">Thiết bị đã được đăng ký</string>
-	<string name="devices_manager_msg_confirm_remove">Bạn chắc muốn xoá thiết bị: \"%1$s\"?</string>
-	<string name="devices_dlg_removed">Xoá thiết bị</string>
-	<string name="devices_dlg_error">Lỗi!</string>
 	<string name="devices_dlg_unknown">Thiết bị không xác định</string>
+	<string name="devices_dlg_removed">Đã xóa thiết bị</string>
+	<string name="devices_dlg_error">Lỗi: </string>
+	<string name="device_unknown_name">Thiết bị không tên</string>
 
 	<!-- dialog_context_grid -->
 	<string name ="recent_title">Gần đây</string>
@@ -580,13 +579,38 @@
 	<string name="metronome_dlg_toast">Metronome:</string>
 	<string name="song_untitled">Chưa có tên bài hát</string>
 
-	<!-- PREMIUM DIALOG -->
+	<!-- Premium Feature Manager -->
 	<string name="premium_feature_title">Tính năng Premium</string>
 	<string name="premium_feature_message">Tính năng \'%s\' chỉ dành cho thành viên Premium.\n\nHãy nâng cấp để trải nghiệm đầy đủ các tính năng cao cấp.</string>
 	<string name="premium_upgrade_button">Nâng cấp ngay</string>
 	<string name="premium_later_button">Để sau</string>
 	<string name="premium_welcome_toast">Chào mừng bạn đến với Premium!</string>
 	<string name="premium_purchase_error">Mua hàng thất bại: %s</string>
+	<string name="premium_purchase_cancel">Đã hủy mua hàng</string>
+
+	<!-- Billing Manager -->
+	<string name="billing_error_unknown">Lỗi không xác định</string>
+
+	<!-- Device Manager -->
+	<string name="device_limit_reached">Bạn đã đạt giới hạn tối đa %d thiết bị.</string>
+	<string name="device_already_registered">Thiết bị này đã được sử dụng để đăng ký dùng thử trước đây.</string>
+	<string name="user_doc_not_found">Không tìm thấy tài liệu người dùng</string>
+	<string name="registration_failed">Đăng ký thất bại: %s</string>
+
+	<!-- TGMainDrawer -->
+	<string name="drawer_guest">Khách</string>
+	<string name="drawer_not_logged_in">Chưa đăng nhập</string>
+	<string name="drawer_email_prefix">Email: </string>
+	<string name="drawer_load_error">Lỗi tải thông tin</string>
+	<string name="drawer_premium_label">Premium (%d ngày)</string>
+	<string name="drawer_trial_label">Dùng thử (%d ngày)</string>
+	<string name="drawer_normal_account">Tài khoản thường</string>
+	<string name="drawer_upgrade_desc">Nâng cấp để lưu và mở file không giới hạn, hỗ trợ phát triển ứng dụng!</string>
+	<string name="drawer_device_count">Thiết bị: %d / 2</string>
+	<string name="drawer_logout_title">Xác nhận đăng xuất</string>
+	<string name="drawer_logout_message">Bạn có chắc chắn muốn đăng xuất?</string>
+	<string name="drawer_logout_confirm">Đăng xuất</string>
+	<string name="drawer_logout_cancel">Hủy</string>
 
 
 </resources>
