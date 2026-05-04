@@ -8,130 +8,80 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import app.chickenguitar.android.R
 import app.chickenguitar.android.view.dialog.TGDialogController
+import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import java.util.Calendar
 import java.util.Date
-import java.util.concurrent.TimeUnit
 
-/**
- * PremiumFeatureManager quản lý quyền lợi Premium.
- */
 class PremiumFeatureManager(private val activity: Activity) {
 
-    private var isPremiumCache: Boolean = false
     private val TAG = "PremiumCheck"
 
-    /**
-     * Khởi tạo trạng thái Premium ban đầu.
-     */
     fun checkAndNotifySubscriptionStatus() {
         val user = FirebaseAuth.getInstance().currentUser ?: return
         val db = FirebaseFirestore.getInstance()
-        
-        db.collection("users").document(user.uid).get()
-            .addOnSuccessListener { document ->
-                if (document != null && document.exists()) {
-                    val firestorePremium = document.getBoolean("isPremium") ?: false
-                    val startDate = document.getDate("startDate")
-                    
-                    var isTrialValid = false
-                    if (!firestorePremium && startDate != null) {
-                        val now = Date()
-                        val calendar = Calendar.getInstance()
-                        calendar.time = startDate
-                        calendar.add(Calendar.DAY_OF_YEAR, 30)
-                        val expiryDate = calendar.time
-                        
-                        val diffInMillies = expiryDate.time - now.time
-                        val daysLeft = TimeUnit.DAYS.convert(diffInMillies, TimeUnit.MILLISECONDS)
-                        
-                        if (daysLeft >= 0) {
-                            isTrialValid = true
-                            Log.d(TAG, "Firebase: Đang trong hạn dùng thử ($daysLeft ngày)")
-                        }
-                    }
+        val userRef = db.collection("users").document(user.uid)
 
-                    if (firestorePremium || isTrialValid) {
-                        isPremiumCache = true
-                        Log.d(TAG, "Firebase: Xác nhận có quyền Premium (Paid: $firestorePremium, Trial: $isTrialValid)")
-                    } else {
-                        Log.d(TAG, "Firebase: Không có quyền Premium")
+        userRef.get().addOnSuccessListener { document ->
+            if (document.exists()) {
+                val expiry = document.getTimestamp("premiumExpiry")
+                val now = Timestamp.now()
+                val isPremium = expiry != null && expiry > now
+                Log.d(TAG, "Premium status: $isPremium, expiry=$expiry")
+                // Không cần cache, chỉ log để debug
+            } else {
+                // Tạo trial 30 ngày
+                val trialExpiry = Timestamp(Date(System.currentTimeMillis() + 30L * 24 * 3600 * 1000))
+                userRef.set(mapOf("premiumExpiry" to trialExpiry))
+                    .addOnSuccessListener {
+                        Log.d(TAG, "Trial created, expiry=$trialExpiry")
                     }
-                }
-            }
-        
-        checkGoogleBillingStatus()
-    }
-
-    private fun checkGoogleBillingStatus() {
-        val callback = object : BillingManager.BillingCallback {
-            override fun onPurchaseSuccess(productId: String) {
-                isPremiumCache = true
-            }
-            override fun onPurchaseError(error: String) {}
-            override fun onBillingSetupFinished() {
-                val billingManager = BillingManager(activity, this)
-                billingManager.checkPremiumStatus { isGooglePremium ->
-                    if (isGooglePremium) {
-                        isPremiumCache = true
-                        Log.d(TAG, "Google Billing: Xác nhận đã mua hàng")
-                    } else {
-                        Log.d(TAG, "Google Billing: Chưa mua hàng")
+                    .addOnFailureListener { e ->
+                        Log.e(TAG, "Failed to create trial", e)
                     }
-                }
             }
         }
-        BillingManager(activity, callback).initialize()
     }
 
-    /**
-     * Yêu cầu tính năng Premium.
-     */
     fun requirePremiumFeature(featureName: String, onPremium: () -> Unit) {
-        Log.d(TAG, "Yêu cầu: $featureName. Trạng thái Cache: $isPremiumCache")
-        
-        if (isPremiumCache) {
-            onPremium()
+        Log.d(TAG, "requirePremiumFeature: $featureName")
+        val user = FirebaseAuth.getInstance().currentUser
+        if (user == null) {
+            showPremiumPromptDialog(featureName)
             return
         }
-
-        val callback = object : BillingManager.BillingCallback {
-            override fun onPurchaseSuccess(productId: String) {
-                isPremiumCache = true
-                onPremium()
-            }
-            override fun onPurchaseError(error: String) {
-                showPremiumPromptDialog(featureName)
-            }
-            override fun onBillingSetupFinished() {
-                val billingManager = BillingManager(activity, this)
-                billingManager.checkPremiumStatus { isGooglePremium ->
-                    activity.runOnUiThread {
-                        Log.d(TAG, "Kiểm tra Google lần cuối: $isGooglePremium")
-                        if (isGooglePremium) {
-                            isPremiumCache = true
-                            onPremium()
-                        } else {
-                            showPremiumPromptDialog(featureName)
-                        }
+        val db = FirebaseFirestore.getInstance()
+        db.collection("users").document(user.uid).get()
+            .addOnSuccessListener { document ->
+                val expiry = document.getTimestamp("premiumExpiry")
+                val now = Timestamp.now()
+                val isPremium = expiry != null && expiry > now
+                if (isPremium) {
+                    onPremium()
+                } else {
+                    // Nếu chưa có expiry (user mới chưa được tạo) -> tạo trial rồi thử lại
+                    if (expiry == null) {
+                        val trialExpiry = Timestamp(Date(System.currentTimeMillis() + 30L * 24 * 3600 * 1000))
+                        document.reference.set(mapOf("premiumExpiry" to trialExpiry))
+                            .addOnSuccessListener {
+                                requirePremiumFeature(featureName, onPremium) // thử lại lần nữa
+                            }
+                            .addOnFailureListener {
+                                showPremiumPromptDialog(featureName)
+                            }
+                    } else {
+                        showPremiumPromptDialog(featureName)
                     }
                 }
             }
-        }
-        BillingManager(activity, callback).initialize()
+            .addOnFailureListener {
+                showPremiumPromptDialog(featureName)
+            }
     }
+
     fun requirePremiumFeature(featureName: String, onPremium: Runnable) {
         requirePremiumFeature(featureName) { onPremium.run() }
     }
-
-//    fun openLyricsDialog() {
-//        requirePremiumFeature("Lyrics") {
-//            if (activity is TGActivity) {
-//                activity.openDialog(TGLyricsDialogController())
-//            }
-//        }
-//    }
 
     fun openPremiumDialog(controller: TGDialogController, featureName: String) {
         requirePremiumFeature(featureName) {
@@ -142,31 +92,32 @@ class PremiumFeatureManager(private val activity: Activity) {
     }
 
     private fun showPremiumPromptDialog(featureName: String) {
-        val dialog = AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme)
-            .setTitle("Tính năng Premium")
-            .setMessage("Tính năng '$featureName' chỉ dành cho thành viên Premium.\n\nHãy nâng cấp để trải nghiệm đầy đủ các tính năng cao cấp.")
-            .setPositiveButton("Nâng cấp ngay") { _, _ ->
+        // Dialog mời nâng cấp, giữ nguyên style
+        AlertDialog.Builder(activity, R.style.PremiumUpgradeDialogTheme)
+            .setTitle(activity.getString(R.string.premium_feature_title))
+            .setMessage(activity.getString(R.string.premium_feature_message, featureName))
+            .setPositiveButton(activity.getString(R.string.premium_upgrade_button)) { _, _ ->
                 launchPremiumUpgrade()
             }
-            .setNegativeButton("Để sau", null)
-            .create()
-
-        // Thiết lập nền cửa sổ thành trong suốt để thấy được góc bo của drawable
-        if (dialog.getWindow() != null) {
-            dialog.getWindow()!!.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        }
-
-        dialog.show()
+            .setNegativeButton(activity.getString(R.string.premium_later_button), null)
+            .show()
     }
 
     private fun launchPremiumUpgrade() {
+        // Khởi tạo billing, mua hàng
         val callback = object : BillingManager.BillingCallback {
             override fun onPurchaseSuccess(productId: String) {
-                isPremiumCache = true
-                Toast.makeText(activity, "Chào mừng bạn đến với Premium!", Toast.LENGTH_SHORT).show()
+                // Sau khi mua thành công, cập nhật premiumExpiry lên +3 tháng
+                val newExpiry = Timestamp(Date(System.currentTimeMillis() + 90L * 24 * 3600 * 1000))
+                val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+                FirebaseFirestore.getInstance().collection("users").document(uid)
+                    .update("premiumExpiry", newExpiry)
+                    .addOnSuccessListener {
+                        Toast.makeText(activity, activity.getString(R.string.premium_welcome_toast), Toast.LENGTH_SHORT).show()
+                    }
             }
             override fun onPurchaseError(error: String) {
-                Toast.makeText(activity, "Mua hàng thất bại: $error", Toast.LENGTH_SHORT).show()
+                Toast.makeText(activity, activity.getString(R.string.premium_purchase_error, error), Toast.LENGTH_SHORT).show()
             }
             override fun onBillingSetupFinished() {
                 val billingManager = BillingManager(activity, this)

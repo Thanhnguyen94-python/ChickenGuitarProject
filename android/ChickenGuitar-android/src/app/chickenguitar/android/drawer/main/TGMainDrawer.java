@@ -94,51 +94,28 @@ public class TGMainDrawer extends RelativeLayout {
 
 		ImageView chickenMascot = findViewById(R.id.chicken_mascot_image);
 
-		// 1. Loại tài khoản và thời gian dùng thử
-		Boolean isPremium = document.getBoolean("isPremium");
-		if (isPremium != null && isPremium) {
-			typeTxt.setText(R.string.main_drawer_user_type);
-			typeTxt.setTextColor(0xFFFF9800); // Màu Cam (Orange)
-			// Tạo hiệu ứng chữ nổi bằng shadow
+		// Lấy premiumExpiry (kiểu Timestamp)
+		com.google.firebase.Timestamp expiry = document.getTimestamp("premiumExpiry");
+		boolean isPremium = (expiry != null && expiry.compareTo(com.google.firebase.Timestamp.now()) > 0);
+
+		if (isPremium) {
+			typeTxt.setText(R.string.main_drawer_user_type); // "Type: Premium"
+			typeTxt.setTextColor(0xFFFF9800);
 			typeTxt.setShadowLayer(3, 2, 2, 0x80000000);
-
-			// Hiển thị linh vật chú gà cho khách hàng tri ân
-			if (chickenMascot != null) {
-				chickenMascot.setVisibility(View.VISIBLE);
-			}
+			if (chickenMascot != null) chickenMascot.setVisibility(View.VISIBLE);
 		} else {
-			// Reset hiệu ứng cho tài khoản thường
 			typeTxt.setShadowLayer(0, 0, 0, 0);
-			if (chickenMascot != null) {
-				chickenMascot.setVisibility(View.GONE);
-			}
-
-			Date startDate = document.getDate("startDate");
-			if (startDate != null) {
-				Calendar cal = Calendar.getInstance();
-				cal.setTime(startDate);
-				cal.add(Calendar.DAY_OF_YEAR, 30);
-				long diff = cal.getTimeInMillis() - System.currentTimeMillis();
-				long days = diff / (24 * 60 * 60 * 1000);
-
-				if (days > 0) {
-					String message = this.findActivity().getString(R.string.trial_status_active, days);
-					typeTxt.setText(message);
-					typeTxt.setTextColor(0xFF2196F3); // Blue
-				} else {
-					typeTxt.setText(R.string.main_drawer_user_type_trial);
-					typeTxt.setTextColor(0xFFF44336); // Màu đỏ
-				}
-			} else {
-				typeTxt.setText(R.string.main_drawer_user_type_free);
-			}
+			if (chickenMascot != null) chickenMascot.setVisibility(View.GONE);
+			typeTxt.setText(R.string.main_drawer_user_type_free);
+			typeTxt.setTextColor(0xFFF44336);
 		}
 
-		// 2. Số lượng thiết bị
+		// Số lượng thiết bị
 		List<Map<String, Object>> devices = (List<Map<String, Object>>) document.get("devices");
 		int count = (devices != null) ? devices.size() : 0;
-		deviceTxt.setText("Divices: " + count + " / 2");
+		deviceTxt.setText("Devices: " + count + " / 2");
 	}
+
 
 	private void setupAccountButtons() {
 		Button logoutBtn = findViewById(R.id.btn_logout);

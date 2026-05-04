@@ -3,12 +3,14 @@ package app.chickenguitar.android.activity
 import android.app.Activity
 import android.content.Context
 import com.android.billingclient.api.*
+import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import java.util.Date
 
 class BillingManager(private val context: Context, private val callback: BillingCallback) :
     PurchasesUpdatedListener {
@@ -38,7 +40,6 @@ class BillingManager(private val context: Context, private val callback: Billing
             }
 
             override fun onBillingServiceDisconnected() {
-                // Try to restart the connection
                 initialize()
             }
         })
@@ -87,7 +88,6 @@ class BillingManager(private val context: Context, private val callback: Billing
                 for (purchase in purchases) {
                     if (purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
                         acknowledgePurchase(purchase)
-                        updateUserPremiumStatus(true)
                     }
                 }
             }
@@ -102,21 +102,34 @@ class BillingManager(private val context: Context, private val callback: Billing
 
             billingClient.acknowledgePurchase(acknowledgePurchaseParams) { billingResult ->
                 if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                    updateUserPremiumStatus(true)
+                    // Xác nhận thành công, cập nhật premium expiry
+                    updatePremiumExpiry()
                 }
             }
         }
     }
 
-    private fun updateUserPremiumStatus(isPremium: Boolean) {
+    private fun updatePremiumExpiry() {
         val user = auth.currentUser ?: return
+        // Gia hạn premium thêm 3 tháng (cộng dồn vào expiry hiện tại)
+        val now = Timestamp.now()
+        val threeMonthsLater = Timestamp(Date(System.currentTimeMillis() + 90L * 24 * 3600 * 1000))
+
         CoroutineScope(Dispatchers.IO).launch {
             try {
+                val userDoc = db.collection("users").document(user.uid).get().await()
+                val currentExpiry = userDoc.getTimestamp("premiumExpiry")
+                val newExpiry = if (currentExpiry != null && currentExpiry > now) {
+                    // Nếu chưa hết hạn, cộng thêm 3 tháng
+                    Timestamp(Date(currentExpiry.toDate().time + 90L * 24 * 3600 * 1000))
+                } else {
+                    threeMonthsLater
+                }
                 db.collection("users").document(user.uid)
-                    .update("isPremium", isPremium)
+                    .update("premiumExpiry", newExpiry)
                     .await()
             } catch (e: Exception) {
-                // Handle error
+                // Xử lý lỗi
             }
         }
     }
@@ -144,7 +157,9 @@ class BillingManager(private val context: Context, private val callback: Billing
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val document = db.collection("users").document(user.uid).get().await()
-                val isPremium = document.getBoolean("isPremium") ?: false
+                val expiry = document.getTimestamp("premiumExpiry")
+                val now = Timestamp.now()
+                val isPremium = expiry != null && expiry > now
                 callback(isPremium)
             } catch (e: Exception) {
                 callback(false)

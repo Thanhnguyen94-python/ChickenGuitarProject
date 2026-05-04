@@ -344,4 +344,19 @@
 		<item name="android:background">@color/darkestColor</item>
 	</style>
 
+
+	<!-- PREMIUM THEME-DIALOG -->
+	<style name="PremiumUpgradeDialogTheme" parent="TGDialog.Alert.Primary">
+		<!-- Màu nhấn (sẽ áp dụng cho nút dương - positive button) -->
+		<item name="colorAccent">@color/premium_gold</item>
+
+		<!-- Style riêng cho nút âm (Negative) -->
+		<item name="android:buttonBarNegativeButtonStyle">@style/DimNegativeButtonStyle</item>
+	</style>
+
+	<style name="DimNegativeButtonStyle" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+		<item name="android:textColor">@color/dim_gray</item>
+		<item name="android:alpha">0.7</item>
+	</style>
+
 </resources>

@@ -3,6 +3,8 @@ package app.chickenguitar.android.activity
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
+import java.util.Date
+import com.google.firebase.Timestamp
 
 object DeviceManager {
     private const val MAX_DEVICES = 2
@@ -86,10 +88,12 @@ object DeviceManager {
                 return RegistrationResult.FAILURE("Thiết bị này đã được sử dụng để đăng ký dùng thử trước đây.")
             }
 
+            // Tạo trial 30 ngày
+            val trialExpiry = com.google.firebase.Timestamp(Date(System.currentTimeMillis() + 30L * 24 * 3600 * 1000))
+
             val userData = hashMapOf(
                 "email" to email,
-                "startDate" to FieldValue.serverTimestamp(),
-                "isPremium" to false,
+                "premiumExpiry" to trialExpiry,   // Quan trọng: lưu expiry
                 "devices" to listOf(
                     mapOf(
                         "deviceId" to deviceId,

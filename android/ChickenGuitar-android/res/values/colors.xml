@@ -34,4 +34,8 @@
 
     <!-- Content -->
     <color name="content_background">#FFFFFF</color>
+
+    <!-- Premium & Dialog -->
+    <color name="premium_gold">#FFC107</color>
+    <color name="dim_gray">#9E9E9E</color>
 </resources>

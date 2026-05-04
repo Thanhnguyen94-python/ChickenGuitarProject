@@ -617,5 +617,12 @@
 	<!-- dialog_context_grid -->
 	<string name ="recent_title">Recent</string>
 
+	<!-- PREMIUM DIALOG -->
+	<string name="premium_feature_title">Premium Feature</string>
+	<string name="premium_feature_message">The feature \'%s\' is only for Premium members.\n\nUpgrade now to experience all premium features.</string>
+	<string name="premium_upgrade_button">Upgrade now</string>
+	<string name="premium_later_button">Maybe later</string>
+	<string name="premium_welcome_toast">Welcome to Premium!</string>
+	<string name="premium_purchase_error">Purchase failed: %s</string>
 
 </resources>
