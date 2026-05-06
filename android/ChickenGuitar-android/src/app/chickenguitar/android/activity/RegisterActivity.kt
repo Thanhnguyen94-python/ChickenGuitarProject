@@ -122,11 +122,11 @@ class RegisterActivity : AppCompatActivity() {
             val canRegister = DeviceManager.canRegisterOnThisDevice(deviceId)
             if (!canRegister) {
                 btn.isEnabled = true
-                showError("Thiết bị này đã được sử dụng để đăng ký dùng thử trước đây.")
-                Toast.makeText(this@RegisterActivity, "Mỗi thiết bị chỉ được đăng ký dùng thử một lần!", Toast.LENGTH_LONG).show()
+                showError(getString(R.string.register_device_already_used))
+                Toast.makeText(this@RegisterActivity, getString(R.string.register_device_one_time), Toast.LENGTH_LONG).show()
                 return@launch
             }
-            showLoading("Thiết bị hợp lệ. Đang tạo tài khoản...")
+            showLoading(getString(R.string.register_device_valid_creating_account))
             performFirebaseRegistration(email, pass, deviceId, btn)
         }
     }
@@ -135,17 +135,35 @@ class RegisterActivity : AppCompatActivity() {
         auth.createUserWithEmailAndPassword(email, pass)
             .addOnCompleteListener(this) { task ->
                 if (task.isSuccessful) {
-                    showLoading("Đang hoàn tất hồ sơ...")
-                    saveUserAndDevice(email, deviceId, btn)
+                    val user = auth.currentUser
+                    if (user != null) {
+                        showLoading(getString(R.string.register_sending_verification_email))
+                        user.sendEmailVerification()
+                            .addOnSuccessListener {
+                                showLoading(getString(R.string.register_verification_email_sent))
+                                saveUserAndDevice(email, deviceId, btn)
+                            }
+                            .addOnFailureListener { e ->
+                                btn.isEnabled = true
+                                showError(getString(R.string.register_cannot_send_email, e.message ?: ""))
+                            }
+                    } else {
+                        btn.isEnabled = true
+                        showError(getString(R.string.register_cannot_get_user_info))
+                    }
                 } else {
                     btn.isEnabled = true
-                    showError("Lỗi Đăng ký: ${task.exception?.message}")
+                    showError(getString(R.string.register_error_prefix, task.exception?.message ?: ""))
                 }
             }
     }
 
     private fun saveUserAndDevice(email: String, deviceId: String, btn: Button) {
-        val uid = auth.currentUser?.uid ?: return
+        val uid = auth.currentUser?.uid ?: run {
+            btn.isEnabled = true
+            showError(getString(R.string.register_uid_not_found))
+            return
+        }
         val deviceName = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}"
         val currentTime = System.currentTimeMillis()
 
@@ -162,10 +180,9 @@ class RegisterActivity : AppCompatActivity() {
             )
         )
 
-        // 2. Lưu thông tin Device (Chỉ để đánh dấu máy này đã dùng rồi)
         val deviceData = hashMapOf(
             "registeredEmail" to email,
-            "status" to "registered" 
+            "status" to "registered"
         )
 
         val batch = db.batch()
@@ -174,13 +191,14 @@ class RegisterActivity : AppCompatActivity() {
 
         batch.commit()
             .addOnSuccessListener {
-                Toast.makeText(this, "Đăng ký thành công!", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, getString(R.string.register_success_verify_email), Toast.LENGTH_LONG).show()
                 auth.signOut()
                 finish()
             }
             .addOnFailureListener { e ->
                 btn.isEnabled = true
-                showError("Lỗi lưu dữ liệu: ${e.message}")
+                showError(getString(R.string.register_save_data_error, e.message ?: ""))
+                auth.signOut()
             }
     }
 }

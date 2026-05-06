@@ -4,7 +4,9 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.util.AttributeSet;
+import android.util.TypedValue;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.animation.AlphaAnimation;
 import android.view.animation.Animation;
 import android.view.animation.LinearInterpolator;
@@ -120,12 +122,18 @@ public class TGMainDrawer extends RelativeLayout {
 				typeTxt.setText(String.format(getContext().getString(R.string.drawer_premium_label), daysLeft));
 				typeTxt.setTextColor(0xFFFF9800);
 				typeTxt.setShadowLayer(3, 2, 2, 0x80000000);
-				// Hiển thị container cảm ơn, ẩn container nâng cấp
-				if (upgradeContainer != null) upgradeContainer.setVisibility(View.GONE);
+				// Hiển thị container cảm ơn, thu nhỏ container nâng cấp
+				if (upgradeContainer != null) upgradeContainer.setVisibility(View.VISIBLE);
 				if (thanksContainer != null) {
 					thanksContainer.setVisibility(View.VISIBLE);
 				}
-				if (upgradeBtn != null) stopBlinkAnimation();
+				if (upgradeBtn != null) {
+					upgradeBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+					upgradeBtn.setPadding(8, 4, 8, 4);
+					ViewGroup.LayoutParams params = upgradeBtn.getLayoutParams();
+					params.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+					upgradeBtn.setLayoutParams(params);
+				}
 			} else { // Dùng thử
 				typeTxt.setText(String.format(getContext().getString(R.string.drawer_trial_label), daysLeft));
 				typeTxt.setTextColor(0xFF2196F3);
@@ -135,7 +143,11 @@ public class TGMainDrawer extends RelativeLayout {
 				if (upgradeDesc != null) {
 					upgradeDesc.setText(getContext().getString(R.string.drawer_upgrade_desc));
 				}
-				if (upgradeBtn != null) startBlinkAnimation();
+				if (upgradeBtn != null) {
+					upgradeBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);   // cỡ chữ gốc
+					upgradeBtn.setPadding(16, 8, 16, 8);
+					startBlinkAnimation();
+				}
 			}
 		} else {
 			// Tài khoản thường

@@ -592,6 +592,17 @@
 	<string name="register_dlg_success_login_message">Please login with your new credentials</string>
 	<string name="register_dlg_button">Register</string>
 	<string name="register_dlg_back_to_login">Already have an account? Login now!</string>
+	<string name="register_device_already_used">This device has already been used for trial registration.</string>
+	<string name="register_device_one_time">Each device can only register for trial once!</string>
+	<string name="register_device_valid_creating_account">Device valid. Creating account...</string>
+	<string name="register_sending_verification_email">Sending verification email...</string>
+	<string name="register_verification_email_sent">Verification email sent. Please check your inbox.</string>
+	<string name="register_cannot_send_email">Cannot send verification email: %s\nPlease try again later.</string>
+	<string name="register_cannot_get_user_info">Error: Cannot get user info.</string>
+	<string name="register_error_prefix">Registration error: %s</string>
+	<string name="register_uid_not_found">Error: UID not found.</string>
+	<string name="register_success_verify_email">Registration successful! Please verify your email to log in.</string>
+	<string name="register_save_data_error">Error saving data: %s</string>
 
 	<!-- Devices manager -->
 	<string name="devices_manager_title">Devices</string>

@@ -551,6 +551,17 @@
 	<string name="register_dlg_success_login_message">Vui lòng đăng nhập bằng tài khoản mới của bạn</string>
 	<string name="register_dlg_button">Đăng ký</string>
 	<string name="register_dlg_back_to_login">Đã có tài khoản? Đăng nhập ngay!</string>
+	<string name="register_device_already_used">Thiết bị này đã được sử dụng để đăng ký dùng thử trước đây.</string>
+	<string name="register_device_one_time">Mỗi thiết bị chỉ được đăng ký dùng thử một lần!</string>
+	<string name="register_device_valid_creating_account">Thiết bị hợp lệ. Đang tạo tài khoản...</string>
+	<string name="register_sending_verification_email">Đang gửi email xác nhận...</string>
+	<string name="register_verification_email_sent">Email xác nhận đã được gửi. Vui lòng kiểm tra hộp thư.</string>
+	<string name="register_cannot_send_email">Không thể gửi email xác nhận: %s\nVui lòng thử lại sau.</string>
+	<string name="register_cannot_get_user_info">Lỗi: Không thể lấy thông tin người dùng.</string>
+	<string name="register_error_prefix">Lỗi Đăng ký: %s</string>
+	<string name="register_uid_not_found">Lỗi: Không tìm thấy UID.</string>
+	<string name="register_success_verify_email">Đăng ký thành công! Vui lòng xác thực email để đăng nhập.</string>
+	<string name="register_save_data_error">Lỗi lưu dữ liệu: %s</string>
 
 	<!-- Devices manager -->
 	<string name="devices_manager_title">Quản lý thiết bị</string>

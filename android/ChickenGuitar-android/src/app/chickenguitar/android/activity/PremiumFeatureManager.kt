@@ -119,7 +119,7 @@ class PremiumFeatureManager(private val activity: Activity) {
             }
             override fun onBillingSetupFinished() {
                 val billingManager = BillingManager(activity, this)
-                billingManager.launchBillingFlow(activity, "premium_monthly")
+                billingManager.launchBillingFlow(activity, "premium_3_month_pack")
             }
         }
         BillingManager(activity, callback).initialize()

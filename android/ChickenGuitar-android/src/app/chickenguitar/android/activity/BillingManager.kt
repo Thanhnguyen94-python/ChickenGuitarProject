@@ -39,7 +39,6 @@ class BillingManager(private val context: Context, private val callback: Billing
                     checkExistingPurchases()
                 }
             }
-
             override fun onBillingServiceDisconnected() {
                 initialize()
             }
@@ -50,10 +49,9 @@ class BillingManager(private val context: Context, private val callback: Billing
         val productList = listOf(
             QueryProductDetailsParams.Product.newBuilder()
                 .setProductId(productId)
-                .setProductType(BillingClient.ProductType.SUBS)
+                .setProductType(BillingClient.ProductType.INAPP) // 🔁 SỬA: từ SUBS thành INAPP
                 .build()
         )
-
         val params = QueryProductDetailsParams.newBuilder()
             .setProductList(productList)
             .build()
@@ -61,20 +59,18 @@ class BillingManager(private val context: Context, private val callback: Billing
         billingClient.queryProductDetailsAsync(params) { billingResult, productDetailsList ->
             if (billingResult.responseCode == BillingClient.BillingResponseCode.OK && productDetailsList.isNotEmpty()) {
                 val productDetails = productDetailsList[0]
-                val offerToken = productDetails.subscriptionOfferDetails?.get(0)?.offerToken ?: return@queryProductDetailsAsync
-
+                // Với INAPP không cần offerToken
                 val productDetailsParamsList = listOf(
                     BillingFlowParams.ProductDetailsParams.newBuilder()
                         .setProductDetails(productDetails)
-                        .setOfferToken(offerToken)
-                        .build()
+                        .build()  // 🔁 Bỏ .setOfferToken
                 )
-
                 val billingFlowParams = BillingFlowParams.newBuilder()
                     .setProductDetailsParamsList(productDetailsParamsList)
                     .build()
-
                 billingClient.launchBillingFlow(activity, billingFlowParams)
+            } else {
+                callback.onPurchaseError("Không tìm thấy sản phẩm: ${billingResult.debugMessage}")
             }
         }
     }
@@ -82,64 +78,77 @@ class BillingManager(private val context: Context, private val callback: Billing
     private fun checkExistingPurchases() {
         billingClient.queryPurchasesAsync(
             QueryPurchasesParams.newBuilder()
-                .setProductType(BillingClient.ProductType.SUBS)
+                .setProductType(BillingClient.ProductType.INAPP) // 🔁 SỬA: từ SUBS thành INAPP
                 .build()
         ) { billingResult, purchases ->
             if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
                 for (purchase in purchases) {
                     if (purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
-                        acknowledgePurchase(purchase)
+                        handlePurchase(purchase)
                     }
                 }
             }
         }
     }
 
-    private fun acknowledgePurchase(purchase: Purchase) {
-        if (purchase.purchaseState == Purchase.PurchaseState.PURCHASED && !purchase.isAcknowledged) {
-            val acknowledgePurchaseParams = AcknowledgePurchaseParams.newBuilder()
-                .setPurchaseToken(purchase.purchaseToken)
-                .build()
-
-            billingClient.acknowledgePurchase(acknowledgePurchaseParams) { billingResult ->
-                if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                    // Xác nhận thành công, cập nhật premium expiry
-                    updatePremiumExpiry()
+    // 🔁 THAY THẾ acknowledgePurchase bằng handlePurchase (có consume)
+    private fun handlePurchase(purchase: Purchase) {
+        if (purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
+            // Acknowledge nếu chưa được xác nhận
+            if (!purchase.isAcknowledged) {
+                val ackParams = AcknowledgePurchaseParams.newBuilder()
+                    .setPurchaseToken(purchase.purchaseToken)
+                    .build()
+                billingClient.acknowledgePurchase(ackParams) { billingResult ->
+                    if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                        consumePurchase(purchase)
+                    } else {
+                        callback.onPurchaseError("Acknowledge failed: ${billingResult.debugMessage}")
+                    }
                 }
+            } else {
+                consumePurchase(purchase)
+            }
+        }
+    }
+
+    private fun consumePurchase(purchase: Purchase) {
+        val consumeParams = ConsumeParams.newBuilder()
+            .setPurchaseToken(purchase.purchaseToken)
+            .build()
+        billingClient.consumeAsync(consumeParams) { billingResult, _ ->
+            if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                updatePremiumExpiry()
+                callback.onPurchaseSuccess(purchase.products[0])
+            } else {
+                callback.onPurchaseError("Consume failed: ${billingResult.debugMessage}")
             }
         }
     }
 
     private fun updatePremiumExpiry() {
         val user = auth.currentUser ?: return
-        // Gia hạn premium thêm 3 tháng (cộng dồn vào expiry hiện tại)
-        val now = Timestamp.now()
-        val threeMonthsLater = Timestamp(Date(System.currentTimeMillis() + 90L * 24 * 3600 * 1000))
-
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val userDoc = db.collection("users").document(user.uid).get().await()
                 val currentExpiry = userDoc.getTimestamp("premiumExpiry")
+                val now = Timestamp.now()
                 val newExpiry = if (currentExpiry != null && currentExpiry > now) {
-                    // Nếu chưa hết hạn, cộng thêm 3 tháng
                     Timestamp(Date(currentExpiry.toDate().time + 90L * 24 * 3600 * 1000))
                 } else {
-                    threeMonthsLater
+                    Timestamp(Date(System.currentTimeMillis() + 90L * 24 * 3600 * 1000))
                 }
                 db.collection("users").document(user.uid)
                     .update("premiumExpiry", newExpiry)
                     .await()
-            } catch (e: Exception) {
-                // Xử lý lỗi
-            }
+            } catch (e: Exception) { }
         }
     }
 
     override fun onPurchasesUpdated(billingResult: BillingResult, purchases: MutableList<Purchase>?) {
         if (billingResult.responseCode == BillingClient.BillingResponseCode.OK && purchases != null) {
             for (purchase in purchases) {
-                acknowledgePurchase(purchase)
-                callback.onPurchaseSuccess(purchase.products[0])
+                handlePurchase(purchase)
             }
         } else if (billingResult.responseCode == BillingClient.BillingResponseCode.USER_CANCELED) {
             callback.onPurchaseError(context.getString(R.string.premium_purchase_cancel))
@@ -148,23 +157,4 @@ class BillingManager(private val context: Context, private val callback: Billing
         }
     }
 
-    fun checkPremiumStatus(callback: (Boolean) -> Unit) {
-        val user = auth.currentUser
-        if (user == null) {
-            callback(false)
-            return
-        }
-
-        CoroutineScope(Dispatchers.IO).launch {
-            try {
-                val document = db.collection("users").document(user.uid).get().await()
-                val expiry = document.getTimestamp("premiumExpiry")
-                val now = Timestamp.now()
-                val isPremium = expiry != null && expiry > now
-                callback(isPremium)
-            } catch (e: Exception) {
-                callback(false)
-            }
-        }
-    }
 }
