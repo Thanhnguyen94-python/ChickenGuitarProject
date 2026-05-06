@@ -19,7 +19,7 @@ def getAutoVersionName() {
 }
 
 base {
-	archivesName = "ChickenGuitar-" + getAutoVersionName() + "-Release"
+	archivesName = "ChickenGuitar-" + getAutoVersionName()
 }
 
 def plugins = [
@@ -38,7 +38,8 @@ def plugins_common = [
 ]
 
 android {
-	namespace = 'chitkenguitar.music.editor'
+	//ĐỔI TÊN DỰ ÁN: 1. THAY ĐỔI Ở ĐÂY.
+	namespace = 'com.jay.chickenguitar'
 	compileSdkVersion 35
 
 	compileOptions {
@@ -47,9 +48,10 @@ android {
 	}
 
 	defaultConfig {
-		applicationId "app.chickenguitar.android"
+		//ĐỔI TÊN DỰ ÁN: 2. THAY ĐỔI Ở ĐÂY.
+		applicationId "com.jay.chickenguitar"
 		minSdkVersion 24
-		targetSdkVersion 33
+		targetSdkVersion 35   //ggplay yêu cầu >35
 		multiDexEnabled true
 		versionCode getAutoVersionCode()
 		versionName getAutoVersionName()
@@ -142,25 +144,6 @@ task generateSources {
 	}
 }
 
-//// Lệnh đặc biệt: Tự động copy file APK ra thư mục gốc sau khi build xong
-//android.applicationVariants.all { variant ->
-//    variant.outputs.all { output ->
-//        def taskName = "copy${variant.name.capitalize()}Apk"
-//        task(taskName) {
-//            doLast {
-//                // Sử dụng đường dẫn tương đối để linh hoạt hơn
-//                def targetDir = file("../../../")
-//                copy {
-//                    from output.outputFile
-//                    into targetDir
-//                    rename { "CHICKEN_GUITAR_FINAL.apk" }
-//                }
-//                println "--- APK đã được đưa ra: ${targetDir.absolutePath}/CHICKEN_GUITAR_FINAL.apk ---"
-//            }
-//        }
-//        variant.assembleProvider.get().finalizedBy(taskName)
-//    }
-//}
 
 project.afterEvaluate {
     tasks.findByName('preBuild')?.dependsOn(generateSources)

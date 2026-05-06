@@ -682,4 +682,33 @@
 	<string name="about_feedback_send">Send feedback</string>
 	<string name="about_footer">ChickenGuitar – Compose your own melody!</string>
 
+	<!-- Shortcuts help dialog -->
+	<string name="shortcuts_header_key">Shortcut</string>
+	<string name="shortcuts_header_function">Function</string>
+
+	<string name="shortcut_save">Save song</string>
+	<string name="shortcut_view_menu">Open View menu</string>
+	<string name="shortcut_undo">Undo</string>
+	<string name="shortcut_open_dialog">Open shortcuts dialog</string>
+	<string name="shortcut_exit">Exit to main screen</string>
+	<string name="shortcut_play_stop">Play / Stop</string>
+	<string name="shortcut_move_cursor">Move cursor</string>
+	<string name="shortcut_move_note_up_down">Move note up/down strings</string>
+	<string name="shortcut_delete_note_rest">Delete note or rest</string>
+	<string name="shortcut_insert_rest">Insert rest</string>
+	<string name="shortcut_set_fret">Set fret</string>
+	<string name="shortcut_decrease_duration">Decrease duration</string>
+	<string name="shortcut_increase_duration">Increase duration</string>
+	<string name="shortcut_decrease_semitone">Decrease semitone</string>
+	<string name="shortcut_increase_semitone">Increase semitone</string>
+	<string name="shortcut_toggle_dotted">Toggle dotted</string>
+	<string name="shortcut_lyrics">Open lyrics input</string>
+	<string name="shortcut_tie">Tie note</string>
+	<string name="shortcut_let_ring">Let Ring</string>
+	<string name="shortcut_palm_mute">Palm Mute</string>
+	<string name="shortcut_vibrato">Vibrato</string>
+	<string name="shortcut_delete_note">Delete note</string>
+	<string name="shortcut_smart_menu">Smart Menu</string>
+	<string name="shortcut_insert_text">Insert text</string>
+
 </resources>

@@ -643,5 +643,34 @@
 	<string name="about_feedback_send">Gửi phản hồi</string>
 	<string name="about_footer">ChickenGuitar – Viết nên giai điệu của riêng bạn!</string>
 
+	<!-- Shortcuts help dialog -->
+	<string name="shortcuts_header_key">Phím tắt</string>
+	<string name="shortcuts_header_function">Chức năng</string>
+
+	<string name="shortcut_save">Lưu bài hát</string>
+	<string name="shortcut_view_menu">Mở menu View</string>
+	<string name="shortcut_undo">Hoàn tác</string>
+	<string name="shortcut_open_dialog">Mở hộp thoại phím tắt</string>
+	<string name="shortcut_exit">Thoát ra màn hình chính</string>
+	<string name="shortcut_play_stop">Phát / Dừng nhạc</string>
+	<string name="shortcut_move_cursor">Di chuyển con trỏ</string>
+	<string name="shortcut_move_note_up_down">Dịch nốt lên/xuống dây</string>
+	<string name="shortcut_delete_note_rest">Xóa nốt hoặc dấu lặng</string>
+	<string name="shortcut_insert_rest">Chèn dấu lặng (rest)</string>
+	<string name="shortcut_set_fret">Đặt phím đàn (fret)</string>
+	<string name="shortcut_decrease_duration">Giảm trường độ</string>
+	<string name="shortcut_increase_duration">Tăng trường độ</string>
+	<string name="shortcut_decrease_semitone">Giảm nửa cung</string>
+	<string name="shortcut_increase_semitone">Tăng nửa cung</string>
+	<string name="shortcut_toggle_dotted">Bật/tắt dấu chấm dôi</string>
+	<string name="shortcut_lyrics">Mở nhập lời bài hát</string>
+	<string name="shortcut_tie">Nối nốt</string>
+	<string name="shortcut_let_ring">Let Ring</string>
+	<string name="shortcut_palm_mute">Palm Mute</string>
+	<string name="shortcut_vibrato">Vibrato</string>
+	<string name="shortcut_delete_note">Xóa nốt</string>
+	<string name="shortcut_smart_menu">Menu thông minh</string>
+	<string name="shortcut_insert_text">Chèn văn bản</string>
+
 
 </resources>
