@@ -651,4 +651,35 @@
 	<string name="drawer_logout_confirm">Logout</string>
 	<string name="drawer_logout_cancel">Cancel</string>
 
+	<!-- About dialog -->
+	<string name="about_app_name">ChickenGuitar</string>
+	<string name="about_version">Version %s</string>
+	<string name="about_why_title">🎸 Why choose ChickenGuitar?</string>
+	<string name="about_why_desc">Unlike boring paper sheet music, ChickenGuitar brings real-time \"living\" melody notes.\n\n• Natural reflex: Composing music by hand forces your brain and hands to coordinate, creating quick natural reflexes when reading sheet music. When the app plays back, you instantly know right or wrong, and train your ear naturally.\n• 24/7 tutor: Save cost and travel time, support you anytime, anywhere. Just open the app and practice.\n• Convenience: Instead of carrying a laptop or desktop to class, your phone is always with you for quick, beautiful and accurate notation.</string>
+	<string name="about_section1_title">1. QUICK TOOLBAR</string>
+	<string name="about_song_info">Insert song info (title, author, ...)</string>
+	<string name="about_save">Quick save</string>
+	<string name="about_lyrics">Lyrics: Enter lyrics matching each note. Note: each character or space corresponds to one note.</string>
+	<string name="about_metronome">Metronome: Keep steady tempo.</string>
+	<string name="about_mute">Mute: Turn track sound on/off.</string>
+	<string name="about_copy_paste">Copy &amp; Paste: Duplicate measures.</string>
+	<string name="about_delete">Delete: Delete note at cursor.</string>
+	<string name="about_player">Player: Playback control menu, support listening to music or passages in various modes.</string>
+	<string name="about_loop">Loop mode: Set different loop modes.</string>
+	<string name="about_insert_text">Insert text: Add notes to song, passage.</string>
+	<string name="about_view">View: Toggle Tab editing and show/hide chords.</string>
+	<string name="about_shortcuts">Shortcuts: Describe keyboard shortcuts for editing. Note: this feature only applies to devices with physical keyboard.</string>
+	<string name="about_section2_title">2. VIDEO TUTORIALS &amp; SAMPLE SONGS</string>
+	<string name="about_youtube">Youtube channel.</string>
+	<string name="about_tiktok">Tiktok channel.</string>
+	<string name="about_section3_title">3. PRACTICE TIPS</string>
+	<string name="about_tips_desc">1. Play slow: Decrease Tempo to let fingers get familiar.\n2. Loop mode: Grind difficult passages.\n3. Manual input: Writing music yourself is the fastest way to master music theory. Basic music theory is quite easy to understand, but because it is so simple, the brain doesn\'t deeply imprint it, so you quickly forget or cannot apply it in practice. The best way to remember music theory long-term is to write down songs yourself using ChickenGuitar!</string>
+	<string name="about_section4_title">4. PRIVACY POLICY</string>
+	<string name="about_support_title">TECHNICAL SUPPORT</string>
+	<string name="about_support_desc">Zalo/Phone: 0962.953.260\nIf the app is useful to you, please upgrade to Premium for more features! Thank you for trusting and choosing ChickenGuitar.</string>
+	<string name="about_feedback_title">Feedback &amp; Suggestions</string>
+	<string name="about_feedback_hint">Your feedback helps us improve...</string>
+	<string name="about_feedback_send">Send feedback</string>
+	<string name="about_footer">ChickenGuitar – Compose your own melody!</string>
+
 </resources>

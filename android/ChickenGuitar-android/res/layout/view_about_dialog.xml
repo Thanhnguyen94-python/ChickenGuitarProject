@@ -27,12 +27,10 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="ChickenGuitar"
+                android:text="@string/about_app_name"
                 android:textSize="28sp"
                 android:textStyle="bold"
-                android:textColor="#FF9800"
-
-            />
+                android:textColor="#FF9800" />
 
             <ImageView
                 android:layout_width="28dp"
@@ -43,15 +41,16 @@
                 android:id="@+id/app_version_text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Version 1.0"
+                android:text="@string/about_version"
                 android:textColor="#888888"
                 android:textSize="14sp" />
         </LinearLayout>
+
         <!-- Giới thiệu -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="🎸 Tại sao bạn nên chọn ChickenGuitar?"
+            android:text="@string/about_why_title"
             android:textStyle="bold"
             android:textSize="18sp"
             android:textColor="#333333"
@@ -60,8 +59,8 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Khác với những bản nhạc trên giấy khô khan, ChickenGuitar mang đến note nhạc có giai điệu 'sống' thời gian thực.\n\n• Phản xạ Input/Output: Việc tự tay sáng tác bản nhạc (Input) buộc não và đôi tay phối hợp, tạo phản xạ tự nhiên nhạy bén. Khi app phát phát lại đoạn nhạc (Output), bạn biết ngay mình đúng hay sai.\n• Gia sư 24/7: Tiết kiệm chi phí, thời gian đi học, hỗ trợ bạn mọi lúc mọi nơi. Bạn chỉ cần mở app lên và luyện tập.\n• Tiện dụng: Thay vì bạn phải mở laptop hoặc máy tính bàn, mang theo đến lớp cồng kềnh thì cái điện thoại luôn đi theo bên bạn học /ghi chep nhanh, đẹp và chuẩn."
-            android:textSize="15sp"
+            android:text="@string/about_why_desc"
+            android:textSize="14sp"
             android:textColor="#555555"
             android:lineSpacingExtra="4dp"
             android:layout_marginBottom="20dp" />
@@ -73,109 +72,105 @@
             android:layout_marginBottom="20dp" />
 
         <!-- Phần 1: AppBar -->
-
-        <!-- Các icon Appbar -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
-            android:text="1. THANH CÔNG CỤ NHANH (APPBAR)"
+            android:text="@string/about_section1_title"
             android:textColor="#FF9800"
             android:textSize="16sp"
             android:textStyle="bold" />
+
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
             <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/properties_edit_image"/>
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="Chèn thông tin bài hát( Tên bài hát, tên tác giả,...). " android:textColor="#444444"  />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_song_info" android:textColor="#444444" />
         </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
             <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/save_button_image"/>
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="Lưu nhanh (Quick Save)" android:textColor="#444444"  />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_save" android:textColor="#444444" />
         </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="23dp"
-                android:src="@drawable/lyrics_image" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="Lời bài hát (Lyrics): Nhập lời khớp từng note. Lưu ý: mỗi chữ/ hoặc khoảng trắng(space) sẽ tương ứng một note nhạc ." android:textColor="#444444" />
+            <ImageView android:layout_width="22dp" android:layout_height="23dp" android:src="@drawable/lyrics_image" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_lyrics" android:textColor="#444444" />
         </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/metronome_image" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="Máy gõ nhịp (Metronome): Giữ nhịp chuẩn." android:textColor="#444444" />
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/metronome_image_on" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_metronome" android:textColor="#444444" />
         </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
             <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_volume_up_white_24dp_orange" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="Tắt tiếng (Mute): Tắt/Bật âm thanh Track." android:textColor="#444444" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_mute" android:textColor="#444444" />
         </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_copy_svgrepo_com"/>
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="Sao chép &amp; Dán (Copy/Paste): Nhân bản ô nhịp." android:textColor="#444444" />
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/copy_image"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_copy_paste" android:textColor="#444444" />
         </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-
-            <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:src="@drawable/ic_delete_note_24dp_organe"/>
-
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="Xóa (Delete): Xóa nốt nhạc tại con trỏ." android:textColor="#444444" />
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_delete_note_24dp_organe"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_delete" android:textColor="#444444" />
         </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="24dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_play_circle_outline_white_32dp"  />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="Trình phát (Player): Menu điều khiển phát nhạc, hỗ trợ bạn nghe nhạc hoặc đoạn nhạc ở nhiều chế độ." android:textColor="#444444" />
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_play_circle_outline_white_32dp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_player" android:textColor="#444444" />
         </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
             <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/loop_image" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="Chế độ phát lặp: Cài đặt các chế độ phát lặp khác nhau." android:textColor="#444444" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_loop" android:textColor="#444444" />
         </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
             <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/text_image" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="Chèn văn bản (Text): Chèn các ghi chú vào bài hát, đoạn nhac." android:textColor="#444444" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_insert_text" android:textColor="#444444" />
         </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
             <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/view_image" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="View: Chức năng giúp người chơi bật tắt Tab để chỉnh sửa sheet nhạc, và ẩn/ hiện hợp âm." android:textColor="#444444" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_view" android:textColor="#444444" />
         </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
             <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/shortcuts_image" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="Phím tắt: Mô tả các phím tắt sử dụng để chỉnh sửa soạn nhạc 'Lưu ý: chức năng này chỉ áp dụng cho  các thiết bị có bàn phím vật lý. '" android:textColor="#444444" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_shortcuts" android:textColor="#444444" />
         </LinearLayout>
 
-        <!-- Phần 2: Menu Drawer -->
+        <!-- Phần 2: Link video -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="2. CÔNG CỤ MỞ RỘNG (MENU DRAWER)"
+            android:text="@string/about_section2_title"
             android:textStyle="bold"
             android:textSize="16sp"
             android:textColor="#FF9800"
             android:layout_marginBottom="12dp"/>
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="• Sáng tác (Composition): Chỉnh Nhịp, Tông và Tốc độ.\n• Nhạc cụ (Track): Thêm nhạc cụ, đổi tên hoặc Tuning.\n• Ô nhịp (Measure): Thêm/Xóa các khuông nhạc.\n• Hiển thị (View): Chức năng ẩn/ hiện các chế độ khác nhau."
-            android:textSize="14sp"
-            android:textColor="#555555"
-            android:lineSpacingExtra="4dp"
-            android:layout_marginBottom="24dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/youtube_image" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_youtube" android:textColor="#444444" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/tiktok" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_tiktok" android:textColor="#444444" />
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+            <ImageView android:layout_width="50dp" android:layout_height="50dp" android:src="@drawable/sample_song" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="https://drive.google.com/drive/folders/19O8vxrPzo62ZUC8v8li4NZVKYUYnr7I1?usp=sharing" android:textColor="#444444" />
+        </LinearLayout>
 
         <!-- Phần 3: Mẹo luyện tập -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="3. MẸO LUYỆN TẬP (PRACTICE TIPS)"
+            android:text="@string/about_section3_title"
             android:textStyle="bold"
             android:textSize="16sp"
             android:textColor="#FF9800"
@@ -184,11 +179,26 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="1. Tập chậm (Slow): Giảm Tempo để ngón tay quen phím.\n2. Chế độ lặp (Loop): Cày nát những đoạn nhạc khó.\n3. Nhập thủ công (Manual Input): Tự tay viết nhạc là cách nhanh nhất để giỏi nhạc lý. Nhạc lý cơ bản khá dễ hiểu với mọi người cho nên các bạn đọc qua thì thấy hiểu ngay, nhưng vì quá đơn giản nên não không khắc ghi sâu nên nhanh quên hoặc không ứng dụng thực tế. Cách tốt nhất để bạn nhớ lâu nhạc lý là tự ghi lại các bản nhạc bằng ChickenGuitar này nhé!"
+            android:text="@string/about_tips_desc"
             android:textSize="14sp"
             android:textColor="#555555"
             android:lineSpacingExtra="4dp"
             android:layout_marginBottom="20dp" />
+
+        <!-- Phần 4: Privacy Policy -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/about_section4_title"
+            android:textStyle="bold"
+            android:textSize="16sp"
+            android:textColor="#FF9800"
+            android:layout_marginBottom="12dp"/>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+            <ImageView android:layout_width="50dp" android:layout_height="50dp" android:src="@drawable/privacy_policy" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="https://chickenguitar-app.web.app/privacy.html" android:textColor="#444444" />
+        </LinearLayout>
 
         <View
             android:layout_width="match_parent"
@@ -197,7 +207,7 @@
             android:layout_marginTop="10dp"
             android:layout_marginBottom="20dp" />
 
-        <!-- Thông tin tác giả (Author Info) -->
+        <!-- Thông tin tác giả -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -208,7 +218,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="HỖ TRỢ KỸ THUẬT"
+                android:text="@string/about_support_title"
                 android:textSize="14sp"
                 android:textStyle="bold"
                 android:textColor="#666666" />
@@ -218,7 +228,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
                 android:gravity="center"
-                android:text="Zalo/SĐT: 0962.953.260\nNếu app hữu ích với bạn hãy nhớ nâng cấp lên Premium để có nhiều tính năng hơn nhé!"
+                android:text="@string/about_support_desc"
                 android:textColor="#333333"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -227,7 +237,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Góp ý &amp; Phản hồi (Feedback)"
+            android:text="@string/about_feedback_title"
             android:textSize="18sp"
             android:textStyle="bold"
             android:textColor="#2196F3"
@@ -239,23 +249,24 @@
             android:layout_height="wrap_content"
             android:minLines="3"
             android:gravity="top"
-            android:hint="Ý kiến của bạn giúp chúng tôi hoàn thiện hơn..."
+            android:hint="@string/about_feedback_hint"
             android:textColor="#000000"
             android:textColorHint="#999999"
             android:background="@android:drawable/editbox_background"
-            android:padding="10dp" android:layout_marginBottom="12dp" />
+            android:padding="10dp"
+            android:layout_marginBottom="12dp" />
 
         <Button
             android:id="@+id/sendFeedbackButton"
             style="@style/ModernButton"
-            android:text="Gửi phản hồi"/>
+            android:text="@string/about_feedback_send"/>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
             android:layout_marginTop="20dp"
-            android:text="ChickenGuitar – Viết nên giai điệu của riêng bạn!"
+            android:text="@string/about_footer"
             android:textStyle="italic"
             android:textColor="#888888"
             android:textSize="12sp" />
