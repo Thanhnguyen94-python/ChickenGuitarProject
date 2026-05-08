@@ -120,9 +120,9 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
 
     private fun updateLayoutIcon() {
         if (isHorizontal) {
-            toggleLayoutButton.setImageResource(R.drawable.vertical_option_image)
+            toggleLayoutButton.setImageResource(R.drawable.cg_split_horizontal)
         } else {
-            toggleLayoutButton.setImageResource(R.drawable.horizontal_option_image)
+            toggleLayoutButton.setImageResource(R.drawable.cg_split_vertical)
         }
     }
 
@@ -387,10 +387,10 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             val midiPlayer = MidiPlayer.getInstance(findContext())
             val isEnabled = midiPlayer.isMetronomeEnabled
             if (isEnabled) {
-                metronomeButton.setImageResource(R.drawable.metronome_image_on)
+                metronomeButton.setImageResource(R.drawable.cg_metronome_on)
             } else {
 
-                metronomeButton.setImageResource(R.drawable.metronome_image)
+                metronomeButton.setImageResource(R.drawable.cg_metronome)
             }
         }
 
@@ -416,9 +416,9 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             val isMuted = track?.isMute ?: false
 
             if (isMuted) {
-                muteButton.setImageResource(R.drawable.mute_image)
+                muteButton.setImageResource(R.drawable.cg_speaker_slash)
             } else {
-                muteButton.setImageResource(R.drawable.ic_volume_up_white_24dp_orange)
+                muteButton.setImageResource(R.drawable.cg_speaker_high)
             }
         }
 

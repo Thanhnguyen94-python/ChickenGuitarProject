@@ -51,10 +51,10 @@ class LoginActivity : AppCompatActivity() {
             isPasswordVisible = !isPasswordVisible
             if (isPasswordVisible) {
                 passwordEdit.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
-                togglePassword.setImageResource(R.drawable.eye_unhide_image)
+                togglePassword.setImageResource(R.drawable.cg_eye)
             } else {
                 passwordEdit.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-                togglePassword.setImageResource(R.drawable.eye_hide_image)
+                togglePassword.setImageResource(R.drawable.cg_eye_slash)
             }
             passwordEdit.setSelection(passwordEdit.text.length)
         }

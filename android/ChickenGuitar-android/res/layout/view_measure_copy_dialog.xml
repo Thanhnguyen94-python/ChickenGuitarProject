@@ -1,46 +1,83 @@
 <?xml version="1.0" encoding="utf-8"?>
 
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-	android:layout_width="match_parent"
-	android:layout_height="wrap_content"
-	android:background="#009688"
 	android:orientation="vertical"
-	android:padding="16dp">
+	android:background="@drawable/rounded_dialog_bg_1"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content">
+	<TextView
+		android:id="@+id/measure_copy_dlg_title"
+		android:background="@drawable/rounded_top_bg"
+		android:padding="16dp"
+		android:text="@string/measure_copy_dlg_title"
+		android:textSize="18sp"
+		android:textStyle="bold"
+		android:textColor="?attr/mediumColor"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content" />
 
-	<GridLayout
-		android:layout_width="fill_parent"
-		android:layout_height="wrap_content"
-		android:background="#009688"
-		android:columnCount="2">
+	<ScrollView
+		style="?attr/dialogStyle"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content">
 
-		<TextView
-			android:id="@+id/measure_copy_dlg_from_label"
-			android:layout_gravity="fill_horizontal|center_vertical"
-			android:text="@string/measure_copy_dlg_from_label" />
+			<GridLayout
+				android:layout_width="fill_parent"
+				android:layout_height="wrap_content"
+				android:columnCount="2">
 
-		<Spinner
-			android:id="@+id/measure_copy_dlg_from_value"
-			android:layout_gravity="fill_horizontal|center_vertical" />
+				<TextView
+					android:id="@+id/measure_copy_dlg_from_label"
+					android:layout_gravity="fill_horizontal|center_vertical"
+					android:text="@string/measure_copy_dlg_from_label" />
 
-		<TextView
-			android:id="@+id/measure_copy_dlg_to_label"
-			android:layout_gravity="fill_horizontal|center_vertical"
-			android:text="@string/measure_copy_dlg_to_label" />
+				<Spinner
+					android:id="@+id/measure_copy_dlg_from_value"
+					android:layout_gravity="fill_horizontal|center_vertical" />
 
-		<Spinner
-			android:id="@+id/measure_copy_dlg_to_value"
-			android:layout_gravity="fill_horizontal|center_vertical" />
+				<TextView
+					android:id="@+id/measure_copy_dlg_to_label"
+					android:layout_gravity="fill_horizontal|center_vertical"
+					android:text="@string/measure_copy_dlg_to_label" />
 
-		<Space
-			style="?attr/dialogVerticalSpacerStyle"
-			android:layout_columnSpan="2"
-			android:layout_gravity="fill" />
+				<Spinner
+					android:id="@+id/measure_copy_dlg_to_value"
+					android:layout_gravity="fill_horizontal|center_vertical" />
 
-		<CheckBox
-			android:id="@+id/measure_copy_dlg_options_all_tracks"
-			android:layout_columnSpan="2"
-			android:layout_gravity="fill_horizontal|center_vertical"
-			android:text="@string/measure_copy_dlg_options_all_tracks" />
-	</GridLayout>
+				<Space
+					style="?attr/dialogVerticalSpacerStyle"
+					android:layout_columnSpan="2"
+					android:layout_gravity="fill" />
+
+				<CheckBox
+					android:id="@+id/measure_copy_dlg_options_all_tracks"
+					android:layout_columnSpan="2"
+					android:layout_gravity="fill_horizontal|center_vertical"
+					android:text="@string/measure_copy_dlg_options_all_tracks" />
+			</GridLayout>
+	</ScrollView>
+
+	<LinearLayout
+		android:background="@drawable/rounded_bottom_bg"
+		android:orientation="horizontal"
+		android:gravity="end"
+		android:padding="12dp"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content">
+		<Button
+			android:id="@+id/btn_cancel"
+			android:text="@string/global_button_cancel"
+			style="?attr/buttonBarButtonStyle"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1" />
+		<Button
+			android:id="@+id/btn_copy"
+			android:text="@string/global_button_ok"
+			style="?attr/buttonBarButtonStyle"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1" />
+	</LinearLayout>
 </LinearLayout>
 

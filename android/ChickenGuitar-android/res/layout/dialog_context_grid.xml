@@ -1,184 +1,211 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="vertical"
+    android:background="@drawable/rounded_dialog_bg_1"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/rounded_dialog_bg_2"
-    style="?attr/dialogStyle">
+    android:minWidth="280dp">
 
-    <LinearLayout
+    <!-- Title (tuỳ chọn, nếu muốn có tiêu đề chung) -->
+    <TextView
+        android:id="@+id/context_grid_title"
+        android:background="@drawable/rounded_top_bg"
+        android:padding="16dp"
+        android:text="@string/context_menu_title"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="?attr/mediumColor"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="12dp">
+        android:padding="12dp"
+        android:clipToPadding="false">
 
-
-        <!-- Gần đây -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/recent_title"
-            android:textStyle="bold"
-            android:textSize="14sp"
-            android:layout_marginBottom="4dp" />
-
-        <HorizontalScrollView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:scrollbars="none"
-            android:layout_marginBottom="12dp">
-            <androidx.gridlayout.widget.GridLayout
-                android:id="@+id/recent_grid"
+            android:orientation="vertical">
+
+            <!-- Gần đây -->
+            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:rowCount="1" />
-        </HorizontalScrollView>
+                android:text="@string/recent_title"
+                android:textStyle="bold"
+                android:textSize="14sp"
+                android:textColor="?attr/mediumColor"
+                android:layout_marginBottom="4dp" />
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="#DDDDDD"
-            android:layout_marginBottom="12dp" />
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none"
+                android:layout_marginBottom="12dp">
+                <androidx.gridlayout.widget.GridLayout
+                    android:id="@+id/recent_grid"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:rowCount="1" />
+            </HorizontalScrollView>
 
-        <!-- Composition -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Bản nhạc (Composition)"
-            android:textStyle="bold"
-            android:textSize="14sp"
-            android:layout_marginBottom="4dp" />
-        <HorizontalScrollView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:scrollbars="none"
-            android:layout_marginBottom="12dp">
-            <androidx.gridlayout.widget.GridLayout
-                android:id="@+id/grid_composition"
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="?attr/colorOnSurface"
+                android:alpha="0.2"
+                android:layout_marginBottom="12dp" />
+
+            <!-- Composition -->
+            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:rowCount="1" />
-        </HorizontalScrollView>
+                android:text="@string/composition_title"
+                android:textStyle="bold"
+                android:textSize="14sp"
+                android:textColor="?attr/mediumColor"
+                android:layout_marginBottom="4dp" />
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none"
+                android:layout_marginBottom="12dp">
+                <androidx.gridlayout.widget.GridLayout
+                    android:id="@+id/grid_composition"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:rowCount="1" />
+            </HorizontalScrollView>
 
-        <!-- Track -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Track"
-            android:textStyle="bold"
-            android:textSize="14sp"
-            android:layout_marginBottom="4dp" />
-        <HorizontalScrollView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:scrollbars="none"
-            android:layout_marginBottom="12dp">
-            <androidx.gridlayout.widget.GridLayout
-                android:id="@+id/grid_track"
+            <!-- Track -->
+            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:rowCount="1" />
-        </HorizontalScrollView>
+                android:text="@string/track_title"
+                android:textStyle="bold"
+                android:textSize="14sp"
+                android:textColor="?attr/mediumColor"
+                android:layout_marginBottom="4dp" />
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none"
+                android:layout_marginBottom="12dp">
+                <androidx.gridlayout.widget.GridLayout
+                    android:id="@+id/grid_track"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:rowCount="1" />
+            </HorizontalScrollView>
 
-        <!-- Measure -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Nhịp (Measure)"
-            android:textStyle="bold"
-            android:textSize="14sp"
-            android:layout_marginBottom="4dp" />
-        <HorizontalScrollView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:scrollbars="none"
-            android:layout_marginBottom="12dp">
-            <androidx.gridlayout.widget.GridLayout
-                android:id="@+id/grid_measure"
+            <!-- Measure -->
+            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:rowCount="1" />
-        </HorizontalScrollView>
+                android:text="@string/measure_title"
+                android:textStyle="bold"
+                android:textSize="14sp"
+                android:textColor="?attr/mediumColor"
+                android:layout_marginBottom="4dp" />
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none"
+                android:layout_marginBottom="12dp">
+                <androidx.gridlayout.widget.GridLayout
+                    android:id="@+id/grid_measure"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:rowCount="1" />
+            </HorizontalScrollView>
 
-        <!-- Beat -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Phách (Beat)"
-            android:textStyle="bold"
-            android:textSize="14sp"
-            android:layout_marginBottom="4dp" />
-        <HorizontalScrollView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:scrollbars="none"
-            android:layout_marginBottom="12dp">
-            <androidx.gridlayout.widget.GridLayout
-                android:id="@+id/grid_beat"
+            <!-- Beat -->
+            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:rowCount="1" />
-        </HorizontalScrollView>
+                android:text="@string/beat_title"
+                android:textStyle="bold"
+                android:textSize="14sp"
+                android:textColor="?attr/mediumColor"
+                android:layout_marginBottom="4dp" />
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none"
+                android:layout_marginBottom="12dp">
+                <androidx.gridlayout.widget.GridLayout
+                    android:id="@+id/grid_beat"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:rowCount="1" />
+            </HorizontalScrollView>
 
-        <!-- Duration -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Trường độ (Duration)"
-            android:textStyle="bold"
-            android:textSize="14sp"
-            android:layout_marginBottom="4dp" />
-        <HorizontalScrollView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:scrollbars="none"
-            android:layout_marginBottom="12dp">
-            <androidx.gridlayout.widget.GridLayout
-                android:id="@+id/grid_duration"
+            <!-- Duration -->
+            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:rowCount="1" />
-        </HorizontalScrollView>
+                android:text="@string/duration_title"
+                android:textStyle="bold"
+                android:textSize="14sp"
+                android:textColor="?attr/mediumColor"
+                android:layout_marginBottom="4dp" />
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none"
+                android:layout_marginBottom="12dp">
+                <androidx.gridlayout.widget.GridLayout
+                    android:id="@+id/grid_duration"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:rowCount="1" />
+            </HorizontalScrollView>
 
-        <!-- Dynamic -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Cường độ (Dynamic)"
-            android:textStyle="bold"
-            android:textSize="14sp"
-            android:layout_marginBottom="4dp" />
-        <HorizontalScrollView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:scrollbars="none"
-            android:layout_marginBottom="12dp">
-            <androidx.gridlayout.widget.GridLayout
-                android:id="@+id/grid_dynamic"
+            <!-- Dynamic -->
+            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:rowCount="1" />
-        </HorizontalScrollView>
+                android:text="@string/dynamic_title"
+                android:textStyle="bold"
+                android:textSize="14sp"
+                android:textColor="?attr/mediumColor"
+                android:layout_marginBottom="4dp" />
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none"
+                android:layout_marginBottom="12dp">
+                <androidx.gridlayout.widget.GridLayout
+                    android:id="@+id/grid_dynamic"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:rowCount="1" />
+            </HorizontalScrollView>
 
-        <!-- Effect -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Hiệu ứng (Effect)"
-            android:textStyle="bold"
-            android:textSize="14sp"
-            android:layout_marginBottom="4dp" />
-        <HorizontalScrollView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:scrollbars="none"
-            android:layout_marginBottom="12dp">
-            <androidx.gridlayout.widget.GridLayout
-                android:id="@+id/grid_effect"
+            <!-- Effect -->
+            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:rowCount="1" />
-        </HorizontalScrollView>
+                android:text="@string/effect_title"
+                android:textStyle="bold"
+                android:textSize="14sp"
+                android:textColor="?attr/mediumColor"
+                android:layout_marginBottom="4dp" />
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none"
+                android:layout_marginBottom="12dp">
+                <androidx.gridlayout.widget.GridLayout
+                    android:id="@+id/grid_effect"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:rowCount="1" />
+            </HorizontalScrollView>
 
-    </LinearLayout>
-</ScrollView>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

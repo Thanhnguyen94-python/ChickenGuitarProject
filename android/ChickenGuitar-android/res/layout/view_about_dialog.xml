@@ -82,12 +82,12 @@
             android:textStyle="bold" />
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/properties_edit_image"/>
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_user_list"/>
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_song_info" android:textColor="#444444" />
         </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/save_button_image"/>
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_save"/>
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_save" android:textColor="#444444" />
         </LinearLayout>
 
@@ -97,47 +97,47 @@
         </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/metronome_image_on" />
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_metronome_on" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_metronome" android:textColor="#444444" />
         </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_volume_up_white_24dp_orange" />
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_speaker_slash" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_mute" android:textColor="#444444" />
         </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/copy_image"/>
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_copy"/>
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_copy_paste" android:textColor="#444444" />
         </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_delete_note_24dp_organe"/>
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_delete_note_24dp"/>
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_delete" android:textColor="#444444" />
         </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="24dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_play_circle_outline_white_32dp" />
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_play" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_player" android:textColor="#444444" />
         </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/loop_image" />
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_infinity" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_loop" android:textColor="#444444" />
         </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/text_image" />
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_text_t" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_insert_text" android:textColor="#444444" />
         </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/view_image" />
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_desktop" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_view" android:textColor="#444444" />
         </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/shortcuts_image" />
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_keyboard" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_shortcuts" android:textColor="#444444" />
         </LinearLayout>
 

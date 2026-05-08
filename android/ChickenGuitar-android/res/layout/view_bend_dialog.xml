@@ -1,35 +1,99 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:orientation="vertical"
+	android:background="@drawable/rounded_dialog_bg_1"
 	android:layout_width="match_parent"
-	android:layout_height="match_parent"
-	style="?attr/dialogStyle">
+	android:layout_height="wrap_content"
+	android:minWidth="280dp">
 
-	<GridLayout
-		android:layout_width="fill_parent"
+	<TextView
+		android:id="@+id/bend_dlg_title"
+		android:background="@drawable/rounded_top_bg"
+		android:padding="10dp"
+		android:text="@string/bend_dlg_title"
+		android:textSize="14sp"
+		android:textStyle="bold"
+		android:textColor="?attr/mediumColor"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content" />
+
+	<ScrollView
+		style="?attr/dialogStyle"
+		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
-		android:columnCount="2">
+		android:padding="12dp">
 
-		<TextView
-			android:id="@+id/bend_dlg_preset_label"
-			android:text="@string/bend_dlg_preset_label"
-			android:layout_gravity="fill_horizontal|center_vertical" />
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical">
 
-		<Spinner
-			android:id="@+id/bend_dlg_preset_value"
-			android:layout_gravity="fill_horizontal|center_vertical" />
+			<!-- Hàng: nhãn + spinner -->
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="horizontal">
 
-		<Space
-			android:layout_gravity="fill"
-			android:layout_columnSpan="2"
-			style="?attr/dialogVerticalSpacerStyle" />
+				<TextView
+					android:id="@+id/bend_dlg_preset_label"
+					android:text="@string/bend_dlg_preset_label"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:layout_gravity="center_vertical" />
 
-		<app.chickenguitar.android.view.dialog.bend.TGBendEditor
-			xmlns:android="http://schemas.android.com/apk/res/android"
-			android:id="@+id/bend_dlg_bend_editor"
-			android:layout_width="fill_parent"
-			android:layout_height="fill_parent"
-			android:layout_columnSpan="2" />
+				<Spinner
+					android:id="@+id/bend_dlg_preset_value"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:dropDownWidth="wrap_content"
+					android:dropDownHeight="150dp"
+					android:popupBackground="@drawable/spinner_dropdown_rounded" />
+			</LinearLayout>
 
-	</GridLayout>
+			<!-- Khoảng cách thay thế Space -->
+			<Space
+				android:layout_width="match_parent"
+				android:layout_height="16dp" />
 
-</ScrollView>
+			<!-- Editor chiếm toàn bộ chiều ngang -->
+			<app.chickenguitar.android.view.dialog.bend.TGBendEditor
+				android:id="@+id/bend_dlg_bend_editor"
+				android:layout_width="match_parent"
+				android:layout_height="200dp" /> <!-- đặt chiều cao hợp lý thay vì match_parent -->
+
+		</LinearLayout>
+	</ScrollView>
+
+	<LinearLayout
+		android:background="@drawable/rounded_bottom_bg"
+		android:orientation="horizontal"
+		android:gravity="end"
+		android:padding="12dp"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content">
+		<Button
+			android:id="@+id/btn_cancel"
+			android:text="@string/global_button_cancel"
+			style="?attr/buttonBarButtonStyle"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1" />
+		<Button
+			android:id="@+id/btn_clean"
+			android:text="@string/global_button_clean"
+			style="?attr/buttonBarButtonStyle"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1" />
+		<Button
+			android:id="@+id/btn_save"
+			android:text="@string/global_button_ok"
+			style="?attr/buttonBarButtonStyle"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1" />
+	</LinearLayout>
+</LinearLayout>

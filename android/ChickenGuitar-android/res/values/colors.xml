@@ -1,41 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Màu Teal hiện đại -->
-    <color name="darkestColor">#4db6ac</color> <!-- Teal rất đậm cho Header -->
-    <color name="darkColor">#00796b</color>    <!-- Teal chủ đạo -->
-    <color name="mediumColor">#004d40</color>  <!-- Teal nhạt cho nút bấm -->
-    <color name="lightColor">#e0f2f1</color>   <!-- Nền xanh rất nhạt -->
-    <color name="lightestColor">#ffffff</color>
-    <color name="colorPrimary">#4db6ac</color>
+    <!-- ==================== MATERIAL 3 CORE (Dark) ==================== -->
+    <color name="colorPrimary">#FFB300</color>
 
-    <color name="dark_red">#D32F2F</color>
+    <!-- Ánh xạ tên cũ -->
+    <color name="darkestColor">#1C1B1F</color>           <!-- Surface dark -->
+    <color name="darkColor">#2C2C2C</color>              <!-- Surface variant -->
+    <color name="mediumColor">#FFB300</color>            <!-- Primary accent cho buttons -->
 
-    <!-- Google Color -->
-    <color name="google_blue">#FFFFFF</color>
+    <color name="lightColor">#FFECB3</color>             <!-- Light accent -->
+    <color name="lightestColor">#FF8F00</color>          <!-- On primary variant -->
+
+    <!-- M3 Dark Mode Roles -->
+    <color name="surface">#1C1B1F</color>
+    <color name="onSurface">#E6E1E5</color>
+    <color name="surfaceVariant">#2C2C2C</color>
+    <color name="onSurfaceVariant">#C9C5D0</color>
+
+    <color name="primaryContainer">#FF8F00</color>
+    <color name="onPrimaryContainer">#FFFFFF</color>
+
+    <color name="secondary">#FFAB40</color>
+    <color name="onSecondary">#1C1B1F</color>
+
+    <color name="background">#121212</color>
+    <color name="onBackground">#E6E1E5</color>
 
     <!-- AppBar & Toolbar -->
-    <color name="appbar_background">#2C2C2C</color>
-    <color name="secondary_toolbar_background">#383838</color>
-    <color name="toolbar_title_color">#FFC107</color>
-    <color name="toolbar_divider_color">#555555</color>
+    <color name="appbar_background">#1C1B1F</color>
+    <color name="secondary_toolbar_background">#2C2C2C</color>
+    <color name="toolbar_title_color">#FFB300</color>
+    <color name="toolbar_divider_color">#3C3C3C</color>
 
-    <!-- Icon tints -->
-    <color name="icon_tint_default">#FFFFFF</color>
-    <color name="icon_tint_toggle_layout">#FFEB3B</color>
-    <color name="icon_tint_transport_player">#03A9F4</color>
-    <color name="icon_tint_lyrics">#03A9F4</color>
-    <color name="icon_tint_metronome_enabled">#4db6ac</color>
-    <color name="icon_tint_metronome_disabled">#FFFFFF</color>
-    <color name="icon_tint_mute_off">#FFFFFF</color>
-    <color name="icon_tint_mute_on">#FF0000</color>
+    <!-- Text -->
+<!--    <color name="color_text_light">#E6E1E5</color>-->
+    <color name="textLightColorSelector">#E6E1E5</color>
 
-    <!-- Drawer -->
-    <color name="drawer_background">?attr/darkestColor</color>
+    <!-- Error & Status -->
+    <color name="dark_red">#F28B82</color>
+    <color name="error">#F28B82</color>
+    <color name="onError">#410E0B</color>
 
-    <!-- Content -->
-    <color name="content_background">#FFFFFF</color>
-
-    <!-- Premium & Dialog -->
-    <color name="premium_gold">#FFC107</color>
+    <!-- Premium -->
+    <color name="premium_gold">#FFB300</color>
     <color name="dim_gray">#9E9E9E</color>
+
+    <!-- Google -->
+    <color name="google_blue">#4285F4</color>
+
+    <!-- Icons -->
+    <color name="icon_tint_default">#E6E1E5</color>
+    <color name="icon_tint_toggle_layout">#FFB300</color>
+    <color name="icon_tint_transport_player">#FFAB40</color>
+    <color name="icon_tint_lyrics">#FFAB40</color>
+    <color name="icon_tint_metronome_enabled">#FFB300</color>
+    <color name="icon_tint_metronome_disabled">#E6E1E5</color>
+    <color name="icon_tint_mute_off">#E6E1E5</color>
+    <color name="icon_tint_mute_on">#F28B82</color>
 </resources>

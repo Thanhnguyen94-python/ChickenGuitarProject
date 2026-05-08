@@ -5,6 +5,8 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.WindowManager;
+import android.widget.Button;
 import android.widget.EditText;
 
 import app.chickenguitar.android.R;
@@ -24,7 +26,6 @@ public class TGLyricsDialogController implements TGDialogController {
 
 	@Override
 	public void showDialog(final TGActivity activity, final TGDialogContext context) {
-		// Tự lấy track từ Caret thay vì từ context
 		final TGTrack track = TGSongViewController.getInstance(activity.findContext()).getCaret().getTrack();
 		if (track == null) return;
 
@@ -37,9 +38,22 @@ public class TGLyricsDialogController implements TGDialogController {
 		}
 
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
-		builder.setTitle(R.string.track_lyrics_dlg_title);
-		builder.setView(view);
-		builder.setPositiveButton(R.string.global_button_ok, (dialog, which) -> {
+		builder.setView(view); // Không setTitle, không set buttons
+		builder.setOnDismissListener(dialog -> activity.resetDialogState());
+		AlertDialog dialog = builder.create();
+
+		if (dialog.getWindow() != null) {
+			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+		}
+
+		// Xử lý nút từ layout
+		Button cancelButton = view.findViewById(R.id.btn_cancel);
+		Button saveButton = view.findViewById(R.id.btn_save);
+		cancelButton.setOnClickListener(v -> {
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+		saveButton.setOnClickListener(v -> {
 			TGSongManager songManager = TGDocumentManager.getInstance(activity.findContext()).getSongManager();
 			TGLyric newLyric = songManager.getFactory().newLyric();
 			newLyric.setLyrics(lyricsInput.getText().toString());
@@ -52,13 +66,19 @@ public class TGLyricsDialogController implements TGDialogController {
 				TGSongViewController.getInstance(activity.findContext()).getLayout().updateSong();
 				TGSongViewController.getInstance(activity.findContext()).redraw();
 			}));
-			processor.processOnCurrentThread(); // Đảm bảo undo hoạt động
+			processor.processOnCurrentThread();
+
+			activity.resetDialogState();
+			dialog.dismiss();
 		});
-		builder.setNegativeButton(R.string.global_button_cancel, null);
-		builder.setOnDismissListener(d -> activity.resetDialogState());
-		AlertDialog dialog = builder.create();
-		if (dialog.getWindow() != null)
-			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+
 		dialog.show();
+
+		// Set dim amount (làm mờ nền phía sau)
+		if (dialog.getWindow() != null) {
+			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+			params.dimAmount = 0.55f;
+			dialog.getWindow().setAttributes(params);
+		}
 	}
 }

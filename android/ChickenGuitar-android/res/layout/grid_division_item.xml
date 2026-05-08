@@ -13,15 +13,13 @@
         android:id="@+id/icon"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:scaleType="fitCenter"
-        android:tint="#FFFFFF" /> <!-- Giữ tint trắng để mọi icon đều cùng màu -->
+        android:scaleType="fitCenter"/>
 
     <TextView
         android:id="@+id/label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textSize="12sp"
-        android:textColor="#FFFFFF"
         android:textStyle="bold"
         android:gravity="center"
         android:layout_marginTop="4dp" />

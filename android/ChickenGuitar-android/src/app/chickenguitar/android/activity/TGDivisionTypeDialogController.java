@@ -56,18 +56,6 @@ public class TGDivisionTypeDialogController implements TGDialogController {
             grid.addView(cell);
         }
 
-//        this.dialog = new AlertDialog.Builder(activity)
-//                .setView(view)
-//                .create();
-//
-//        if (this.dialog.getWindow() != null) {
-//            this.dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-//        }
-//
-//        view.findViewById(R.id.division_dlg_cancel).setOnClickListener(v -> dismiss());
-//        this.dialog.setOnDismissListener(d -> activity.resetDialogState());
-//
-//        this.dialog.show();
         AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme_2);
         builder.setView(view);
         this.dialog = builder.create();
@@ -84,7 +72,7 @@ public class TGDivisionTypeDialogController implements TGDialogController {
         
         // Nếu không tìm thấy icon riêng (ic_tuplet_x), dùng icon mặc định
         if (resId == 0) {
-            return R.drawable.ic_music_triplet_white_24dp;
+            return R.drawable.ic_music_triplet_24dp;
         }
         return resId;
     }

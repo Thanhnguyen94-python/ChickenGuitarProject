@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <drawable name="ic_text_Orange_24dp" />
+<!--    <drawable name="ic_text_Orange_24dp" />-->//TODO nếu không ảnh hưởng sẽ quay lại xoá file này.
 </resources>

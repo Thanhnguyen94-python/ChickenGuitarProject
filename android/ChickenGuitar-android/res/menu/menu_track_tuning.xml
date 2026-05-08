@@ -6,13 +6,13 @@
     <item
         android:id="@+id/action_add"
         android:title="@string/global_button_add"
-        android:icon="@drawable/ic_add_white_24dp"
+        android:icon="@drawable/cg_plus"
         app:showAsAction="always"/>
 
     <item
         android:id="@+id/action_ok"
         android:title="@string/global_button_ok"
-        android:icon="@drawable/ic_send_white_24dp"
+        android:icon="@drawable/cg_arrow_fat_line_right"
         app:showAsAction="always"/>
 
 </menu>

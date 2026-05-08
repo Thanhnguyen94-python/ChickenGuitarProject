@@ -5,9 +5,12 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.Spinner;
+
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
@@ -39,6 +42,7 @@ public class TGBendDialogController implements TGDialogController {
 		final TGString string = TGSongViewController.getInstance(activity.findContext()).getCaret().getSelectedString();
 		final TGSongManager songManager = TGDocumentManager.getInstance(activity.findContext()).getSongManager();
 		if (measure == null || beat == null || note == null || string == null || songManager == null) return;
+
 		LayoutInflater inflater = LayoutInflater.from(activity);
 		View view = inflater.inflate(R.layout.view_bend_dialog, null);
 
@@ -89,32 +93,49 @@ public class TGBendDialogController implements TGDialogController {
 				}
 			}
 		} else if (defaultBend != null) {
-			// Không có preset nào khớp, chọn item đầu (Select)
 			presetSpinner.setSelection(0, false);
 		}
 
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
-		builder.setTitle(R.string.bend_dlg_title);
 		builder.setView(view);
-		builder.setPositiveButton(R.string.global_button_ok, (dialog, which) -> {
-			TGEffectBend bend = bendEditor.createBend(songManager.getFactory());
-			updateEffect(activity, measure, beat, string, bend);
-			activity.resetDialogState();
-		});
-		builder.setNeutralButton(R.string.global_button_clean, (dialog, which) -> {
-			updateEffect(activity, measure, beat, string, null);
-			activity.resetDialogState();
-		});
-		builder.setNegativeButton(R.string.global_button_cancel, (dialog, which) -> activity.resetDialogState());
 		builder.setOnDismissListener(dialog -> activity.resetDialogState());
 		AlertDialog dialog = builder.create();
 
-// Thiết lập nền cửa sổ thành trong suốt để thấy được góc bo của drawable
 		if (dialog.getWindow() != null) {
 			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
 		}
 
+		// Xử lý nút từ layout
+		Button cancelButton = view.findViewById(R.id.btn_cancel);
+		Button cleanButton = view.findViewById(R.id.btn_clean);
+		Button saveButton = view.findViewById(R.id.btn_save);
+
+		cancelButton.setOnClickListener(v -> {
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+
+		cleanButton.setOnClickListener(v -> {
+			updateEffect(activity, measure, beat, string, null);
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+
+		saveButton.setOnClickListener(v -> {
+			TGEffectBend bend = bendEditor.createBend(songManager.getFactory());
+			updateEffect(activity, measure, beat, string, bend);
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+
 		dialog.show();
+
+		// Dim amount
+		if (dialog.getWindow() != null) {
+			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+			params.dimAmount = 0.55f;
+			dialog.getWindow().setAttributes(params);
+		}
 	}
 
 	private List<TGBendPreset> createPresets(TGActivity activity, TGSongManager songManager) {

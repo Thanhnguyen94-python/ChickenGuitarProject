@@ -1,52 +1,87 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:background="@drawable/rounded_dialog_bg_1"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    style="?attr/dialogStyle">
+    android:minWidth="280dp">
 
-    <TableLayout
+    <TextView
+        android:id="@+id/shortcuts_help_title"
+        android:background="@drawable/rounded_top_bg"
+        android:padding="16dp"
+        android:text="@string/shortcuts_help_title"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="?attr/mediumColor"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:stretchColumns="1">
+        android:padding="16dp"
+        android:clipToPadding="false">
 
-        <!-- Header -->
-        <TableRow android:paddingBottom="8dp">
-            <TextView
-                android:text="@string/shortcuts_header_key"
-                android:textStyle="bold"
-                android:paddingRight="16dp"
-                android:textColor="?android:attr/textColorPrimary" />
-            <TextView
-                android:text="@string/shortcuts_header_function"
-                android:textStyle="bold"
-                android:textColor="?android:attr/textColorPrimary" />
-        </TableRow>
+        <TableLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:stretchColumns="1">
 
-        <!-- Nội dung các phím tắt -->
-        <TableRow><TextView android:text="Ctrl + S" /><TextView android:text="@string/shortcut_save" /></TableRow>
-        <TableRow><TextView android:text="Ctrl + V" /><TextView android:text="@string/shortcut_view_menu" /></TableRow>
-        <TableRow><TextView android:text="Ctrl + Z" /><TextView android:text="@string/shortcut_undo" /></TableRow>
-        <TableRow><TextView android:text="Ctrl + /" /><TextView android:text="@string/shortcut_open_dialog" /></TableRow>
-        <TableRow><TextView android:text="Esc" /><TextView android:text="@string/shortcut_exit" /></TableRow>
-        <TableRow><TextView android:text="Space / G" /><TextView android:text="@string/shortcut_play_stop" /></TableRow>
-        <TableRow><TextView android:text="↑ ↓ ← →" /><TextView android:text="@string/shortcut_move_cursor" /></TableRow>
-        <TableRow><TextView android:text="Shift + ↑ / ↓" /><TextView android:text="@string/shortcut_move_note_up_down" /></TableRow>
-        <TableRow><TextView android:text="Del" /><TextView android:text="@string/shortcut_delete_note_rest" /></TableRow>
-        <TableRow><TextView android:text="Tab" /><TextView android:text="@string/shortcut_insert_rest" /></TableRow>
-        <TableRow><TextView android:text="0 - 9" /><TextView android:text="@string/shortcut_set_fret" /></TableRow>
-        <TableRow><TextView android:text="- / Q" /><TextView android:text="@string/shortcut_decrease_duration" /></TableRow>
-        <TableRow><TextView android:text="= / A" /><TextView android:text="@string/shortcut_increase_duration" /></TableRow>
-        <TableRow><TextView android:text="Shift + - / Q" /><TextView android:text="@string/shortcut_decrease_semitone" /></TableRow>
-        <TableRow><TextView android:text="Shift + = / A" /><TextView android:text="@string/shortcut_increase_semitone" /></TableRow>
-        <TableRow><TextView android:text=". (Period)" /><TextView android:text="@string/shortcut_toggle_dotted" /></TableRow>
-        <TableRow><TextView android:text="L" /><TextView android:text="@string/shortcut_lyrics" /></TableRow>
-        <TableRow><TextView android:text="N" /><TextView android:text="@string/shortcut_tie" /></TableRow>
-        <TableRow><TextView android:text="I" /><TextView android:text="@string/shortcut_let_ring" /></TableRow>
-        <TableRow><TextView android:text="P" /><TextView android:text="@string/shortcut_palm_mute" /></TableRow>
-        <TableRow><TextView android:text="V" /><TextView android:text="@string/shortcut_vibrato" /></TableRow>
-        <TableRow><TextView android:text="D" /><TextView android:text="@string/shortcut_delete_note" /></TableRow>
-        <TableRow><TextView android:text="M" /><TextView android:text="@string/shortcut_smart_menu" /></TableRow>
-        <TableRow><TextView android:text="T" /><TextView android:text="@string/shortcut_insert_text" /></TableRow>
+            <!-- Header -->
+            <TableRow android:paddingBottom="8dp">
+                <TextView
+                    android:text="@string/shortcuts_header_key"
+                    android:textStyle="bold"
+                    android:paddingEnd="16dp"
+                    android:textColor="?attr/mediumColor" />
+                <TextView
+                    android:text="@string/shortcuts_header_function"
+                    android:textStyle="bold"
+                    android:textColor="?attr/mediumColor" />
+            </TableRow>
 
-    </TableLayout>
-</ScrollView>
+            <!-- Các dòng phím tắt -->
+            <TableRow><TextView android:text="Ctrl + S" android:textColor="?attr/colorOnSurface"/><TextView android:text="@string/shortcut_save" android:textColor="?attr/colorOnSurface"/></TableRow>
+            <TableRow><TextView android:text="Ctrl + V" android:textColor="?attr/colorOnSurface"/><TextView android:text="@string/shortcut_view_menu" android:textColor="?attr/colorOnSurface"/></TableRow>
+            <TableRow><TextView android:text="Ctrl + Z" android:textColor="?attr/colorOnSurface"/><TextView android:text="@string/shortcut_undo" android:textColor="?attr/colorOnSurface"/></TableRow>
+            <TableRow><TextView android:text="Ctrl + /" android:textColor="?attr/colorOnSurface"/><TextView android:text="@string/shortcut_open_dialog" android:textColor="?attr/colorOnSurface"/></TableRow>
+            <TableRow><TextView android:text="Esc" android:textColor="?attr/colorOnSurface"/><TextView android:text="@string/shortcut_exit" android:textColor="?attr/colorOnSurface"/></TableRow>
+            <TableRow><TextView android:text="Space / G" android:textColor="?attr/colorOnSurface"/><TextView android:text="@string/shortcut_play_stop" android:textColor="?attr/colorOnSurface"/></TableRow>
+            <TableRow><TextView android:text="↑ ↓ ← →" android:textColor="?attr/colorOnSurface"/><TextView android:text="@string/shortcut_move_cursor" android:textColor="?attr/colorOnSurface"/></TableRow>
+            <TableRow><TextView android:text="Shift + ↑ / ↓" android:textColor="?attr/colorOnSurface"/><TextView android:text="@string/shortcut_move_note_up_down" android:textColor="?attr/colorOnSurface"/></TableRow>
+            <TableRow><TextView android:text="Del" android:textColor="?attr/colorOnSurface"/><TextView android:text="@string/shortcut_delete_note_rest" android:textColor="?attr/colorOnSurface"/></TableRow>
+            <TableRow><TextView android:text="Tab" android:textColor="?attr/colorOnSurface"/><TextView android:text="@string/shortcut_insert_rest" android:textColor="?attr/colorOnSurface"/></TableRow>
+            <TableRow><TextView android:text="0 - 9" android:textColor="?attr/colorOnSurface"/><TextView android:text="@string/shortcut_set_fret" android:textColor="?attr/colorOnSurface"/></TableRow>
+            <TableRow><TextView android:text="- / Q" android:textColor="?attr/colorOnSurface"/><TextView android:text="@string/shortcut_decrease_duration" android:textColor="?attr/colorOnSurface"/></TableRow>
+            <TableRow><TextView android:text="= / A" android:textColor="?attr/colorOnSurface"/><TextView android:text="@string/shortcut_increase_duration" android:textColor="?attr/colorOnSurface"/></TableRow>
+            <TableRow><TextView android:text="Shift + - / Q" android:textColor="?attr/colorOnSurface"/><TextView android:text="@string/shortcut_decrease_semitone" android:textColor="?attr/colorOnSurface"/></TableRow>
+            <TableRow><TextView android:text="Shift + = / A" android:textColor="?attr/colorOnSurface"/><TextView android:text="@string/shortcut_increase_semitone" android:textColor="?attr/colorOnSurface"/></TableRow>
+            <TableRow><TextView android:text=". (Period)" android:textColor="?attr/colorOnSurface"/><TextView android:text="@string/shortcut_toggle_dotted" android:textColor="?attr/colorOnSurface"/></TableRow>
+            <TableRow><TextView android:text="L" android:textColor="?attr/colorOnSurface"/><TextView android:text="@string/shortcut_lyrics" android:textColor="?attr/colorOnSurface"/></TableRow>
+            <TableRow><TextView android:text="N" android:textColor="?attr/colorOnSurface"/><TextView android:text="@string/shortcut_tie" android:textColor="?attr/colorOnSurface"/></TableRow>
+            <TableRow><TextView android:text="I" android:textColor="?attr/colorOnSurface"/><TextView android:text="@string/shortcut_let_ring" android:textColor="?attr/colorOnSurface"/></TableRow>
+            <TableRow><TextView android:text="P" android:textColor="?attr/colorOnSurface"/><TextView android:text="@string/shortcut_palm_mute" android:textColor="?attr/colorOnSurface"/></TableRow>
+            <TableRow><TextView android:text="V" android:textColor="?attr/colorOnSurface"/><TextView android:text="@string/shortcut_vibrato" android:textColor="?attr/colorOnSurface"/></TableRow>
+            <TableRow><TextView android:text="D" android:textColor="?attr/colorOnSurface"/><TextView android:text="@string/shortcut_delete_note" android:textColor="?attr/colorOnSurface"/></TableRow>
+            <TableRow><TextView android:text="M" android:textColor="?attr/colorOnSurface"/><TextView android:text="@string/shortcut_smart_menu" android:textColor="?attr/colorOnSurface"/></TableRow>
+            <TableRow><TextView android:text="T" android:textColor="?attr/colorOnSurface"/><TextView android:text="@string/shortcut_insert_text" android:textColor="?attr/colorOnSurface"/></TableRow>
+
+        </TableLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:background="@drawable/rounded_bottom_bg"
+        android:orientation="horizontal"
+        android:gravity="end"
+        android:padding="12dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <Button
+            android:id="@+id/btn_close"
+            android:text="@string/global_button_close"
+            style="?attr/buttonBarButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+</LinearLayout>

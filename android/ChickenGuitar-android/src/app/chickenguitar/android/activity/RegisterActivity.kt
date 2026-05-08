@@ -52,10 +52,10 @@ class RegisterActivity : AppCompatActivity() {
             isPasswordVisible = !isPasswordVisible
             if (isPasswordVisible) {
                 passwordEdit.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
-                togglePasswordMain.setImageResource(R.drawable.eye_unhide_image)
+                togglePasswordMain.setImageResource(R.drawable.cg_eye)
             } else {
                 passwordEdit.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-                togglePasswordMain.setImageResource(R.drawable.eye_hide_image)
+                togglePasswordMain.setImageResource(R.drawable.cg_eye_slash)
             }
             passwordEdit.setSelection(passwordEdit.text.length)
         }
@@ -65,10 +65,10 @@ class RegisterActivity : AppCompatActivity() {
             isConfirmPasswordVisible = !isConfirmPasswordVisible
             if (isConfirmPasswordVisible) {
                 confirmPasswordEdit.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
-                toggleConfirmPassword.setImageResource(R.drawable.eye_unhide_image)
+                toggleConfirmPassword.setImageResource(R.drawable.cg_eye)
             } else {
                 confirmPasswordEdit.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-                toggleConfirmPassword.setImageResource(R.drawable.eye_hide_image)
+                toggleConfirmPassword.setImageResource(R.drawable.cg_eye_slash)
             }
             confirmPasswordEdit.setSelection(confirmPasswordEdit.text.length)
         }

@@ -1,29 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="#009688"
     android:orientation="vertical"
-    android:padding="16dp"
-    android:textColor="#FFFFFF">
+    android:background="@drawable/rounded_dialog_bg_1"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
 
     <TextView
+        android:id="@+id/dialog_lyrics_title"
+        android:background="@drawable/rounded_top_bg"
+        android:padding="16dp"
+        android:text="@string/track_lyrics_dlg_title"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="?attr/mediumColor"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <ScrollView
+        style="?attr/dialogStyle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
-        android:text="@string/track_lyrics_dlg_hint"
-        android:textColor="#081786"
-        android:textSize="14sp" />
+        android:padding="16dp">
+        <LinearLayout
+            android:orientation="vertical"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
 
-    <EditText
-        android:id="@+id/dialog_lyrics_text"
+            <EditText
+                android:id="@+id/dialog_lyrics_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="top"
+                android:inputType="textMultiLine"
+                android:minLines="5"
+                android:padding="12dp"
+                android:textColor="?attr/mediumColor"
+                android:textColorHint="?attr/colorOnSurfaceVariant"
+                android:importantForAutofill="no" />
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:background="@drawable/rounded_bottom_bg"
+        android:orientation="horizontal"
+        android:gravity="end"
+        android:padding="12dp"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="#009688"
-
-        android:gravity="top"
-        android:inputType="textMultiLine"
-        android:minLines="5"
-        android:padding="8dp"
-        android:textColor="#FFFFFF" />
+        android:layout_height="wrap_content">
+        <Button
+            android:id="@+id/btn_cancel"
+            android:text="@string/global_button_cancel"
+            style="?attr/buttonBarButtonStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+        <Button
+            android:id="@+id/btn_save"
+            android:text="@string/global_button_ok"
+            style="?attr/buttonBarButtonStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+    </LinearLayout>
 </LinearLayout>

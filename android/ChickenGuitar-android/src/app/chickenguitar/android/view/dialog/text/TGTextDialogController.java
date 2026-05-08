@@ -5,7 +5,10 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.WindowManager;
+import android.widget.Button;
 import android.widget.EditText;
+
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
@@ -28,43 +31,52 @@ public class TGTextDialogController implements TGDialogController {
 		View view = inflater.inflate(R.layout.view_text_dialog, null);
 		final EditText textEdit = view.findViewById(R.id.text_dlg_value);
 
-		// Điền text hiện tại
 		String currentText = (beat.getText() != null) ? beat.getText().getValue() : "";
 		textEdit.setText(currentText);
 
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
-		builder.setTitle(R.string.text_dlg_title);
 		builder.setView(view);
+		builder.setOnDismissListener(dialog -> activity.resetDialogState());
+		AlertDialog dialog = builder.create();
 
-		// Nút OK (Insert/Update)
-		builder.setPositiveButton(R.string.global_button_ok, (dialog, which) -> {
+		if (dialog.getWindow() != null) {
+			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+		}
+
+		// Xử lý nút từ layout
+		Button cancelButton = view.findViewById(R.id.btn_cancel);
+		Button clearButton = view.findViewById(R.id.btn_clear);
+		Button saveButton = view.findViewById(R.id.btn_save);
+
+		cancelButton.setOnClickListener(v -> {
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+
+		clearButton.setOnClickListener(v -> {
+			TGActionProcessor processor = new TGActionProcessor(activity.findContext(), TGRemoveTextAction.NAME);
+			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_BEAT, beat);
+			processor.processOnCurrentThread();
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+
+		saveButton.setOnClickListener(v -> {
 			String newText = textEdit.getText().toString();
 			TGActionProcessor processor = new TGActionProcessor(activity.findContext(), TGInsertTextAction.NAME);
 			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_BEAT, beat);
 			processor.setAttribute(TGInsertTextAction.ATTRIBUTE_TEXT_VALUE, newText);
 			processor.processOnCurrentThread();
 			activity.resetDialogState();
+			dialog.dismiss();
 		});
-
-		// Nút Clear (Remove)
-		builder.setNeutralButton(R.string.global_button_clean, (dialog, which) -> {
-			TGActionProcessor processor = new TGActionProcessor(activity.findContext(), TGRemoveTextAction.NAME);
-			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_BEAT, beat);
-			processor.processOnCurrentThread();
-			activity.resetDialogState();
-		});
-
-		// Nút Cancel
-		builder.setNegativeButton(R.string.global_button_cancel, (dialog, which) -> activity.resetDialogState());
-		builder.setOnDismissListener(dialog -> activity.resetDialogState());
-
-		AlertDialog dialog = builder.create();
-
-		// Thiết lập nền cửa sổ thành trong suốt để thấy được góc bo của drawable
-		if (dialog.getWindow() != null) {
-			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-		}
 
 		dialog.show();
+
+		if (dialog.getWindow() != null) {
+			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+			params.dimAmount = 0.55f;
+			dialog.getWindow().setAttributes(params);
+		}
 	}
 }

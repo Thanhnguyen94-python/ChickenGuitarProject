@@ -5,9 +5,12 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.Spinner;
+
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
@@ -30,7 +33,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class TGTremoloBarDialogController implements TGDialogController {
-	private androidx.appcompat.app.AlertDialog dialog;
 
 	@Override
 	public void showDialog(final TGActivity activity, final TGDialogContext context) {
@@ -77,10 +79,7 @@ public class TGTremoloBarDialogController implements TGDialogController {
 		});
 
 		// Cập nhật spinner khi editor thay đổi
-		tremoloBarEditor.setListener(() -> {
-			// Khi user chỉnh sửa, đặt spinner về "Select" (position 0)
-			presetSpinner.setSelection(0, false);
-		});
+		tremoloBarEditor.setListener(() -> presetSpinner.setSelection(0, false));
 
 		// Chọn preset mặc định nếu có
 		if (defaultPreset != null) {
@@ -95,29 +94,45 @@ public class TGTremoloBarDialogController implements TGDialogController {
 		}
 
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
-		builder.setTitle(R.string.tremolo_bar_dlg_title);
 		builder.setView(view);
-		builder.setPositiveButton(R.string.global_button_ok, (dialog, which) -> {
-			TGEffectTremoloBar tremoloBar = tremoloBarEditor.createTremoloBar(songManager.getFactory());
-			updateEffect(activity, measure, beat, string, tremoloBar);
-			activity.resetDialogState();
-		});
-		builder.setNeutralButton(R.string.global_button_clean, (dialog, which) -> {
-			updateEffect(activity, measure, beat, string, null);
-			activity.resetDialogState();
-		});
-		builder.setNegativeButton(R.string.global_button_cancel, (dialog, which) -> activity.resetDialogState());
 		builder.setOnDismissListener(dialog -> activity.resetDialogState());
-
-
 		AlertDialog dialog = builder.create();
 
-		// Thiết lập nền cửa sổ thành trong suốt để thấy được góc bo của drawable
 		if (dialog.getWindow() != null) {
 			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
 		}
 
+		// Xử lý nút từ layout
+		Button cancelButton = view.findViewById(R.id.btn_cancel);
+		Button cleanButton = view.findViewById(R.id.btn_clean);
+		Button saveButton = view.findViewById(R.id.btn_save);
+
+		cancelButton.setOnClickListener(v -> {
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+
+		cleanButton.setOnClickListener(v -> {
+			updateEffect(activity, measure, beat, string, null);
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+
+		saveButton.setOnClickListener(v -> {
+			TGEffectTremoloBar tremoloBar = tremoloBarEditor.createTremoloBar(songManager.getFactory());
+			updateEffect(activity, measure, beat, string, tremoloBar);
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+
 		dialog.show();
+
+		// Dim amount
+		if (dialog.getWindow() != null) {
+			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+			params.dimAmount = 0.55f;
+			dialog.getWindow().setAttributes(params);
+		}
 	}
 
 	private List<TGTremoloBarPreset> createPresets(TGActivity activity, TGSongManager songManager) {

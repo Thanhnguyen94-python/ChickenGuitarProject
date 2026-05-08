@@ -4,9 +4,12 @@ package app.chickenguitar.android.view.dialog.measure;
 import android.app.AlertDialog;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
 import app.chickenguitar.android.R;
@@ -31,6 +34,7 @@ public class TGMeasurePasteDialogController implements TGDialogController {
 		if (song == null) return;
 
 		LayoutInflater inflater = LayoutInflater.from(activity);
+		// Inflate layout đã sửa (có sẵn title, content, buttons)
 		View view = inflater.inflate(R.layout.view_measure_paste_dialog, null);
 
 		final Spinner countSpinner = view.findViewById(R.id.measure_paste_dlg_count_value);
@@ -38,21 +42,35 @@ public class TGMeasurePasteDialogController implements TGDialogController {
 
 		// Tạo danh sách 1..100
 		List<TGSelectableItem> countItems = new ArrayList<>();
-		for (int i = 1; i <= 100; i++) {
+		for (int i = 1; i <= 5; i++) {
 			countItems.add(new TGSelectableItem(i, String.valueOf(i)));
 		}
 		ArrayAdapter<TGSelectableItem> adapter = new ArrayAdapter<>(activity, android.R.layout.simple_spinner_item, countItems);
 		adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
 		countSpinner.setAdapter(adapter);
-		countSpinner.setSelection(0); // mặc định chọn 1
+		countSpinner.setSelection(0);
 
 		// Mặc định chọn Replace
 		view.findViewById(R.id.measure_paste_dlg_options_mode_replace).performClick();
 
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
-		builder.setTitle(R.string.measure_paste_dlg_title);
-		builder.setView(view);
-		builder.setPositiveButton(R.string.global_button_ok, (dialog, which) -> {
+		builder.setView(view); // Không setTitle, không setPositiveButton/NegativeButton
+		builder.setOnDismissListener(dialog -> activity.resetDialogState());
+		AlertDialog dialog = builder.create();
+
+		// Đảm bảo nền trong suốt để thấy bo góc
+		if (dialog.getWindow() != null) {
+			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+		}
+
+		// Xử lý nút từ layout
+		Button cancelButton = view.findViewById(R.id.btn_cancel);
+		Button pasteButton = view.findViewById(R.id.btn_paste);
+		cancelButton.setOnClickListener(v -> {
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+		pasteButton.setOnClickListener(v -> {
 			int count = (Integer) ((TGSelectableItem) countSpinner.getSelectedItem()).getItem();
 			int mode = getSelectedMode(optionsGroup);
 
@@ -63,15 +81,8 @@ public class TGMeasurePasteDialogController implements TGDialogController {
 			processor.processOnCurrentThread();
 
 			activity.resetDialogState();
+			dialog.dismiss();
 		});
-		builder.setNegativeButton(R.string.global_button_cancel, (dialog, which) -> activity.resetDialogState());
-		builder.setOnDismissListener(dialog -> activity.resetDialogState());
-		AlertDialog dialog = builder.create();
-
-		// Thiết lập nền cửa sổ thành trong suốt để thấy được góc bo của drawable
-		if (dialog.getWindow() != null) {
-			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-		}
 
 		dialog.show();
 	}
@@ -85,4 +96,5 @@ public class TGMeasurePasteDialogController implements TGDialogController {
 		}
 		return TGMeasurePasteDialog.TRANSFER_TYPE_REPLACE;
 	}
+
 }

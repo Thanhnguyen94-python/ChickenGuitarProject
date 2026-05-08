@@ -1,4 +1,3 @@
-
 package app.chickenguitar.android.view.dialog.measure;
 
 import android.app.AlertDialog;
@@ -6,7 +5,9 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.Spinner;
 import app.chickenguitar.android.R;
@@ -39,13 +40,14 @@ public class TGMeasureCopyDialogController implements TGDialogController {
 		if (measureCount == 0) return;
 
 		LayoutInflater inflater = LayoutInflater.from(activity);
+		// Inflate layout đã sửa (có title, content, buttons)
 		View view = inflater.inflate(R.layout.view_measure_copy_dialog, null);
 
 		final Spinner fromSpinner = view.findViewById(R.id.measure_copy_dlg_from_value);
 		final Spinner toSpinner = view.findViewById(R.id.measure_copy_dlg_to_value);
 		final CheckBox allTracksCheckbox = view.findViewById(R.id.measure_copy_dlg_options_all_tracks);
 
-		// Tạo danh sách số ô nhịp (dùng TGSelectableItem)
+		// Tạo danh sách số ô nhịp (1..measureCount)
 		List<TGSelectableItem> items = new ArrayList<>();
 		for (int i = 1; i <= measureCount; i++) {
 			items.add(new TGSelectableItem(i, String.valueOf(i)));
@@ -70,11 +72,25 @@ public class TGMeasureCopyDialogController implements TGDialogController {
 		allTracksCheckbox.setEnabled(song.countTracks() > 1);
 
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
-		builder.setTitle(R.string.measure_copy_dlg_title);
-		builder.setView(view);
-		builder.setPositiveButton(R.string.global_button_ok, (dialog, which) -> {
-			int from = ((Integer) ((TGSelectableItem) fromSpinner.getSelectedItem()).getItem()).intValue();
-			int to = ((Integer) ((TGSelectableItem) toSpinner.getSelectedItem()).getItem()).intValue();
+		builder.setView(view); // Không setTitle, không setPositiveButton/NegativeButton
+		builder.setOnDismissListener(dialog -> activity.resetDialogState());
+		AlertDialog dialog = builder.create();
+
+		// Nền trong suốt để hiện bo góc
+		if (dialog.getWindow() != null) {
+			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+		}
+
+		// Xử lý nút từ layout
+		Button cancelButton = view.findViewById(R.id.btn_cancel);
+		Button copyButton = view.findViewById(R.id.btn_copy);
+		cancelButton.setOnClickListener(v -> {
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+		copyButton.setOnClickListener(v -> {
+			int from = ((Integer) ((TGSelectableItem) fromSpinner.getSelectedItem()).getItem());
+			int to = ((Integer) ((TGSelectableItem) toSpinner.getSelectedItem()).getItem());
 			boolean allTracks = allTracksCheckbox.isChecked();
 
 			TGActionProcessor processor = new TGActionProcessor(activity.findContext(), TGCopyMeasureAction.NAME);
@@ -85,17 +101,17 @@ public class TGMeasureCopyDialogController implements TGDialogController {
 			processor.setAttribute(TGCopyMeasureAction.ATTRIBUTE_ALL_TRACKS, allTracks);
 			processor.processOnCurrentThread();
 
-			((TGActivity) activity).resetDialogState();
+			activity.resetDialogState();
+			dialog.dismiss();
 		});
-		builder.setNegativeButton(R.string.global_button_cancel, (dialog, which) -> activity.resetDialogState());
-		builder.setOnDismissListener(dialog -> activity.resetDialogState());
-		AlertDialog dialog = builder.create();
-
-		// Thiết lập nền cửa sổ thành trong suốt để thấy được góc bo của drawable
-		if (dialog.getWindow() != null) {
-			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-		}
 
 		dialog.show();
+
+		// Set dim amount (làm mờ nền sau dialog)
+//		if (dialog.getWindow() != null) {
+//			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+//			params.dimAmount = 0.6f;
+//			dialog.getWindow().setAttributes(params);
+//		}
 	}
 }

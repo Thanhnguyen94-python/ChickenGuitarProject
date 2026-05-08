@@ -5,27 +5,27 @@
 
     <item
         android:id="@+id/action_undo"
-        android:icon="@drawable/undo_image"
+        android:icon="@drawable/cg_arrow_u_up_left"
         android:title="@string/action_undo"
         app:showAsAction="always" />
 
     <item
         android:id="@+id/action_redo"
-        android:icon="@drawable/redo_image"
+        android:icon="@drawable/cg_arrow_u_up_right"
         android:title="@string/action_redo"
         app:showAsAction="always" />
 
 
     <item
         android:id="@+id/action_tab_keyboard_toggle"
-        android:icon="@drawable/composition_image"
+        android:icon="@drawable/cg_pen"
         android:title="@string/action_tab_keyboard_toggle"
         app:showAsAction="always" />
 
 
     <item
         android:id="@+id/action_transport_play"
-        android:icon="@drawable/ic_play_circle_outline_white_32dp"
+        android:icon="@drawable/cg_play"
         android:title="@string/action_transport_play"
         app:showAsAction="always" />
 

@@ -5,7 +5,10 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.WindowManager;
+import android.widget.Button;
 import android.widget.EditText;
+
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
@@ -48,9 +51,24 @@ public class TGSongInfoDialogController implements TGDialogController {
 		commentsEdit.setText(song.getComments());
 
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
-		builder.setTitle(R.string.song_properties_dlg_title);
 		builder.setView(view);
-		builder.setPositiveButton(R.string.global_button_ok, (dialog, which) -> {
+		builder.setOnDismissListener(dialog -> activity.resetDialogState());
+		AlertDialog dialog = builder.create();
+
+		if (dialog.getWindow() != null) {
+			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+		}
+
+		// Xử lý nút từ layout
+		Button cancelButton = view.findViewById(R.id.btn_cancel);
+		Button saveButton = view.findViewById(R.id.btn_save);
+
+		cancelButton.setOnClickListener(v -> {
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+
+		saveButton.setOnClickListener(v -> {
 			TGActionProcessor processor = new TGActionProcessor(activity.findContext(), TGChangeInfoAction.NAME);
 			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_SONG, song);
 			processor.setAttribute(TGChangeInfoAction.ATTRIBUTE_NAME, nameEdit.getText().toString());
@@ -63,26 +81,24 @@ public class TGSongInfoDialogController implements TGDialogController {
 			processor.setAttribute(TGChangeInfoAction.ATTRIBUTE_TRANSCRIBER, transcriberEdit.getText().toString());
 			processor.setAttribute(TGChangeInfoAction.ATTRIBUTE_COMMENTS, commentsEdit.getText().toString());
 
-			// Thêm callback khi action hoàn tất
 			processor.setOnFinish(() -> {
 				activity.runOnUiThread(() -> {
-					activity.updateSongTitle();                 // cập nhật title trên ActionBar
-//					TGSongViewController.getInstance(activity.findContext()).redraw(); // nếu cần vẽ lại bảng nhạc
+					activity.updateSongTitle(); // cập nhật title trên ActionBar
+					// TGSongViewController.getInstance(activity.findContext()).redraw(); // nếu cần
 				});
 			});
 
 			processor.processOnNewThread();
 			activity.resetDialogState();
+			dialog.dismiss();
 		});
-		builder.setNegativeButton(R.string.global_button_cancel, (dialog, which) -> activity.resetDialogState());
-		builder.setOnDismissListener(dialog -> activity.resetDialogState());
-		AlertDialog dialog = builder.create();
-
-		// Thiết lập nền cửa sổ thành trong suốt để thấy được góc bo của drawable
-		if (dialog.getWindow() != null) {
-			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-		}
 
 		dialog.show();
+
+//		if (dialog.getWindow() != null) {
+//			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+//			params.dimAmount = 0.55f;
+//			dialog.getWindow().setAttributes(params);
+//		}
 	}
 }

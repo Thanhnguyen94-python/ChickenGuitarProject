@@ -1,16 +1,22 @@
-
 package app.chickenguitar.android.view.dialog.info;
 
+//import android.app.AlertDialog;
+;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.WindowManager;
+import android.widget.Button;
+
 import androidx.appcompat.app.AlertDialog;
+
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
 
 public class TGShortcutsHelpDialogController implements TGDialogController {
-	private AlertDialog dialog;
 
 	@Override
 	public void showDialog(TGActivity activity, TGDialogContext context) {
@@ -18,13 +24,28 @@ public class TGShortcutsHelpDialogController implements TGDialogController {
 		View view = inflater.inflate(R.layout.view_shortcuts_help_dialog, null);
 
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
-		builder.setTitle(R.string.shortcuts_help_title);
 		builder.setView(view);
-		builder.setPositiveButton("Close", (dialog, which) -> activity.resetDialogState());
 		builder.setOnDismissListener(dialog -> activity.resetDialogState());
-		builder.setView(view);
-		this.dialog = builder.create();
-		this.dialog.show();
+		AlertDialog dialog = builder.create();
 
+		if (dialog.getWindow() != null) {
+			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+		}
+
+		// Xử lý nút Close
+		Button closeButton = view.findViewById(R.id.btn_close);
+		closeButton.setOnClickListener(v -> {
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+
+		dialog.show();
+
+		// Dim amount
+		if (dialog.getWindow() != null) {
+			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+			params.dimAmount = 0.75f;
+			dialog.getWindow().setAttributes(params);
+		}
 	}
 }

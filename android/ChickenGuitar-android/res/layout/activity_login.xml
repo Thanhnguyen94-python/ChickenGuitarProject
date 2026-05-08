@@ -60,7 +60,7 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/login_dlg_hide_unhide_password"
                 android:scaleType="centerInside"
-                android:src="@drawable/eye_hide_image" />
+                android:src="@drawable/cg_eye_slash" />
         </LinearLayout>
 
         <Button
