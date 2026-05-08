@@ -14,11 +14,11 @@
       },
       "oauth_client": [
         {
-          "client_id": "897580847687-ohmsg1m5ai9p2bgd2eldh6mjr6va3m17.apps.googleusercontent.com",
+          "client_id": "897580847687-amecp7n2ujiilnjaopu0fr0ta9n6l6i4.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "app.chickenguitar.android",
-            "certificate_hash": "5a44f6e22e30d2a30e681bb9ec3a63e5a3d5e20c"
+            "certificate_hash": "c86a76df1df7d75cb320facbf650ad0256a695cc"
           }
         },
         {
@@ -55,6 +55,43 @@
           "client_type": 1,
           "android_info": {
             "package_name": "app.tuxguitar.android",
+            "certificate_hash": "5a44f6e22e30d2a30e681bb9ec3a63e5a3d5e20c"
+          }
+        },
+        {
+          "client_id": "897580847687-5i59ff3ei6bdl9adj45vtclmngt5hpud.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB9LMo7_j85APJpYms7h1SxYZwxvvV3JmE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "897580847687-5i59ff3ei6bdl9adj45vtclmngt5hpud.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:897580847687:android:64914d7cd7f075cf7dd762",
+        "android_client_info": {
+          "package_name": "com.jay.chickenguitar"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "897580847687-s49mh3t626ireqqn2kuhqhcc3kgmpeku.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.jay.chickenguitar",
             "certificate_hash": "5a44f6e22e30d2a30e681bb9ec3a63e5a3d5e20c"
           }
         },

@@ -12,6 +12,7 @@ import android.widget.ImageButton
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.FirebaseFirestore
 import app.chickenguitar.android.R
 import androidx.lifecycle.lifecycleScope
@@ -34,6 +35,7 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var loginProgressBar: ProgressBar
     private lateinit var statusTxt: TextView
     private var isPasswordVisible = false
+    private lateinit var loginBtn: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,6 +45,7 @@ class LoginActivity : AppCompatActivity() {
         togglePassword = findViewById(R.id.togglePasswordVisibility)
         loginProgressBar = findViewById(R.id.loginProgressBar)
         statusTxt = findViewById(R.id.statusTextView)
+        loginBtn = findViewById(R.id.loginButton)
 
         togglePassword.setOnClickListener {
             isPasswordVisible = !isPasswordVisible
@@ -55,7 +58,7 @@ class LoginActivity : AppCompatActivity() {
             }
             passwordEdit.setSelection(passwordEdit.text.length)
         }
-        
+
         auth = FirebaseAuth.getInstance()
         db = FirebaseFirestore.getInstance()
 
@@ -64,17 +67,17 @@ class LoginActivity : AppCompatActivity() {
             .requestEmail()
             .build()
         googleSignInClient = GoogleSignIn.getClient(this, gso)
-        
+
         if (auth.currentUser != null) {
             showLoading("Đang xác thực tài khoản...")
-            findViewById<Button>(R.id.loginButton).visibility = View.INVISIBLE
+            loginBtn.visibility = View.INVISIBLE
             findViewById<TextView>(R.id.goToRegisterTextView).visibility = View.INVISIBLE
-            
-            checkUserStatusAndNavigate()
+
+            // Kiểm tra lại trạng thái xác thực email khi app mở lại
+            checkEmailVerifiedAndNavigate(auth.currentUser!!)
         }
 
         val emailEdit = findViewById<EditText>(R.id.emailEditText)
-        val loginBtn = findViewById<Button>(R.id.loginButton)
         val goToRegister = findViewById<TextView>(R.id.goToRegisterTextView)
         val googleSignInBtn = findViewById<com.google.android.gms.common.SignInButton>(R.id.googleSignInButton)
 
@@ -85,11 +88,20 @@ class LoginActivity : AppCompatActivity() {
             if (email.isNotEmpty() && pass.isNotEmpty()) {
                 loginBtn.isEnabled = false
                 showLoading("Đang đăng nhập...")
-                
+
                 auth.signInWithEmailAndPassword(email, pass)
                     .addOnCompleteListener(this) { task ->
                         if (task.isSuccessful) {
-                            checkUserStatusAndNavigate()
+                            val user = auth.currentUser
+                            if (user != null && !user.isEmailVerified) {
+                                // Email chưa xác thực: gửi lại email và thông báo
+                                user.sendEmailVerification()
+                                hideLoading("Tài khoản chưa xác thực email. Vui lòng kiểm tra hộp thư và xác nhận trước khi đăng nhập.")
+                                auth.signOut()
+                                loginBtn.isEnabled = true
+                            } else {
+                                checkUserStatusAndNavigate()
+                            }
                         } else {
                             loginBtn.isEnabled = true
                             hideLoading("Lỗi: " + task.exception?.message)
@@ -113,11 +125,28 @@ class LoginActivity : AppCompatActivity() {
         }
     }
 
+    private fun checkEmailVerifiedAndNavigate(user: FirebaseUser) {
+        // Chỉ kiểm tra nếu tài khoản không phải Google Sign-In
+        val isGoogleUser = user.providerData.any { it.providerId == GoogleAuthProvider.PROVIDER_ID }
+        if (!isGoogleUser && !user.isEmailVerified) {
+            // Email chưa xác thực
+            user.sendEmailVerification()
+            hideLoading("Tài khoản chưa xác thực email. Vui lòng kiểm tra hộp thư và xác nhận.")
+            auth.signOut()
+            loginBtn.visibility = View.VISIBLE
+            findViewById<TextView>(R.id.goToRegisterTextView).visibility = View.VISIBLE
+            loginBtn.isEnabled = true
+            return
+        }
+        // Đã xác thực hoặc là Google user -> tiếp tục
+        checkUserStatusAndNavigate()
+    }
+
     private fun showLoading(message: String) {
         loginProgressBar.visibility = View.VISIBLE
         statusTxt.visibility = View.VISIBLE
         statusTxt.text = message
-        statusTxt.setBackgroundResource(0) // Xóa background lỗi khi đang tải
+        statusTxt.setBackgroundResource(0)
         statusTxt.setTextColor(ContextCompat.getColor(this, android.R.color.darker_gray))
     }
 
@@ -181,7 +210,7 @@ class LoginActivity : AppCompatActivity() {
 
             lifecycleScope.launch {
                 val result = DeviceManager.createNewUserWithDevice(
-                    this@LoginActivity,  // Context
+                    this@LoginActivity,
                     user.uid,
                     user.email ?: "",
                     deviceId,
@@ -210,6 +239,18 @@ class LoginActivity : AppCompatActivity() {
             showLoading("Đang kiểm tra trạng thái tài khoản...")
             user.reload().addOnCompleteListener { reloadTask ->
                 if (reloadTask.isSuccessful) {
+                    // Sau khi reload, kiểm tra lại email verified nếu không phải Google
+                    val isGoogleUser = user.providerData.any { it.providerId == GoogleAuthProvider.PROVIDER_ID }
+                    if (!isGoogleUser && !user.isEmailVerified) {
+                        user.sendEmailVerification()
+                        hideLoading("Tài khoản chưa xác thực email. Vui lòng kiểm tra hộp thư và xác nhận.")
+                        auth.signOut()
+                        loginBtn.visibility = View.VISIBLE
+                        findViewById<TextView>(R.id.goToRegisterTextView).visibility = View.VISIBLE
+                        loginBtn.isEnabled = true
+                        return@addOnCompleteListener
+                    }
+                    // Tiếp tục kiểm tra thiết bị
                     val uid = user.uid
                     val deviceId = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)
                     val deviceName = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}"
@@ -245,7 +286,7 @@ class LoginActivity : AppCompatActivity() {
         showLoading("Đang tải dữ liệu...")
         val db = FirebaseFirestore.getInstance()
         val document = db.collection("users").document(uid).get().await()
-        
+
         if (document != null && document.exists()) {
             navigateToMain()
         } else {
@@ -265,8 +306,8 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun showLoginFields() {
-        findViewById<Button>(R.id.loginButton).visibility = View.VISIBLE
-        findViewById<Button>(R.id.loginButton).isEnabled = true
+        loginBtn.visibility = View.VISIBLE
+        loginBtn.isEnabled = true
         findViewById<TextView>(R.id.goToRegisterTextView).visibility = View.VISIBLE
     }
 
