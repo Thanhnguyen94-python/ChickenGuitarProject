@@ -5,9 +5,12 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.WindowManager;
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
+
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
@@ -38,12 +41,12 @@ public class TGTripletFeelDialogController implements TGDialogController {
 		final RadioButton sixteenthButton = view.findViewById(R.id.triplet_feel_dlg_sixteenth);
 		final CheckBox applyToEnd = view.findViewById(R.id.triplet_feel_dlg_options_apply_to_end);
 
-		// Gán giá trị tag cho các radio button
+		// Assign tags for values
 		noneButton.setTag(TGMeasureHeader.TRIPLET_FEEL_NONE);
 		eighthButton.setTag(TGMeasureHeader.TRIPLET_FEEL_EIGHTH);
 		sixteenthButton.setTag(TGMeasureHeader.TRIPLET_FEEL_SIXTEENTH);
 
-		// Đặt trạng thái hiện tại
+		// Set current state
 		int currentFeel = header.getTripletFeel();
 		if (currentFeel == TGMeasureHeader.TRIPLET_FEEL_NONE) {
 			noneButton.setChecked(true);
@@ -52,15 +55,28 @@ public class TGTripletFeelDialogController implements TGDialogController {
 		} else if (currentFeel == TGMeasureHeader.TRIPLET_FEEL_SIXTEENTH) {
 			sixteenthButton.setChecked(true);
 		} else {
-			noneButton.setChecked(true); // mặc định
+			noneButton.setChecked(true);
 		}
 
-		applyToEnd.setChecked(true); // mặc định như cũ
+		applyToEnd.setChecked(true); // default as original
 
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
-		builder.setTitle(R.string.triplet_feel_dlg_title);
 		builder.setView(view);
-		builder.setPositiveButton(R.string.global_button_ok, (dialog, which) -> {
+		builder.setOnDismissListener(dialog -> activity.resetDialogState());
+		AlertDialog dialog = builder.create();
+
+		if (dialog.getWindow() != null) {
+			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+		}
+
+		// Handle buttons from layout
+		Button cancelButton = view.findViewById(R.id.btn_cancel);
+		Button okButton = view.findViewById(R.id.btn_ok);
+		cancelButton.setOnClickListener(v -> {
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+		okButton.setOnClickListener(v -> {
 			int selectedFeel = getSelectedTripletFeel(radioGroup);
 			boolean apply = applyToEnd.isChecked();
 
@@ -72,17 +88,17 @@ public class TGTripletFeelDialogController implements TGDialogController {
 			processor.processOnNewThread();
 
 			activity.resetDialogState();
+			dialog.dismiss();
 		});
-		builder.setNegativeButton(R.string.global_button_cancel, (dialog, which) -> activity.resetDialogState());
-		builder.setOnDismissListener(dialog -> activity.resetDialogState());
-		AlertDialog dialog = builder.create();
-
-		// Thiết lập nền cửa sổ thành trong suốt để thấy được góc bo của drawable
-		if (dialog.getWindow() != null) {
-			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-		}
 
 		dialog.show();
+
+		// Dim background
+		if (dialog.getWindow() != null) {
+			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+			params.dimAmount = 0.55f;
+			dialog.getWindow().setAttributes(params);
+		}
 	}
 
 	private int getSelectedTripletFeel(RadioGroup group) {

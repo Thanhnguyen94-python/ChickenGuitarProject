@@ -5,12 +5,15 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.RadioButton;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.action.impl.caret.TGMoveToAction;
@@ -33,12 +36,14 @@ public class TGTransportModeDialogController implements TGDialogController {
 	private static final int MIN_SELECTION = 1;
 	private static final int MAX_SELECTION = 500;
 
+	private AlertDialog dialog;
+
 	@Override
 	public void showDialog(final TGActivity activity, final TGDialogContext context) {
 		LayoutInflater inflater = LayoutInflater.from(activity);
 		View view = inflater.inflate(R.layout.view_transport_mode, null);
 
-		// Các thành phần
+		// Ánh xạ view
 		final RadioButton simpleRadio = view.findViewById(R.id.transport_mode_dlg_simple);
 		final RadioButton trainerRadio = view.findViewById(R.id.transport_mode_dlg_trainer);
 
@@ -61,7 +66,7 @@ public class TGTransportModeDialogController implements TGDialogController {
 		final TextView loopToLabel = view.findViewById(R.id.transport_mode_dlg_loop_range_to_label);
 		final Spinner loopToSpinner = view.findViewById(R.id.transport_mode_dlg_loop_range_to_value);
 
-		// Adapter cho các spinner percent
+		// Adapter percent
 		ArrayAdapter<Integer> percentAdapter = new ArrayAdapter<>(activity, android.R.layout.simple_spinner_item, createPercentValues());
 		percentAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
 		simplePercentSpinner.setAdapter(percentAdapter);
@@ -69,7 +74,7 @@ public class TGTransportModeDialogController implements TGDialogController {
 		customToSpinner.setAdapter(percentAdapter);
 		customIncrementSpinner.setAdapter(percentAdapter);
 
-		// Adapter cho loop range
+		// Adapter loop range
 		final ArrayAdapter<String> loopFromAdapter = new ArrayAdapter<>(activity, android.R.layout.simple_spinner_item, createLoopFromValues(activity));
 		loopFromAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
 		loopFromSpinner.setAdapter(loopFromAdapter);
@@ -90,14 +95,13 @@ public class TGTransportModeDialogController implements TGDialogController {
 		int loopS = mode.getLoopSHeader();
 		int loopE = mode.getLoopEHeader();
 		loopFromSpinner.setSelection(loopS > 0 ? loopS : 0);
-		// Cập nhật loopTo dựa trên loopFrom
 		updateLoopToAdapter(activity, loopFromSpinner, loopToAdapter, loopToSpinner, loopE);
 
-		// Xử lý enable/disable các phần
+		// Enable/disable theo mode
 		enableTrainerMode(trainerRadio.isChecked(), view);
 		enableLoop(simpleLoopCheck.isChecked() || trainerRadio.isChecked(), view);
 
-		// Listener cho radio
+		// Listeners (giữ nguyên logic)
 		trainerRadio.setOnCheckedChangeListener((button, isChecked) -> {
 			enableTrainerMode(isChecked, view);
 			enableLoop(isChecked || simpleLoopCheck.isChecked(), view);
@@ -106,7 +110,6 @@ public class TGTransportModeDialogController implements TGDialogController {
 			enableLoop(isChecked || trainerRadio.isChecked(), view);
 		});
 
-		// Listener cho customFrom, customTo, customIncrement để validate
 		AdapterView.OnItemSelectedListener trainerValidator = new AdapterView.OnItemSelectedListener() {
 			@Override
 			public void onItemSelected(AdapterView<?> parent, View v, int pos, long id) {
@@ -119,24 +122,37 @@ public class TGTransportModeDialogController implements TGDialogController {
 		customToSpinner.setOnItemSelectedListener(trainerValidator);
 		customIncrementSpinner.setOnItemSelectedListener(trainerValidator);
 
-		// Listener cho loopFrom
 		loopFromSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
 			@Override
 			public void onItemSelected(AdapterView<?> parent, View v, int pos, long id) {
-				int fromMeasure = getMeasureNumber(loopFromSpinner);
 				updateLoopToAdapter(activity, loopFromSpinner, loopToAdapter, loopToSpinner, -1);
 			}
 			@Override
 			public void onNothingSelected(AdapterView<?> parent) {}
 		});
 
+		// Tạo dialog với theme custom
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
-		builder.setTitle(R.string.transport_mode_dlg_title);
 		builder.setView(view);
-		builder.setPositiveButton(R.string.global_button_ok, (dialog, which) -> {
-			// Validation trước khi lưu
+		builder.setOnDismissListener(d -> activity.resetDialogState());
+		dialog = builder.create();
+
+		if (dialog.getWindow() != null) {
+			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+		}
+
+		// Xử lý nút OK/Cancel từ layout
+		Button cancelButton = view.findViewById(R.id.btn_cancel);
+		Button okButton = view.findViewById(R.id.btn_ok);
+
+		cancelButton.setOnClickListener(v -> {
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+
+		okButton.setOnClickListener(v -> {
 			if (!isTrainerValid(customFromSpinner, customToSpinner, customIncrementSpinner)) {
-				// Có thể show toast
+				Toast.makeText(activity, R.string.transport_mode_dlg_invalid_range, Toast.LENGTH_SHORT).show();
 				return;
 			}
 			int type = trainerRadio.isChecked() ? MidiPlayerMode.TYPE_CUSTOM : MidiPlayerMode.TYPE_SIMPLE;
@@ -145,7 +161,6 @@ public class TGTransportModeDialogController implements TGDialogController {
 			int loopSHeader = (loopFromSpinner.getSelectedItemPosition() == 0) ? -1 : getMeasureNumber(loopFromSpinner);
 			int loopEHeader = (loopToSpinner.getSelectedItemPosition() == 0) ? -1 : getMeasureNumber(loopToSpinner);
 
-			// Di chuyển caret nếu loop được bật
 			if (loop && loopSHeader > 0) {
 				TGTrack track = MidiPlayer.getInstance(activity.findContext()).getSong().getTrack(0);
 				if (track != null && track.countMeasures() >= loopSHeader) {
@@ -156,7 +171,6 @@ public class TGTransportModeDialogController implements TGDialogController {
 				}
 			}
 
-			// Cập nhật mode
 			mode.setType(type);
 			mode.setLoop(loop);
 			mode.setSimplePercent(simplePercent);
@@ -167,17 +181,41 @@ public class TGTransportModeDialogController implements TGDialogController {
 			mode.setLoopEHeader(loopEHeader);
 
 			activity.resetDialogState();
+			dialog.dismiss();
 		});
-		builder.setNegativeButton(R.string.global_button_cancel, (dialog, which) -> activity.resetDialogState());
-		builder.setOnDismissListener(dialog -> activity.resetDialogState());
-
-		AlertDialog dialog = builder.create();
-		// Thiết lập nền cửa sổ thành trong suốt để thấy được góc bo của drawable
-		if (dialog.getWindow() != null) {
-			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-		}
 
 		dialog.show();
+
+		if (dialog.getWindow() != null) {
+			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+
+			// 1. Lấy kích thước màn hình thực tế (pixel)
+			android.view.Display display = dialog.getWindow().getWindowManager().getDefaultDisplay();
+			android.graphics.Point size = new android.graphics.Point();
+			display.getSize(size);
+			int screenWidth = size.x;
+
+			// 2. Thiết lập ngưỡng X = 320dp và quy đổi sang pixel
+			float density = dialog.getContext().getResources().getDisplayMetrics().density;
+			float thresholdX = 420 * density;
+
+			// 3. Logic điều chỉnh Width dựa trên ngưỡng X
+			if (screenWidth < thresholdX) {
+				// Nếu màn hình bé hơn 320dp: Mở rộng tối đa (95%)
+				params.width = (int) (screenWidth * 0.95f);
+			} else {
+				// Nếu màn hình lớn hơn 320dp: Chiếm 60% màn hình
+				params.width = (int) (screenWidth * 0.60f);
+			}
+
+			// Giữ chiều cao tự co dãn theo nội dung
+			params.height = WindowManager.LayoutParams.WRAP_CONTENT;
+
+			// Thiết lập độ mờ cho nền phía sau
+			params.dimAmount = 0.55f;
+
+			dialog.getWindow().setAttributes(params);
+		}
 	}
 
 	private Integer[] createPercentValues() {
@@ -220,7 +258,6 @@ public class TGTransportModeDialogController implements TGDialogController {
 
 	private int getMeasureNumber(Spinner spinner) {
 		String selected = (String) spinner.getSelectedItem();
-		// Lấy số từ chuỗi dạng "#123 (marker)"
 		String numPart = selected.replaceAll("#(\\d+).*", "$1");
 		try {
 			return Integer.parseInt(numPart);
@@ -234,7 +271,6 @@ public class TGTransportModeDialogController implements TGDialogController {
 		if (fromMeasure < 1) fromMeasure = 1;
 		loopToAdapter.clear();
 		loopToAdapter.addAll(createLoopToValues(activity, fromMeasure));
-		// Khôi phục selection cũ nếu có
 		if (currentLoopE >= fromMeasure) {
 			for (int i = 0; i < loopToAdapter.getCount(); i++) {
 				String item = loopToAdapter.getItem(i);
@@ -248,25 +284,25 @@ public class TGTransportModeDialogController implements TGDialogController {
 	}
 
 	private void enableTrainerMode(boolean isTrainer, View view) {
-		int[] ids = {R.id.transport_mode_dlg_simple_label, R.id.transport_mode_dlg_simple_tempo_percent_label,
+		int[] simpleIds = {R.id.transport_mode_dlg_simple_label, R.id.transport_mode_dlg_simple_tempo_percent_label,
 				R.id.transport_mode_dlg_simple_tempo_percent_value, R.id.transport_mode_dlg_simple_loop};
-		for (int id : ids) {
+		for (int id : simpleIds) {
 			view.findViewById(id).setEnabled(!isTrainer);
 		}
-		ids = new int[]{R.id.transport_mode_dlg_trainer_label, R.id.transport_mode_dlg_trainer_tempo_percent_from_label,
+		int[] trainerIds = {R.id.transport_mode_dlg_trainer_label, R.id.transport_mode_dlg_trainer_tempo_percent_from_label,
 				R.id.transport_mode_dlg_trainer_tempo_percent_from_value, R.id.transport_mode_dlg_trainer_tempo_percent_to_label,
 				R.id.transport_mode_dlg_trainer_tempo_percent_to_value, R.id.transport_mode_dlg_trainer_tempo_increment_label,
 				R.id.transport_mode_dlg_trainer_tempo_increment_value};
-		for (int id : ids) {
+		for (int id : trainerIds) {
 			view.findViewById(id).setEnabled(isTrainer);
 		}
 	}
 
 	private void enableLoop(boolean enable, View view) {
-		int[] ids = {R.id.transport_mode_dlg_loop_range_label, R.id.transport_mode_dlg_loop_range_from_label,
+		int[] loopIds = {R.id.transport_mode_dlg_loop_range_label, R.id.transport_mode_dlg_loop_range_from_label,
 				R.id.transport_mode_dlg_loop_range_from_value, R.id.transport_mode_dlg_loop_range_to_label,
 				R.id.transport_mode_dlg_loop_range_to_value};
-		for (int id : ids) {
+		for (int id : loopIds) {
 			view.findViewById(id).setEnabled(enable);
 		}
 	}
@@ -275,23 +311,18 @@ public class TGTransportModeDialogController implements TGDialogController {
 		int from = (int) fromSpinner.getSelectedItem();
 		int to = (int) toSpinner.getSelectedItem();
 		int inc = (int) incSpinner.getSelectedItem();
-		boolean ok = true;
 		if (from >= to) {
-			ok = false;
 			fromSpinner.setBackgroundColor(Color.parseColor("#E66E6E"));
 			toSpinner.setBackgroundColor(Color.TRANSPARENT);
 		} else {
 			fromSpinner.setBackgroundColor(Color.TRANSPARENT);
 			toSpinner.setBackgroundColor(Color.TRANSPARENT);
 			if (inc > (to - from)) {
-				ok = false;
 				incSpinner.setBackgroundColor(Color.parseColor("#E66E6E"));
 			} else {
 				incSpinner.setBackgroundColor(Color.TRANSPARENT);
 			}
 		}
-		// Có thể cập nhật trạng thái nút OK ở đây, nhưng AlertDialog không dễ thay đổi.
-		// Nếu không ok, ta sẽ kiểm tra lại trong onClick.
 	}
 
 	private boolean isTrainerValid(Spinner fromSpinner, Spinner toSpinner, Spinner incSpinner) {

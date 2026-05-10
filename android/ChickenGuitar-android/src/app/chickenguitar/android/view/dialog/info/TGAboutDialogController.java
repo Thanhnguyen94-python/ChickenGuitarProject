@@ -15,8 +15,11 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -49,12 +52,59 @@ public class TGAboutDialogController implements TGDialogController {
 		// Xử lý gửi feedback
 		initFeedback(activity, view);
 
-		AlertDialog.Builder builder = new AlertDialog.Builder(activity);
+		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
 		builder.setView(view);
-		builder.setCancelable(true); // Cho phép đóng bằng nút Back hoặc chạm ra ngoài
+		builder.setCancelable(true);
+		builder.setOnDismissListener(dialog -> activity.resetDialogState());
 
 		AlertDialog dialog = builder.create();
+
+		// Bo góc, nền trong suốt để lộ drawable bo góc từ style
+		if (dialog.getWindow() != null) {
+			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+
+			// Set kích thước 80% chiều rộng màn hình
+			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+			android.view.Display display = dialog.getWindow().getWindowManager().getDefaultDisplay();
+			android.graphics.Point size = new android.graphics.Point();
+			display.getSize(size);
+			params.width = (int) (size.x * 0.8f);
+			params.height = WindowManager.LayoutParams.WRAP_CONTENT;
+			params.dimAmount = 0.55f; // độ tối nền phía sau
+			dialog.getWindow().setAttributes(params);
+		}
+
 		dialog.show();
+		if (dialog.getWindow() != null) {
+			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+
+			// 1. Lấy kích thước màn hình thực tế (pixel)
+			android.view.Display display = dialog.getWindow().getWindowManager().getDefaultDisplay();
+			android.graphics.Point size = new android.graphics.Point();
+			display.getSize(size);
+			int screenWidth = size.x;
+
+			// 2. Thiết lập ngưỡng X = 320dp và quy đổi sang pixel
+			float density = dialog.getContext().getResources().getDisplayMetrics().density;
+			float thresholdX = 420 * density;
+
+			// 3. Logic điều chỉnh Width dựa trên ngưỡng X
+			if (screenWidth < thresholdX) {
+				// Nếu màn hình bé hơn 320dp: Mở rộng tối đa (95%)
+				params.width = (int) (screenWidth * 0.95f);
+			} else {
+				// Nếu màn hình lớn hơn 320dp: Chiếm 60% màn hình
+				params.width = (int) (screenWidth * 0.60f);
+			}
+
+			// Giữ chiều cao tự co dãn theo nội dung
+			params.height = WindowManager.LayoutParams.WRAP_CONTENT;
+
+			// Thiết lập độ mờ cho nền phía sau
+			params.dimAmount = 0.55f;
+
+			dialog.getWindow().setAttributes(params);
+		}
 	}
 
 	private void initVersion(Context context, View view) {

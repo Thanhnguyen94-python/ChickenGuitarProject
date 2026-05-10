@@ -32,6 +32,7 @@ import app.chickenguitar.android.activity.LoginActivity;
 import app.chickenguitar.android.activity.PremiumFeatureManager;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.application.TGApplicationUtil;
+import app.chickenguitar.android.view.dialog.logout.TGLogoutDialogController;
 import app.chickenguitar.util.TGContext;
 
 public class TGMainDrawer extends RelativeLayout {
@@ -40,7 +41,6 @@ public class TGMainDrawer extends RelativeLayout {
 
 	private TGMainDrawerActionHandler actionHandler;
 	private TGMainDrawerListAdapter fileListAdapter;
-	private TGMainDrawerListAdapter trackListAdapter;
 	private TGMainDrawerListAdapter toolsListAdapter;
 	private PremiumFeatureManager premiumManager;
 	private Animation blinkAnimation;
@@ -52,7 +52,6 @@ public class TGMainDrawer extends RelativeLayout {
 		super(context, attrs);
 		this.actionHandler = new TGMainDrawerActionHandler(this);
 		this.fileListAdapter = new TGMainDrawerFileListAdapter(this);
-		this.trackListAdapter = new TGMainDrawerTrackListAdapter(this);
 		this.toolsListAdapter = new TGMainDrawerToolsListAdapter(this);
 	}
 
@@ -80,8 +79,7 @@ public class TGMainDrawer extends RelativeLayout {
 		setupAccountButtons();
 		createTabs();
 		fillFileListView();
-		fillTrackListView();
-		addActionListeners();
+
 	}
 
 	private void updateUserInfo() {
@@ -197,17 +195,7 @@ public class TGMainDrawer extends RelativeLayout {
 		}
 		if (logoutBtn != null) {
 			logoutBtn.setOnClickListener(v -> {
-				new AlertDialog.Builder(getContext(), R.style.MyCustomAlertDialogTheme)
-						.setTitle(getContext().getString(R.string.drawer_logout_title))
-						.setMessage(getContext().getString(R.string.drawer_logout_message))
-						.setPositiveButton(getContext().getString(R.string.drawer_logout_confirm), (dialog, which) -> {
-							FirebaseAuth.getInstance().signOut();
-							Intent intent = new Intent(getContext(), LoginActivity.class);
-							intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-							getContext().startActivity(intent);
-						})
-						.setNegativeButton(getContext().getString(R.string.drawer_logout_cancel), null)
-						.show();
+				new TGLogoutDialogController().showDialog(findActivity(), null);
 			});
 		}
 	}
@@ -229,7 +217,6 @@ public class TGMainDrawer extends RelativeLayout {
 		TabLayout tabLayout = (TabLayout) findViewById(R.id.main_drawer_tabHost);
 		this.createTabSelectionListener(tabLayout);
 		this.createTab(tabLayout, R.id.main_drawer_file_tab, this.findActivity().getString(R.string.main_drawer_file), selectedTab);
-		this.createTab(tabLayout, R.id.main_drawer_track_tab, this.findActivity().getString(R.string.main_drawer_tracks), selectedTab);
 		this.createTab(tabLayout, R.id.main_drawer_tools_tab, this.findActivity().getString(R.string.main_drawer_user_management), selectedTab);
 	}
 
@@ -260,17 +247,8 @@ public class TGMainDrawer extends RelativeLayout {
 			this.findContext().setAttribute(ATTRIBUTE_SELECTED_TAB, tag);
 		}
 	}
-
-	public void addActionListeners() {
-		this.findViewById(R.id.main_drawer_track_add_button).setOnClickListener(this.getActionHandler().createAddTrackAction());
-	}
-
 	public void fillFileListView() {
 		this.fillListView(R.id.main_drawer_file_items, this.fileListAdapter);
-	}
-
-	public void fillTrackListView() {
-		this.fillListView(R.id.main_drawer_track_items, this.trackListAdapter);
 	}
 
 	public void fillListView(int id, TGMainDrawerListAdapter adapter) {
@@ -280,13 +258,11 @@ public class TGMainDrawer extends RelativeLayout {
 
 	public void attachListeners() {
 		this.fileListAdapter.attachListeners();
-		this.trackListAdapter.attachListeners();
 		this.toolsListAdapter.attachListeners();
 	}
 
 	public void detachListeners() {
 		this.fileListAdapter.detachListeners();
-		this.trackListAdapter.detachListeners();
 		this.toolsListAdapter.detachListeners();
 	}
 

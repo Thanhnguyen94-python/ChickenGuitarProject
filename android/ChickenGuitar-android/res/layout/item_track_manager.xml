@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="horizontal"
+    android:padding="8dp"
+    android:gravity="center_vertical">
+
+    <CheckedTextView
+        android:id="@+id/track_name_checked"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textColor="?attr/colorOnSurface"
+        android:checkMark="?android:attr/listChoiceIndicatorSingle"
+        android:checkMarkTint="?attr/colorPrimary"
+        android:gravity="center_vertical"
+        android:textSize="16sp"
+        android:padding="8dp"
+        android:checkMarkTintMode="src_in"/>
+
+    <ImageButton
+        android:id="@+id/btn_mute_track"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        app:tint="?attr/colorOnSurface"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:src="@drawable/cg_speaker_high"
+        android:contentDescription="@string/mute_track" />
+</LinearLayout>

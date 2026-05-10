@@ -13,6 +13,7 @@ import app.chickenguitar.android.action.impl.caret.TGGoLeftAction;
 import app.chickenguitar.android.action.impl.caret.TGGoRightAction;
 import app.chickenguitar.android.action.impl.caret.TGGoUpAction;
 import app.chickenguitar.android.action.impl.gui.TGOpenMenuAction;
+import app.chickenguitar.android.action.impl.transport.TGTransportPlayAction;
 import app.chickenguitar.android.action.impl.view.TGShowSmartMenuAction;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.application.TGApplicationUtil;
@@ -65,9 +66,9 @@ public class TGTabKeyboard extends FrameLayout {
 
 		findViewById(R.id.tab_kb_button_increment_duration).setOnClickListener(new TGActionProcessorListener(context, TGIncrementDurationAction.NAME));
 		findViewById(R.id.tab_kb_button_decrement_duration).setOnClickListener(new TGActionProcessorListener(context, TGDecrementDurationAction.NAME));
-		findViewById(R.id.tab_kb_button_set_duration).setOnClickListener(createContextMenuActionListener(new TGDurationMenu(this.findActivity())));
+//		findViewById(R.id.tab_kb_button_set_duration).setOnClickListener(createContextMenuActionListener(new TGDurationMenu(this.findActivity())));
 
-		findViewById(R.id.tab_kb_button_select).setOnClickListener(new TGActionProcessorListener(context, TGShowSmartMenuAction.NAME));
+		findViewById(R.id.tab_kb_button_select).setOnClickListener(new TGActionProcessorListener(context, TGTransportPlayAction.NAME));
 	}
 
 	public TGActionProcessorListener createContextMenuActionListener(TGMenuController controller) {

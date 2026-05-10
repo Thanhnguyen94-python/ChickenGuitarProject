@@ -3,22 +3,30 @@ package app.chickenguitar.android.activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.Context;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
+
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+
 import app.chickenguitar.android.R;
 
 public class DeviceManagementDialog extends DialogFragment {
@@ -29,14 +37,14 @@ public class DeviceManagementDialog extends DialogFragment {
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity(), R.style.MyCustomAlertDialogTheme);
-        View view = LayoutInflater.from(getContext()).inflate(R.layout.dialog_device_list, null);
+        // Inflate layout mới
+        LayoutInflater inflater = LayoutInflater.from(requireActivity());
+        View view = inflater.inflate(R.layout.dialog_device_list, null);
+
         ListView listView = view.findViewById(R.id.device_list);
-
         devices = new ArrayList<>();
-        adapter = new DeviceAdapter(getContext(), devices);
+        adapter = new DeviceAdapter(requireContext(), devices);
         listView.setAdapter(adapter);
-
         loadDevices();
 
         listView.setOnItemClickListener((parent, view1, position, id) -> {
@@ -46,11 +54,30 @@ public class DeviceManagementDialog extends DialogFragment {
             confirmRemoveDevice(deviceId, deviceName);
         });
 
-        builder.setView(view)
-                .setTitle(R.string.devices_manager_title)
-                .setPositiveButton(R.string.devices_dlg_btn_Close, null);
-        
+        // Tạo dialog với theme custom
+        AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity(), R.style.MyCustomAlertDialogTheme);
+        builder.setView(view);
+        builder.setOnDismissListener(dialog -> {});
         AlertDialog dialog = builder.create();
+
+        // Nền trong suốt để hiện bo góc
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        }
+
+        // Nút Close
+        Button closeButton = view.findViewById(R.id.btn_close);
+        closeButton.setOnClickListener(v -> dialog.dismiss());
+
+        dialog.show();
+
+        // Dim nền
+        if (dialog.getWindow() != null) {
+            WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+            params.dimAmount = 0.55f;
+            dialog.getWindow().setAttributes(params);
+        }
+
         return dialog;
     }
 
@@ -87,7 +114,7 @@ public class DeviceManagementDialog extends DialogFragment {
                 .addOnSuccessListener(doc -> {
                     List<Map<String, Object>> currentDevices = (List<Map<String, Object>>) doc.get("devices");
                     if (currentDevices == null) return;
-                    
+
                     List<Map<String, Object>> newDevices = new ArrayList<>();
                     for (Map<String, Object> device : currentDevices) {
                         if (!deviceId.equals(device.get("deviceId"))) {
@@ -117,18 +144,15 @@ public class DeviceManagementDialog extends DialogFragment {
             if (convertView == null) {
                 convertView = LayoutInflater.from(getContext()).inflate(android.R.layout.simple_list_item_1, parent, false);
             }
-            
-            TextView text = (TextView) convertView.findViewById(android.R.id.text1);
+            TextView text = convertView.findViewById(android.R.id.text1);
             Map<String, Object> device = getItem(position);
-            
             if (device != null) {
                 String name = (String) device.get("name");
-                text.setText(name != null ? name : "Thiết bị không tên");
-                // Đảm bảo chữ màu đen để hiện rõ trên nền trắng/xám
-                text.setTextColor(0xFF000000); 
-                text.setPadding(0, 10, 0, 10);
+                text.setText(name != null ? name : getContext().getString(R.string.devices_manager_unknown_device));
+                // Dùng màu phù hợp với theme (nếu cần set màu cụ thể)
+                text.setTextColor(0xFF000000);
+                text.setPadding(0, 0, 0, 0);
             }
-            
             return convertView;
         }
     }

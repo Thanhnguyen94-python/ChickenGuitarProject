@@ -1,54 +1,122 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:orientation="vertical"
+	android:background="@drawable/rounded_dialog_bg_16dp_20per"
 	android:layout_width="match_parent"
 	android:layout_height="match_parent"
-	style="?attr/dialogStyle">
+	android:minWidth="280dp">
 
-	<GridLayout
-		android:layout_width="fill_parent"
-		android:layout_height="wrap_content"
-		android:columnCount="2" >
+	<TextView
+		android:id="@+id/tempo_dlg_title"
+		android:background="@drawable/rounded_top_bg"
+		android:padding="10dp"
+		android:text="@string/tempo_dlg_title"
+		android:textColor="?attr/darkestColor"
+		android:textSize="14sp"
+		android:textStyle="bold"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content" />
 
-		<RadioGroup
-			android:id="@+id/tempo_dlg_tempo_base" />
+	<ScrollView
+		style="?attr/dialogStyle"
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1"
+		android:padding="12dp"
+		android:clipToPadding="false">
 
-		<Space
-			android:layout_gravity="fill"
-			android:layout_columnSpan="2"
-			style="?attr/dialogVerticalSpacerStyle" />
+		<GridLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:columnCount="2">
 
-		<TextView
-			android:id="@+id/tempo_dlg_tempo_label"
-			android:text="@string/tempo_dlg_tempo_label"
-			android:layout_gravity="fill_horizontal|center_vertical" />
+			<!-- Tempo base RadioGroup (dynamically populated) -->
+			<RadioGroup
+				android:id="@+id/tempo_dlg_tempo_base"
+				android:layout_gravity="fill_horizontal"
+				android:layout_columnSpan="2"
+				android:orientation="vertical"
+				android:drawableTint="?attr/colorOnSurface"
+				android:drawableTintMode="src_in" />
 
-		<Spinner
-			android:id="@+id/tempo_dlg_tempo_value"
-			android:layout_gravity="fill_horizontal|center_vertical" />
+			<Space
+				android:layout_columnSpan="2"
+				android:layout_width="0dp"
+				android:layout_height="16dp" />
 
-		<Space
-			android:layout_gravity="fill"
-			android:layout_columnSpan="2"
-			style="?attr/dialogVerticalSpacerStyle" />
+			<TextView
+				android:id="@+id/tempo_dlg_tempo_label"
+				android:text="@string/tempo_dlg_tempo_label"
+				android:layout_gravity="fill_horizontal|center_vertical"
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_columnWeight="1" />
 
-		<RadioGroup
-			android:id="@+id/tempo_dlg_options_group"
-			android:layout_gravity="fill_horizontal|center_vertical"
-			android:layout_columnSpan="2" >
+			<Spinner
+				android:id="@+id/tempo_dlg_tempo_value"
+				android:layout_gravity="fill_horizontal|center_vertical"
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_columnWeight="1"
+				android:dropDownWidth="wrap_content"
+				android:dropDownHeight="150dp"
+				android:popupBackground="@drawable/spinner_dropdown_rounded" />
 
-			<RadioButton android:id="@+id/tempo_dlg_options_apply_to_song"
-				android:layout_width="fill_parent" android:layout_height="wrap_content"
-				android:text="@string/tempo_dlg_options_apply_to_song" />
+			<Space
+				android:layout_columnSpan="2"
+				android:layout_width="0dp"
+				android:layout_height="16dp" />
 
-			<RadioButton android:id="@+id/tempo_dlg_options_apply_to_end"
-				android:layout_width="fill_parent" android:layout_height="wrap_content"
-				android:text="@string/tempo_dlg_options_apply_to_end" />
+			<!-- Apply to options -->
+			<RadioGroup
+				android:id="@+id/tempo_dlg_options_group"
+				android:layout_gravity="fill_horizontal"
+				android:layout_columnSpan="2"
+				android:orientation="vertical">
 
-			<RadioButton android:id="@+id/tempo_dlg_options_apply_to_next_marker"
-				android:layout_width="fill_parent" android:layout_height="wrap_content"
-				android:text="@string/tempo_dlg_options_apply_to_next_marker" />
-		</RadioGroup>
+				<RadioButton
+					android:id="@+id/tempo_dlg_options_apply_to_song"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/tempo_dlg_options_apply_to_song"
+					android:textColor="?attr/colorOnSurface" />
+				<RadioButton
+					android:id="@+id/tempo_dlg_options_apply_to_end"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/tempo_dlg_options_apply_to_end"
+					android:textColor="?attr/colorOnSurface" />
+				<RadioButton
+					android:id="@+id/tempo_dlg_options_apply_to_next_marker"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/tempo_dlg_options_apply_to_next_marker"
+					android:textColor="?attr/colorOnSurface" />
+			</RadioGroup>
 
-	</GridLayout>
+		</GridLayout>
+	</ScrollView>
 
-</ScrollView>
+	<LinearLayout
+		android:background="@drawable/rounded_bottom_bg"
+		android:orientation="horizontal"
+		android:gravity="end"
+		android:padding="0dp"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content">
+		<Button
+			android:id="@+id/btn_cancel"
+			android:text="@string/global_button_cancel"
+			style="?attr/buttonBarButtonStyle"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1" />
+		<Button
+			android:id="@+id/btn_ok"
+			android:text="@string/global_button_ok"
+			style="?attr/buttonBarButtonStyle"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1" />
+	</LinearLayout>
+</LinearLayout>

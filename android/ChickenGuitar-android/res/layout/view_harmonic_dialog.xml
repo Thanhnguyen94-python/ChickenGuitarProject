@@ -1,58 +1,120 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-	style="?attr/dialogStyle">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:orientation="vertical"
+	android:background="@drawable/rounded_dialog_bg_16dp_20per"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:minWidth="280dp">
 
-	<GridLayout
-		android:layout_width="fill_parent"
-		android:layout_height="wrap_content"
-		android:columnCount="1">
+	<TextView
+		android:id="@+id/harmonic_dlg_title"
+		android:background="@drawable/rounded_top_bg"
+		android:padding="10dp"
+		android:text="@string/harmonic_dlg_title"
+		android:textSize="14sp"
+		android:textStyle="bold"
+		android:textColor="?attr/darkestColor"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content" />
 
-		<RadioGroup
-			android:id="@+id/harmonic_dlg_type_group"
-			android:layout_gravity="fill_horizontal|center_vertical" >
+	<ScrollView
+		style="?attr/dialogStyle"
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1"
+		android:padding="12dp">
 
-			<RadioButton
-				android:id="@+id/harmonic_dlg_type_nh"
-				android:layout_width="fill_parent"
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical">
+
+			<RadioGroup
+				android:id="@+id/harmonic_dlg_type_group"
+				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:text="@string/harmonic_dlg_type_nh" />
+				android:orientation="vertical">
 
-			<RadioButton
-				android:id="@+id/harmonic_dlg_type_ah"
-				android:layout_width="fill_parent"
+				<RadioButton
+					android:id="@+id/harmonic_dlg_type_nh"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/harmonic_dlg_type_nh"
+					android:textColor="?attr/colorOnSurface" />
+
+				<RadioButton
+					android:id="@+id/harmonic_dlg_type_ah"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/harmonic_dlg_type_ah"
+					android:textColor="?attr/colorOnSurface" />
+
+				<RadioButton
+					android:id="@+id/harmonic_dlg_type_th"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/harmonic_dlg_type_th"
+					android:textColor="?attr/colorOnSurface" />
+
+				<RadioButton
+					android:id="@+id/harmonic_dlg_type_ph"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/harmonic_dlg_type_ph"
+					android:textColor="?attr/colorOnSurface" />
+
+				<RadioButton
+					android:id="@+id/harmonic_dlg_type_sh"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/harmonic_dlg_type_sh"
+					android:textColor="?attr/colorOnSurface" />
+
+			</RadioGroup>
+
+			<Space
+				android:layout_width="match_parent"
+				android:layout_height="16dp" />
+
+			<Spinner
+				android:id="@+id/harmonic_dlg_data_value"
+				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:text="@string/harmonic_dlg_type_ah" />
+				android:dropDownWidth="wrap_content"
+				android:dropDownHeight="150dp"
+				android:popupBackground="@drawable/spinner_dropdown_rounded"
+				android:visibility="gone" />
 
-			<RadioButton
-				android:id="@+id/harmonic_dlg_type_th"
-				android:layout_width="fill_parent"
-				android:layout_height="wrap_content"
-				android:text="@string/harmonic_dlg_type_th" />
+		</LinearLayout>
+	</ScrollView>
 
-			<RadioButton
-				android:id="@+id/harmonic_dlg_type_ph"
-				android:layout_width="fill_parent"
-				android:layout_height="wrap_content"
-				android:text="@string/harmonic_dlg_type_ph" />
-
-			<RadioButton
-				android:id="@+id/harmonic_dlg_type_sh"
-				android:layout_width="fill_parent"
-				android:layout_height="wrap_content"
-				android:text="@string/harmonic_dlg_type_sh" />
-
-		</RadioGroup>
-
-		<Space
-			android:layout_gravity="fill"
-			style="?attr/dialogVerticalSpacerStyle" />
-
-		<Spinner
-			android:id="@+id/harmonic_dlg_data_value"
-			android:layout_gravity="fill_horizontal|center_vertical" />
-
-	</GridLayout>
-
-</ScrollView>
+	<LinearLayout
+		android:background="@drawable/rounded_bottom_bg"
+		android:orientation="horizontal"
+		android:gravity="end"
+		android:padding="0dp"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content">
+		<Button
+			android:id="@+id/btn_cancel"
+			android:text="@string/global_button_cancel"
+			style="?attr/buttonBarButtonStyle"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1" />
+		<Button
+			android:id="@+id/btn_clean"
+			android:text="@string/global_button_clean"
+			style="?attr/buttonBarButtonStyle"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1" />
+		<Button
+			android:id="@+id/btn_save"
+			android:text="@string/global_button_ok"
+			style="?attr/buttonBarButtonStyle"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1" />
+	</LinearLayout>
+</LinearLayout>

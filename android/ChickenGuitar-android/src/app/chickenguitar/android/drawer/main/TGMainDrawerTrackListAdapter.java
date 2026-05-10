@@ -3,13 +3,17 @@ package app.chickenguitar.android.drawer.main;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckedTextView;
+import android.widget.ImageButton;
 
 import app.chickenguitar.android.R;
+import app.chickenguitar.android.action.TGActionProcessorListener;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
 import app.chickenguitar.android.view.util.TGProcess;
 import app.chickenguitar.android.view.util.TGSyncProcessLocked;
+import app.chickenguitar.document.TGDocumentContextAttributes;
 import app.chickenguitar.document.TGDocumentManager;
 import app.chickenguitar.editor.TGEditorManager;
+import app.chickenguitar.editor.action.track.TGChangeTrackMuteAction;
 import app.chickenguitar.event.TGEventListener;
 import app.chickenguitar.song.models.TGSong;
 import app.chickenguitar.song.models.TGTrack;
@@ -47,21 +51,44 @@ public class TGMainDrawerTrackListAdapter extends TGMainDrawerListAdapter {
 		}
 		return null;
 	}
-
 	@Override
 	public View getView(int position, View convertView, ViewGroup parent) {
-		TGMainDrawerTrackListItem item = (TGMainDrawerTrackListItem) this.getItem(position);
+		TGMainDrawerTrackListItem item = (TGMainDrawerTrackListItem) getItem(position);
+		if (item == null) return convertView;
 
-		View view = (convertView != null ? convertView : getLayoutInflater().inflate(R.layout.view_main_drawer_check_item, parent, false));
+		View view = convertView;
+		if (view == null) {
+			view = getLayoutInflater().inflate(R.layout.view_main_drawer_check_item, parent, false);
+		}
+
+		// Cần giữ lại onClick cho toàn item (chuyển đến track)
 		view.setOnClickListener(getMainDrawer().getActionHandler().createGoToTrackAction(item.getTrack()));
-		view.setOnLongClickListener(getMainDrawer().getActionHandler().createGoToTrackWithSmartMenuAction(item.getTrack()));
 
-		CheckedTextView checkedTextView = (CheckedTextView) view.findViewById(R.id.main_drawer_check_item);
+		// Nếu cần long click vẫn giữ (ví dụ đổi tên) thì thêm lại
+		view.setOnLongClickListener(getMainDrawer().getActionHandler().createOpenTrackNameDialogAction(item.getTrack()));
+
+		CheckedTextView checkedTextView = view.findViewById(R.id.main_drawer_check_item);
 		checkedTextView.setText(item.getLabel());
 		checkedTextView.setChecked(Boolean.TRUE.equals(item.getSelected()));
 
+		ImageButton muteBtn = view.findViewById(R.id.btn_mute_track);
+		// Cập nhật icon dựa trên trạng thái mute hiện tại
+		boolean isMuted = item.getTrack().isMute();
+		muteBtn.setImageResource(isMuted ? R.drawable.cg_speaker_slash : R.drawable.cg_speaker_high);
+		// Xử lý click mute
+		muteBtn.setOnClickListener(v -> {
+			// Dùng TGChangeTrackMuteAction để toggle mute
+			TGActionProcessorListener action = getMainDrawer().getActionHandler()
+					.createAction(TGChangeTrackMuteAction.NAME);
+			action.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_TRACK, item.getTrack());
+			action.process();
+			// Sau khi action chạy, adapter sẽ nhận sự kiện cập nhật (qua event listener)
+			// và tự động refresh lại view (cập nhật icon)
+		});
+
 		return view;
 	}
+
 
 	private boolean isUpdateRequired() {
 		TGSong song = TGDocumentManager.getInstance(getMainDrawer().findContext()).getSong();

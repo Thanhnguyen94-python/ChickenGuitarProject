@@ -5,7 +5,10 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.WindowManager;
+import android.widget.Button;
 import android.widget.CheckBox;
+
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
@@ -43,11 +46,11 @@ public class TGRepeatAlternativeDialogController implements TGDialogController {
 				view.findViewById(R.id.repeat_alternative_dlg_alt_8)
 		};
 
-		// Tính existentEndings (các endings đã được dùng trước đó)
+		// Calculate existent endings (already used before this measure)
 		int existentEndings = getExistentEndings(song, header);
 		int selectedEndings = (header.getRepeatAlternative() > 0) ? header.getRepeatAlternative() : getDefaultEndings(existentEndings);
 
-		// Cập nhật trạng thái các checkbox
+		// Update checkbox state
 		for (int i = 0; i < checkBoxes.length; i++) {
 			boolean enabled = ((existentEndings & (1 << i)) == 0);
 			checkBoxes[i].setEnabled(enabled);
@@ -55,17 +58,31 @@ public class TGRepeatAlternativeDialogController implements TGDialogController {
 		}
 
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
-		builder.setTitle(R.string.repeat_alternative_dlg_title);
 		builder.setView(view);
+		builder.setOnDismissListener(dialog -> activity.resetDialogState());
+		AlertDialog dialog = builder.create();
 
-		// Nút Clean (xóa tất cả)
-		builder.setNeutralButton(R.string.global_button_clean, (dialog, which) -> {
-			changeRepeatAlternative(activity, song, header, 0);
+		if (dialog.getWindow() != null) {
+			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+		}
+
+		// Handle custom buttons
+		Button cancelButton = view.findViewById(R.id.btn_cancel);
+		Button cleanButton = view.findViewById(R.id.btn_clean);
+		Button okButton = view.findViewById(R.id.btn_ok);
+
+		cancelButton.setOnClickListener(v -> {
 			activity.resetDialogState();
+			dialog.dismiss();
 		});
 
-		// Nút OK
-		builder.setPositiveButton(R.string.global_button_ok, (dialog, which) -> {
+		cleanButton.setOnClickListener(v -> {
+			changeRepeatAlternative(activity, song, header, 0);
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+
+		okButton.setOnClickListener(v -> {
 			int repeatAlternative = 0;
 			for (int i = 0; i < checkBoxes.length; i++) {
 				if (checkBoxes[i].isChecked()) {
@@ -74,18 +91,41 @@ public class TGRepeatAlternativeDialogController implements TGDialogController {
 			}
 			changeRepeatAlternative(activity, song, header, repeatAlternative);
 			activity.resetDialogState();
+			dialog.dismiss();
 		});
 
-		builder.setNegativeButton(R.string.global_button_cancel, (dialog, which) -> activity.resetDialogState());
-		builder.setOnDismissListener(dialog -> activity.resetDialogState());
-		AlertDialog dialog = builder.create();
-
-		// Thiết lập nền cửa sổ thành trong suốt để thấy được góc bo của drawable
-		if (dialog.getWindow() != null) {
-			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-		}
-
 		dialog.show();
+
+		if (dialog.getWindow() != null) {
+			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+
+			// 1. Lấy kích thước màn hình thực tế (pixel)
+			android.view.Display display = dialog.getWindow().getWindowManager().getDefaultDisplay();
+			android.graphics.Point size = new android.graphics.Point();
+			display.getSize(size);
+			int screenWidth = size.x;
+
+			// 2. Thiết lập ngưỡng X = 320dp và quy đổi sang pixel
+			float density = dialog.getContext().getResources().getDisplayMetrics().density;
+			float thresholdX = 420 * density;
+
+			// 3. Logic điều chỉnh Width dựa trên ngưỡng X
+			if (screenWidth < thresholdX) {
+				// Nếu màn hình bé hơn 320dp: Mở rộng tối đa (95%)
+				params.width = (int) (screenWidth * 0.85f);
+			} else {
+				// Nếu màn hình lớn hơn 320dp: Chiếm 60% màn hình
+				params.width = (int) (screenWidth * 0.50f);
+			}
+
+			// Giữ chiều cao tự co dãn theo nội dung
+			params.height = WindowManager.LayoutParams.WRAP_CONTENT;
+
+			// Thiết lập độ mờ cho nền phía sau
+			params.dimAmount = 0.55f;
+
+			dialog.getWindow().setAttributes(params);
+		}
 	}
 
 	private int getExistentEndings(TGSong song, TGMeasureHeader measureHeader) {

@@ -1,8 +1,14 @@
 package app.chickenguitar.android.view.dialog.tempo;
 
+//import android.app.AlertDialog;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
@@ -23,7 +29,6 @@ import app.chickenguitar.song.models.TGSong;
 import app.chickenguitar.song.models.TGTempo;
 import app.chickenguitar.song.models.TGTempoBase;
 
-
 public class TGTempoDialogController implements TGDialogController {
 
 	private static final TGTempoBase[] tempoBase = TGTempoBase.getTempoBases();
@@ -42,26 +47,51 @@ public class TGTempoDialogController implements TGDialogController {
 		LayoutInflater inflater = LayoutInflater.from(activity);
 		View view = inflater.inflate(R.layout.view_tempo_dialog, null);
 
-		// Tạo RadioGroup cho tempo base (động)
+		// --- Tempo base RadioGroup (dynamic) ---
 		final RadioGroup tempoBaseGroup = view.findViewById(R.id.tempo_dlg_tempo_base);
+		// Remove any existing views to avoid duplication if the layout is reused
+		tempoBaseGroup.removeAllViews();
 		final RadioButton[] tempoBaseButtons = new RadioButton[tempoBase.length];
 		for (int i = 0; i < tempoBase.length; i++) {
 			tempoBaseButtons[i] = new RadioButton(activity);
 			tempoBaseGroup.addView(tempoBaseButtons[i]);
 			tempoBaseButtons[i].setId(i);
+
+			// Xử lý lấy Icon ID
 			String iconName = "duration_" + tempoBase[i].getBase();
 			if (tempoBase[i].isDotted()) iconName += "dotted";
 			int iconId = activity.getResources().getIdentifier(iconName, "drawable", activity.getPackageName());
-			tempoBaseButtons[i].setCompoundDrawablesWithIntrinsicBounds(activity.getResources().getDrawable(iconId, null), null, null, null);
+
+			if (iconId != 0) {
+				Drawable icon = activity.getResources().getDrawable(iconId, activity.getTheme());
+
+				// Lấy màu từ Theme (colorOnSurface)
+				android.util.TypedValue typedValue = new android.util.TypedValue();
+				int color = android.graphics.Color.GRAY; // Màu mặc định nếu không tìm thấy theme
+
+				// Thử tìm màu colorOnSurface trong theme
+				if (activity.getTheme().resolveAttribute(com.google.android.material.R.attr.colorOnSurface, typedValue, true)) {
+					color = typedValue.data;
+				}
+
+				// Áp dụng màu cho Icon (Tint)
+				tempoBaseButtons[i].setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(color));
+				tempoBaseButtons[i].setCompoundDrawablesWithIntrinsicBounds(icon, null, null, null);
+
+				// Áp dụng màu cho Chữ
+				tempoBaseButtons[i].setTextColor(color);
+			}
+
 			String buttonText = " 1/" + tempoBase[i].getBase();
 			if (tempoBase[i].isDotted()) buttonText += "•";
 			tempoBaseButtons[i].setText(buttonText);
+
 			if (currentTempo.getBase() == tempoBase[i].getBase() && currentTempo.isDotted() == tempoBase[i].isDotted()) {
 				tempoBaseButtons[i].setChecked(true);
 			}
 		}
 
-		// Spinner tempo value
+		// --- Spinner for tempo value ---
 		Spinner tempoSpinner = view.findViewById(R.id.tempo_dlg_tempo_value);
 		Integer[] tempoValues = createTempoValues();
 		ArrayAdapter<Integer> adapter = new ArrayAdapter<>(activity, android.R.layout.simple_spinner_item, tempoValues);
@@ -69,16 +99,29 @@ public class TGTempoDialogController implements TGDialogController {
 		tempoSpinner.setAdapter(adapter);
 		tempoSpinner.setSelection(getPosition(tempoValues, currentTempo.getRawValue()));
 
-		// RadioGroup cho apply to
+		// --- Apply to RadioGroup ---
 		final RadioGroup applyGroup = view.findViewById(R.id.tempo_dlg_options_group);
-		// Mặc định chọn "Apply to whole song"
 		RadioButton applyToSong = view.findViewById(R.id.tempo_dlg_options_apply_to_song);
-		applyToSong.setChecked(true);
+		applyToSong.setChecked(true); // default
 
-		androidx.appcompat.app.AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
-		builder.setTitle(R.string.tempo_dlg_title);
+		// --- Build dialog (custom theme, no title from builder) ---
+		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
 		builder.setView(view);
-		builder.setPositiveButton(R.string.global_button_ok, (dialog, which) -> {
+		builder.setOnDismissListener(d -> activity.resetDialogState());
+		this.dialog = builder.create();
+
+		if (dialog.getWindow() != null) {
+			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+		}
+
+		// --- Handle custom buttons ---
+		Button cancelButton = view.findViewById(R.id.btn_cancel);
+		Button okButton = view.findViewById(R.id.btn_ok);
+		cancelButton.setOnClickListener(v -> {
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+		okButton.setOnClickListener(v -> {
 			int selectedTempoValue = (Integer) tempoSpinner.getSelectedItem();
 			int selectedBaseIndex = tempoBaseGroup.getCheckedRadioButtonId();
 			int selectedBase = tempoBase[selectedBaseIndex].getBase();
@@ -95,12 +138,41 @@ public class TGTempoDialogController implements TGDialogController {
 			processor.processOnNewThread();
 
 			activity.resetDialogState();
+			dialog.dismiss();
 		});
-		builder.setNegativeButton(R.string.global_button_cancel, (dialog, which) -> activity.resetDialogState());
-		builder.setOnDismissListener(dialog -> activity.resetDialogState());
-		builder.setView(view);
-		this.dialog = builder.create();
-		this.dialog.show();
+
+		dialog.show();
+
+		if (dialog.getWindow() != null) {
+			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+
+			// 1. Lấy kích thước màn hình thực tế (pixel)
+			android.view.Display display = dialog.getWindow().getWindowManager().getDefaultDisplay();
+			android.graphics.Point size = new android.graphics.Point();
+			display.getSize(size);
+			int screenWidth = size.x;
+
+			// 2. Thiết lập ngưỡng X = 320dp và quy đổi sang pixel
+			float density = dialog.getContext().getResources().getDisplayMetrics().density;
+			float thresholdX = 420 * density;
+
+			// 3. Logic điều chỉnh Width dựa trên ngưỡng X
+			if (screenWidth < thresholdX) {
+				// Nếu màn hình bé hơn 320dp: Mở rộng tối đa (95%)
+				params.width = (int) (screenWidth * 0.95f);
+			} else {
+				// Nếu màn hình lớn hơn 320dp: Chiếm 60% màn hình
+				params.width = (int) (screenWidth * 0.60f);
+			}
+
+			// Giữ chiều cao tự co dãn theo nội dung
+			params.height = WindowManager.LayoutParams.WRAP_CONTENT;
+
+			// Thiết lập độ mờ cho nền phía sau
+			params.dimAmount = 0.55f;
+
+			dialog.getWindow().setAttributes(params);
+		}
 	}
 
 	private Integer[] createTempoValues() {

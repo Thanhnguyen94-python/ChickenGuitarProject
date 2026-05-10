@@ -5,9 +5,12 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.Spinner;
+
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
@@ -29,10 +32,8 @@ public class TGMeasureCleanDialogController implements TGDialogController {
 	public void showDialog(final TGActivity activity, final TGDialogContext context) {
 		final TGTrack track = TGSongViewController.getInstance(activity.findContext()).getCaret().getTrack();
 		if (track == null) return;
-
 		final TGMeasure currentMeasure = TGSongViewController.getInstance(activity.findContext()).getCaret().getMeasure();
 		if (currentMeasure == null) return;
-
 		final int measureCount = track.countMeasures();
 		if (measureCount == 0) return;
 
@@ -42,7 +43,7 @@ public class TGMeasureCleanDialogController implements TGDialogController {
 		final Spinner fromSpinner = view.findViewById(R.id.measure_clean_dlg_from_value);
 		final Spinner toSpinner = view.findViewById(R.id.measure_clean_dlg_to_value);
 
-		// Tạo danh sách các số ô nhịp 1..measureCount
+		// Create list 1..measureCount
 		List<TGSelectableItem> measureItems = new ArrayList<>();
 		for (int i = 1; i <= measureCount; i++) {
 			measureItems.add(new TGSelectableItem(i, String.valueOf(i)));
@@ -56,10 +57,10 @@ public class TGMeasureCleanDialogController implements TGDialogController {
 		fromSpinner.setSelection(currentNumber - 1);
 		toSpinner.setSelection(currentNumber - 1);
 
-		// Xử lý validation khi chọn
+		// Validation logic (unchanged)
 		fromSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
 			@Override
-			public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
+			public void onItemSelected(AdapterView<?> parent, View v, int pos, long id) {
 				int from = (Integer) ((TGSelectableItem) fromSpinner.getSelectedItem()).getItem();
 				int to = (Integer) ((TGSelectableItem) toSpinner.getSelectedItem()).getItem();
 				if (from > to) {
@@ -72,7 +73,7 @@ public class TGMeasureCleanDialogController implements TGDialogController {
 
 		toSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
 			@Override
-			public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
+			public void onItemSelected(AdapterView<?> parent, View v, int pos, long id) {
 				int from = (Integer) ((TGSelectableItem) fromSpinner.getSelectedItem()).getItem();
 				int to = (Integer) ((TGSelectableItem) toSpinner.getSelectedItem()).getItem();
 				if (to < from) {
@@ -83,10 +84,24 @@ public class TGMeasureCleanDialogController implements TGDialogController {
 			public void onNothingSelected(AdapterView<?> parent) {}
 		});
 
+		// Create dialog with custom theme
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
-		builder.setTitle(R.string.measure_clean_dlg_title);
 		builder.setView(view);
-		builder.setPositiveButton(R.string.global_button_ok, (dialog, which) -> {
+		builder.setOnDismissListener(dialog -> activity.resetDialogState());
+		AlertDialog dialog = builder.create();
+
+		if (dialog.getWindow() != null) {
+			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+		}
+
+		// Handle buttons from layout
+		Button cancelButton = view.findViewById(R.id.btn_cancel);
+		Button okButton = view.findViewById(R.id.btn_ok);
+		cancelButton.setOnClickListener(v -> {
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+		okButton.setOnClickListener(v -> {
 			int from = (Integer) ((TGSelectableItem) fromSpinner.getSelectedItem()).getItem();
 			int to = (Integer) ((TGSelectableItem) toSpinner.getSelectedItem()).getItem();
 
@@ -97,16 +112,16 @@ public class TGMeasureCleanDialogController implements TGDialogController {
 			processor.processOnNewThread();
 
 			activity.resetDialogState();
+			dialog.dismiss();
 		});
-		builder.setNegativeButton(R.string.global_button_cancel, (dialog, which) -> activity.resetDialogState());
-		builder.setOnDismissListener(dialog -> activity.resetDialogState());
-		AlertDialog dialog = builder.create();
-
-		// Thiết lập nền cửa sổ thành trong suốt để thấy được góc bo của drawable
-		if (dialog.getWindow() != null) {
-			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-		}
 
 		dialog.show();
+
+		// Dim background
+		if (dialog.getWindow() != null) {
+			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+			params.dimAmount = 0.55f;
+			dialog.getWindow().setAttributes(params);
+		}
 	}
 }

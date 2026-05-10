@@ -2,9 +2,8 @@ package app.chickenguitar.android.action.impl.track;
 
 import app.chickenguitar.action.TGActionContext;
 import app.chickenguitar.android.action.TGActionBase;
-import app.chickenguitar.android.activity.PremiumFeatureManager;
 import app.chickenguitar.android.activity.TGActivity;
-import app.chickenguitar.android.view.dialog.track.TGLyricsDialogController;
+import app.chickenguitar.android.view.dialog.lyric.TGLyricsDialogController;
 import app.chickenguitar.util.TGContext;
 
 public class TGOpenLyricsDialogAction extends TGActionBase {

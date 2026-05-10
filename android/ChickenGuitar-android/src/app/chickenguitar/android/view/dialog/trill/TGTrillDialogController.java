@@ -5,10 +5,13 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
+
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
@@ -84,16 +87,38 @@ public class TGTrillDialogController implements TGDialogController {
 		rb32.setTag(TGDuration.THIRTY_SECOND);
 		rb64.setTag(TGDuration.SIXTY_FOURTH);
 
-		// Chọn duration hiện tại
 		if (currentDuration == TGDuration.SIXTEENTH) rb16.setChecked(true);
 		else if (currentDuration == TGDuration.THIRTY_SECOND) rb32.setChecked(true);
 		else if (currentDuration == TGDuration.SIXTY_FOURTH) rb64.setChecked(true);
-		else rb16.setChecked(true); // mặc định
+		else rb16.setChecked(true);
 
+		// Tạo dialog
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
-		builder.setTitle(R.string.trill_dlg_title);
 		builder.setView(view);
-		builder.setPositiveButton(R.string.global_button_ok, (dialog, which) -> {
+		builder.setOnDismissListener(dialog -> activity.resetDialogState());
+		AlertDialog dialog = builder.create();
+
+		if (dialog.getWindow() != null) {
+			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+		}
+
+		// Xử lý nút
+		Button cancelButton = view.findViewById(R.id.btn_cancel);
+		Button cleanButton = view.findViewById(R.id.btn_clean);
+		Button saveButton = view.findViewById(R.id.btn_save);
+
+		cancelButton.setOnClickListener(v -> {
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+
+		cleanButton.setOnClickListener(v -> {
+			updateEffect(activity, measure, beat, string, null);
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+
+		saveButton.setOnClickListener(v -> {
 			int fret = (Integer) ((TGSelectableItem) fretSpinner.getSelectedItem()).getItem();
 			int duration = getSelectedDuration(durationGroup);
 
@@ -103,21 +128,17 @@ public class TGTrillDialogController implements TGDialogController {
 
 			updateEffect(activity, measure, beat, string, trill);
 			activity.resetDialogState();
+			dialog.dismiss();
 		});
-		builder.setNeutralButton(R.string.global_button_clean, (dialog, which) -> {
-			updateEffect(activity, measure, beat, string, null);
-			activity.resetDialogState();
-		});
-		builder.setNegativeButton(R.string.global_button_cancel, (dialog, which) -> activity.resetDialogState());
-		builder.setOnDismissListener(dialog -> activity.resetDialogState());
-		AlertDialog dialog = builder.create();
-
-		// Thiết lập nền cửa sổ thành trong suốt để thấy được góc bo của drawable
-		if (dialog.getWindow() != null) {
-			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-		}
 
 		dialog.show();
+
+		// Dim amount
+		if (dialog.getWindow() != null) {
+			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+			params.dimAmount = 0.55f;
+			dialog.getWindow().setAttributes(params);
+		}
 	}
 
 	private int getSelectedDuration(RadioGroup group) {

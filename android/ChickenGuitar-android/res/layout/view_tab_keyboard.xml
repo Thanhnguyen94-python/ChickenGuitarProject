@@ -1,92 +1,107 @@
 <app.chickenguitar.android.view.keyboard.TGTabKeyboard xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
 	android:id="@+id/tgTabKeyboard"
 	android:layout_width="fill_parent"
 	android:layout_height="wrap_content"
-	style="?attr/tabKeyBoardStyle">
+	android:background="@drawable/rounded_keyboard_bg">
 
 	<TableLayout
 		android:layout_width="fill_parent"
 		android:layout_height="wrap_content"
 		android:padding="4dp"
 		android:stretchColumns="1"
-		>
+		android:background="@android:color/transparent">
 
-		<TableRow android:gravity="center_vertical" >
-			<RelativeLayout android:gravity="left">
+		<TableRow android:gravity="center_vertical"
+			android:background="@android:color/transparent">>
+			<RelativeLayout android:gravity="left"
+				android:background="@android:color/transparent">>
 
 				<ImageButton
 					android:id="@+id/tab_kb_button_number_7"
-					android:tint="#FFFFFF"
+					app:tint="?attr/colorOnSurface"
+					android:background="@drawable/rounded_dialog_bg_16dp_20per"
 					style="?attr/tabKeyBoardImageButtonKey7Style"/>
 
 				<ImageButton
 					android:id="@+id/tab_kb_button_number_8"
+					android:background="@drawable/rounded_dialog_bg_16dp_20per"
 					style="?attr/tabKeyBoardImageButtonKey8Style"
 					android:layout_toRightOf="@+id/tab_kb_button_number_7"
-					android:tint="#FFC107" />
+					app:tint="?attr/colorSecondary" />
 
 				<ImageButton
 					android:id="@+id/tab_kb_button_number_9"
-					android:tint="#FFFFFF"
+					android:background="@drawable/rounded_dialog_bg_16dp_20per"
+					app:tint="?attr/colorOnSurface"
 					android:layout_toRightOf="@+id/tab_kb_button_number_8"
 					style="?attr/tabKeyBoardImageButtonKey9Style"/>
 
 				<ImageButton
 					android:id="@+id/tab_kb_button_number_4"
+					android:background="@drawable/rounded_dialog_bg_16dp_20per"
 					style="?attr/tabKeyBoardImageButtonKey4Style"
 					android:layout_below="@+id/tab_kb_button_number_7"
-					android:tint="#FFC107" />
+					app:tint="?attr/colorSecondary" />
 
 				<ImageButton
 					android:id="@+id/tab_kb_button_number_5"
+					android:background="@drawable/rounded_dialog_bg_16dp_20per"
 					style="?attr/tabKeyBoardImageButtonKey5Style"
 					android:layout_below="@+id/tab_kb_button_number_8"
 					android:layout_toRightOf="@+id/tab_kb_button_number_4"
-					android:tint="#FFC107" />
+					app:tint="?attr/colorSecondary" />
 
 				<ImageButton
 					android:id="@+id/tab_kb_button_number_6"
+					android:background="@drawable/rounded_dialog_bg_16dp_20per"
 					style="?attr/tabKeyBoardImageButtonKey6Style"
 					android:layout_below="@+id/tab_kb_button_number_9"
 					android:layout_toRightOf="@+id/tab_kb_button_number_5"
-					android:tint="#FFC107" />
+					app:tint="?attr/colorSecondary" />
 
 				<ImageButton
 					android:id="@+id/tab_kb_button_number_1"
-					android:tint="#FFFFFF"
+					android:background="@drawable/rounded_dialog_bg_16dp_20per"
+					app:tint="?attr/colorOnSurface"
 					android:layout_below="@+id/tab_kb_button_number_4"
 					style="?attr/tabKeyBoardImageButtonKey1Style"/>
 
 				<ImageButton
 					android:id="@+id/tab_kb_button_number_2"
+					android:background="@drawable/rounded_dialog_bg_16dp_20per"
 					style="?attr/tabKeyBoardImageButtonKey2Style"
 					android:layout_below="@+id/tab_kb_button_number_5"
 					android:layout_toRightOf="@+id/tab_kb_button_number_1"
-					android:tint="#FFC107" />
+					app:tint="?attr/colorSecondary" />
 
 				<ImageButton
 					android:id="@+id/tab_kb_button_number_3"
-					android:tint="#FFFFFF"
+					android:background="@drawable/rounded_dialog_bg_16dp_20per"
+					app:tint="?attr/colorOnSurface"
 					android:layout_below="@+id/tab_kb_button_number_6"
 					android:layout_toRightOf="@+id/tab_kb_button_number_2"
 					style="?attr/tabKeyBoardImageButtonKey3Style"/>
 
 				<ImageButton
 					android:id="@+id/tab_kb_button_insert"
-					android:tint="#FFFFFF"
+					android:background="@drawable/rounded_dialog_bg_16dp_20per"
+					app:tint="?attr/colorOnSurface"
 					android:layout_toRightOf="@+id/tab_kb_button_number_9"
 					style="?attr/tabKeyBoardImageButtonInsertStyle"/>
 
 				<ImageButton
 					android:id="@+id/tab_kb_button_delete"
-					android:tint="#FFFFFF"
+					android:background="@drawable/rounded_dialog_bg_16dp_20per"
+					app:tint="?attr/colorOnSurface"
 					android:layout_below="@+id/tab_kb_button_insert"
 					android:layout_toRightOf="@+id/tab_kb_button_number_6"
 					style="?attr/tabKeyBoardImageButtonDeleteStyle"/>
 
 				<ImageButton
 					android:id="@+id/tab_kb_button_number_0"
-					android:tint="#FFFFFF"
+					android:background="@drawable/rounded_dialog_bg_16dp_20per"
+					app:tint="?attr/colorOnSurface"
 					android:layout_below="@+id/tab_kb_button_delete"
 					android:layout_toRightOf="@+id/tab_kb_button_number_3"
 					style="?attr/tabKeyBoardImageButtonKey0Style"/>
@@ -98,14 +113,15 @@
 
 				<ImageButton
 					android:id="@+id/tab_kb_button_increment_duration"
-					android:tint="#FFFFFF"
+					android:background="@drawable/rounded_dialog_bg_16dp_20per"
+					app:tint="?attr/colorOnSurface"
 					style="?attr/tabKeyBoardImageButtonDurationIncrementStyle"/>
 
 				<ImageButton
 					android:id="@+id/tab_kb_button_set_duration"
 					android:layout_width="40dp"
 					android:layout_height="40dp"
-					android:background="?attr/selectableItemBackgroundBorderless"
+					android:background="@drawable/rounded_dialog_bg_16dp_20per"
 					android:contentDescription="Measure"
 					android:padding="8dp"
 					android:scaleType="fitCenter"
@@ -114,7 +130,8 @@
 
 				<ImageButton
 					android:id="@+id/tab_kb_button_decrement_duration"
-					android:tint="#FFFFFF"
+					android:background="@drawable/rounded_dialog_bg_16dp_20per"
+					app:tint="?attr/colorOnSurface"
 					style="?attr/tabKeyBoardImageButtonDurationDecrementStyle"/>
 			</LinearLayout>
 
@@ -125,28 +142,33 @@
 				<Space android:layout_gravity="fill" />
 				<ImageButton
 					android:id="@+id/tab_kb_button_up"
-					android:tint="#FFFFFF"
+					android:background="@drawable/rounded_dialog_bg_16dp_20per"
+					app:tint="?attr/colorOnSurface"
 					style="?attr/tabKeyBoardImageButtonUpStyle"/>
 				<Space android:layout_gravity="fill" />
 
 				<ImageButton
 					android:id="@+id/tab_kb_button_left"
-					android:tint="#FFFFFF"
+					android:background="@drawable/rounded_dialog_bg_16dp_20per"
+					app:tint="?attr/colorOnSurface"
 					style="?attr/tabKeyBoardImageButtonLeftStyle"/>
 
 				<ImageButton
 					android:id="@+id/tab_kb_button_select"
+					android:background="@drawable/rounded_dialog_bg_16dp_20per"
 					style="?attr/tabKeyBoardImageButtonSelectStyle"
-					android:tint="#FFC107" />
+					app:tint="?attr/colorSecondary" />
 				<ImageButton
 					android:id="@+id/tab_kb_button_right"
-					android:tint="#FFFFFF"
+					android:background="@drawable/rounded_dialog_bg_16dp_20per"
+					app:tint="?attr/colorOnSurface"
 					style="?attr/tabKeyBoardImageButtonRightStyle"/>
 
 				<Space android:layout_gravity="fill" />
 				<ImageButton
 					android:id="@+id/tab_kb_button_down"
-					android:tint="#FFFFFF"
+					android:background="@drawable/rounded_dialog_bg_16dp_20per"
+					app:tint="?attr/colorOnSurface"
 					style="?attr/tabKeyBoardImageButtonDownStyle"/>
 				<Space android:layout_gravity="fill" />
 			</GridLayout>

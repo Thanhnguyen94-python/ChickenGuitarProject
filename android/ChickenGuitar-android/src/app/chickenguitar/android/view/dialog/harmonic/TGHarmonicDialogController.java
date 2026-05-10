@@ -5,10 +5,13 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
+
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
@@ -46,14 +49,13 @@ public class TGHarmonicDialogController implements TGDialogController {
 		final RadioGroup typeGroup = view.findViewById(R.id.harmonic_dlg_type_group);
 		final Spinner dataSpinner = view.findViewById(R.id.harmonic_dlg_data_value);
 
-		// Các radio button
+		// Gán tag cho các radio button
 		final RadioButton rbNatural = view.findViewById(R.id.harmonic_dlg_type_nh);
 		final RadioButton rbArtificial = view.findViewById(R.id.harmonic_dlg_type_ah);
 		final RadioButton rbTapped = view.findViewById(R.id.harmonic_dlg_type_th);
 		final RadioButton rbPinch = view.findViewById(R.id.harmonic_dlg_type_ph);
 		final RadioButton rbSemi = view.findViewById(R.id.harmonic_dlg_type_sh);
 
-		// Gán tag cho các radio button
 		rbNatural.setTag(TGEffectHarmonic.TYPE_NATURAL);
 		rbArtificial.setTag(TGEffectHarmonic.TYPE_ARTIFICIAL);
 		rbTapped.setTag(TGEffectHarmonic.TYPE_TAPPED);
@@ -62,31 +64,49 @@ public class TGHarmonicDialogController implements TGDialogController {
 
 		// Kiểm tra natural harmonic có khả dụng không
 		boolean isNaturalAvailable = isNaturalHarmonicAvailable(note);
-		if (!isNaturalAvailable) {
-			rbNatural.setEnabled(false);
-		}
+		rbNatural.setEnabled(isNaturalAvailable);
 
 		// Xác định loại harmonic hiện tại
 		int currentType = getCurrentType(note, isNaturalAvailable);
-		// Xác định data hiện tại
 		int currentData = (note != null && note.getEffect().isHarmonic()) ? note.getEffect().getHarmonic().getData() : 0;
 
-		// Chọn radio button tương ứng
+		// Chọn radio button
 		selectRadioByType(typeGroup, currentType);
-
-		// Cập nhật spinner data dựa trên loại được chọn
 		updateDataSpinner(activity, dataSpinner, currentType, currentData);
 
-		// Lắng nghe sự kiện thay đổi loại harmonic
+		// Lắng nghe thay đổi loại harmonic
 		typeGroup.setOnCheckedChangeListener((group, checkedId) -> {
 			int selectedType = getSelectedType(group);
 			updateDataSpinner(activity, dataSpinner, selectedType, 0);
 		});
 
+		// Tạo AlertDialog với theme custom
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
-		builder.setTitle(R.string.harmonic_dlg_title);
 		builder.setView(view);
-		builder.setPositiveButton(R.string.global_button_ok, (dialog, which) -> {
+		builder.setOnDismissListener(dialog -> activity.resetDialogState());
+		AlertDialog dialog = builder.create();
+
+		if (dialog.getWindow() != null) {
+			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+		}
+
+		// Xử lý nút từ layout
+		Button cancelButton = view.findViewById(R.id.btn_cancel);
+		Button cleanButton = view.findViewById(R.id.btn_clean);
+		Button saveButton = view.findViewById(R.id.btn_save);
+
+		cancelButton.setOnClickListener(v -> {
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+
+		cleanButton.setOnClickListener(v -> {
+			updateEffect(activity, measure, beat, string, null);
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+
+		saveButton.setOnClickListener(v -> {
 			int type = getSelectedType(typeGroup);
 			int data = findSelectedData(dataSpinner);
 			TGEffectHarmonic harmonic = songManager.getFactory().newEffectHarmonic();
@@ -94,21 +114,17 @@ public class TGHarmonicDialogController implements TGDialogController {
 			harmonic.setData(data);
 			updateEffect(activity, measure, beat, string, harmonic);
 			activity.resetDialogState();
+			dialog.dismiss();
 		});
-		builder.setNeutralButton(R.string.global_button_clean, (dialog, which) -> {
-			updateEffect(activity, measure, beat, string, null);
-			activity.resetDialogState();
-		});
-		builder.setNegativeButton(R.string.global_button_cancel, (dialog, which) -> activity.resetDialogState());
-		builder.setOnDismissListener(dialog -> activity.resetDialogState());
-		AlertDialog dialog = builder.create();
-
-		// Thiết lập nền cửa sổ thành trong suốt để thấy được góc bo của drawable
-		if (dialog.getWindow() != null) {
-			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-		}
 
 		dialog.show();
+
+		// Dim amount
+		if (dialog.getWindow() != null) {
+			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+			params.dimAmount = 0.55f;
+			dialog.getWindow().setAttributes(params);
+		}
 	}
 
 	private boolean isNaturalHarmonicAvailable(TGNote note) {

@@ -41,6 +41,7 @@ import app.chickenguitar.android.action.impl.dialog.TGOpenSongInfoDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenStrokeDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTempoDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTextDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTimeSignatureDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTrackNameDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTremoloBarDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTremoloPickingDialogAction;
@@ -292,6 +293,7 @@ public class TGActionConfigMap extends TGActionMap<TGActionConfig> {
 		this.map(TGClearSongAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_ITEMS_CTL);
 		this.map(TGOpenSongInfoDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
 		this.map(TGOpenTempoDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenTimeSignatureDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
 		this.map(TGOpenClefDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
 		this.map(TGOpenKeySignatureDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
 		this.map(TGOpenRepeatCloseDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);

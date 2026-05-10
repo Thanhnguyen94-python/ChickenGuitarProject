@@ -38,6 +38,8 @@
 	<string name="action_menu_effects">Hiệu ứng</string>
 	<string name="action_menu_transport">Bộ phát</string>
 	<string name="action_menu_settings">Thiết lập</string>
+	<string name="action_transport">Chế độ phát</string>
+	<string name="transport_mode_dlg_invalid_range">Khoảng trainer không hợp lệ. Vui lòng kiểm tra từ, đến và bước nhảy.</string>
 
 	<!-- <string name="action_tab_keyboard_toggle"></string> -->
 
@@ -416,7 +418,7 @@
 	<!-- <string name="tremolo_bar_dlg_preset_return"></string> -->
 
 	<!-- Tremolo picking dialog -->
-	<string name="tremolo_picking_dlg_title">Vê 1 nốt</string>
+	<string name="tremolo_picking_dlg_title">Vê một nốt</string>
 	<string name="tremolo_picking_dlg_duration_8">Móc đơn</string>
 	<string name="tremolo_picking_dlg_duration_16">Móc kép</string>
 	<string name="tremolo_picking_dlg_duration_32">Móc ba</string>
@@ -503,7 +505,7 @@
 	<string name="transport_mode_dlg_title">Chế độ phát</string>
 	<string name="transport_mode_dlg_simple">Chế độ đơn giản</string>
 	<string name="transport_mode_dlg_trainer">Tập theo</string>
-	<string name="transport_mode_dlg_simple_tempo_percent_label">Phần trăm nhịp độ:</string>
+	<string name="transport_mode_dlg_simple_tempo_percent_label">Phần trăm nhịp:</string>
 	<string name="transport_mode_dlg_simple_loop">Phát lặp lại</string>
 	<string name="transport_mode_dlg_trainer_tempo_percent_from_label">Nhịp độ:</string>
 	<string name="transport_mode_dlg_trainer_tempo_percent_to_label">Đến:</string>
@@ -576,6 +578,8 @@
 	<string name="devices_dlg_removed">Đã xóa thiết bị</string>
 	<string name="devices_dlg_error">Lỗi: </string>
 	<string name="device_unknown_name">Thiết bị không tên</string>
+	<string name="devices_manager_hint">Chọn thiết bị để xóa:</string>
+	<string name="devices_manager_unknown_device">Thiết bị không tên</string>
 
 	<!-- dialog_context_grid -->
 	<string name ="recent_title">Gần đây</string>
@@ -622,6 +626,7 @@
 	<string name="drawer_logout_message">Bạn có chắc chắn muốn đăng xuất?</string>
 	<string name="drawer_logout_confirm">Đăng xuất</string>
 	<string name="drawer_logout_cancel">Hủy</string>
+	<string name="view_options_title">Tùy chọn hiển thị</string>
 
 	<!-- About dialog -->
 	<string name="about_app_name">ChickenGuitar</string>

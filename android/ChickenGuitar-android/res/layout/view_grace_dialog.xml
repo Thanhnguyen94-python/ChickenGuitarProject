@@ -1,216 +1,290 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-	style="?attr/dialogStyle">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:orientation="vertical"
+	android:background="@drawable/rounded_dialog_bg_16dp_20per"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:minWidth="280dp">
 
-	<GridLayout
-		android:layout_width="fill_parent"
-		android:layout_height="wrap_content"
-		android:columnCount="2" >
+	<TextView
+		android:id="@+id/grace_dlg_title"
+		android:background="@drawable/rounded_top_bg"
+		android:padding="10dp"
+		android:text="@string/grace_dlg_title"
+		android:textSize="14sp"
+		android:textStyle="bold"
+		android:textColor="?attr/darkestColor"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content" />
 
-		<TextView
-			android:id="@+id/grace_dlg_fret_label"
-			android:text="@string/grace_dlg_fret_label"
-			android:layout_gravity="fill_horizontal|center_vertical" />
+	<ScrollView
+		style="?attr/dialogStyle"
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1"
+		android:padding="12dp">
 
-		<Spinner
-			android:id="@+id/grace_dlg_fret_value"
-			android:layout_gravity="fill_horizontal|center_vertical" />
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical">
 
-		<Space
-			android:layout_gravity="fill"
-			android:layout_columnSpan="2"
-			style="?attr/dialogVerticalSpacerStyle" />
-
-		<CheckBox
-			android:id="@+id/grace_dlg_dead_note_option"
-			android:text="@string/grace_dlg_dead_note_label"
-			android:layout_gravity="fill_horizontal|center_vertical"
-			android:layout_columnSpan="2" />
-
-		<Space
-			android:layout_gravity="fill"
-			android:layout_columnSpan="2"
-			style="?attr/dialogVerticalSpacerStyle" />
-
-		<TextView
-			android:id="@+id/grace_dlg_position_label"
-			android:text="@string/grace_dlg_position_label"
-			android:layout_gravity="fill_horizontal|center_vertical"
-			android:layout_columnSpan="2" />
-
-		<RadioGroup
-			android:id="@+id/grace_dlg_position_group"
-			android:layout_gravity="fill_horizontal|center_vertical"
-			android:layout_columnSpan="2" >
-
-			<RadioButton
-				android:id="@+id/grace_dlg_position_before_beat"
-				android:layout_width="fill_parent"
+			<!-- Fret -->
+			<LinearLayout
+				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:text="@string/grace_dlg_position_before_beat" />
+				android:orientation="horizontal"
+				android:layout_marginBottom="12dp">
+				<TextView
+					android:id="@+id/grace_dlg_fret_label"
+					android:text="@string/grace_dlg_fret_label"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:layout_gravity="center_vertical" />
+				<Spinner
+					android:id="@+id/grace_dlg_fret_value"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:dropDownWidth="wrap_content"
+					android:dropDownHeight="150dp"
+					android:popupBackground="@drawable/spinner_dropdown_rounded" />
+			</LinearLayout>
 
-			<RadioButton
-				android:id="@+id/grace_dlg_position_on_beat"
-				android:layout_width="fill_parent"
+			<!-- Dead note -->
+			<CheckBox
+				android:id="@+id/grace_dlg_dead_note_option"
+				android:text="@string/grace_dlg_dead_note_label"
+				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:text="@string/grace_dlg_position_on_beat" />
+				android:layout_marginBottom="12dp"
+				android:textColor="?attr/colorOnSurface" />
 
-		</RadioGroup>
-
-		<Space
-			android:layout_gravity="fill"
-			android:layout_columnSpan="2"
-			style="?attr/dialogVerticalSpacerStyle" />
-
-		<TextView
-			android:id="@+id/grace_dlg_duration_label"
-			android:text="@string/grace_dlg_duration_label"
-			android:layout_gravity="fill_horizontal|center_vertical"
-			android:layout_columnSpan="2" />
-
-		<RadioGroup
-			android:id="@+id/grace_dlg_duration_group"
-			android:layout_gravity="fill_horizontal|center_vertical"
-			android:layout_columnSpan="2" >
-
-			<RadioButton
-				android:id="@+id/grace_dlg_duration_16"
-				android:layout_width="fill_parent"
+			<!-- Position -->
+			<TextView
+				android:id="@+id/grace_dlg_position_label"
+				android:text="@string/grace_dlg_position_label"
+				android:layout_width="wrap_content"
 				android:layout_height="wrap_content"
-				android:text="@string/grace_dlg_duration_16"
-				android:drawableRight="@drawable/duration_16" />
-
-			<RadioButton
-				android:id="@+id/grace_dlg_duration_32"
-				android:layout_width="fill_parent"
+				android:layout_marginBottom="4dp"
+				android:textColor="?attr/colorOnSurface" />
+			<RadioGroup
+				android:id="@+id/grace_dlg_position_group"
+				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:text="@string/grace_dlg_duration_32"
-				android:drawableRight="@drawable/duration_32" />
+				android:layout_marginBottom="12dp">
+				<RadioButton
+					android:id="@+id/grace_dlg_position_before_beat"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/grace_dlg_position_before_beat"
+					android:textColor="?attr/colorOnSurface" />
+				<RadioButton
+					android:id="@+id/grace_dlg_position_on_beat"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/grace_dlg_position_on_beat"
+					android:textColor="?attr/colorOnSurface" />
+			</RadioGroup>
 
-			<RadioButton
-				android:id="@+id/grace_dlg_duration_64"
-				android:layout_width="fill_parent"
+			<!-- Duration -->
+			<TextView
+				android:id="@+id/grace_dlg_duration_label"
+				android:text="@string/grace_dlg_duration_label"
+				android:layout_width="wrap_content"
 				android:layout_height="wrap_content"
-				android:text="@string/grace_dlg_duration_64"
-				android:drawableRight="@drawable/duration_64" />
-		</RadioGroup>
-
-		<Space
-			android:layout_gravity="fill"
-			android:layout_columnSpan="2"
-			style="?attr/dialogVerticalSpacerStyle" />
-
-		<TextView
-			android:id="@+id/grace_dlg_dynamic_label"
-			android:text="@string/grace_dlg_dynamic_label"
-			android:layout_gravity="fill_horizontal|center_vertical"
-			android:layout_columnSpan="2" />
-
-		<RadioGroup
-			android:id="@+id/grace_dlg_dynamic_group"
-			android:layout_gravity="fill_horizontal|center_vertical"
-			android:layout_columnSpan="2" >
-
-			<RadioButton
-				android:id="@+id/grace_dlg_dynamic_ppp"
-				android:layout_width="fill_parent"
+				android:layout_marginBottom="4dp"
+				android:textColor="?attr/colorOnSurface" />
+			<RadioGroup
+				android:id="@+id/grace_dlg_duration_group"
+				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:text="@string/grace_dlg_dynamic_ppp"
-				android:drawableRight="@drawable/dynamic_ppp" />
+				android:layout_marginBottom="12dp">
+				<RadioButton
+					android:id="@+id/grace_dlg_duration_16"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/grace_dlg_duration_16"
+					android:drawableRight="@drawable/duration_16"
+					android:textColor="?attr/colorOnSurface"
+					android:drawableTint="?attr/colorOnSurface"
+					android:drawableTintMode="src_in" />
+				<RadioButton
+					android:id="@+id/grace_dlg_duration_32"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/grace_dlg_duration_32"
+					android:drawableRight="@drawable/duration_32"
+					android:textColor="?attr/colorOnSurface"
+					android:drawableTint="?attr/colorOnSurface"
+					android:drawableTintMode="src_in" />
+				<RadioButton
+					android:id="@+id/grace_dlg_duration_64"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/grace_dlg_duration_64"
+					android:drawableRight="@drawable/duration_64"
+					android:textColor="?attr/colorOnSurface"
+					android:drawableTint="?attr/colorOnSurface"
+					android:drawableTintMode="src_in" />
+			</RadioGroup>
 
-			<RadioButton
-				android:id="@+id/grace_dlg_dynamic_pp"
-				android:layout_width="fill_parent"
+			<!-- Dynamic -->
+			<TextView
+				android:id="@+id/grace_dlg_dynamic_label"
+				android:text="@string/grace_dlg_dynamic_label"
+				android:layout_width="wrap_content"
 				android:layout_height="wrap_content"
-				android:text="@string/grace_dlg_dynamic_pp"
-				android:drawableRight="@drawable/dynamic_pp" />
-
-			<RadioButton
-				android:id="@+id/grace_dlg_dynamic_p"
-				android:layout_width="fill_parent"
+				android:layout_marginBottom="4dp"
+				android:textColor="?attr/colorOnSurface" />
+			<RadioGroup
+				android:id="@+id/grace_dlg_dynamic_group"
+				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:text="@string/grace_dlg_dynamic_p"
-				android:drawableRight="@drawable/dynamic_p" />
+				android:layout_marginBottom="12dp">
+				<RadioButton
+					android:id="@+id/grace_dlg_dynamic_ppp"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/grace_dlg_dynamic_ppp"
+					android:drawableRight="@drawable/dynamic_ppp"
+					android:textColor="?attr/colorOnSurface"
+					android:drawableTint="?attr/colorOnSurface"
+					android:drawableTintMode="src_in" />
+				<RadioButton
+					android:id="@+id/grace_dlg_dynamic_pp"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/grace_dlg_dynamic_pp"
+					android:drawableRight="@drawable/dynamic_pp"
+					android:textColor="?attr/colorOnSurface"
+					android:drawableTint="?attr/colorOnSurface"
+					android:drawableTintMode="src_in" />
+				<RadioButton
+					android:id="@+id/grace_dlg_dynamic_p"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/grace_dlg_dynamic_p"
+					android:drawableRight="@drawable/dynamic_p"
+					android:textColor="?attr/colorOnSurface"
+					android:drawableTint="?attr/colorOnSurface"
+					android:drawableTintMode="src_in" />
+				<RadioButton
+					android:id="@+id/grace_dlg_dynamic_mp"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/grace_dlg_dynamic_mp"
+					android:drawableRight="@drawable/dynamic_mp"
+					android:textColor="?attr/colorOnSurface"
+					android:drawableTint="?attr/colorOnSurface"
+					android:drawableTintMode="src_in" />
+				<RadioButton
+					android:id="@+id/grace_dlg_dynamic_mf"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/grace_dlg_dynamic_mf"
+					android:drawableRight="@drawable/dynamic_mf"
+					android:textColor="?attr/colorOnSurface"
+					android:drawableTint="?attr/colorOnSurface"
+					android:drawableTintMode="src_in" />
+				<RadioButton
+					android:id="@+id/grace_dlg_dynamic_f"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/grace_dlg_dynamic_f"
+					android:drawableRight="@drawable/dynamic_f"
+					android:textColor="?attr/colorOnSurface"
+					android:drawableTint="?attr/colorOnSurface"
+					android:drawableTintMode="src_in" />
+				<RadioButton
+					android:id="@+id/grace_dlg_dynamic_ff"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/grace_dlg_dynamic_ff"
+					android:drawableRight="@drawable/dynamic_ff"
+					android:textColor="?attr/colorOnSurface"
+					android:drawableTint="?attr/colorOnSurface"
+					android:drawableTintMode="src_in" />
+				<RadioButton
+					android:id="@+id/grace_dlg_dynamic_fff"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/grace_dlg_dynamic_fff"
+					android:drawableRight="@drawable/dynamic_fff"
+					android:textColor="?attr/colorOnSurface"
+					android:drawableTint="?attr/colorOnSurface"
+					android:drawableTintMode="src_in" />
+			</RadioGroup>
 
-			<RadioButton
-				android:id="@+id/grace_dlg_dynamic_mp"
-				android:layout_width="fill_parent"
+			<!-- Transition -->
+			<TextView
+				android:id="@+id/grace_dlg_transition_label"
+				android:text="@string/grace_dlg_transition_label"
+				android:layout_width="wrap_content"
 				android:layout_height="wrap_content"
-				android:text="@string/grace_dlg_dynamic_mp"
-				android:drawableRight="@drawable/dynamic_mp" />
+				android:layout_marginBottom="4dp"
+				android:textColor="?attr/colorOnSurface" />
+			<RadioGroup
+				android:id="@+id/grace_dlg_transition_group"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content">
+				<RadioButton
+					android:id="@+id/grace_dlg_transition_none"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/grace_dlg_transition_none"
+					android:textColor="?attr/colorOnSurface" />
+				<RadioButton
+					android:id="@+id/grace_dlg_transition_bend"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/grace_dlg_transition_bend"
+					android:textColor="?attr/colorOnSurface" />
+				<RadioButton
+					android:id="@+id/grace_dlg_transition_slide"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/grace_dlg_transition_slide"
+					android:textColor="?attr/colorOnSurface" />
+				<RadioButton
+					android:id="@+id/grace_dlg_transition_hammer"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/grace_dlg_transition_hammer"
+					android:textColor="?attr/colorOnSurface" />
+			</RadioGroup>
 
-			<RadioButton
-				android:id="@+id/grace_dlg_dynamic_mf"
-				android:layout_width="fill_parent"
-				android:layout_height="wrap_content"
-				android:text="@string/grace_dlg_dynamic_mf"
-				android:drawableRight="@drawable/dynamic_mf" />
+		</LinearLayout>
+	</ScrollView>
 
-			<RadioButton
-				android:id="@+id/grace_dlg_dynamic_f"
-				android:layout_width="fill_parent"
-				android:layout_height="wrap_content"
-				android:text="@string/grace_dlg_dynamic_f"
-				android:drawableRight="@drawable/dynamic_f" />
-
-			<RadioButton
-				android:id="@+id/grace_dlg_dynamic_ff"
-				android:layout_width="fill_parent"
-				android:layout_height="wrap_content"
-				android:text="@string/grace_dlg_dynamic_ff"
-				android:drawableRight="@drawable/dynamic_ff" />
-
-			<RadioButton
-				android:id="@+id/grace_dlg_dynamic_fff"
-				android:layout_width="fill_parent"
-				android:layout_height="wrap_content"
-				android:text="@string/grace_dlg_dynamic_fff"
-				android:drawableRight="@drawable/dynamic_fff" />
-
-		</RadioGroup>
-
-		<Space
-			android:layout_gravity="fill"
-			android:layout_columnSpan="2"
-			style="?attr/dialogVerticalSpacerStyle" />
-
-		<TextView
-			android:id="@+id/grace_dlg_transition_label"
-			android:text="@string/grace_dlg_transition_label"
-			android:layout_gravity="fill_horizontal|center_vertical"
-			android:layout_columnSpan="2" />
-
-		<RadioGroup
-			android:id="@+id/grace_dlg_transition_group"
-			android:layout_gravity="fill_horizontal|center_vertical"
-			android:layout_columnSpan="2" >
-
-			<RadioButton
-				android:id="@+id/grace_dlg_transition_none"
-				android:layout_width="fill_parent"
-				android:layout_height="wrap_content"
-				android:text="@string/grace_dlg_transition_none" />
-
-			<RadioButton
-				android:id="@+id/grace_dlg_transition_bend"
-				android:layout_width="fill_parent"
-				android:layout_height="wrap_content"
-				android:text="@string/grace_dlg_transition_bend" />
-
-			<RadioButton
-				android:id="@+id/grace_dlg_transition_slide"
-				android:layout_width="fill_parent"
-				android:layout_height="wrap_content"
-				android:text="@string/grace_dlg_transition_slide" />
-
-			<RadioButton
-				android:id="@+id/grace_dlg_transition_hammer"
-				android:layout_width="fill_parent"
-				android:layout_height="wrap_content"
-				android:text="@string/grace_dlg_transition_hammer" />
-		</RadioGroup>
-	</GridLayout>
-
-</ScrollView>
+	<LinearLayout
+		android:background="@drawable/rounded_bottom_bg"
+		android:orientation="horizontal"
+		android:gravity="end"
+		android:padding="0dp"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content">
+		<Button
+			android:id="@+id/btn_cancel"
+			android:text="@string/global_button_cancel"
+			style="?attr/buttonBarButtonStyle"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1" />
+		<Button
+			android:id="@+id/btn_clean"
+			android:text="@string/global_button_clean"
+			style="?attr/buttonBarButtonStyle"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1" />
+		<Button
+			android:id="@+id/btn_save"
+			android:text="@string/global_button_ok"
+			style="?attr/buttonBarButtonStyle"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1" />
+	</LinearLayout>
+</LinearLayout>

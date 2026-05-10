@@ -1,40 +1,101 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-	style="?attr/dialogStyle">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:orientation="vertical"
+	android:background="@drawable/rounded_dialog_bg_16dp_20per"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:minWidth="280dp">
 
-	<GridLayout
-		android:layout_width="fill_parent"
-		android:layout_height="wrap_content"
-		android:columnCount="1" >
+	<TextView
+		android:id="@+id/tremolo_picking_dlg_title"
+		android:background="@drawable/rounded_top_bg"
+		android:padding="10dp"
+		android:text="@string/tremolo_picking_dlg_title"
+		android:textSize="14sp"
+		android:textStyle="bold"
+		android:textColor="?attr/darkestColor"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content" />
 
-		<RadioGroup
-			android:id="@+id/tremolo_picking_dlg_duration_group"
-			android:layout_gravity="fill_horizontal|center_vertical" >
+	<ScrollView
+		style="?attr/dialogStyle"
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1"
+		android:padding="12dp">
 
-			<RadioButton
-				android:id="@+id/tremolo_picking_dlg_duration_8"
-				android:layout_width="fill_parent"
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical">
+
+			<RadioGroup
+				android:id="@+id/tremolo_picking_dlg_duration_group"
+				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:text="@string/tremolo_picking_dlg_duration_8"
-				android:drawableRight="@drawable/duration_8" />
+				android:orientation="vertical">
 
-			<RadioButton
-				android:id="@+id/tremolo_picking_dlg_duration_16"
-				android:layout_width="fill_parent"
-				android:layout_height="wrap_content"
-				android:text="@string/tremolo_picking_dlg_duration_16"
-				android:drawableRight="@drawable/duration_16" />
+				<RadioButton
+					android:id="@+id/tremolo_picking_dlg_duration_8"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/tremolo_picking_dlg_duration_8"
+					android:drawableRight="@drawable/duration_8"
+					android:textColor="?attr/colorOnSurface"
+					android:drawableTint="?attr/colorOnSurface"
+					android:drawableTintMode="src_in" />
 
-			<RadioButton
-				android:id="@+id/tremolo_picking_dlg_duration_32"
-				android:layout_width="fill_parent"
-				android:layout_height="wrap_content"
-				android:text="@string/tremolo_picking_dlg_duration_32"
-				android:drawableRight="@drawable/duration_32" />
-		</RadioGroup>
+				<RadioButton
+					android:id="@+id/tremolo_picking_dlg_duration_16"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/tremolo_picking_dlg_duration_16"
+					android:drawableRight="@drawable/duration_16"
+					android:textColor="?attr/colorOnSurface"
+					android:drawableTint="?attr/colorOnSurface"
+					android:drawableTintMode="src_in" />
 
-	</GridLayout>
+				<RadioButton
+					android:id="@+id/tremolo_picking_dlg_duration_32"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/tremolo_picking_dlg_duration_32"
+					android:drawableRight="@drawable/duration_32"
+					android:textColor="?attr/colorOnSurface"
+					android:drawableTint="?attr/colorOnSurface"
+					android:drawableTintMode="src_in" />
+			</RadioGroup>
 
-</ScrollView>
+		</LinearLayout>
+	</ScrollView>
+
+	<LinearLayout
+		android:background="@drawable/rounded_bottom_bg"
+		android:orientation="horizontal"
+		android:gravity="end"
+		android:padding="0dp"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content">
+		<Button
+			android:id="@+id/btn_cancel"
+			android:text="@string/global_button_cancel"
+			style="?attr/buttonBarButtonStyle"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1" />
+		<Button
+			android:id="@+id/btn_clean"
+			android:text="@string/global_button_clean"
+			style="?attr/buttonBarButtonStyle"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1" />
+		<Button
+			android:id="@+id/btn_save"
+			android:text="@string/global_button_ok"
+			style="?attr/buttonBarButtonStyle"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1" />
+	</LinearLayout>
+</LinearLayout>

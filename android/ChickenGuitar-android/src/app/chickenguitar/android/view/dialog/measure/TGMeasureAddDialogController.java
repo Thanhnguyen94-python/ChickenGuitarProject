@@ -5,10 +5,13 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
+
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
@@ -40,7 +43,7 @@ public class TGMeasureAddDialogController implements TGDialogController {
 		final Spinner countSpinner = view.findViewById(R.id.measure_add_dlg_count_value);
 		final RadioGroup optionsGroup = view.findViewById(R.id.measure_add_dlg_options_group);
 
-		// Tạo danh sách 1..100 dùng TGSelectableItem
+		// Spinner values 1..100
 		List<TGSelectableItem> countItems = new ArrayList<>();
 		for (int i = 1; i <= 100; i++) {
 			countItems.add(new TGSelectableItem(i, String.valueOf(i)));
@@ -48,23 +51,37 @@ public class TGMeasureAddDialogController implements TGDialogController {
 		ArrayAdapter<TGSelectableItem> adapter = new ArrayAdapter<>(activity, android.R.layout.simple_spinner_item, countItems);
 		adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
 		countSpinner.setAdapter(adapter);
-		countSpinner.setSelection(0); // mặc định 1
+		countSpinner.setSelection(0); // default 1
 
-		// Gán tag cho các radio button (vị trí chèn)
+		// Set tags for radio buttons (insertion positions)
 		RadioButton beforeBtn = view.findViewById(R.id.measure_add_dlg_options_before_position);
 		RadioButton afterBtn = view.findViewById(R.id.measure_add_dlg_options_after_position);
 		RadioButton atEndBtn = view.findViewById(R.id.measure_add_dlg_options_at_end);
 		beforeBtn.setTag(currentHeader.getNumber());
 		afterBtn.setTag(currentHeader.getNumber() + 1);
 		atEndBtn.setTag(song.countMeasureHeaders() + 1);
+		atEndBtn.setChecked(true);  // default selection
 
-		// Mặc định chọn "At end"
-		atEndBtn.setChecked(true);
-
+		// Build dialog (no title from builder, no default buttons)
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
-		builder.setTitle(R.string.measure_add_dlg_title);
 		builder.setView(view);
-		builder.setPositiveButton(R.string.global_button_ok, (dialog, which) -> {
+		builder.setOnDismissListener(dialog -> activity.resetDialogState());
+		AlertDialog dialog = builder.create();
+
+		if (dialog.getWindow() != null) {
+			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+		}
+
+		// Handle custom buttons from layout
+		Button cancelButton = view.findViewById(R.id.btn_cancel);
+		Button okButton = view.findViewById(R.id.btn_ok);
+
+		cancelButton.setOnClickListener(v -> {
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+
+		okButton.setOnClickListener(v -> {
 			int count = (Integer) ((TGSelectableItem) countSpinner.getSelectedItem()).getItem();
 			int position = getSelectedPosition(optionsGroup);
 
@@ -75,17 +92,41 @@ public class TGMeasureAddDialogController implements TGDialogController {
 			processor.processOnNewThread();
 
 			activity.resetDialogState();
+			dialog.dismiss();
 		});
-		builder.setNegativeButton(R.string.global_button_cancel, (dialog, which) -> activity.resetDialogState());
-		builder.setOnDismissListener(dialog -> activity.resetDialogState());
-		AlertDialog dialog = builder.create();
-
-		// Thiết lập nền cửa sổ thành trong suốt để thấy được góc bo của drawable
-		if (dialog.getWindow() != null) {
-			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-		}
 
 		dialog.show();
+
+		if (dialog.getWindow() != null) {
+			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+
+			// 1. Lấy kích thước màn hình thực tế (pixel)
+			android.view.Display display = dialog.getWindow().getWindowManager().getDefaultDisplay();
+			android.graphics.Point size = new android.graphics.Point();
+			display.getSize(size);
+			int screenWidth = size.x;
+
+			// 2. Thiết lập ngưỡng X = 320dp và quy đổi sang pixel
+			float density = dialog.getContext().getResources().getDisplayMetrics().density;
+			float thresholdX = 420 * density;
+
+			// 3. Logic điều chỉnh Width dựa trên ngưỡng X
+			if (screenWidth < thresholdX) {
+				// Nếu màn hình bé hơn 320dp: Mở rộng tối đa (95%)
+				params.width = (int) (screenWidth * 0.85f);
+			} else {
+				// Nếu màn hình lớn hơn 320dp: Chiếm 60% màn hình
+				params.width = (int) (screenWidth * 0.50f);
+			}
+
+			// Giữ chiều cao tự co dãn theo nội dung
+			params.height = WindowManager.LayoutParams.WRAP_CONTENT;
+
+			// Thiết lập độ mờ cho nền phía sau
+			params.dimAmount = 0.55f;
+
+			dialog.getWindow().setAttributes(params);
+		}
 	}
 
 	private int getSelectedPosition(RadioGroup group) {

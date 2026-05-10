@@ -1,69 +1,135 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-	style="?attr/dialogStyle">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:orientation="vertical"
+	android:background="@drawable/rounded_dialog_bg_16dp_20per"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:minWidth="280dp">
 
-	<GridLayout
-		android:layout_width="fill_parent"
-		android:layout_height="wrap_content"
-		android:columnCount="2">
+	<TextView
+		android:id="@+id/stroke_dlg_title"
+		android:background="@drawable/rounded_top_bg"
+		android:padding="10dp"
+		android:text="@string/stroke_dlg_title"
+		android:textColor="?attr/darkestColor"
+		android:textSize="14sp"
+		android:textStyle="bold"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content" />
 
-		<TextView
-			android:id="@+id/stroke_dlg_direction_label"
-			android:text="@string/stroke_dlg_direction_label"
-			android:layout_gravity="fill_horizontal|center_vertical" />
+	<ScrollView
+		style="?attr/dialogStyle"
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1"
+		android:padding="12dp"
+		android:clipToPadding="false">
 
-		<Spinner
-			android:id="@+id/stroke_dlg_direction_value"
-			android:layout_gravity="fill_horizontal|center_vertical" />
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical">
 
-		<Space
-			android:layout_gravity="fill"
-			android:layout_columnSpan="2"
-			style="?attr/dialogVerticalSpacerStyle" />
-
-		<RadioGroup
-			android:id="@+id/stroke_dlg_duration_group"
-			android:layout_gravity="fill_horizontal|center_vertical"
-			android:layout_columnSpan="2" >
-
-			<RadioButton
-				android:id="@+id/stroke_dlg_duration_4"
-				android:layout_width="fill_parent"
+			<!-- Hàng: nhãn direction + spinner -->
+			<LinearLayout
+				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:text="@string/stroke_dlg_duration_4"
-				android:drawableRight="@drawable/duration_4" />
+				android:orientation="horizontal"
+				android:layout_marginBottom="16dp">
+				<TextView
+					android:id="@+id/stroke_dlg_direction_label"
+					android:text="@string/stroke_dlg_direction_label"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:layout_gravity="center_vertical" />
+				<Spinner
+					android:id="@+id/stroke_dlg_direction_value"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:dropDownWidth="wrap_content"
+					android:dropDownHeight="150dp"
+					android:popupBackground="@drawable/spinner_dropdown_rounded" />
+			</LinearLayout>
 
-			<RadioButton
-				android:id="@+id/stroke_dlg_duration_8"
-				android:layout_width="fill_parent"
+			<!-- RadioGroup duration (giữ nguyên cấu trúc, thêm màu text) -->
+			<RadioGroup
+				android:id="@+id/stroke_dlg_duration_group"
+				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
-				android:text="@string/stroke_dlg_duration_8"
-				android:drawableRight="@drawable/duration_8" />
+				android:orientation="vertical">
 
-			<RadioButton
-				android:id="@+id/stroke_dlg_duration_16"
-				android:layout_width="fill_parent"
-				android:layout_height="wrap_content"
-				android:text="@string/stroke_dlg_duration_16"
-				android:drawableRight="@drawable/duration_16" />
+				<RadioButton
+					android:id="@+id/stroke_dlg_duration_4"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/stroke_dlg_duration_4"
+					android:drawableRight="@drawable/duration_4"
+					android:textColor="?attr/colorOnSurface"
+					android:drawableTint="?attr/colorOnSurface"
+					android:drawableTintMode="src_in" />
+				<RadioButton
+					android:id="@+id/stroke_dlg_duration_8"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/stroke_dlg_duration_8"
+					android:drawableRight="@drawable/duration_8"
+					android:textColor="?attr/colorOnSurface"
+					android:drawableTint="?attr/colorOnSurface"
+					android:drawableTintMode="src_in" />
+				<RadioButton
+					android:id="@+id/stroke_dlg_duration_16"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/stroke_dlg_duration_16"
+					android:drawableRight="@drawable/duration_16"
+					android:textColor="?attr/colorOnSurface"
+					android:drawableTint="?attr/colorOnSurface"
+					android:drawableTintMode="src_in" />
+				<RadioButton
+					android:id="@+id/stroke_dlg_duration_32"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/stroke_dlg_duration_32"
+					android:drawableRight="@drawable/duration_32"
+					android:textColor="?attr/colorOnSurface"
+					android:drawableTint="?attr/colorOnSurface"
+					android:drawableTintMode="src_in" />
+				<RadioButton
+					android:id="@+id/stroke_dlg_duration_64"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/stroke_dlg_duration_64"
+					android:drawableRight="@drawable/duration_64"
+					android:textColor="?attr/colorOnSurface"
+					android:drawableTint="?attr/colorOnSurface"
+					android:drawableTintMode="src_in" />
+			</RadioGroup>
 
-			<RadioButton
-				android:id="@+id/stroke_dlg_duration_32"
-				android:layout_width="fill_parent"
-				android:layout_height="wrap_content"
-				android:text="@string/stroke_dlg_duration_32"
-				android:drawableRight="@drawable/duration_32" />
+		</LinearLayout>
+	</ScrollView>
 
-			<RadioButton
-				android:id="@+id/stroke_dlg_duration_64"
-				android:layout_width="fill_parent"
-				android:layout_height="wrap_content"
-				android:text="@string/stroke_dlg_duration_64"
-				android:drawableRight="@drawable/duration_64" />
-		</RadioGroup>
-
-	</GridLayout>
-
-</ScrollView>
+	<LinearLayout
+		android:background="@drawable/rounded_bottom_bg"
+		android:orientation="horizontal"
+		android:gravity="end"
+		android:padding="0dp"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content">
+		<Button
+			android:id="@+id/btn_cancel"
+			android:text="@string/global_button_cancel"
+			style="?attr/buttonBarButtonStyle"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1" />
+		<Button
+			android:id="@+id/btn_ok"
+			android:text="@string/global_button_ok"
+			style="?attr/buttonBarButtonStyle"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1" />
+	</LinearLayout>
+</LinearLayout>

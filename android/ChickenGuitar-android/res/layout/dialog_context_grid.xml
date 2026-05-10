@@ -2,20 +2,20 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
-    android:background="@drawable/rounded_dialog_bg_1"
+    android:background="@drawable/rounded_dialog_bg_16dp_20per"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
     android:minWidth="280dp">
 
     <!-- Title (tuỳ chọn, nếu muốn có tiêu đề chung) -->
     <TextView
         android:id="@+id/context_grid_title"
         android:background="@drawable/rounded_top_bg"
-        android:padding="16dp"
+        android:padding="10dp"
         android:text="@string/context_menu_title"
-        android:textSize="18sp"
+        android:textSize="14sp"
         android:textStyle="bold"
-        android:textColor="?attr/mediumColor"
+        android:textColor="?attr/darkestColor"
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 
@@ -49,6 +49,7 @@
                     android:id="@+id/recent_grid"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+
                     app:rowCount="1" />
             </HorizontalScrollView>
 
@@ -77,6 +78,7 @@
                     android:id="@+id/grid_composition"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+
                     app:rowCount="1" />
             </HorizontalScrollView>
 
@@ -119,6 +121,7 @@
                     android:id="@+id/grid_measure"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+
                     app:rowCount="1" />
             </HorizontalScrollView>
 
@@ -140,6 +143,7 @@
                     android:id="@+id/grid_beat"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+
                     app:rowCount="1" />
             </HorizontalScrollView>
 
@@ -161,6 +165,7 @@
                     android:id="@+id/grid_duration"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+
                     app:rowCount="1" />
             </HorizontalScrollView>
 
@@ -182,6 +187,7 @@
                     android:id="@+id/grid_dynamic"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+
                     app:rowCount="1" />
             </HorizontalScrollView>
 
@@ -203,6 +209,7 @@
                     android:id="@+id/grid_effect"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+
                     app:rowCount="1" />
             </HorizontalScrollView>
 

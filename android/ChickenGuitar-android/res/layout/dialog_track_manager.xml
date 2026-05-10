@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:background="@drawable/rounded_dialog_bg_16dp_50per"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:minWidth="280dp">
+
+    <TextView
+        android:id="@+id/track_manager_title"
+        android:background="@drawable/rounded_top_bg"
+        android:padding="10dp"
+        android:text="@string/track_manager_title"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:textColor="?attr/darkestColor"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/track_recycler_view"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="8dp"
+        android:background="@drawable/rounded_dialog_bg_16dp_50per"
+        android:clipToPadding="false"
+        android:scrollbars="vertical" />
+
+    <!-- Nút Add Track duy nhất, bo góc dưới -->
+    <LinearLayout
+        android:background="@drawable/rounded_bottom_bg"
+        android:orientation="horizontal"
+        android:gravity="end"
+        android:padding="8dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <ImageButton
+            android:id="@+id/btn_add_track"
+            style="@style/TGImageButton"
+            android:layout_marginEnd="50dp"
+            android:src="@drawable/cg_stack_plus"
+            android:contentDescription="@string/action_track_add" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,24 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:background="@drawable/rounded_dialog_bg_16dp_20per"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    style="?attr/dialogStyle"
-    android:orientation="vertical"
-    android:padding="16dp">
+    android:minWidth="280dp">
 
     <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Chọn thiết bị để xóa:"
-        android:textColor="#444444"
+        android:id="@+id/device_list_title"
+        android:background="@drawable/rounded_top_bg"
+        android:padding="10dp"
+        android:text="@string/devices_manager_title"
+        android:textColor="?attr/darkestColor"
+        android:textSize="14sp"
         android:textStyle="bold"
-        android:layout_marginBottom="8dp" />
-
-    <ListView
-        android:id="@+id/device_list"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:divider="#DDDDDD"
-        android:dividerHeight="1dp" />
+        android:layout_height="wrap_content" />
 
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="12dp"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/devices_manager_hint"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="10sp"
+                android:layout_marginBottom="8dp" />
+
+            <ListView
+                android:id="@+id/device_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:divider="?attr/darkestColor"
+                android:dividerHeight="1dp"
+                android:alpha="0.7" />
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:background="@drawable/rounded_bottom_bg"
+        android:orientation="horizontal"
+        android:gravity="end"
+        android:padding="0dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <Button
+            android:id="@+id/btn_close"
+            android:text="@string/devices_dlg_btn_Close"
+            style="?attr/buttonBarButtonStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+    </LinearLayout>
 </LinearLayout>

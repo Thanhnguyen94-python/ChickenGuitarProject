@@ -1,6 +1,7 @@
 package app.chickenguitar.android.drawer.main;
 
 import app.chickenguitar.android.action.TGActionProcessorListener;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTrackNameDialogAction;
 import app.chickenguitar.android.action.impl.gui.TGOpenDialogAction;
 import app.chickenguitar.android.action.impl.gui.TGOpenFragmentAction;
 import app.chickenguitar.android.action.impl.gui.TGOpenMenuAction;
@@ -90,6 +91,11 @@ public class TGMainDrawerActionHandler {
 		TGActionProcessorListener tgActionProcessor = this.createAction(TGOpenMenuAction.NAME);
 		tgActionProcessor.setAttribute(TGOpenMenuAction.ATTRIBUTE_MENU_CONTROLLER, controller);
 		tgActionProcessor.setAttribute(TGOpenMenuAction.ATTRIBUTE_MENU_ACTIVITY, this.mainDrawer.findActivity());
+		return tgActionProcessor;
+	}
+	public TGActionProcessorListener createOpenTrackNameDialogAction(TGTrack track) {
+		TGActionProcessorListener tgActionProcessor = this.createAction(TGOpenTrackNameDialogAction.NAME);
+		tgActionProcessor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_TRACK, track);
 		return tgActionProcessor;
 	}
 }

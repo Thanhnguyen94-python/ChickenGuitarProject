@@ -3,6 +3,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root_layout"
+    android:background="@drawable/rounded_dialog_bg_16dp_20per"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -14,7 +15,7 @@
         <com.google.android.material.appbar.AppBarLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#2C2C2C">
+            android:background="?attr/colorSurface">
 
             <!-- Toolbar chính -->
             <androidx.appcompat.widget.Toolbar
@@ -24,7 +25,7 @@
                 android:background="#2C2C2C"
                 app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
                 app:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
-                app:titleTextColor="#FFC107" />
+                app:titleTextColor="?attr/colorPrimary" />
 
             <!-- Thanh công cụ phụ -->
             <HorizontalScrollView
@@ -46,10 +47,14 @@
                         android:layout_width="40dp"
                         android:layout_height="40dp"
                         android:layout_marginLeft="8dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:background="@drawable/rounded_icon_bg_2"
                         android:contentDescription="Save"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
+                        style="@style/ModernToolbarIcon"
+                        app:iconTint="?attr/colorOnSecondary"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:src="@drawable/cg_save" />
 
                     <ImageButton
@@ -57,10 +62,12 @@
                         android:layout_width="40dp"
                         android:layout_height="40dp"
                         android:layout_marginLeft="8dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:background="@drawable/rounded_icon_bg_2"
                         android:contentDescription="Copy"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
+                        style="@style/ModernToolbarIcon"
+                        app:iconTint="?attr/colorOnSecondary"
                         android:src="@drawable/cg_copy" />
 
                     <ImageButton
@@ -68,10 +75,12 @@
                         android:layout_width="40dp"
                         android:layout_height="40dp"
                         android:layout_marginLeft="8dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:background="@drawable/rounded_icon_bg_2"
                         android:contentDescription="Paste"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
+                        style="@style/ModernToolbarIcon"
+                        app:iconTint="?attr/colorOnSecondary"
                         android:src="@drawable/cg_paste" />
 
                     <View
@@ -85,54 +94,36 @@
                         android:id="@+id/action_song_info"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:background="@drawable/rounded_icon_bg_2"
                         android:contentDescription="Properties"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
+                        style="@style/ModernToolbarIcon"
+                        app:iconTint="?attr/colorOnSecondary"
                         android:src="@drawable/cg_user_list" />
-
-                    <View
-                        android:layout_width="1dp"
-                        android:layout_height="24dp"
-                        android:layout_marginLeft="12dp"
-                        android:layout_marginRight="12dp"
-                        android:background="#555555" />
-
-                    <ImageButton
-                        android:id="@+id/action_delete_note_or_rest"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Delete_note_or_rest"
-                        android:padding="8dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/ic_delete_note_24dp"/>
-
-                    <View
-                        android:layout_width="1dp"
-                        android:layout_height="24dp"
-                        android:layout_marginLeft="12dp"
-                        android:layout_marginRight="12dp"
-                        android:background="#555555" />
 
                     <ImageButton
                         android:id="@+id/action_menu_view"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:background="@drawable/rounded_icon_bg_2"
                         android:contentDescription="View"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
+                        style="@style/ModernToolbarIcon"
+                        app:iconTint="?attr/colorOnSecondary"
                         android:src="@drawable/cg_desktop" />
 
                     <ImageButton
                         android:id="@+id/action_toggle_layout"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:background="@drawable/rounded_icon_bg_2"
                         android:contentDescription="Toggle Layout"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
+                        style="@style/ModernToolbarIcon"
+                        app:iconTint="?attr/colorOnSecondary"
                         android:src="@drawable/cg_split_horizontal"/>
 
                     <View
@@ -146,32 +137,37 @@
                         android:id="@+id/action_transport_player"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:background="@drawable/rounded_icon_bg_2"
                         android:contentDescription="Loop Options"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
+                        style="@style/ModernToolbarIcon"
+                        app:iconTint="?attr/colorOnSecondary"
                         android:src="@drawable/cg_recycle"/>
 
                     <ImageButton
-                        android:id="@+id/action_track_change_mute"
+                        android:id="@+id/action_track_list"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Track Mute"
+                        android:background="@drawable/rounded_icon_bg_2"
+                        android:contentDescription="Track"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
-                        android:src="@drawable/cg_speaker_high"/>
+                        style="@style/ModernToolbarIcon"
+                        app:iconTint="?attr/colorOnSecondary"
+                        android:src="@drawable/cg_playlist"/>
 
                     <ImageButton
                         android:id="@+id/action_transport_metronome"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:background="@drawable/rounded_icon_bg_2"
                         android:contentDescription="Metronom"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
+                        app:iconTint="?attr/colorOnSecondary"
+                        style="@style/ModernToolbarIcon"
                         android:src="@drawable/cg_metronome"/>
-
                     <View
                         android:layout_width="1dp"
                         android:layout_height="24dp"
@@ -180,36 +176,41 @@
                         android:background="#555555" />
 
                     <ImageButton
+                        android:id="@+id/action_delete_note_or_rest"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="@drawable/rounded_icon_bg_2"
+                        android:contentDescription="Delete_note_or_rest"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        style="@style/ModernToolbarIcon"
+                        app:iconTint="?attr/colorOnSecondary"
+                        android:src="@drawable/ic_delete_note_24dp"/>
+
+                    <ImageButton
                         android:id="@+id/action_track_lyrics"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:background="@drawable/rounded_icon_bg_2"
                         android:contentDescription="Lyric"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
-                        android:src="@drawable/lyrics_image"/>
+                        style="@style/ModernToolbarIcon"
+                        app:iconTint="?attr/colorOnSecondary"
+                        android:src="@drawable/cg_lyrics"/>
 
 
                     <ImageButton
                         android:id="@+id/action_change_text"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:background="@drawable/rounded_icon_bg_2"
                         android:contentDescription="Text"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
-                        android:src="@drawable/cg_text_t"/>
-
-                    <ImageButton
-                        android:id="@+id/add_chord"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Text"
-                        android:padding="8dp"
-                        android:scaleType="fitCenter"
-                        android:src="@drawable/chord_image"/>
-
+                        style="@style/ModernToolbarIcon"
+                        app:iconTint="?attr/colorOnSecondary"
+                        android:src="@drawable/cg_text"/>
                     <View
                         android:layout_width="1dp"
                         android:layout_height="24dp"
@@ -218,24 +219,40 @@
                         android:background="#555555" />
 
                     <ImageButton
+                        android:id="@+id/add_chord"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="@drawable/rounded_icon_bg_2"
+                        android:contentDescription="Text"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        style="@style/ModernToolbarIcon"
+                        app:iconTint="?attr/colorOnSecondary"
+                        android:src="@drawable/chord_image"/>
+
+                    <ImageButton
                         android:id="@+id/action_menu_shortcuts_help"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:background="@drawable/rounded_icon_bg_2"
                         android:contentDescription="Help"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
+                        style="@style/ModernToolbarIcon"
+                        app:iconTint="?attr/colorOnSecondary"
                         android:src="@drawable/cg_keyboard"/>
 
                     <ImageButton
                         android:id="@+id/action_menu_about"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:background="@drawable/rounded_icon_bg_2"
                         android:contentDescription="About"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
-                        android:src="@drawable/chicken_image" />
+                        style="@style/ModernToolbarIcon"
+                        app:iconTint="?attr/colorOnSecondary"
+                        android:src="@drawable/cg_seal_question" />
 
                 </LinearLayout>
             </HorizontalScrollView>

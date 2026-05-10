@@ -42,6 +42,7 @@ import app.chickenguitar.android.action.impl.dialog.TGOpenSongInfoDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenStrokeDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTempoDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTextDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTimeSignatureDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTrackNameDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTremoloBarDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTremoloPickingDialogAction;
@@ -389,6 +390,7 @@ public class TGActionInstaller {
 		installAction(new TGRepeatOpenAction(context));
 		installAction(new TGRepeatCloseAction(context));
 		installAction(new TGRepeatAlternativeAction(context));
+		installAction(new TGOpenTimeSignatureDialogAction(context));
 
 		//channel actions
 		installAction(new TGSetChannelsAction(context));

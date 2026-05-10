@@ -5,9 +5,12 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.Spinner;
+
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
@@ -41,13 +44,12 @@ public class TGClefDialogController implements TGDialogController {
 		final Spinner clefSpinner = view.findViewById(R.id.clef_dlg_clef_value);
 		final CheckBox applyToEndCheckbox = view.findViewById(R.id.clef_dlg_options_apply_to_end);
 
-		// Tạo danh sách các loại khóa nhạc
+		// Clef options
 		TGSelectableItem[] clefValues = createClefValues(activity);
 		ArrayAdapter<TGSelectableItem> adapter = new ArrayAdapter<>(activity, android.R.layout.simple_spinner_item, clefValues);
 		adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
 		clefSpinner.setAdapter(adapter);
 
-		// Đặt giá trị mặc định là khóa hiện tại
 		int currentClef = measure.getClef();
 		for (int i = 0; i < clefValues.length; i++) {
 			if ((Integer) clefValues[i].getItem() == currentClef) {
@@ -56,12 +58,26 @@ public class TGClefDialogController implements TGDialogController {
 			}
 		}
 
-		applyToEndCheckbox.setChecked(true);
+		applyToEndCheckbox.setChecked(true);  // default as original
 
+		// Build dialog (no title from builder)
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
-		builder.setTitle(R.string.clef_dlg_title);
 		builder.setView(view);
-		builder.setPositiveButton(R.string.global_button_ok, (dialog, which) -> {
+		builder.setOnDismissListener(dialog -> activity.resetDialogState());
+		AlertDialog dialog = builder.create();
+
+		if (dialog.getWindow() != null) {
+			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+		}
+
+		// Button handlers
+		Button cancelButton = view.findViewById(R.id.btn_cancel);
+		Button okButton = view.findViewById(R.id.btn_ok);
+		cancelButton.setOnClickListener(v -> {
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+		okButton.setOnClickListener(v -> {
 			int selectedClef = (Integer) ((TGSelectableItem) clefSpinner.getSelectedItem()).getItem();
 			boolean applyToEnd = applyToEndCheckbox.isChecked();
 
@@ -74,21 +90,45 @@ public class TGClefDialogController implements TGDialogController {
 			processor.processOnCurrentThread();
 
 			activity.resetDialogState();
+			dialog.dismiss();
 		});
-		builder.setNegativeButton(R.string.global_button_cancel, (dialog, which) -> activity.resetDialogState());
-		builder.setOnDismissListener(dialog -> activity.resetDialogState());
-		AlertDialog dialog = builder.create();
-
-		// Thiết lập nền cửa sổ thành trong suốt để thấy được góc bo của drawable
-		if (dialog.getWindow() != null) {
-			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-		}
 
 		dialog.show();
+
+		if (dialog.getWindow() != null) {
+			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+
+			// 1. Lấy kích thước màn hình thực tế (pixel)
+			android.view.Display display = dialog.getWindow().getWindowManager().getDefaultDisplay();
+			android.graphics.Point size = new android.graphics.Point();
+			display.getSize(size);
+			int screenWidth = size.x;
+
+			// 2. Thiết lập ngưỡng X = 320dp và quy đổi sang pixel
+			float density = dialog.getContext().getResources().getDisplayMetrics().density;
+			float thresholdX = 420 * density;
+
+			// 3. Logic điều chỉnh Width dựa trên ngưỡng X
+			if (screenWidth < thresholdX) {
+				// Nếu màn hình bé hơn 320dp: Mở rộng tối đa (95%)
+				params.width = (int) (screenWidth * 0.85f);
+			} else {
+				// Nếu màn hình lớn hơn 320dp: Chiếm 60% màn hình
+				params.width = (int) (screenWidth * 0.50f);
+			}
+
+			// Giữ chiều cao tự co dãn theo nội dung
+			params.height = WindowManager.LayoutParams.WRAP_CONTENT;
+
+			// Thiết lập độ mờ cho nền phía sau
+			params.dimAmount = 0.55f;
+
+			dialog.getWindow().setAttributes(params);
+		}
 	}
 
 	private TGSelectableItem[] createClefValues(TGActivity activity) {
-		return new TGSelectableItem[] {
+		return new TGSelectableItem[]{
 				new TGSelectableItem(TGMeasure.CLEF_TREBLE, activity.getString(R.string.clef_dlg_clef_value_treble)),
 				new TGSelectableItem(TGMeasure.CLEF_BASS, activity.getString(R.string.clef_dlg_clef_value_bass)),
 				new TGSelectableItem(TGMeasure.CLEF_TENOR, activity.getString(R.string.clef_dlg_clef_value_tenor)),

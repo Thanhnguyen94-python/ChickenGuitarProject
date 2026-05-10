@@ -2,14 +2,11 @@ package app.chickenguitar.android.activity
 
 import android.content.Intent
 import android.content.res.Configuration
-import android.graphics.Color
 import android.os.Bundle
-import android.util.Log
 import android.view.ContextMenu
 import android.view.ContextMenu.ContextMenuInfo
 import android.view.KeyEvent
 import android.view.Menu
-import android.view.MenuItem
 import android.view.View
 import android.view.WindowManager
 import android.widget.Toast
@@ -22,6 +19,7 @@ import app.chickenguitar.action.TGActionManager
 import app.chickenguitar.android.R
 import app.chickenguitar.android.action.TGActionAdapterManager
 import app.chickenguitar.android.action.impl.caret.TGGoDownAction
+import app.chickenguitar.android.view.dialog.track.TGTrackManagerDialogController
 import app.chickenguitar.android.action.impl.caret.TGGoLeftAction
 import app.chickenguitar.android.action.impl.caret.TGGoRightAction
 import app.chickenguitar.android.action.impl.caret.TGGoUpAction
@@ -37,8 +35,6 @@ import app.chickenguitar.android.error.TGErrorHandlerImpl
 import app.chickenguitar.android.fragment.impl.TGMainFragmentController
 import app.chickenguitar.android.menu.controller.TGMenuContextualInflater
 import app.chickenguitar.android.menu.controller.TGMenuController
-import app.chickenguitar.android.menu.controller.impl.contextual.TGTransportMenu
-import app.chickenguitar.android.menu.controller.impl.contextual.TGViewMenu
 import app.chickenguitar.android.navigation.TGNavigationManager
 import app.chickenguitar.android.properties.TGPropertiesAdapter
 import app.chickenguitar.android.resource.TGResourceLoaderImpl
@@ -48,10 +44,8 @@ import app.chickenguitar.android.variables.TGVarAdapter
 import app.chickenguitar.android.view.dialog.TGDialogController
 import app.chickenguitar.android.view.dialog.info.TGAboutDialogController
 import app.chickenguitar.android.view.dialog.info.TGShortcutsHelpDialogController
-import app.chickenguitar.android.view.dialog.info.TGSongInfoDialogController
 import app.chickenguitar.android.view.dialog.measure.TGMeasureCopyDialogController
 import app.chickenguitar.android.view.dialog.measure.TGMeasurePasteDialogController
-import app.chickenguitar.android.view.dialog.track.TGLyricsDialogController
 import app.chickenguitar.android.view.tablature.TGSongViewController
 import app.chickenguitar.document.TGDocumentContextAttributes
 import app.chickenguitar.document.TGDocumentManager
@@ -71,7 +65,6 @@ import app.chickenguitar.editor.action.note.TGInsertRestBeatAction
 import app.chickenguitar.editor.action.note.TGSetNoteFretNumberAction
 import app.chickenguitar.editor.action.note.TGShiftNoteDownAction
 import app.chickenguitar.editor.action.note.TGShiftNoteUpAction
-import app.chickenguitar.editor.action.track.TGChangeTrackMuteAction
 import app.chickenguitar.editor.action.transport.TGTransportMetronomeAction
 import app.chickenguitar.player.base.MidiPlayer
 import app.chickenguitar.resource.TGResourceBundle
@@ -95,7 +88,8 @@ import android.content.Context
 import app.chickenguitar.android.action.impl.dialog.TGOpenSongInfoDialogAction
 import app.chickenguitar.android.action.impl.shortcuts.TGShortcutsHelpAction
 import app.chickenguitar.android.action.impl.track.TGOpenLyricsDialogAction
-import app.chickenguitar.android.view.dialog.info.TGShortcutsHelpDialog
+import app.chickenguitar.android.view.dialog.transport.TGTransportOptionsDialogController
+import app.chickenguitar.android.view.dialog.viewoptions.TGViewOptionsDialogController
 import app.chickenguitar.editor.action.note.TGChangeTiedNoteAction
 
 class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResultCallback {
@@ -151,6 +145,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         updateLayoutIcon()
     }
 
+
     fun openPremiumDialog(controller: TGDialogController, featureName: String) {
         premiumManager.requirePremiumFeature(featureName) {
             openDialog(controller)
@@ -196,7 +191,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             return true
         }
         if (event.isCtrlPressed && keyCode == KeyEvent.KEYCODE_V) {
-            this.openMenu(TGViewMenu(this))
+            TGViewOptionsDialogController().showDialog(this, null)
             return true
         }
         if (event.isCtrlPressed && keyCode == KeyEvent.KEYCODE_Z) {
@@ -293,6 +288,8 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         return true
     }
     fun openDialog(controller: TGDialogController) {
+        isDialogShowing = true
+        setAppBarInteraction(false)
         val tgActionProcessor = TGActionProcessor(findContext(), TGOpenDialogAction.NAME)
         tgActionProcessor.setAttribute(TGOpenDialogAction.ATTRIBUTE_DIALOG_CONTROLLER, controller)
         tgActionProcessor.setAttribute(TGOpenDialogAction.ATTRIBUTE_DIALOG_ACTIVITY, this)
@@ -362,15 +359,17 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             this.openDialog(TGMeasurePasteDialogController())
         }
         findViewById<ImageButton>(R.id.action_menu_view).setOnClickListener {
-            this.openMenu(TGViewMenu(this))
+            TGViewOptionsDialogController().showDialog(this, null)
         }
 
-
         findViewById<ImageButton>(R.id.action_transport_player).setOnClickListener {
-            this.openMenu(TGTransportMenu(this))
+            TGTransportOptionsDialogController().showDialog(this, null)
         }
         findViewById<ImageButton>(R.id.action_menu_shortcuts_help).setOnClickListener {
             this.openDialog(TGShortcutsHelpDialogController())
+        }
+        findViewById<ImageButton>(R.id.action_track_list).setOnClickListener {
+            this.openDialog(TGTrackManagerDialogController())
         }
 
         findViewById<ImageButton>(R.id.add_chord).setOnClickListener {
@@ -407,40 +406,6 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
                 Toast.makeText(this, "Máy gõ nhịp: $status", Toast.LENGTH_SHORT).show()
             }, 8)
         }
-
-
-        val muteButton = findViewById<ImageButton>(R.id.action_track_change_mute)
-
-        fun updateMuteIcon() {
-            val track = TGSongViewController.getInstance(findContext()).caret.track
-            val isMuted = track?.isMute ?: false
-
-            if (isMuted) {
-                muteButton.setImageResource(R.drawable.cg_speaker_slash)
-            } else {
-                muteButton.setImageResource(R.drawable.cg_speaker_high)
-            }
-        }
-
-        updateMuteIcon()
-
-        muteButton.setOnClickListener {
-            val tgActionManager = TGActionManager.getInstance(findContext())
-            val track = TGSongViewController.getInstance(findContext()).caret.track
-            if (track != null) {
-                val actionContext = tgActionManager.createActionContext()
-                actionContext.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_TRACK, track)
-                tgActionManager.execute(TGChangeTrackMuteAction.NAME, actionContext)
-
-                muteButton.postDelayed({
-                    updateMuteIcon()
-                    val isMutedNow = TGSongViewController.getInstance(findContext()).caret.track.isMute
-                    val status = if (isMutedNow) "Đã tắt tiếng" else "Đã bật tiếng"
-                    Toast.makeText(this@TGActivity, "Track: $status", Toast.LENGTH_SHORT).show()
-                }, 8)
-            }
-        }
-
         this.registerForContextMenu(findViewById(R.id.root_layout))
         this.actionBarController.setDisplayHomeAsUpEnabled(true)
         this.actionBarController.setHomeButtonEnabled(true)

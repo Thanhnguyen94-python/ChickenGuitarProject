@@ -5,8 +5,11 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.WindowManager;
+import android.widget.Button;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
+
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
@@ -48,13 +51,12 @@ public class TGTremoloPickingDialogController implements TGDialogController {
 		rb16.setTag(TGDuration.SIXTEENTH);
 		rb32.setTag(TGDuration.THIRTY_SECOND);
 
-		// Lấy duration hiện tại (nếu có)
+		// Lấy duration hiện tại
 		int currentDuration = TGDuration.EIGHTH;
 		if (note.getEffect().isTremoloPicking()) {
 			currentDuration = note.getEffect().getTremoloPicking().getDuration().getValue();
 		}
 
-		// Chọn radio tương ứng
 		if (currentDuration == TGDuration.EIGHTH) {
 			rb8.setChecked(true);
 		} else if (currentDuration == TGDuration.SIXTEENTH) {
@@ -66,29 +68,47 @@ public class TGTremoloPickingDialogController implements TGDialogController {
 		}
 
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
-		builder.setTitle(R.string.tremolo_picking_dlg_title);
 		builder.setView(view);
-		builder.setPositiveButton(R.string.global_button_ok, (dialog, which) -> {
+		builder.setOnDismissListener(dialog -> activity.resetDialogState());
+		AlertDialog dialog = builder.create();
+
+		if (dialog.getWindow() != null) {
+			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+		}
+
+		// Xử lý nút từ layout
+		Button cancelButton = view.findViewById(R.id.btn_cancel);
+		Button cleanButton = view.findViewById(R.id.btn_clean);
+		Button saveButton = view.findViewById(R.id.btn_save);
+
+		cancelButton.setOnClickListener(v -> {
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+
+		cleanButton.setOnClickListener(v -> {
+			updateEffect(activity, measure, beat, string, null);
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+
+		saveButton.setOnClickListener(v -> {
 			int selectedDuration = getSelectedDuration(durationGroup);
 			TGEffectTremoloPicking effect = songManager.getFactory().newEffectTremoloPicking();
 			effect.getDuration().setValue(selectedDuration);
 			updateEffect(activity, measure, beat, string, effect);
 			activity.resetDialogState();
+			dialog.dismiss();
 		});
-		builder.setNeutralButton(R.string.global_button_clean, (dialog, which) -> {
-			updateEffect(activity, measure, beat, string, null);
-			activity.resetDialogState();
-		});
-		builder.setNegativeButton(R.string.global_button_cancel, (dialog, which) -> activity.resetDialogState());
-		builder.setOnDismissListener(dialog -> activity.resetDialogState());
-		AlertDialog dialog = builder.create();
-
-		// Thiết lập nền cửa sổ thành trong suốt để thấy được góc bo của drawable
-		if (dialog.getWindow() != null) {
-			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-		}
 
 		dialog.show();
+
+		// Dim amount
+		if (dialog.getWindow() != null) {
+			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+			params.dimAmount = 0.55f;
+			dialog.getWindow().setAttributes(params);
+		}
 	}
 
 	private int getSelectedDuration(RadioGroup group) {

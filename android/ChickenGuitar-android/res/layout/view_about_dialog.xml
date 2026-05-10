@@ -1,275 +1,313 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:background="@drawable/rounded_dialog_bg_16dp_20per"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF">
+    android:minWidth="280dp">
 
-    <LinearLayout
+    <TextView
+        android:id="@+id/about_title"
+        android:background="@drawable/rounded_top_bg"
+        android:padding="10dp"
+        android:text="@string/about_app_name"
+        android:textColor="?attr/darkestColor"
+        android:textSize="14sp"
+        android:textStyle="bold"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:layout_height="wrap_content" />
 
-        <!-- Header -->
+    <ScrollView
+        style="?attr/dialogStyle"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="16dp">
+    <!-- Toàn bộ nội dung cũ của About cho vào đây -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:gravity="center_horizontal"
-            android:layout_marginBottom="24dp">
+            android:padding="16dp">
 
-            <ImageView
-                android:layout_width="100dp"
-                android:layout_height="100dp"
-                android:src="@drawable/ic_app_logo"
+            <!-- Header -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal"
+                android:layout_marginBottom="24dp">
+
+                <ImageView
+                    android:layout_width="100dp"
+                    android:layout_height="100dp"
+                    android:src="@drawable/ic_app_logo"
+                    android:layout_marginBottom="12dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/about_app_name"
+                    android:textSize="28sp"
+                    android:textStyle="bold"
+                    android:textColor="#FF9800" />
+
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:src="@drawable/chickenguitar_image" />
+
+                <TextView
+                    android:id="@+id/app_version_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/about_version"
+                    android:textColor="#888888"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- Giới thiệu -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/about_why_title"
+                android:textStyle="bold"
+                android:textSize="18sp"
+                android:textColor="#333333"
+                android:layout_marginBottom="8dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/about_why_desc"
+                android:textSize="14sp"
+                android:textColor="#555555"
+                android:lineSpacingExtra="4dp"
+                android:layout_marginBottom="20dp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#EEEEEE"
+                android:layout_marginBottom="20dp" />
+
+            <!-- Phần 1: AppBar -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:text="@string/about_section1_title"
+                android:textColor="#FF9800"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_user_list"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_song_info" android:textColor="#444444" />
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_save"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_save" android:textColor="#444444" />
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+                <ImageView android:layout_width="22dp" android:layout_height="23dp" android:src="@drawable/lyrics_image" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_lyrics" android:textColor="#444444" />
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_metronome_on" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_metronome" android:textColor="#444444" />
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_speaker_slash" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_mute" android:textColor="#444444" />
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_copy"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_copy_paste" android:textColor="#444444" />
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_delete_note_24dp"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_delete" android:textColor="#444444" />
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="24dp">
+                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_play" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_player" android:textColor="#444444" />
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_infinity" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_loop" android:textColor="#444444" />
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_text_t" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_insert_text" android:textColor="#444444" />
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_desktop" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_view" android:textColor="#444444" />
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_keyboard" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_shortcuts" android:textColor="#444444" />
+            </LinearLayout>
+
+            <!-- Phần 2: Link video -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/about_section2_title"
+                android:textStyle="bold"
+                android:textSize="16sp"
+                android:textColor="#FF9800"
+                android:layout_marginBottom="12dp"/>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/youtube_image" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_youtube" android:textColor="#444444" />
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/tiktok" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_tiktok" android:textColor="#444444" />
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+                <ImageView android:layout_width="50dp" android:layout_height="50dp" android:src="@drawable/sample_song" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="https://drive.google.com/drive/folders/19O8vxrPzo62ZUC8v8li4NZVKYUYnr7I1?usp=sharing" android:textColor="#444444" />
+            </LinearLayout>
+
+            <!-- Phần 3: Mẹo luyện tập -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/about_section3_title"
+                android:textStyle="bold"
+                android:textSize="16sp"
+                android:textColor="#FF9800"
+                android:layout_marginBottom="12dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/about_tips_desc"
+                android:textSize="14sp"
+                android:textColor="#555555"
+                android:lineSpacingExtra="4dp"
+                android:layout_marginBottom="20dp" />
+
+            <!-- Phần 4: Privacy Policy -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/about_section4_title"
+                android:textStyle="bold"
+                android:textSize="16sp"
+                android:textColor="#FF9800"
+                android:layout_marginBottom="12dp"/>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+                <ImageView android:layout_width="50dp" android:layout_height="50dp" android:src="@drawable/privacy_policy" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="https://chickenguitar-app.web.app/privacy.html" android:textColor="#444444" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#DDDDDD"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="20dp" />
+
+            <!-- Thông tin tác giả -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="center_horizontal"
+                android:layout_marginBottom="24dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/about_support_title"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="#666666" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:gravity="center"
+                    android:text="@string/about_support_desc"
+                    android:textColor="#333333"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Feedback -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/about_feedback_title"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="#2196F3"
+                android:layout_marginBottom="8dp" />
+
+            <EditText
+                android:id="@+id/feedbackEditText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minLines="3"
+                android:gravity="top"
+                android:hint="@string/about_feedback_hint"
+                android:textColor="#000000"
+                android:textColorHint="#999999"
+                android:background="@android:drawable/editbox_background"
+                android:padding="10dp"
                 android:layout_marginBottom="12dp" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/about_app_name"
-                android:textSize="28sp"
-                android:textStyle="bold"
-                android:textColor="#FF9800" />
-
-            <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@drawable/chickenguitar_image" />
+            <Button
+                android:id="@+id/sendFeedbackButton"
+                style="@style/ModernButton"
+                android:text="@string/about_feedback_send"/>
 
             <TextView
-                android:id="@+id/app_version_text"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/about_version"
-                android:textColor="#888888"
-                android:textSize="14sp" />
-        </LinearLayout>
-
-        <!-- Giới thiệu -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/about_why_title"
-            android:textStyle="bold"
-            android:textSize="18sp"
-            android:textColor="#333333"
-            android:layout_marginBottom="8dp"/>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/about_why_desc"
-            android:textSize="14sp"
-            android:textColor="#555555"
-            android:lineSpacingExtra="4dp"
-            android:layout_marginBottom="20dp" />
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="#EEEEEE"
-            android:layout_marginBottom="20dp" />
-
-        <!-- Phần 1: AppBar -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:text="@string/about_section1_title"
-            android:textColor="#FF9800"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_user_list"/>
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_song_info" android:textColor="#444444" />
-        </LinearLayout>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_save"/>
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_save" android:textColor="#444444" />
-        </LinearLayout>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="22dp" android:layout_height="23dp" android:src="@drawable/lyrics_image" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_lyrics" android:textColor="#444444" />
-        </LinearLayout>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_metronome_on" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_metronome" android:textColor="#444444" />
-        </LinearLayout>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_speaker_slash" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_mute" android:textColor="#444444" />
-        </LinearLayout>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_copy"/>
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_copy_paste" android:textColor="#444444" />
-        </LinearLayout>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_delete_note_24dp"/>
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_delete" android:textColor="#444444" />
-        </LinearLayout>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="24dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_play" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_player" android:textColor="#444444" />
-        </LinearLayout>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_infinity" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_loop" android:textColor="#444444" />
-        </LinearLayout>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_text_t" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_insert_text" android:textColor="#444444" />
-        </LinearLayout>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_desktop" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_view" android:textColor="#444444" />
-        </LinearLayout>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/cg_keyboard" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_shortcuts" android:textColor="#444444" />
-        </LinearLayout>
-
-        <!-- Phần 2: Link video -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/about_section2_title"
-            android:textStyle="bold"
-            android:textSize="16sp"
-            android:textColor="#FF9800"
-            android:layout_marginBottom="12dp"/>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/youtube_image" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_youtube" android:textColor="#444444" />
-        </LinearLayout>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/tiktok" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_tiktok" android:textColor="#444444" />
-        </LinearLayout>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="50dp" android:layout_height="50dp" android:src="@drawable/sample_song" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="https://drive.google.com/drive/folders/19O8vxrPzo62ZUC8v8li4NZVKYUYnr7I1?usp=sharing" android:textColor="#444444" />
-        </LinearLayout>
-
-        <!-- Phần 3: Mẹo luyện tập -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/about_section3_title"
-            android:textStyle="bold"
-            android:textSize="16sp"
-            android:textColor="#FF9800"
-            android:layout_marginBottom="12dp"/>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/about_tips_desc"
-            android:textSize="14sp"
-            android:textColor="#555555"
-            android:lineSpacingExtra="4dp"
-            android:layout_marginBottom="20dp" />
-
-        <!-- Phần 4: Privacy Policy -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/about_section4_title"
-            android:textStyle="bold"
-            android:textSize="16sp"
-            android:textColor="#FF9800"
-            android:layout_marginBottom="12dp"/>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-            <ImageView android:layout_width="50dp" android:layout_height="50dp" android:src="@drawable/privacy_policy" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="https://chickenguitar-app.web.app/privacy.html" android:textColor="#444444" />
-        </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="#DDDDDD"
-            android:layout_marginTop="10dp"
-            android:layout_marginBottom="20dp" />
-
-        <!-- Thông tin tác giả -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center_horizontal"
-            android:layout_marginBottom="24dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/about_support_title"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:textColor="#666666" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
                 android:gravity="center"
-                android:text="@string/about_support_desc"
-                android:textColor="#333333"
+                android:layout_marginTop="20dp"
+                android:text="@string/about_footer"
+                android:textStyle="italic"
+                android:textColor="#888888"
                 android:textSize="12sp" />
+
         </LinearLayout>
+    </ScrollView>
 
-        <!-- Feedback -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/about_feedback_title"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:textColor="#2196F3"
-            android:layout_marginBottom="8dp" />
-
-        <EditText
-            android:id="@+id/feedbackEditText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minLines="3"
-            android:gravity="top"
-            android:hint="@string/about_feedback_hint"
-            android:textColor="#000000"
-            android:textColorHint="#999999"
-            android:background="@android:drawable/editbox_background"
-            android:padding="10dp"
-            android:layout_marginBottom="12dp" />
-
-        <Button
-            android:id="@+id/sendFeedbackButton"
-            style="@style/ModernButton"
-            android:text="@string/about_feedback_send"/>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:layout_marginTop="20dp"
-            android:text="@string/about_footer"
-            android:textStyle="italic"
-            android:textColor="#888888"
-            android:textSize="12sp" />
-
+    <LinearLayout
+    android:background="@drawable/rounded_bottom_bg"
+    android:orientation="horizontal"
+    android:gravity="end"
+    android:padding="0dp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <Button
+        android:id="@+id/btn_close"
+        android:text="@string/global_button_cancel"
+        style="?attr/buttonBarButtonStyle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"/>
     </LinearLayout>
-</ScrollView>
+</LinearLayout>
+

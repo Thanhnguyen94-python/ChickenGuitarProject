@@ -17,6 +17,7 @@ import app.chickenguitar.android.action.impl.dialog.TGOpenSongInfoDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenStrokeDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTempoDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTextDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTimeSignatureDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTrackNameDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTremoloBarDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTremoloPickingDialogAction;
@@ -94,8 +95,8 @@ public class TGContextGridDialogController implements TGDialogController {
         // --- Composition ---
         compositionItems.add(new GridMenuItem(R.drawable.cg_user_list, "Thông tin", TGOpenSongInfoDialogAction.NAME));
         compositionItems.add(new GridMenuItem(R.drawable.cg_speedometer, "Tempo", TGOpenTempoDialogAction.NAME));
-        compositionItems.add(new GridMenuItem(R.drawable.ic_time_signature_24dp, "Số chỉ nhịp", TGOpenClefDialogAction.NAME));
-        compositionItems.add(new GridMenuItem(R.drawable.g_clef_musical_image, "Khóa nhạc", TGOpenKeySignatureDialogAction.NAME));
+        compositionItems.add(new GridMenuItem(R.drawable.ic_time_signature_24dp, "Số chỉ nhịp", TGOpenTimeSignatureDialogAction.NAME));
+        compositionItems.add(new GridMenuItem(R.drawable.cg_g_clef_musical, "Khóa nhạc",TGOpenClefDialogAction.NAME));
         compositionItems.add(new GridMenuItem(R.drawable.cg_hash, "Hóa biểu", TGOpenKeySignatureDialogAction.NAME));
         compositionItems.add(new GridMenuItem(R.drawable.ic_repeat_open_24dp, "Mở lặp", TGRepeatOpenAction.NAME));
         compositionItems.add(new GridMenuItem(R.drawable.ic_repeat_close_24dp, "Đóng lặp", TGOpenRepeatCloseDialogAction.NAME));
@@ -104,11 +105,11 @@ public class TGContextGridDialogController implements TGDialogController {
 
         // --- Track ---
         trackItems.add(new GridMenuItem(R.drawable.cg_stack, "Tên Track", TGOpenTrackNameDialogAction.NAME));
-        trackItems.add(new GridMenuItem(R.drawable.cg_stack_plus, "Nhân bản", TGCloneTrackAction.NAME));
+        trackItems.add(new GridMenuItem(R.drawable.cg_stack_plus, "Nhân bản", TGAddNewTrackAction.NAME));
         trackItems.add(new GridMenuItem(R.drawable.cg_stack_minus, "Xóa Track", TGRemoveTrackAction.NAME));
         trackItems.add(new GridMenuItem(R.drawable.cg_arrow_line_up, "Lên trên", TGMoveTrackUpAction.NAME));
         trackItems.add(new GridMenuItem(R.drawable.cg_arrow_line_down, "Xuống dưới", TGMoveTrackDownAction.NAME));
-        trackItems.add(new GridMenuItem(R.drawable.lyrics_image, "Lời nhạc", TGOpenLyricsDialogAction.NAME));
+        trackItems.add(new GridMenuItem(R.drawable.cg_lyrics, "Lời nhạc", TGOpenLyricsDialogAction.NAME));
         trackItems.add(new GridMenuItem(R.drawable.bass_guitar_image, "Nhạc cụ", TGTrackChannelDialogController.class.getName()));//TODO change to call with action
         trackItems.add(new GridMenuItem(R.drawable.tunning_image, "Tuning", TGTrackTuningDialogController.class.getName()));//TODO change to call with action
         trackItems.add(new GridMenuItem(R.drawable.string_count_image, "Số dây", TGTrackStringCountDialogController.class.getName()));//TODO change to call with action
@@ -125,10 +126,10 @@ public class TGContextGridDialogController implements TGDialogController {
         beatItems.add(new GridMenuItem(R.drawable.ic_delete_note_24dp, "Xóa nốt", TGDeleteNoteOrRestAction.NAME));
         beatItems.add(new GridMenuItem(R.drawable.cg_thirty_second_note_rest, "Dấu nghỉ", TGInsertRestBeatAction.NAME));
         beatItems.add(new GridMenuItem(R.drawable.cg_text_t, "Văn bản", TGOpenTextDialogAction.NAME));
-        beatItems.add(new GridMenuItem(R.drawable.cg_eraser, "Dọn phách", TGCleanBeatAction.NAME));
+        beatItems.add(new GridMenuItem(R.drawable.cg_broom, "Dọn phách", TGCleanBeatAction.NAME));
         beatItems.add(new GridMenuItem(R.drawable.cg_arrows_down_up, "Stroke", TGOpenStrokeDialogAction.NAME));
         beatItems.add(new GridMenuItem(R.drawable.cg_hash, "Nâng nốt", TGIncrementNoteSemitoneAction.NAME));
-        beatItems.add(new GridMenuItem(R.drawable.music_flat_image, "Giáng nốt", TGDecrementNoteSemitoneAction.NAME));
+        beatItems.add(new GridMenuItem(R.drawable.cg_music_flat, "Giáng nốt", TGDecrementNoteSemitoneAction.NAME));
         beatItems.add(new GridMenuItem(R.drawable.cg_piano_keys, "Lên quãng", TGShiftNoteUpAction.NAME));
         beatItems.add(new GridMenuItem(R.drawable.cg_piano_keys, "Xuống quãng", TGShiftNoteDownAction.NAME));
 

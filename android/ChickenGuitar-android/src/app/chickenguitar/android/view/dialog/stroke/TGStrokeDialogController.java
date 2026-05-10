@@ -5,11 +5,14 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
+
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
@@ -37,17 +40,24 @@ public class TGStrokeDialogController implements TGDialogController {
 
 		final Spinner directionSpinner = view.findViewById(R.id.stroke_dlg_direction_value);
 		final RadioGroup durationGroup = view.findViewById(R.id.stroke_dlg_duration_group);
-		final RadioButton[] durationButtons = new RadioButton[] {
+
+		final RadioButton[] durationButtons = new RadioButton[]{
 				view.findViewById(R.id.stroke_dlg_duration_4),
 				view.findViewById(R.id.stroke_dlg_duration_8),
 				view.findViewById(R.id.stroke_dlg_duration_16),
 				view.findViewById(R.id.stroke_dlg_duration_32),
 				view.findViewById(R.id.stroke_dlg_duration_64)
 		};
-		final int[] durationValues = { TGDuration.QUARTER, TGDuration.EIGHTH, TGDuration.SIXTEENTH, TGDuration.THIRTY_SECOND, TGDuration.SIXTY_FOURTH };
+		final int[] durationValues = {
+				TGDuration.QUARTER,
+				TGDuration.EIGHTH,
+				TGDuration.SIXTEENTH,
+				TGDuration.THIRTY_SECOND,
+				TGDuration.SIXTY_FOURTH
+		};
 
-		// Tạo danh sách các giá trị stroke direction
-		TGSelectableItem[] directionItems = new TGSelectableItem[] {
+		// Spinner direction
+		TGSelectableItem[] directionItems = new TGSelectableItem[]{
 				new TGSelectableItem(TGStroke.STROKE_NONE, activity.getString(R.string.stroke_dlg_direction_none)),
 				new TGSelectableItem(TGStroke.STROKE_UP, activity.getString(R.string.stroke_dlg_direction_up)),
 				new TGSelectableItem(TGStroke.STROKE_DOWN, activity.getString(R.string.stroke_dlg_direction_down))
@@ -56,7 +66,6 @@ public class TGStrokeDialogController implements TGDialogController {
 		adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
 		directionSpinner.setAdapter(adapter);
 
-		// Đặt giá trị hiện tại
 		int currentDirection = (beat.getStroke() != null) ? beat.getStroke().getDirection() : TGStroke.STROKE_NONE;
 		for (int i = 0; i < directionItems.length; i++) {
 			if ((Integer) directionItems[i].getItem() == currentDirection) {
@@ -65,18 +74,19 @@ public class TGStrokeDialogController implements TGDialogController {
 			}
 		}
 
-		int currentDuration = (currentDirection != TGStroke.STROKE_NONE && beat.getStroke() != null) ? beat.getStroke().getValue() : TGDuration.SIXTEENTH;
+		int currentDuration = (currentDirection != TGStroke.STROKE_NONE && beat.getStroke() != null)
+				? beat.getStroke().getValue()
+				: TGDuration.SIXTEENTH;
 		for (int i = 0; i < durationButtons.length; i++) {
 			durationButtons[i].setTag(durationValues[i]);
 			durationButtons[i].setChecked(durationValues[i] == currentDuration);
 		}
 
-		// Cập nhật trạng thái enable của duration group
 		updateDurationState(durationButtons, currentDirection != TGStroke.STROKE_NONE);
 
 		directionSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
 			@Override
-			public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
+			public void onItemSelected(AdapterView<?> parent, View v, int pos, long id) {
 				int direction = (Integer) ((TGSelectableItem) directionSpinner.getSelectedItem()).getItem();
 				updateDurationState(durationButtons, direction != TGStroke.STROKE_NONE);
 			}
@@ -84,10 +94,25 @@ public class TGStrokeDialogController implements TGDialogController {
 			public void onNothingSelected(AdapterView<?> parent) {}
 		});
 
+		// Tạo dialog với theme custom
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
-		builder.setTitle(R.string.stroke_dlg_title);
 		builder.setView(view);
-		builder.setPositiveButton(R.string.global_button_ok, (dialog, which) -> {
+		builder.setOnDismissListener(dialog -> activity.resetDialogState());
+		AlertDialog dialog = builder.create();
+
+		if (dialog.getWindow() != null) {
+			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+		}
+
+		Button cancelButton = view.findViewById(R.id.btn_cancel);
+		Button okButton = view.findViewById(R.id.btn_ok);
+
+		cancelButton.setOnClickListener(v -> {
+			activity.resetDialogState();
+			dialog.dismiss();
+		});
+
+		okButton.setOnClickListener(v -> {
 			int direction = (Integer) ((TGSelectableItem) directionSpinner.getSelectedItem()).getItem();
 			int duration = TGDuration.SIXTEENTH;
 			for (int i = 0; i < durationButtons.length; i++) {
@@ -105,17 +130,16 @@ public class TGStrokeDialogController implements TGDialogController {
 			processor.processOnNewThread();
 
 			activity.resetDialogState();
+			dialog.dismiss();
 		});
-		builder.setNegativeButton(R.string.global_button_cancel, (dialog, which) -> activity.resetDialogState());
-		builder.setOnDismissListener(dialog -> activity.resetDialogState());
-		AlertDialog dialog = builder.create();
-
-		// Thiết lập nền cửa sổ thành trong suốt để thấy được góc bo của drawable
-		if (dialog.getWindow() != null) {
-			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-		}
 
 		dialog.show();
+
+		if (dialog.getWindow() != null) {
+			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
+			params.dimAmount = 0.55f;
+			dialog.getWindow().setAttributes(params);
+		}
 	}
 
 	private void updateDurationState(RadioButton[] buttons, boolean enabled) {

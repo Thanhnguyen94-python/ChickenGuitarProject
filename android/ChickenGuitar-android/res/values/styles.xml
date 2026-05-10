@@ -60,7 +60,7 @@
 		<!-- Drawer -->
 		<item name="mainDrawerStyle">@style/TGDrawer.Container</item>
 		<item name="mainDrawerListItemStyle">@style/TGDrawer.ListItem</item>
-		<item name="mainDrawerFloatingButtonAddTrackStyle">?attr/mainFloatingButtonAddStyle</item>
+		<item name="mainDrawerFloatingButtonAddTrackStyle">?attr/colorPrimary</item>
 		<item name="mainDrawerToolbarStyle">@style/TGDrawer.Toolbar</item>
 		<item name="mainDrawerTransportPanelStyle">@style/TGDrawer.TransportPanel</item>
 	</style>
@@ -135,12 +135,13 @@
 	</style>
 	<style name="TGWidget.Spinner" parent="AppBaseWidget.Spinner" />
 	<style name="TGImageButton" parent="android:Widget.ImageButton">
-		<item name="android:layout_width">48dp</item>
-		<item name="android:layout_height">48dp</item>
-		<item name="android:padding">8dp</item>
-		<item name="android:background">?android:selectableItemBackground</item>
+		<item name="android:layout_width">32dp</item>
+		<item name="android:layout_height">32dp</item>
+		<item name="android:padding">4dp</item>
+		<item name="android:background">@drawable/rounded_icon_bg_2</item>
+		<item name="android:foreground">?android:attr/selectableItemBackground</item>
 		<item name="android:scaleType">fitCenter</item>
-		<item name="android:tint">?attr/textLightColorSelector</item>
+		<item name="android:tint">?attr/darkestColor</item>
 	</style>
 	<style name="TGImageButton.Play"><item name="android:src">@drawable/cg_play</item></style>
 	<style name="TGImageButton.Pause"><item name="android:src">@drawable/cg_pause</item></style>
@@ -197,7 +198,7 @@
 	<!-- [SECTION 5] DRAWER & TOOLBAR STYLES                       -->
 	<!-- ========================================================= -->
 
-	<style name="TGDrawer" />
+	<style name="TGDrawer"/>
 
 	<style name="TGDrawer.Container">
 		<item name="android:background">?attr/darkestColor</item>
@@ -219,6 +220,16 @@
 
 	<style name="TGDrawer.TransportPanel">
 		<item name="android:background">?attr/mediumColor</item>
+		<item name="android:textColor">?attr/darkestColor</item>
+	</style>
+
+	<style name="ModernToolbarIcon" parent="Widget.AppCompat.ImageButton">
+		<item name="android:layout_width">40dp</item>
+		<item name="android:layout_height">40dp</item>
+		<item name="android:layout_marginLeft">8dp</item>
+		<item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+		<item name="android:padding">8dp</item>
+		<item name="android:scaleType">fitCenter</item>
 	</style>
 
 	<!-- ========================================================= -->
@@ -293,15 +304,15 @@
 
 	<!-- Custom Alert Themes -->
 	<style name="TGDialog.Alert" parent="Theme.Material3.DayNight.Dialog.Alert">
-		<item name="android:windowBackground">@drawable/rounded_dialog_bg_1</item>
+		<item name="android:windowBackground">@drawable/rounded_dialog_bg_16dp_20per</item>
 		<item name="android:windowIsFloating">true</item>
 		<item name="colorAccent">?attr/mediumColor</item>
 		<item name="android:backgroundDimEnabled">true</item>
-		<item name="android:backgroundDimAmount">0.75</item>
+		<item name="android:backgroundDimAmount">0.55</item>
 	</style>
 
 	<style name="TGDialog.Alert.Primary" parent="TGDialog.Alert">
-		<item name="android:background">@drawable/rounded_dialog_bg_1</item>
+		<item name="android:background">@drawable/rounded_dialog_bg_16dp_20per</item>
 	</style>
 
 	<style name="TGDialog.Alert.Secondary" parent="TGDialog.Alert"></style>

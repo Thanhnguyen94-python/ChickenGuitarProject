@@ -1,124 +1,241 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-	style="?attr/dialogStyle">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:orientation="vertical"
+	android:background="@drawable/rounded_dialog_bg_16dp_20per"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:minWidth="320dp">
 
-	<GridLayout
-		android:layout_width="fill_parent"
-		android:layout_height="wrap_content"
-		android:columnCount="2" >
+	<TextView
+		android:id="@+id/transport_mode_dlg_title"
+		android:background="@drawable/rounded_top_bg"
+		android:padding="10dp"
+		android:text="@string/transport_mode_dlg_title"
+		android:textColor="?attr/darkestColor"
+		android:textSize="14sp"
+		android:textStyle="bold"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content" />
 
-		<RadioGroup
-			android:id="@+id/transport_mode_dlg_mode"
-			android:layout_columnSpan="2"
-			android:layout_gravity="fill_horizontal|center_vertical" >
+	<ScrollView
+		style="?attr/dialogStyle"
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1"
+		android:padding="12dp"
+		android:clipToPadding="false">
 
-			<RadioButton
-				android:id="@+id/transport_mode_dlg_simple"
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical">
+
+			<!-- RadioGroup mode -->
+			<RadioGroup
+				android:id="@+id/transport_mode_dlg_mode"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="vertical"
+				android:layout_marginBottom="12dp">
+
+				<RadioButton
+					android:id="@+id/transport_mode_dlg_simple"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/transport_mode_dlg_simple"
+					android:textColor="?attr/colorOnSurface" />
+				<RadioButton
+					android:id="@+id/transport_mode_dlg_trainer"
+					android:layout_width="match_parent"
+					android:layout_height="wrap_content"
+					android:text="@string/transport_mode_dlg_trainer"
+					android:textColor="?attr/colorOnSurface" />
+			</RadioGroup>
+
+			<!-- Simple mode options -->
+			<TextView
+				android:id="@+id/transport_mode_dlg_simple_label"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
 				android:text="@string/transport_mode_dlg_simple"
-				android:layout_width="fill_parent"
-				android:layout_height="wrap_content" />
+				android:textStyle="bold"
+				android:layout_marginBottom="4dp" />
 
-			<RadioButton
-				android:id="@+id/transport_mode_dlg_trainer"
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="horizontal"
+				android:layout_marginBottom="8dp">
+				<TextView
+					android:id="@+id/transport_mode_dlg_simple_tempo_percent_label"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:maxLines="1"
+					android:layout_weight="1"
+					android:text="@string/transport_mode_dlg_simple_tempo_percent_label" />
+				<Spinner
+					android:id="@+id/transport_mode_dlg_simple_tempo_percent_value"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:dropDownWidth="wrap_content"
+					android:dropDownHeight="150dp"
+					android:popupBackground="@drawable/spinner_dropdown_rounded" />
+			</LinearLayout>
+
+			<CheckBox
+				android:id="@+id/transport_mode_dlg_simple_loop"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:text="@string/transport_mode_dlg_simple_loop"
+				android:textColor="?attr/colorOnSurface"
+				android:layout_marginBottom="16dp" />
+
+			<!-- Trainer mode options -->
+			<TextView
+				android:id="@+id/transport_mode_dlg_trainer_label"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
 				android:text="@string/transport_mode_dlg_trainer"
-				android:layout_width="fill_parent"
-				android:layout_height="wrap_content" />
-		</RadioGroup>
+				android:textStyle="bold"
+				android:layout_marginBottom="4dp" />
 
-		<Space
-			android:layout_gravity="fill"
-			android:layout_columnSpan="2"
-			style="?attr/dialogVerticalSpacerStyle" />
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="horizontal"
+				android:layout_marginBottom="8dp">
+				<TextView
+					android:id="@+id/transport_mode_dlg_trainer_tempo_percent_from_label"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:text="@string/transport_mode_dlg_trainer_tempo_percent_from_label" />
+				<Spinner
+					android:id="@+id/transport_mode_dlg_trainer_tempo_percent_from_value"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:dropDownWidth="wrap_content"
+					android:dropDownHeight="150dp"
+					android:popupBackground="@drawable/spinner_dropdown_rounded" />
+			</LinearLayout>
 
-		<TextView
-			android:id="@+id/transport_mode_dlg_simple_label"
-			android:text="@string/transport_mode_dlg_simple"
-			android:layout_columnSpan="2"
-			android:layout_gravity="fill_horizontal|center_vertical" />
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="horizontal"
+				android:layout_marginBottom="8dp">
+				<TextView
+					android:id="@+id/transport_mode_dlg_trainer_tempo_percent_to_label"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:text="@string/transport_mode_dlg_trainer_tempo_percent_to_label" />
+				<Spinner
+					android:id="@+id/transport_mode_dlg_trainer_tempo_percent_to_value"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:dropDownWidth="wrap_content"
+					android:dropDownHeight="150dp"
+					android:popupBackground="@drawable/spinner_dropdown_rounded" />
+			</LinearLayout>
 
-		<TextView
-			android:id="@+id/transport_mode_dlg_simple_tempo_percent_label"
-			android:text="@string/transport_mode_dlg_simple_tempo_percent_label"
-			android:layout_gravity="fill_horizontal|center_vertical" />
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="horizontal"
+				android:layout_marginBottom="16dp">
+				<TextView
+					android:id="@+id/transport_mode_dlg_trainer_tempo_increment_label"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:text="@string/transport_mode_dlg_trainer_tempo_increment_label" />
+				<Spinner
+					android:id="@+id/transport_mode_dlg_trainer_tempo_increment_value"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:dropDownWidth="wrap_content"
+					android:dropDownHeight="150dp"
+					android:popupBackground="@drawable/spinner_dropdown_rounded" />
+			</LinearLayout>
 
-		<Spinner
-			android:id="@+id/transport_mode_dlg_simple_tempo_percent_value"
-			android:layout_gravity="fill_horizontal|center_vertical" />
+			<!-- Loop range options -->
+			<TextView
+				android:id="@+id/transport_mode_dlg_loop_range_label"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:text="@string/transport_mode_dlg_loop_range_label"
+				android:textStyle="bold"
+				android:layout_marginBottom="4dp" />
 
-		<CheckBox
-			android:id="@+id/transport_mode_dlg_simple_loop"
-			android:text="@string/transport_mode_dlg_simple_loop"
-			android:layout_gravity="fill_horizontal|center_vertical"
-			android:layout_columnSpan="2" />
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="horizontal"
+				android:layout_marginBottom="8dp">
+				<TextView
+					android:id="@+id/transport_mode_dlg_loop_range_from_label"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:text="@string/transport_mode_dlg_loop_range_from_label" />
+				<Spinner
+					android:id="@+id/transport_mode_dlg_loop_range_from_value"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:dropDownWidth="wrap_content"
+					android:dropDownHeight="150dp"
+					android:popupBackground="@drawable/spinner_dropdown_rounded" />
+			</LinearLayout>
 
-		<Space
-			android:layout_gravity="fill"
-			android:layout_columnSpan="2"
-			style="?attr/dialogVerticalSpacerStyle" />
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:orientation="horizontal">
+				<TextView
+					android:id="@+id/transport_mode_dlg_loop_range_to_label"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:text="@string/transport_mode_dlg_loop_range_to_label" />
+				<Spinner
+					android:id="@+id/transport_mode_dlg_loop_range_to_value"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_weight="1"
+					android:dropDownWidth="wrap_content"
+					android:dropDownHeight="150dp"
+					android:popupBackground="@drawable/spinner_dropdown_rounded" />
+			</LinearLayout>
 
-		<TextView
-			android:id="@+id/transport_mode_dlg_trainer_label"
-			android:text="@string/transport_mode_dlg_trainer"
-			android:layout_columnSpan="2"
-			android:layout_gravity="fill_horizontal|center_vertical" />
+		</LinearLayout>
+	</ScrollView>
 
-		<TextView
-			android:id="@+id/transport_mode_dlg_trainer_tempo_percent_from_label"
-			android:text="@string/transport_mode_dlg_trainer_tempo_percent_from_label"
-			android:layout_gravity="fill_horizontal|center_vertical" />
-
-		<Spinner
-			android:id="@+id/transport_mode_dlg_trainer_tempo_percent_from_value"
-			android:layout_gravity="fill_horizontal|center_vertical" />
-
-		<TextView
-			android:id="@+id/transport_mode_dlg_trainer_tempo_percent_to_label"
-			android:text="@string/transport_mode_dlg_trainer_tempo_percent_to_label"
-			android:layout_gravity="fill_horizontal|center_vertical" />
-
-		<Spinner
-			android:id="@+id/transport_mode_dlg_trainer_tempo_percent_to_value"
-			android:layout_gravity="fill_horizontal|center_vertical" />
-
-		<TextView
-			android:id="@+id/transport_mode_dlg_trainer_tempo_increment_label"
-			android:text="@string/transport_mode_dlg_trainer_tempo_increment_label"
-			android:layout_gravity="fill_horizontal|center_vertical" />
-
-		<Spinner
-			android:id="@+id/transport_mode_dlg_trainer_tempo_increment_value"
-			android:layout_gravity="fill_horizontal|center_vertical" />
-
-		<Space
-			android:layout_gravity="fill"
-			android:layout_columnSpan="2"
-			style="?attr/dialogVerticalSpacerStyle" />
-
-		<TextView
-			android:id="@+id/transport_mode_dlg_loop_range_label"
-			android:text="@string/transport_mode_dlg_loop_range_label"
-			android:layout_columnSpan="2"
-			android:layout_gravity="fill_horizontal|center_vertical" />
-
-		<TextView
-			android:id="@+id/transport_mode_dlg_loop_range_from_label"
-			android:text="@string/transport_mode_dlg_loop_range_from_label"
-			android:layout_gravity="fill_horizontal|center_vertical" />
-
-		<Spinner
-			android:id="@+id/transport_mode_dlg_loop_range_from_value"
-			android:layout_gravity="fill_horizontal|center_vertical" />
-
-		<TextView
-			android:id="@+id/transport_mode_dlg_loop_range_to_label"
-			android:text="@string/transport_mode_dlg_loop_range_to_label"
-			android:layout_gravity="fill_horizontal|center_vertical" />
-
-		<Spinner
-			android:id="@+id/transport_mode_dlg_loop_range_to_value"
-			android:layout_gravity="fill_horizontal|center_vertical" />
-	</GridLayout>
-
-</ScrollView>
+	<LinearLayout
+		android:background="@drawable/rounded_bottom_bg"
+		android:orientation="horizontal"
+		android:gravity="end"
+		android:padding="0dp"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content">
+		<Button
+			android:id="@+id/btn_cancel"
+			android:text="@string/global_button_cancel"
+			style="?attr/buttonBarButtonStyle"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1" />
+		<Button
+			android:id="@+id/btn_ok"
+			android:text="@string/global_button_ok"
+			style="?attr/buttonBarButtonStyle"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1" />
+	</LinearLayout>
+</LinearLayout>

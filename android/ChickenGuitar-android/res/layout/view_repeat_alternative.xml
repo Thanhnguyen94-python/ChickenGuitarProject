@@ -1,62 +1,121 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-	style="?attr/dialogStyle">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	android:orientation="vertical"
+	android:background="@drawable/rounded_dialog_bg_16dp_20per"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:minWidth="280dp">
 
-	<GridLayout
-		android:layout_width="fill_parent"
-		android:layout_height="wrap_content"
-		android:columnCount="4">
+	<TextView
+		android:id="@+id/repeat_alternative_dlg_title"
+		android:background="@drawable/rounded_top_bg"
+		android:padding="10dp"
+		android:text="@string/repeat_alternative_dlg_title"
+		android:textColor="?attr/darkestColor"
+		android:textSize="14sp"
+		android:textStyle="bold"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content" />
 
-		<CheckBox
-			android:id="@+id/repeat_alternative_dlg_alt_1"
-			android:text="1"
-			android:layout_gravity="fill_horizontal|center_vertical"
-			android:layout_columnWeight="1"/>
+	<ScrollView
+		style="?attr/dialogStyle"
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:layout_weight="1"
+		android:padding="12dp"
+		android:clipToPadding="false">
 
-		<CheckBox
-			android:id="@+id/repeat_alternative_dlg_alt_2"
-			android:text="2"
-			android:layout_gravity="fill_horizontal|center_vertical"
-			android:layout_columnWeight="1"/>
+		<GridLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:columnCount="4">
 
-		<CheckBox
-			android:id="@+id/repeat_alternative_dlg_alt_3"
-			android:text="3"
-			android:layout_gravity="fill_horizontal|center_vertical"
-			android:layout_columnWeight="1"/>
+			<CheckBox
+				android:id="@+id/repeat_alternative_dlg_alt_1"
+				android:text="1"
+				android:layout_gravity="fill_horizontal|center_vertical"
+				android:layout_columnWeight="1"
+				android:textColor="?attr/colorOnSurface" />
 
-		<CheckBox
-			android:id="@+id/repeat_alternative_dlg_alt_4"
-			android:text="4"
-			android:layout_gravity="fill_horizontal|center_vertical"
-			android:layout_columnWeight="1"/>
+			<CheckBox
+				android:id="@+id/repeat_alternative_dlg_alt_2"
+				android:text="2"
+				android:layout_gravity="fill_horizontal|center_vertical"
+				android:layout_columnWeight="1"
+				android:textColor="?attr/colorOnSurface" />
 
-		<CheckBox
-			android:id="@+id/repeat_alternative_dlg_alt_5"
-			android:text="5"
-			android:layout_gravity="fill_horizontal|center_vertical"
-			android:layout_columnWeight="1"/>
+			<CheckBox
+				android:id="@+id/repeat_alternative_dlg_alt_3"
+				android:text="3"
+				android:layout_gravity="fill_horizontal|center_vertical"
+				android:layout_columnWeight="1"
+				android:textColor="?attr/colorOnSurface" />
 
-		<CheckBox
-			android:id="@+id/repeat_alternative_dlg_alt_6"
-			android:text="6"
-			android:layout_gravity="fill_horizontal|center_vertical"
-			android:layout_columnWeight="1"/>
+			<CheckBox
+				android:id="@+id/repeat_alternative_dlg_alt_4"
+				android:text="4"
+				android:layout_gravity="fill_horizontal|center_vertical"
+				android:layout_columnWeight="1"
+				android:textColor="?attr/colorOnSurface" />
 
-		<CheckBox
-			android:id="@+id/repeat_alternative_dlg_alt_7"
-			android:text="7"
-			android:layout_gravity="fill_horizontal|center_vertical"
-			android:layout_columnWeight="1"/>
+			<CheckBox
+				android:id="@+id/repeat_alternative_dlg_alt_5"
+				android:text="5"
+				android:layout_gravity="fill_horizontal|center_vertical"
+				android:layout_columnWeight="1"
+				android:textColor="?attr/colorOnSurface" />
 
-		<CheckBox
-			android:id="@+id/repeat_alternative_dlg_alt_8"
-			android:text="8"
-			android:layout_gravity="fill_horizontal|center_vertical"
-			android:layout_columnWeight="1"/>
+			<CheckBox
+				android:id="@+id/repeat_alternative_dlg_alt_6"
+				android:text="6"
+				android:layout_gravity="fill_horizontal|center_vertical"
+				android:layout_columnWeight="1"
+				android:textColor="?attr/colorOnSurface" />
 
-	</GridLayout>
+			<CheckBox
+				android:id="@+id/repeat_alternative_dlg_alt_7"
+				android:text="7"
+				android:layout_gravity="fill_horizontal|center_vertical"
+				android:layout_columnWeight="1"
+				android:textColor="?attr/colorOnSurface" />
 
-</ScrollView>
+			<CheckBox
+				android:id="@+id/repeat_alternative_dlg_alt_8"
+				android:text="8"
+				android:layout_gravity="fill_horizontal|center_vertical"
+				android:layout_columnWeight="1"
+				android:textColor="?attr/colorOnSurface" />
+
+		</GridLayout>
+	</ScrollView>
+
+	<LinearLayout
+		android:background="@drawable/rounded_bottom_bg"
+		android:orientation="horizontal"
+		android:gravity="end"
+		android:padding="0dp"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content">
+		<Button
+			android:id="@+id/btn_cancel"
+			android:text="@string/global_button_cancel"
+			style="?attr/buttonBarButtonStyle"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1" />
+		<Button
+			android:id="@+id/btn_clean"
+			android:text="@string/global_button_clean"
+			style="?attr/buttonBarButtonStyle"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1" />
+		<Button
+			android:id="@+id/btn_ok"
+			android:text="@string/global_button_ok"
+			style="?attr/buttonBarButtonStyle"
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1" />
+	</LinearLayout>
+</LinearLayout>

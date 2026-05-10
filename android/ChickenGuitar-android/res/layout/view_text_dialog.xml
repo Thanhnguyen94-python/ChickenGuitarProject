@@ -1,24 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:orientation="vertical"
-    android:background="@drawable/rounded_dialog_bg_1"
+    android:background="@drawable/rounded_dialog_bg_16dp_20per"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="match_parent"
+    android:minWidth="280dp">
 
     <TextView
         android:id="@+id/text_dlg_title"
         android:background="@drawable/rounded_top_bg"
-        android:padding="16dp"
+        android:padding="10dp"
         android:text="@string/text_dlg_title"
-        android:textSize="18sp"
+        android:textSize="14sp"
         android:textStyle="bold"
-        android:textColor="?attr/mediumColor"
+        android:textColor="?attr/darkestColor"
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
     <ScrollView
         style="?attr/dialogStyle"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:padding="16dp">
         <LinearLayout
             android:orientation="vertical"
@@ -43,7 +45,7 @@
         android:background="@drawable/rounded_bottom_bg"
         android:orientation="horizontal"
         android:gravity="end"
-        android:padding="12dp"
+        android:padding="0dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
         <Button
