@@ -1,0 +1,170 @@
+package app.chickenguitar.android.activity
+
+import android.view.KeyEvent
+import app.chickenguitar.action.TGActionManager
+import app.chickenguitar.android.action.impl.caret.*
+import app.chickenguitar.android.action.impl.dialog.TGOpenSongInfoDialogAction
+import app.chickenguitar.android.action.impl.gui.TGBackAction
+import app.chickenguitar.android.action.impl.shortcuts.TGShortcutsHelpAction
+import app.chickenguitar.android.action.impl.storage.TGSaveDocumentAction
+import app.chickenguitar.android.action.impl.track.TGOpenLyricsDialogAction
+import app.chickenguitar.android.action.impl.transport.TGTransportPlayAction
+import app.chickenguitar.android.view.dialog.TGDialogController
+import app.chickenguitar.android.activity.TGContextGridDialogController
+import app.chickenguitar.android.view.dialog.text.TGTextDialogController
+import app.chickenguitar.android.view.dialog.viewoptions.TGViewOptionsDialogController
+import app.chickenguitar.editor.action.TGActionProcessor
+import app.chickenguitar.editor.action.duration.*
+import app.chickenguitar.editor.action.effect.*
+import app.chickenguitar.editor.action.note.*
+import app.chickenguitar.editor.action.edit.TGUndoAction
+
+/**
+ * Handles all keyboard shortcuts for TGActivity.
+ * To add a new shortcut, simply add a new branch in [handleKeyDown].
+ */
+class TGShortcutManager(private val activity: TGActivity) {
+
+    /**
+     * @return true if the key event was handled, false otherwise.
+     */
+    fun handleKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        val tgActionManager = TGActionManager.getInstance(activity.findContext())
+
+        // ----- Ctrl + X shortcuts -----
+        if (event.isCtrlPressed) {
+            when (keyCode) {
+                KeyEvent.KEYCODE_S -> {
+                    tgActionManager.execute(TGSaveDocumentAction.NAME)
+                    return true
+                }
+                KeyEvent.KEYCODE_SLASH -> {
+                    tgActionManager.execute(TGShortcutsHelpAction.NAME)
+                    return true
+                }
+                KeyEvent.KEYCODE_V -> {
+                    TGViewOptionsDialogController().showDialog(activity, null)
+                    return true
+                }
+                KeyEvent.KEYCODE_Z -> {
+                    tgActionManager.execute(TGUndoAction.NAME)
+                    return true
+                }
+            }
+        }
+
+        // ----- Shift + X shortcuts -----
+        if (event.isShiftPressed) {
+            when (keyCode) {
+                KeyEvent.KEYCODE_O -> {
+                    activity.openDialog(TGContextGridDialogController())
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_UP -> {
+                    tgActionManager.execute(TGShiftNoteUpAction.NAME)
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_DOWN -> {
+                    tgActionManager.execute(TGShiftNoteDownAction.NAME)
+                    return true
+                }
+                KeyEvent.KEYCODE_MINUS, KeyEvent.KEYCODE_Q -> {
+                    tgActionManager.execute(TGDecrementNoteSemitoneAction.NAME)
+                    return true
+                }
+                KeyEvent.KEYCODE_EQUALS, KeyEvent.KEYCODE_A -> {
+                    tgActionManager.execute(TGIncrementNoteSemitoneAction.NAME)
+                    return true
+                }
+            }
+        }
+
+        // ----- Single key shortcuts (no modifier) -----
+        when (keyCode) {
+            KeyEvent.KEYCODE_ESCAPE -> {
+                val backAction = TGActionProcessor(activity.findContext(), TGBackAction.NAME)
+                backAction.setAttribute(TGBackAction.ATTRIBUTE_ACTIVITY, activity)
+                backAction.process()
+                return true
+            }
+            KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_G -> {
+                tgActionManager.execute(TGTransportPlayAction.NAME)
+                return true
+            }
+            KeyEvent.KEYCODE_T -> {
+                activity.openDialog(TGTextDialogController())
+                return true
+            }
+            KeyEvent.KEYCODE_L -> {
+                tgActionManager.execute(TGOpenLyricsDialogAction.NAME)
+                return true
+            }
+            KeyEvent.KEYCODE_DPAD_UP -> {
+                tgActionManager.execute(TGGoUpAction.NAME)
+                return true
+            }
+            KeyEvent.KEYCODE_DPAD_DOWN -> {
+                tgActionManager.execute(TGGoDownAction.NAME)
+                return true
+            }
+            KeyEvent.KEYCODE_DPAD_LEFT -> {
+                tgActionManager.execute(TGGoLeftAction.NAME)
+                return true
+            }
+            KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                tgActionManager.execute(TGGoRightAction.NAME)
+                return true
+            }
+            KeyEvent.KEYCODE_DEL -> {
+                tgActionManager.execute(TGDeleteNoteOrRestAction.NAME)
+                return true
+            }
+            KeyEvent.KEYCODE_TAB -> {
+                tgActionManager.execute(TGInsertRestBeatAction.NAME)
+                return true
+            }
+            KeyEvent.KEYCODE_MINUS, KeyEvent.KEYCODE_Q -> {
+                tgActionManager.execute(TGDecrementDurationAction.NAME)
+                return true
+            }
+            KeyEvent.KEYCODE_EQUALS, KeyEvent.KEYCODE_A -> {
+                tgActionManager.execute(TGIncrementDurationAction.NAME)
+                return true
+            }
+            KeyEvent.KEYCODE_PERIOD -> {
+                tgActionManager.execute(TGChangeDottedDurationAction.NAME)
+                return true
+            }
+            KeyEvent.KEYCODE_D -> {
+                tgActionManager.execute(TGDeleteNoteOrRestAction.NAME)
+                return true
+            }
+            KeyEvent.KEYCODE_I -> {
+                tgActionManager.execute(TGChangeLetRingAction.NAME)
+                return true
+            }
+            KeyEvent.KEYCODE_N -> {
+                tgActionManager.execute(TGChangeTiedNoteAction.NAME)
+                return true
+            }
+            KeyEvent.KEYCODE_P -> {
+                tgActionManager.execute(TGChangePalmMuteAction.NAME)
+                return true
+            }
+            KeyEvent.KEYCODE_V -> {
+                tgActionManager.execute(TGChangeVibratoNoteAction.NAME)
+                return true
+            }
+        }
+
+        // ----- Number keys (fret numbers) -----
+        if (keyCode in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9) {
+            val fret = keyCode - KeyEvent.KEYCODE_0
+            tgActionManager.execute(TGSetNoteFretNumberAction.getActionName(fret))
+            return true
+        }
+
+        // Not handled
+        return false
+    }
+}

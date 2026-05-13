@@ -34,6 +34,8 @@ public class TGViewOptionsDialogController implements TGDialogController {
         View view = inflater.inflate(R.layout.dialog_view_options, null);
 
         CheckBox chkScore = view.findViewById(R.id.option_show_score);
+        chkScore.setChecked(true);   // luôn checked
+        chkScore.setEnabled(false);
         CheckBox chkTablature = view.findViewById(R.id.option_show_tablature);
         CheckBox chkChordName = view.findViewById(R.id.option_show_chord_name);
         CheckBox chkChordDiagram = view.findViewById(R.id.option_show_chord_diagram);
@@ -68,9 +70,9 @@ public class TGViewOptionsDialogController implements TGDialogController {
             boolean newChordDiagram = chkChordDiagram.isChecked();
 
             // Gọi action cho từng thay đổi (chỉ gọi nếu khác trạng thái hiện tại)
-            if (newScore != ((style & TGLayout.DISPLAY_SCORE) != 0)) {
-                new TGActionProcessor(tgContext, TGSetScoreEnabledAction.NAME).process();
-            }
+//            if (newScore != ((style & TGLayout.DISPLAY_SCORE) != 0)) {
+//                new TGActionProcessor(tgContext, TGSetScoreEnabledAction.NAME).process();
+//            }
             if (newTablature != ((style & TGLayout.DISPLAY_TABLATURE) != 0)) {
                 new TGActionProcessor(tgContext, TGSetTablatureEnabledAction.NAME).process();
             }
@@ -80,6 +82,8 @@ public class TGViewOptionsDialogController implements TGDialogController {
             if (newChordDiagram != ((style & TGLayout.DISPLAY_CHORD_DIAGRAM) != 0)) {
                 new TGActionProcessor(tgContext, TGSetChordDiagramEnabledAction.NAME).process();
             }
+            TGSongViewController.getInstance(tgContext).updateTablature();
+            TGSongViewController.getInstance(tgContext).redraw();
 
             activity.resetDialogState();
             dialog.dismiss();

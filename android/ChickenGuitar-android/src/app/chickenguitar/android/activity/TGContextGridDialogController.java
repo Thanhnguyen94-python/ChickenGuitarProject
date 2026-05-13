@@ -26,6 +26,7 @@ import app.chickenguitar.android.action.impl.dialog.TGOpenTripletFeelDialogActio
 import app.chickenguitar.android.action.impl.track.TGOpenLyricsDialogAction;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
+import app.chickenguitar.android.view.util.TGDialogUIUtils;
 import app.chickenguitar.document.TGDocumentContextAttributes;
 
 import android.content.Context;
@@ -34,7 +35,6 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.WindowManager;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -43,23 +43,10 @@ import androidx.gridlayout.widget.GridLayout;
 import app.chickenguitar.action.TGActionManager;
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.view.dialog.TGDialogController;
-import app.chickenguitar.android.view.dialog.bend.TGBendDialogController;
 import app.chickenguitar.android.view.dialog.chord.TGChordDialogController;
-import app.chickenguitar.android.view.dialog.grace.TGGraceDialogController;
-import app.chickenguitar.android.view.dialog.harmonic.TGHarmonicDialogController;
-import app.chickenguitar.android.view.dialog.stroke.TGStrokeDialogController;
-import app.chickenguitar.android.view.dialog.text.TGTextDialogController;
-import app.chickenguitar.android.view.dialog.tremoloBar.TGTremoloBarDialogController;
-import app.chickenguitar.android.view.dialog.tremoloPicking.TGTremoloPickingDialogController;
-import app.chickenguitar.android.view.dialog.trill.TGTrillDialogController;
 import app.chickenguitar.android.view.dialog.track.TGTrackTuningDialogController;
 import app.chickenguitar.android.view.dialog.track.TGTrackChannelDialogController;
 import app.chickenguitar.android.view.dialog.track.TGTrackStringCountDialogController;
-import app.chickenguitar.android.view.dialog.measure.TGMeasureAddDialogController;
-import app.chickenguitar.android.view.dialog.measure.TGMeasureCleanDialogController;
-import app.chickenguitar.android.view.dialog.measure.TGMeasureCopyDialogController;
-import app.chickenguitar.android.view.dialog.measure.TGMeasurePasteDialogController;
-import app.chickenguitar.android.view.dialog.measure.TGMeasureRemoveDialogController;
 import app.chickenguitar.editor.action.composition.*;
 import app.chickenguitar.editor.action.track.*;
 import app.chickenguitar.editor.action.note.*;
@@ -213,12 +200,8 @@ public class TGContextGridDialogController implements TGDialogController {
 
         dialog.show();
 
-        // Dim amount
-        if (dialog.getWindow() != null) {
-            WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
-            params.dimAmount = 0.75f;
-            dialog.getWindow().setAttributes(params);
-        }
+        // điều chỉnh kích thước dialog
+        TGDialogUIUtils.applyStandardSize(activity, dialog);
 
         // Lưu dialog reference để có thể dismiss sau khi chọn item
         this.dialog = dialog;

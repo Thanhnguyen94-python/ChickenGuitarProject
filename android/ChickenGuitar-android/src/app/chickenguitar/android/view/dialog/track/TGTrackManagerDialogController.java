@@ -1,6 +1,6 @@
 package app.chickenguitar.android.view.dialog.track;
 
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Point;
@@ -35,6 +35,7 @@ import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
+import app.chickenguitar.android.view.util.TGDialogUIUtils;
 import app.chickenguitar.document.TGDocumentContextAttributes;
 import app.chickenguitar.document.TGDocumentManager;
 import app.chickenguitar.editor.TGEditorManager;
@@ -88,36 +89,8 @@ public class TGTrackManagerDialogController implements TGDialogController {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         }
         dialog.show();
-        if (dialog.getWindow() != null) {
-            WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
-
-            // 1. Lấy kích thước màn hình thực tế (pixel)
-            android.view.Display display = dialog.getWindow().getWindowManager().getDefaultDisplay();
-            android.graphics.Point size = new android.graphics.Point();
-            display.getSize(size);
-            int screenWidth = size.x;
-
-            // 2. Thiết lập ngưỡng X = 320dp và quy đổi sang pixel
-            float density = dialog.getContext().getResources().getDisplayMetrics().density;
-            float thresholdX = 420 * density;
-
-            // 3. Logic điều chỉnh Width dựa trên ngưỡng X
-            if (screenWidth < thresholdX) {
-                // Nếu màn hình bé hơn 320dp: Mở rộng tối đa (95%)
-                params.width = (int) (screenWidth * 0.95f);
-            } else {
-                // Nếu màn hình lớn hơn 320dp: Chiếm 60% màn hình
-                params.width = (int) (screenWidth * 0.60f);
-            }
-
-            // Giữ chiều cao tự co dãn theo nội dung
-            params.height = WindowManager.LayoutParams.WRAP_CONTENT;
-
-            // Thiết lập độ mờ cho nền phía sau
-            params.dimAmount = 0.55f;
-
-            dialog.getWindow().setAttributes(params);
-        }
+        // điều chỉnh kích thước dialog
+        TGDialogUIUtils.applyStandardSize(activity, dialog);
 
     }
 
@@ -217,36 +190,8 @@ public class TGTrackManagerDialogController implements TGDialogController {
             });
 
             dialog.show();
-            if (dialog.getWindow() != null) {
-                WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
-
-                // 1. Lấy kích thước màn hình thực tế (pixel)
-                android.view.Display display = dialog.getWindow().getWindowManager().getDefaultDisplay();
-                android.graphics.Point size = new android.graphics.Point();
-                display.getSize(size);
-                int screenWidth = size.x;
-
-                // 2. Thiết lập ngưỡng X = 320dp và quy đổi sang pixel
-                float density = dialog.getContext().getResources().getDisplayMetrics().density;
-                float thresholdX = 420 * density;
-
-                // 3. Logic điều chỉnh Width dựa trên ngưỡng X
-                if (screenWidth < thresholdX) {
-                    // Nếu màn hình bé hơn 320dp: Mở rộng tối đa (95%)
-                    params.width = (int) (screenWidth * 0.85f);
-                } else {
-                    // Nếu màn hình lớn hơn 320dp: Chiếm 60% màn hình
-                    params.width = (int) (screenWidth * 0.55f);
-                }
-
-                // Giữ chiều cao tự co dãn theo nội dung
-                params.height = WindowManager.LayoutParams.WRAP_CONTENT;
-
-                // Thiết lập độ mờ cho nền phía sau
-                params.dimAmount = 0.75f;
-
-                dialog.getWindow().setAttributes(params);
-            }
+            // điều chỉnh kích thước dialog
+            TGDialogUIUtils.applyStandardSize(activity, dialog);
         }
 
         public void refreshData() {

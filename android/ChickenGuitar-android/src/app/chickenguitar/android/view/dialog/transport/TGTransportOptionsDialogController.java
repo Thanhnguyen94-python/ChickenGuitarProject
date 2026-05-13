@@ -1,6 +1,6 @@
 package app.chickenguitar.android.view.dialog.transport;
 
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;

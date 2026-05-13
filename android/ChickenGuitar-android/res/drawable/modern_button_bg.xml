@@ -3,9 +3,9 @@
     android:color="#40FFFFFF"> <!-- Hiệu ứng loang nước khi nhấn -->
     <item>
         <shape>
-            <solid android:color="?attr/colorPrimary" />
+            <solid android:color="#CCE6F2FF" />
             <corners android:radius="30dp" />
-            <padding android:bottom="14dp" android:left="16dp" android:right="16dp" android:top="14dp" />
+            <padding android:bottom="8dp" android:left="12dp" android:right="12dp" android:top="8dp" />
         </shape>
     </item>
 </ripple>

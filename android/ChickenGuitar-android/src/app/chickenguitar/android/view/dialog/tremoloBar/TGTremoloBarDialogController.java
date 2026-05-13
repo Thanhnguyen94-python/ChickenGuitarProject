@@ -1,6 +1,6 @@
 package app.chickenguitar.android.view.dialog.tremoloBar;
 
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
@@ -16,6 +16,7 @@ import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
+import app.chickenguitar.android.view.util.TGDialogUIUtils;
 import app.chickenguitar.android.view.util.TGSelectableItem;
 import app.chickenguitar.document.TGDocumentContextAttributes;
 import app.chickenguitar.document.TGDocumentManager;
@@ -127,12 +128,8 @@ public class TGTremoloBarDialogController implements TGDialogController {
 
 		dialog.show();
 
-		// Dim amount
-		if (dialog.getWindow() != null) {
-			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
-			params.dimAmount = 0.55f;
-			dialog.getWindow().setAttributes(params);
-		}
+		// điều chỉnh kích thước dialog
+		TGDialogUIUtils.applyStandardSize(activity, dialog);
 	}
 
 	private List<TGTremoloBarPreset> createPresets(TGActivity activity, TGSongManager songManager) {

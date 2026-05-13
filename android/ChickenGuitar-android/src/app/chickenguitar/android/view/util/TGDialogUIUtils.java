@@ -1,0 +1,58 @@
+package app.chickenguitar.android.view.util;
+
+import android.app.Activity;
+import android.graphics.Point;
+import android.view.Display;
+import android.view.View;
+import android.view.ViewTreeObserver;
+import android.view.Window;
+import android.view.WindowManager;
+import androidx.appcompat.app.AlertDialog;
+
+public class TGDialogUIUtils {
+
+    public static void applyStandardSize(Activity activity, AlertDialog dialog) {
+        Window window = dialog.getWindow();
+        if (window == null) return;
+
+        WindowManager.LayoutParams params = window.getAttributes();
+        Display display = window.getWindowManager().getDefaultDisplay();
+        Point size = new Point();
+        display.getSize(size);
+
+        int screenWidth = size.x;
+        int screenHeight = size.y;
+        float density = activity.getResources().getDisplayMetrics().density;
+
+        // 1. Tính toán Chiều rộng (Width)
+        int targetWidthDp;
+        if (screenWidth / density < 600) {
+            targetWidthDp = (int) (screenWidth / density * 0.9);
+        } else {
+            targetWidthDp = 540;
+        }
+        targetWidthDp = Math.max(280, Math.min(600, targetWidthDp));
+        params.width = (int) (targetWidthDp * density);
+
+        // 2. Thiết lập mặc định
+        params.height = WindowManager.LayoutParams.WRAP_CONTENT;
+        params.dimAmount = 0.55f;
+        window.setAttributes(params);
+
+        // 3. Giới hạn Chiều cao tối đa (Max Height)
+        final int maxHeightPx = (int) (screenHeight * 0.70);
+        final View contentView = window.getDecorView().findViewById(android.R.id.content);
+
+        contentView.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+            @Override
+            public void onGlobalLayout() {
+                if (contentView.getHeight() > maxHeightPx) {
+                    params.height = maxHeightPx;
+                    window.setAttributes(params);
+                }
+                // Lưu ý: Tùy phiên bản Android, có thể cần tháo listener sau khi check
+                contentView.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+            }
+        });
+    }
+}

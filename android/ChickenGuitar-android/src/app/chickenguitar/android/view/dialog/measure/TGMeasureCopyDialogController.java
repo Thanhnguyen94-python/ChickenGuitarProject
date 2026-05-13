@@ -107,11 +107,5 @@ public class TGMeasureCopyDialogController implements TGDialogController {
 
 		dialog.show();
 
-		// Set dim amount (làm mờ nền sau dialog)
-//		if (dialog.getWindow() != null) {
-//			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
-//			params.dimAmount = 0.6f;
-//			dialog.getWindow().setAttributes(params);
-//		}
 	}
 }

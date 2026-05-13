@@ -9,27 +9,23 @@ import android.view.KeyEvent
 import android.view.Menu
 import android.view.View
 import android.view.WindowManager
-import android.widget.Toast
 import android.widget.ImageButton
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.app.ActivityCompat
 import app.chickenguitar.action.TGActionManager
 import app.chickenguitar.android.R
 import app.chickenguitar.android.action.TGActionAdapterManager
-import app.chickenguitar.android.action.impl.caret.TGGoDownAction
-import app.chickenguitar.android.view.dialog.track.TGTrackManagerDialogController
-import app.chickenguitar.android.action.impl.caret.TGGoLeftAction
-import app.chickenguitar.android.action.impl.caret.TGGoRightAction
-import app.chickenguitar.android.action.impl.caret.TGGoUpAction
+import app.chickenguitar.android.action.impl.dialog.TGOpenSongInfoDialogAction
 import app.chickenguitar.android.action.impl.gui.TGBackAction
 import app.chickenguitar.android.action.impl.gui.TGFinishAction
 import app.chickenguitar.android.action.impl.gui.TGOpenDialogAction
 import app.chickenguitar.android.action.impl.gui.TGOpenMenuAction
 import app.chickenguitar.android.action.impl.intent.TGProcessIntentAction
 import app.chickenguitar.android.action.impl.storage.TGSaveDocumentAction
-import app.chickenguitar.android.action.impl.transport.TGTransportPlayAction
+import app.chickenguitar.android.action.impl.track.TGOpenLyricsDialogAction
 import app.chickenguitar.android.drawer.TGDrawerManager
 import app.chickenguitar.android.error.TGErrorHandlerImpl
 import app.chickenguitar.android.fragment.impl.TGMainFragmentController
@@ -46,25 +42,16 @@ import app.chickenguitar.android.view.dialog.info.TGAboutDialogController
 import app.chickenguitar.android.view.dialog.info.TGShortcutsHelpDialogController
 import app.chickenguitar.android.view.dialog.measure.TGMeasureCopyDialogController
 import app.chickenguitar.android.view.dialog.measure.TGMeasurePasteDialogController
+import app.chickenguitar.android.view.dialog.text.TGTextDialogController
+import app.chickenguitar.android.view.dialog.track.TGTrackManagerDialogController
+import app.chickenguitar.android.view.dialog.transport.TGTransportOptionsDialogController
+import app.chickenguitar.android.view.dialog.viewoptions.TGViewOptionsDialogController
 import app.chickenguitar.android.view.tablature.TGSongViewController
-import app.chickenguitar.document.TGDocumentContextAttributes
 import app.chickenguitar.document.TGDocumentManager
 import app.chickenguitar.editor.TGEditorManager
 import app.chickenguitar.editor.action.TGActionProcessor
-import app.chickenguitar.editor.action.duration.TGChangeDottedDurationAction
-import app.chickenguitar.editor.action.duration.TGDecrementDurationAction
-import app.chickenguitar.editor.action.duration.TGIncrementDurationAction
-import app.chickenguitar.editor.action.effect.TGChangeLetRingAction
-import app.chickenguitar.editor.action.effect.TGChangePalmMuteAction
-import app.chickenguitar.editor.action.effect.TGChangeVibratoNoteAction
 import app.chickenguitar.editor.action.file.TGLoadTemplateAction
-import app.chickenguitar.editor.action.note.TGDecrementNoteSemitoneAction
 import app.chickenguitar.editor.action.note.TGDeleteNoteOrRestAction
-import app.chickenguitar.editor.action.note.TGIncrementNoteSemitoneAction
-import app.chickenguitar.editor.action.note.TGInsertRestBeatAction
-import app.chickenguitar.editor.action.note.TGSetNoteFretNumberAction
-import app.chickenguitar.editor.action.note.TGShiftNoteDownAction
-import app.chickenguitar.editor.action.note.TGShiftNoteUpAction
 import app.chickenguitar.editor.action.transport.TGTransportMetronomeAction
 import app.chickenguitar.player.base.MidiPlayer
 import app.chickenguitar.resource.TGResourceBundle
@@ -80,24 +67,14 @@ import app.chickenguitar.util.TGSynchronizer
 import app.chickenguitar.util.error.TGErrorManager
 import app.chickenguitar.util.plugin.TGPluginManager
 import java.util.Locale
-import app.chickenguitar.android.view.dialog.text.TGTextDialogController
-import app.chickenguitar.editor.action.edit.TGUndoAction
-import app.chickenguitar.graphics.control.TGLayoutVertical
-import app.chickenguitar.graphics.control.TGLayoutHorizontal
-import android.content.Context
-import app.chickenguitar.android.action.impl.dialog.TGOpenSongInfoDialogAction
-import app.chickenguitar.android.action.impl.shortcuts.TGShortcutsHelpAction
-import app.chickenguitar.android.action.impl.track.TGOpenLyricsDialogAction
-import app.chickenguitar.android.view.dialog.transport.TGTransportOptionsDialogController
-import app.chickenguitar.android.view.dialog.viewoptions.TGViewOptionsDialogController
-import app.chickenguitar.editor.action.note.TGChangeTiedNoteAction
 
 class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResultCallback {
-    private lateinit var toggleLayoutButton: ImageButton
     private lateinit var premiumManager: PremiumFeatureManager
-    private var isHorizontal = false
+    private lateinit var shortcutManager: TGShortcutManager
+    private lateinit var layoutManager: TGLayoutManager
     private var destroyed = false
     private var context: TGContext? = null
+    
     lateinit var navigationManager: TGNavigationManager
         private set
     lateinit var drawerManager: TGDrawerManager
@@ -108,43 +85,9 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         private set
     lateinit var permissionResultManager: TGActivityPermissionResultManager
         private set
+        
     private var maintainDisplayON = false
     private var isDialogShowing = false
-
-
-    private fun updateLayoutIcon() {
-        if (isHorizontal) {
-            toggleLayoutButton.setImageResource(R.drawable.cg_split_horizontal)
-        } else {
-            toggleLayoutButton.setImageResource(R.drawable.cg_split_vertical)
-        }
-    }
-
-    private fun toggleLayout() {
-        val controller = TGSongViewController.getInstance(findContext())
-        val currentStyle = controller.layout.style
-        val newLayout = if (isHorizontal) {
-            isHorizontal = false
-            TGLayoutVertical(controller, currentStyle)
-        } else {
-            isHorizontal = true
-            TGLayoutHorizontal(controller, currentStyle)
-        }
-        controller.setLayout(newLayout)
-
-        if (isHorizontal) {
-            controller.setHorizontalScrollEnabled(true)
-        } else {
-            controller.setHorizontalScrollEnabled(false)
-        }
-
-        controller.updateTablature()
-        controller.redraw()
-
-        getSharedPreferences("app_prefs", Context.MODE_PRIVATE).edit().putBoolean("layout_horizontal", isHorizontal).apply()
-        updateLayoutIcon()
-    }
-
 
     fun openPremiumDialog(controller: TGDialogController, featureName: String) {
         premiumManager.requirePremiumFeature(featureName) {
@@ -156,6 +99,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         isDialogShowing = false
         setAppBarInteraction(true)
     }
+
     private fun setAppBarInteraction(enabled: Boolean) {
         val toolbar: Toolbar? = findViewById(R.id.toolbar)
         toolbar?.let { tb ->
@@ -167,126 +111,20 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     }
 
     init {
-        this.resultManager = TGActivityResultManager()
-        this.permissionResultManager = TGActivityPermissionResultManager()
-        this.navigationManager = TGNavigationManager(this)
-        this.drawerManager = TGDrawerManager(this)
-        this.actionBarController = TGActivityActionBarController(this)
+        resultManager = TGActivityResultManager()
+        permissionResultManager = TGActivityPermissionResultManager()
+        navigationManager = TGNavigationManager(this)
+        drawerManager = TGDrawerManager(this)
+        actionBarController = TGActivityActionBarController(this)
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
-        val tgActionManager = TGActionManager.getInstance(findContext())
-        if (event.isCtrlPressed && keyCode == KeyEvent.KEYCODE_S) {
-            tgActionManager.execute(TGSaveDocumentAction.NAME)
-
+        if (shortcutManager.handleKeyDown(keyCode, event)) {
             return true
         }
-        if (event.isCtrlPressed && keyCode ==KeyEvent.KEYCODE_SLASH){
-                // Gọi action để mở hộp thoại trợ giúp
-                tgActionManager.execute(TGShortcutsHelpAction.NAME)
-                return true
-        }
-        if (event.isShiftPressed && keyCode == KeyEvent.KEYCODE_O) {
-            this.openDialog(TGContextGridDialogController())
-            return true
-        }
-        if (event.isCtrlPressed && keyCode == KeyEvent.KEYCODE_V) {
-            TGViewOptionsDialogController().showDialog(this, null)
-            return true
-        }
-        if (event.isCtrlPressed && keyCode == KeyEvent.KEYCODE_Z) {
-            tgActionManager.execute(TGUndoAction.NAME)
-            return true
-        }
-
-        when (keyCode) {
-            KeyEvent.KEYCODE_ESCAPE -> {
-                this.callBackAction()
-            }
-            KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_G -> {
-                tgActionManager.execute(TGTransportPlayAction.NAME)
-                return true
-            }
-            KeyEvent.KEYCODE_T -> {
-                this.openDialog(TGTextDialogController())
-                return true
-            }
-
-            KeyEvent.KEYCODE_L -> {
-                tgActionManager.execute(TGOpenLyricsDialogAction.NAME)
-                return true
-            }
-            KeyEvent.KEYCODE_DPAD_UP -> {
-                if (event.isShiftPressed) tgActionManager.execute(TGShiftNoteUpAction.NAME)
-                else tgActionManager.execute(TGGoUpAction.NAME)
-                return true
-            }
-            KeyEvent.KEYCODE_DPAD_DOWN -> {
-                if (event.isShiftPressed) tgActionManager.execute(TGShiftNoteDownAction.NAME)
-                else tgActionManager.execute(TGGoDownAction.NAME)
-                return true
-            }
-            KeyEvent.KEYCODE_DPAD_LEFT -> {
-                tgActionManager.execute(TGGoLeftAction.NAME)
-                return true
-            }
-            KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                tgActionManager.execute(TGGoRightAction.NAME)
-                return true
-            }
-            KeyEvent.KEYCODE_DEL -> {
-                tgActionManager.execute(TGDeleteNoteOrRestAction.NAME)
-                return true
-            }
-            KeyEvent.KEYCODE_TAB -> {
-                tgActionManager.execute(TGInsertRestBeatAction.NAME)
-                return true
-            }
-            KeyEvent.KEYCODE_MINUS, KeyEvent.KEYCODE_Q -> {
-                if (event.isShiftPressed) tgActionManager.execute(TGDecrementNoteSemitoneAction.NAME)
-                else tgActionManager.execute(TGDecrementDurationAction.NAME)
-                return true
-            }
-            KeyEvent.KEYCODE_EQUALS, KeyEvent.KEYCODE_A -> {
-                if (event.isShiftPressed) tgActionManager.execute(TGIncrementNoteSemitoneAction.NAME)
-                else tgActionManager.execute(TGIncrementDurationAction.NAME)
-                return true
-            }
-            KeyEvent.KEYCODE_0, KeyEvent.KEYCODE_1, KeyEvent.KEYCODE_2, KeyEvent.KEYCODE_3,
-            KeyEvent.KEYCODE_4, KeyEvent.KEYCODE_5, KeyEvent.KEYCODE_6, KeyEvent.KEYCODE_7,
-            KeyEvent.KEYCODE_8, KeyEvent.KEYCODE_9 -> {
-                val fret = keyCode - KeyEvent.KEYCODE_0
-                tgActionManager.execute(TGSetNoteFretNumberAction.getActionName(fret))
-                return true
-            }
-            KeyEvent.KEYCODE_PERIOD -> {
-                tgActionManager.execute(TGChangeDottedDurationAction.NAME)
-                return true
-            }
-            KeyEvent.KEYCODE_D -> {
-                tgActionManager.execute(TGDeleteNoteOrRestAction.NAME)
-                return true
-            }
-            KeyEvent.KEYCODE_I -> {
-                tgActionManager.execute(TGChangeLetRingAction.NAME)
-                return true
-            }
-            KeyEvent.KEYCODE_N -> {
-                tgActionManager.execute(TGChangeTiedNoteAction.NAME)
-                return true
-            }
-            KeyEvent.KEYCODE_P -> {
-                tgActionManager.execute(TGChangePalmMuteAction.NAME)
-                return true
-            }
-            KeyEvent.KEYCODE_V -> {
-                tgActionManager.execute(TGChangeVibratoNoteAction.NAME)
-                return true
-            }
-            else -> return super.onKeyUp(keyCode, event)
-        }
-        return true
+        return super.onKeyDown(keyCode, event)
     }
+
     fun openDialog(controller: TGDialogController) {
         isDialogShowing = true
         setAppBarInteraction(false)
@@ -306,145 +144,131 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     override fun onCreate(savedInstanceState: Bundle?) {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         super.onCreate(savedInstanceState)
-        this.destroyed = false
-        this.attachInstance()
-        this.createModules()
-        this.setContentView(R.layout.activity_tg)
+        destroyed = false
+        attachInstance()
+        createModules()
+        setContentView(R.layout.activity_tg)
 
+        layoutManager = TGLayoutManager(this).apply { initialize() }
         premiumManager = PremiumFeatureManager(this)
+        shortcutManager = TGShortcutManager(this)
 
-        toggleLayoutButton = findViewById(R.id.action_toggle_layout)
-        isHorizontal = getSharedPreferences("app_prefs", Context.MODE_PRIVATE).getBoolean("layout_horizontal", false)
-        updateLayoutIcon()
-        val controller = TGSongViewController.getInstance(findContext())
-        val currentStyle = controller.layout.style
-        val initialLayout = if (isHorizontal) {
-            TGLayoutHorizontal(controller, currentStyle)
-        } else {
-            TGLayoutVertical(controller, currentStyle)
-        }
-        controller.setLayout(initialLayout)
-        controller.setHorizontalScrollEnabled(isHorizontal)
-        controller.updateTablature()
-        controller.redraw()
-        toggleLayoutButton.setOnClickListener {
-            toggleLayout()
-        }
+        setupToolbar()
+        setupButtons()
+        setupMetronome()
+        setupManagers(savedInstanceState)
 
+        premiumManager.checkAndNotifySubscriptionStatus()
+    }
+
+    private fun setupToolbar() {
         val toolbar: Toolbar = findViewById(R.id.toolbar)
         setSupportActionBar(toolbar)
+        
+        actionBarController.apply {
+            setDisplayHomeAsUpEnabled(true)
+            setHomeButtonEnabled(true)
+            setDisplayUseLogoEnabled(true)
+        }
+    }
 
+    private fun setupButtons() {
         findViewById<ImageButton>(R.id.action_track_lyrics).setOnClickListener {
             TGActionManager.getInstance(findContext()).execute(TGOpenLyricsDialogAction.NAME)
         }
         findViewById<ImageButton>(R.id.action_change_text).setOnClickListener {
-            this.openDialog(TGTextDialogController())
+            openDialog(TGTextDialogController())
         }
         findViewById<ImageButton>(R.id.action_song_info).setOnClickListener {
             TGActionManager.getInstance(findContext()).execute(TGOpenSongInfoDialogAction.NAME)
         }
-
         findViewById<ImageButton>(R.id.action_delete_note_or_rest).setOnClickListener {
             TGActionManager.getInstance(findContext()).execute(TGDeleteNoteOrRestAction.NAME)
         }
-
         findViewById<ImageButton>(R.id.btn_quick_save).setOnClickListener {
             TGActionManager.getInstance(findContext()).execute(TGSaveDocumentAction.NAME)
         }
-
         findViewById<ImageButton>(R.id.action_copy).setOnClickListener {
-            this.openDialog(TGMeasureCopyDialogController())
+            openDialog(TGMeasureCopyDialogController())
         }
         findViewById<ImageButton>(R.id.action_paste).setOnClickListener {
-            this.openDialog(TGMeasurePasteDialogController())
+            openDialog(TGMeasurePasteDialogController())
         }
         findViewById<ImageButton>(R.id.action_menu_view).setOnClickListener {
             TGViewOptionsDialogController().showDialog(this, null)
         }
-
         findViewById<ImageButton>(R.id.action_transport_player).setOnClickListener {
             TGTransportOptionsDialogController().showDialog(this, null)
         }
         findViewById<ImageButton>(R.id.action_menu_shortcuts_help).setOnClickListener {
-            this.openDialog(TGShortcutsHelpDialogController())
+            openDialog(TGShortcutsHelpDialogController())
         }
         findViewById<ImageButton>(R.id.action_track_list).setOnClickListener {
-            this.openDialog(TGTrackManagerDialogController())
+            openDialog(TGTrackManagerDialogController())
         }
-
         findViewById<ImageButton>(R.id.add_chord).setOnClickListener {
             Toast.makeText(this, "Đang phát triển", Toast.LENGTH_SHORT).show()
         }
-
         findViewById<ImageButton>(R.id.action_menu_about).setOnClickListener {
-            this.openDialog(TGAboutDialogController())
+            openDialog(TGAboutDialogController())
         }
+    }
 
+    private fun setupMetronome() {
         val metronomeButton = findViewById<ImageButton>(R.id.action_transport_metronome)
-
-        fun updateMetronomeIcon() {
-            val midiPlayer = MidiPlayer.getInstance(findContext())
-            val isEnabled = midiPlayer.isMetronomeEnabled
-            if (isEnabled) {
-                metronomeButton.setImageResource(R.drawable.cg_metronome_on)
-            } else {
-
-                metronomeButton.setImageResource(R.drawable.cg_metronome)
-            }
-        }
-
-        updateMetronomeIcon()
+        updateMetronomeIcon(metronomeButton)
 
         metronomeButton.setOnClickListener {
             TGActionManager.getInstance(findContext()).execute(TGTransportMetronomeAction.NAME)
-
             metronomeButton.postDelayed({
-                updateMetronomeIcon()
-                val midiPlayer = MidiPlayer.getInstance(findContext())
-                val isEnabled = midiPlayer.isMetronomeEnabled
+                updateMetronomeIcon(metronomeButton)
+                val isEnabled = MidiPlayer.getInstance(findContext()).isMetronomeEnabled
                 val status = if (isEnabled) "Bật" else "Tắt"
                 Toast.makeText(this, "Máy gõ nhịp: $status", Toast.LENGTH_SHORT).show()
             }, 8)
         }
-        this.registerForContextMenu(findViewById(R.id.root_layout))
-        this.actionBarController.setDisplayHomeAsUpEnabled(true)
-        this.actionBarController.setHomeButtonEnabled(true)
-        this.actionBarController.setDisplayUseLogoEnabled(true)
+    }
 
+    private fun updateMetronomeIcon(button: ImageButton) {
+        val isEnabled = MidiPlayer.getInstance(findContext()).isMetronomeEnabled
+        button.setImageResource(if (isEnabled) R.drawable.cg_metronome_on else R.drawable.cg_metronome)
+    }
 
-        TGMessagesManager.getInstance().setResources(TGResourceBundle.getBundle(context, LANGUAGE_RESOURCE, Locale.getDefault()))
+    private fun setupManagers(savedInstanceState: Bundle?) {
+        registerForContextMenu(findViewById(R.id.root_layout))
 
-        this.resultManager.initialize()
-        this.permissionResultManager.initialize()
-        this.navigationManager.initialize()
-        this.drawerManager.initialize()
+        val bundle = TGResourceBundle.getBundle(context, LANGUAGE_RESOURCE, Locale.getDefault())
+        TGMessagesManager.getInstance().setResources(bundle)
+
+        resultManager.initialize()
+        permissionResultManager.initialize()
+        navigationManager.initialize()
+        drawerManager.initialize()
 
         if (savedInstanceState == null && TGDocumentManager.getInstance(findContext()).song == null) {
-            this.loadDefaultSong()
+            loadDefaultSong()
         }
-        this.loadDefaultFragment()
-        
-        // Gọi check trạng thái subscription từ Manager
-        premiumManager.checkAndNotifySubscriptionStatus()
+        loadDefaultFragment()
     }
+
     override fun onResume() {
         super.onResume()
-        this.attachInstance()
-        this.updateSongTitle()
+        attachInstance()
+        updateSongTitle()
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        this.detachInstance()
-        this.destroyModules()
-        this.clearContext()
-        this.destroyed = true
+        detachInstance()
+        destroyModules()
+        clearContext()
+        destroyed = true
     }
 
     override fun onPostCreate(savedInstanceState: Bundle?) {
         super.onPostCreate(savedInstanceState)
-        this.connectPlugins()
-        this.drawerManager.syncState()
+        connectPlugins()
+        drawerManager.syncState()
     }
 
     override fun onSaveInstanceState(savedInstanceState: Bundle) {
@@ -453,18 +277,19 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     }
 
     override fun onBackPressed() {
-        this.callBackAction()
+        callBackAction()
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        this.setIntent(intent)
-        this.callProcessIntent()
+        setIntent(intent)
+        callProcessIntent()
     }
+
 
     override fun onConfigurationChanged(configuration: Configuration) {
         super.onConfigurationChanged(configuration)
-        this.drawerManager.onConfigurationChanged(configuration)
+        drawerManager.onConfigurationChanged(configuration)
     }
 
     override fun onPrepareOptionsMenu(menu: Menu?): Boolean {
@@ -486,18 +311,18 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
 
     override fun onCreateContextMenu(menu: ContextMenu, v: View, menuInfo: ContextMenuInfo?) {
         super.onCreateContextMenu(menu, v, menuInfo)
-        TGMenuContextualInflater.getInstance(this.findContext()).inflate(menu, menuInflater)
+        TGMenuContextualInflater.getInstance(findContext()).inflate(menu, menuInflater)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        this.resultManager.onActivityResult(requestCode, resultCode, data)
+        resultManager.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         @Suppress("UNCHECKED_CAST")
-        this.permissionResultManager.onRequestPermissionsResult(requestCode, permissions as Array<String>, grantResults)
+        permissionResultManager.onRequestPermissionsResult(requestCode, permissions as Array<String>, grantResults)
     }
 
     fun attachInstance() {
@@ -509,7 +334,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     }
 
     fun createModules() {
-        val context = this.findContext()
+        val context = findContext()
         
         TGThreadManager.getInstance(context).threadHandler = TGMultiThreadHandler()
         TGSynchronizer.getInstance(context).setController(TGSynchronizerControllerImpl(context))
@@ -526,12 +351,12 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     }
 
     fun destroyModules() {
-        val context = this.findContext()
+        val context = findContext()
         TGThreadManager.getInstance(context).dispose()
     }
 
     fun connectPlugins() {
-        TGPluginManager.getInstance(this.findContext()).connectEnabled()
+        TGPluginManager.getInstance(findContext()).connectEnabled()
     }
 
     fun findToolbarAndEnableMarquee() {
@@ -557,26 +382,26 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     }
 
     fun disconnectPlugins() {
-        TGPluginManager.getInstance(this.findContext()).disconnectAll()
+        TGPluginManager.getInstance(findContext()).disconnectAll()
     }
 
     fun destroyEditor() {
-        TGEditorManager.getInstance(this.findContext()).destroy(null)
+        TGEditorManager.getInstance(findContext()).destroy(null)
     }
 
     fun updateCache(updateItems: Boolean) {
-        this.updateCache(updateItems, null)
+        updateCache(updateItems, null)
     }
 
     fun updateCache(updateItems: Boolean, sourceContext: TGAbstractContext?) {
         runOnUiThread {
-            val context = this@TGActivity.findContext()
+            val context = findContext()
             val editorManager = TGEditorManager.getInstance(context)
             if (updateItems) {
                 editorManager.updateSelection(sourceContext)
             }
             editorManager.redraw(sourceContext)
-            this@TGActivity.updateSongTitle()
+            updateSongTitle()
         }
     }
 
@@ -585,41 +410,38 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     }
 
     fun updateSongTitle() {
-        val song = TGDocumentManager.getInstance(this.findContext()).song
+        val song = TGDocumentManager.getInstance(findContext()).song
         val songName = if (song != null && !song.name.isNullOrEmpty()) song.name else "Chưa có tên."
 
-        // Cập nhật ActionBar title
-        supportActionBar?.title = songName
-
-        // Cập nhật toolbar title
         val toolbar = findViewById<Toolbar>(R.id.toolbar)
+        supportActionBar?.title = songName
         toolbar.title = songName
 
         toolbar.post {
-            this.findToolbarAndEnableMarquee()
+            findToolbarAndEnableMarquee()
         }
     }
 
     fun findContext(): TGContext {
-        if (this.context == null) {
-            this.context = TGContext()
-            this.context?.setAttribute(TGActivity::class.java.name, this)
+        if (context == null) {
+            context = TGContext()
+            context?.setAttribute(TGActivity::class.java.name, this)
         }
         return context!!
     }
 
     fun clearContext() {
-        this.findContext().clear()
+        findContext().clear()
     }
 
     fun loadDefaultFragment() {
-        this.navigationManager.callOpenFragment(TGMainFragmentController.getInstance(findContext()))
+        navigationManager.callOpenFragment(TGMainFragmentController.getInstance(findContext()))
     }
 
     fun loadDefaultSong() {
-        val intent = this.intent
+        val intent = intent
         if (intent != null && Intent.ACTION_VIEW == intent.action) {
-            this.callProcessIntent()
+            callProcessIntent()
         } else {
             val tgActionProcessor = TGActionProcessor(findContext(), TGLoadTemplateAction.NAME)
             tgActionProcessor.process()
@@ -645,11 +467,11 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     }
 
     override fun isDestroyed(): Boolean {
-        return this.destroyed || super.isDestroyed()
+        return destroyed || super.isDestroyed()
     }
 
     fun setDisplayOn(displayOn: Boolean) {
-        if (this.maintainDisplayON != displayOn) {
+        if (maintainDisplayON != displayOn) {
             runOnUiThread {
                 if (displayOn) {
                     window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -658,7 +480,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
                 }
             }
         }
-        this.maintainDisplayON = displayOn
+        maintainDisplayON = displayOn
     }
 
     companion object {

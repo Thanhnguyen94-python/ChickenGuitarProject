@@ -36,7 +36,8 @@
                 android:layout_height="wrap_content"
                 android:text="@string/action_view_layout_show_score"
                 android:textColor="?attr/colorOnSurface"
-                android:layout_marginBottom="12dp" />
+                android:layout_marginBottom="12dp"
+                android:enabled="false"/>
 
             <CheckBox
                 android:id="@+id/option_show_tablature"
