@@ -116,12 +116,12 @@ public class TGTempoDialogController implements TGDialogController {
 		}
 
 		// --- Handle custom buttons ---
-		Button cancelButton = view.findViewById(R.id.btn_cancel);
+//		Button cancelButton = view.findViewById(R.id.btn_cancel);
 		Button okButton = view.findViewById(R.id.btn_ok);
-		cancelButton.setOnClickListener(v -> {
-			activity.resetDialogState();
-			dialog.dismiss();
-		});
+//		cancelButton.setOnClickListener(v -> {
+//			activity.resetDialogState();
+//			dialog.dismiss();
+//		});
 		okButton.setOnClickListener(v -> {
 			int selectedTempoValue = (Integer) tempoSpinner.getSelectedItem();
 			int selectedBaseIndex = tempoBaseGroup.getCheckedRadioButtonId();

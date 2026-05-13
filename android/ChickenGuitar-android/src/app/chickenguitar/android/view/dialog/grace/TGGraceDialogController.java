@@ -133,14 +133,14 @@ public class TGGraceDialogController implements TGDialogController {
 		}
 
 		// Xử lý nút từ layout
-		Button cancelButton = view.findViewById(R.id.btn_cancel);
+//		Button cancelButton = view.findViewById(R.id.btn_cancel);
 		Button cleanButton = view.findViewById(R.id.btn_clean);
 		Button saveButton = view.findViewById(R.id.btn_save);
 
-		cancelButton.setOnClickListener(v -> {
-			activity.resetDialogState();
-			dialog.dismiss();
-		});
+//		cancelButton.setOnClickListener(v -> {
+//			activity.resetDialogState();
+//			dialog.dismiss();
+//		});
 
 		cleanButton.setOnClickListener(v -> {
 			updateEffect(activity, measure, beat, string, null);

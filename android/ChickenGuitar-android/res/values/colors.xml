@@ -4,6 +4,7 @@
     <color name="colorPrimary">#FFB300</color>
 
     <!-- Ánh xạ tên cũ -->
+    <color name="dark_orange">#CC7000</color>
     <color name="darkestColor">#1C1B1F</color>           <!-- Surface dark -->
     <color name="darkColor">#2C2C2C</color>              <!-- Surface variant -->
     <color name="mediumColor">#FFB300</color>            <!-- Primary accent cho buttons -->

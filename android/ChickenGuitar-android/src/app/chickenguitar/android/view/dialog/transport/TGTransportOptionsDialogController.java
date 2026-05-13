@@ -12,16 +12,11 @@ import android.widget.CheckBox;
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.action.impl.layout.TGToggleHighlightPlayedBeatAction;
-import app.chickenguitar.android.action.impl.transport.TGTransportPlayAction;
-import app.chickenguitar.android.action.impl.transport.TGTransportStopAction;
-import app.chickenguitar.android.action.impl.transport.TGTransportSetLoopSHeaderAction;
-import app.chickenguitar.android.action.impl.transport.TGTransportSetLoopEHeaderAction;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
 import app.chickenguitar.editor.action.TGActionProcessor;
 import app.chickenguitar.editor.action.transport.TGTransportCountDownAction;
-import app.chickenguitar.editor.action.transport.TGTransportMetronomeAction;
 import app.chickenguitar.graphics.control.TGLayout;
 import app.chickenguitar.player.base.MidiPlayer;
 import app.chickenguitar.player.base.MidiPlayerMode;
@@ -75,7 +70,7 @@ public class TGTransportOptionsDialogController implements TGDialogController {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         }
 
-        closeButton.setOnClickListener(v -> dialog.dismiss());
+//        closeButton.setOnClickListener(v -> dialog.dismiss());
 
         dialog.show();
 

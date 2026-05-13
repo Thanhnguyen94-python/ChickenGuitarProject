@@ -114,22 +114,19 @@
 		android:background="@drawable/rounded_bottom_bg"
 		android:orientation="horizontal"
 		android:gravity="end"
-		android:padding="0dp"
+		android:paddingTop="4dp"
+		android:paddingBottom="4dp"
+		android:paddingStart="4dp"
+		android:paddingEnd="30dp"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content">
-		<Button
-			android:id="@+id/btn_cancel"
-			android:text="@string/global_button_cancel"
-			style="?attr/buttonBarButtonStyle"
-			android:layout_width="0dp"
-			android:layout_height="wrap_content"
-			android:layout_weight="1" />
+
 		<Button
 			android:id="@+id/btn_ok"
 			android:text="@string/global_button_ok"
 			style="?attr/buttonBarButtonStyle"
-			android:layout_width="0dp"
+			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
-			android:layout_weight="1" />
+			android:textColor="@color/dark_orange"/>
 	</LinearLayout>
 </LinearLayout>

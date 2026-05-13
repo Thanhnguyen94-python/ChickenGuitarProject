@@ -70,12 +70,12 @@ public class TGTripletFeelDialogController implements TGDialogController {
 		}
 
 		// Handle buttons from layout
-		Button cancelButton = view.findViewById(R.id.btn_cancel);
+//		Button cancelButton = view.findViewById(R.id.btn_cancel);
 		Button okButton = view.findViewById(R.id.btn_ok);
-		cancelButton.setOnClickListener(v -> {
-			activity.resetDialogState();
-			dialog.dismiss();
-		});
+//		cancelButton.setOnClickListener(v -> {
+//			activity.resetDialogState();
+//			dialog.dismiss();
+//		});
 		okButton.setOnClickListener(v -> {
 			int selectedFeel = getSelectedTripletFeel(radioGroup);
 			boolean apply = applyToEnd.isChecked();

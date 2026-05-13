@@ -56,7 +56,6 @@
         android:layout_height="wrap_content">
         <Button
             android:id="@+id/btn_close"
-            android:text="@string/devices_dlg_btn_Close"
             style="?attr/buttonBarButtonStyle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"

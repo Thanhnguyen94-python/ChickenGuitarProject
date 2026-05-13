@@ -67,14 +67,14 @@ public class TGRepeatAlternativeDialogController implements TGDialogController {
 		}
 
 		// Handle custom buttons
-		Button cancelButton = view.findViewById(R.id.btn_cancel);
+//		Button cancelButton = view.findViewById(R.id.btn_cancel);
 		Button cleanButton = view.findViewById(R.id.btn_clean);
 		Button okButton = view.findViewById(R.id.btn_ok);
 
-		cancelButton.setOnClickListener(v -> {
-			activity.resetDialogState();
-			dialog.dismiss();
-		});
+//		cancelButton.setOnClickListener(v -> {
+//			activity.resetDialogState();
+//			dialog.dismiss();
+//		});
 
 		cleanButton.setOnClickListener(v -> {
 			changeRepeatAlternative(activity, song, header, 0);

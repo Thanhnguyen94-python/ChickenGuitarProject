@@ -91,7 +91,7 @@ public class TGContextGridDialogController implements TGDialogController {
         compositionItems.add(new GridMenuItem(R.drawable.ic_music_triplet_24dp, "Triplet Feel",  TGOpenTripletFeelDialogAction.NAME));
 
         // --- Track ---
-        trackItems.add(new GridMenuItem(R.drawable.cg_stack, "Tên Track", TGOpenTrackNameDialogAction.NAME));
+
         trackItems.add(new GridMenuItem(R.drawable.cg_stack_plus, "Nhân bản", TGAddNewTrackAction.NAME));
         trackItems.add(new GridMenuItem(R.drawable.cg_stack_minus, "Xóa Track", TGRemoveTrackAction.NAME));
         trackItems.add(new GridMenuItem(R.drawable.cg_arrow_line_up, "Lên trên", TGMoveTrackUpAction.NAME));

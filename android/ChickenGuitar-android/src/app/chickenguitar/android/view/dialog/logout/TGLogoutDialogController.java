@@ -24,7 +24,7 @@ public class TGLogoutDialogController implements TGDialogController {
         LayoutInflater inflater = LayoutInflater.from(activity);
         View view = inflater.inflate(R.layout.dialog_logout_confirmation, null);
 
-        Button cancelButton = view.findViewById(R.id.btn_cancel);
+//        Button cancelButton = view.findViewById(R.id.btn_cancel);
         Button confirmButton = view.findViewById(R.id.btn_logout_confirm);
 
         AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
@@ -45,10 +45,10 @@ public class TGLogoutDialogController implements TGDialogController {
             dialog.getWindow().setAttributes(params);
         }
 
-        cancelButton.setOnClickListener(v -> {
-            activity.resetDialogState();
-            dialog.dismiss();
-        });
+//        cancelButton.setOnClickListener(v -> {
+//            activity.resetDialogState();
+//            dialog.dismiss();
+//        });
 
         confirmButton.setOnClickListener(v -> {
             FirebaseAuth.getInstance().signOut();

@@ -95,12 +95,12 @@ public class TGMeasureCleanDialogController implements TGDialogController {
 		}
 
 		// Handle buttons from layout
-		Button cancelButton = view.findViewById(R.id.btn_cancel);
+//		Button cancelButton = view.findViewById(R.id.btn_cancel);
 		Button okButton = view.findViewById(R.id.btn_ok);
-		cancelButton.setOnClickListener(v -> {
-			activity.resetDialogState();
-			dialog.dismiss();
-		});
+//		cancelButton.setOnClickListener(v -> {
+//			activity.resetDialogState();
+//			dialog.dismiss();
+//		});
 		okButton.setOnClickListener(v -> {
 			int from = (Integer) ((TGSelectableItem) fromSpinner.getSelectedItem()).getItem();
 			int to = (Integer) ((TGSelectableItem) toSpinner.getSelectedItem()).getItem();

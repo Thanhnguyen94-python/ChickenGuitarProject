@@ -71,12 +71,12 @@ public class TGClefDialogController implements TGDialogController {
 		}
 
 		// Button handlers
-		Button cancelButton = view.findViewById(R.id.btn_cancel);
+//		Button cancelButton = view.findViewById(R.id.btn_cancel);
 		Button okButton = view.findViewById(R.id.btn_ok);
-		cancelButton.setOnClickListener(v -> {
-			activity.resetDialogState();
-			dialog.dismiss();
-		});
+//		cancelButton.setOnClickListener(v -> {
+//			activity.resetDialogState();
+//			dialog.dismiss();
+//		});
 		okButton.setOnClickListener(v -> {
 			int selectedClef = (Integer) ((TGSelectableItem) clefSpinner.getSelectedItem()).getItem();
 			boolean applyToEnd = applyToEndCheckbox.isChecked();

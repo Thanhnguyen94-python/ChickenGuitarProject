@@ -143,13 +143,13 @@ public class TGTransportModeDialogController implements TGDialogController {
 		}
 
 		// Xử lý nút OK/Cancel từ layout
-		Button cancelButton = view.findViewById(R.id.btn_cancel);
+//		Button cancelButton = view.findViewById(R.id.btn_cancel);
 		Button okButton = view.findViewById(R.id.btn_ok);
 
-		cancelButton.setOnClickListener(v -> {
-			activity.resetDialogState();
-			dialog.dismiss();
-		});
+//		cancelButton.setOnClickListener(v -> {
+//			activity.resetDialogState();
+//			dialog.dismiss();
+//		});
 
 		okButton.setOnClickListener(v -> {
 			if (!isTrainerValid(customFromSpinner, customToSpinner, customIncrementSpinner)) {

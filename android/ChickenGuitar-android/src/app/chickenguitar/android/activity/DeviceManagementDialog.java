@@ -66,8 +66,8 @@ public class DeviceManagementDialog extends DialogFragment {
         }
 
         // Nút Close
-        Button closeButton = view.findViewById(R.id.btn_close);
-        closeButton.setOnClickListener(v -> dialog.dismiss());
+//        Button closeButton = view.findViewById(R.id.btn_close);
+//        closeButton.setOnClickListener(v -> dialog.dismiss());
 
         dialog.show();
 

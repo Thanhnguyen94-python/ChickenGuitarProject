@@ -82,12 +82,12 @@ public class TGMeasureCopyDialogController implements TGDialogController {
 		}
 
 		// Xử lý nút từ layout
-		Button cancelButton = view.findViewById(R.id.btn_cancel);
+//		Button cancelButton = view.findViewById(R.id.btn_cancel);
 		Button copyButton = view.findViewById(R.id.btn_copy);
-		cancelButton.setOnClickListener(v -> {
-			activity.resetDialogState();
-			dialog.dismiss();
-		});
+//		cancelButton.setOnClickListener(v -> {
+//			activity.resetDialogState();
+//			dialog.dismiss();
+//		});
 		copyButton.setOnClickListener(v -> {
 			int from = ((Integer) ((TGSelectableItem) fromSpinner.getSelectedItem()).getItem());
 			int to = ((Integer) ((TGSelectableItem) toSpinner.getSelectedItem()).getItem());

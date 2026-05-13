@@ -64,12 +64,12 @@ public class TGMeasurePasteDialogController implements TGDialogController {
 		}
 
 		// Xử lý nút từ layout
-		Button cancelButton = view.findViewById(R.id.btn_cancel);
+//		Button cancelButton = view.findViewById(R.id.btn_cancel);
 		Button pasteButton = view.findViewById(R.id.btn_paste);
-		cancelButton.setOnClickListener(v -> {
-			activity.resetDialogState();
-			dialog.dismiss();
-		});
+//		cancelButton.setOnClickListener(v -> {
+//			activity.resetDialogState();
+//			dialog.dismiss();
+//		});
 		pasteButton.setOnClickListener(v -> {
 			int count = (Integer) ((TGSelectableItem) countSpinner.getSelectedItem()).getItem();
 			int mode = getSelectedMode(optionsGroup);

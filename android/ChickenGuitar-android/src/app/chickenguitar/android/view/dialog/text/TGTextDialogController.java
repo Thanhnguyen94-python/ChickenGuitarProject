@@ -45,14 +45,14 @@ public class TGTextDialogController implements TGDialogController {
 		}
 
 		// Xử lý nút từ layout
-		Button cancelButton = view.findViewById(R.id.btn_cancel);
+//		Button cancelButton = view.findViewById(R.id.btn_cancel);
 		Button clearButton = view.findViewById(R.id.btn_clear);
 		Button saveButton = view.findViewById(R.id.btn_save);
 
-		cancelButton.setOnClickListener(v -> {
-			activity.resetDialogState();
-			dialog.dismiss();
-		});
+//		cancelButton.setOnClickListener(v -> {
+//			activity.resetDialogState();
+//			dialog.dismiss();
+//		});
 
 		clearButton.setOnClickListener(v -> {
 			TGActionProcessor processor = new TGActionProcessor(activity.findContext(), TGRemoveTextAction.NAME);

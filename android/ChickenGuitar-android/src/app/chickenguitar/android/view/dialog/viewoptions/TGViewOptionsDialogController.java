@@ -54,13 +54,13 @@ public class TGViewOptionsDialogController implements TGDialogController {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         }
 
-        Button cancelBtn = view.findViewById(R.id.btn_cancel);
+//        Button cancelBtn = view.findViewById(R.id.btn_cancel);
         Button okBtn = view.findViewById(R.id.btn_ok);
 
-        cancelBtn.setOnClickListener(v -> {
-            activity.resetDialogState();
-            dialog.dismiss();
-        });
+//        cancelBtn.setOnClickListener(v -> {
+//            activity.resetDialogState();
+//            dialog.dismiss();
+//        });
 
         okBtn.setOnClickListener(v -> {
             // Lưu các thay đổi bằng cách gọi action tương ứng

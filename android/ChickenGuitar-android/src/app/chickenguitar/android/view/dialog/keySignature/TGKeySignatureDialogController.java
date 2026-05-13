@@ -66,12 +66,12 @@ public class TGKeySignatureDialogController implements TGDialogController {
 		}
 
 		// Button handlers from layout
-		Button cancelButton = view.findViewById(R.id.btn_cancel);
+//		Button cancelButton = view.findViewById(R.id.btn_cancel);
 		Button okButton = view.findViewById(R.id.btn_ok);
-		cancelButton.setOnClickListener(v -> {
-			activity.resetDialogState();
-			dialog.dismiss();
-		});
+//		cancelButton.setOnClickListener(v -> {
+//			activity.resetDialogState();
+//			dialog.dismiss();
+//		});
 		okButton.setOnClickListener(v -> {
 			int selectedKey = (Integer) ((TGSelectableItem) keySpinner.getSelectedItem()).getItem();
 			boolean apply = applyToEnd.isChecked();
