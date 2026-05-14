@@ -11,7 +11,7 @@
         android:background="@drawable/rounded_top_bg"
         android:padding="10dp"
         android:text="@string/devices_manager_title"
-        android:textColor="?attr/darkestColor"
+        android:textColor="@color/text_color_white"
         android:textSize="14sp"
         android:textStyle="bold"
         android:layout_width="match_parent"
@@ -42,7 +42,7 @@
                 android:id="@+id/device_list"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:divider="?attr/darkestColor"
+                android:textColor="?attr/darkestColor"
                 android:dividerHeight="1dp"
                 android:alpha="0.7" />
         </LinearLayout>

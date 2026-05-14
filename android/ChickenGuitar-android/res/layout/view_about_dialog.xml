@@ -42,7 +42,6 @@
                 <ImageView
                     android:layout_width="100dp"
                     android:layout_height="100dp"
-                    android:background="@drawable/rounded_icon_logo"
                     android:padding="8dp"
                     android:src="@drawable/ic_app_logo"
                     android:layout_marginBottom="12dp" />
@@ -309,7 +308,7 @@
             android:id="@+id/btn_close"
             style="@style/TGImageChickenCool"
             android:layout_marginEnd="50dp"
-            android:src="@drawable/cool"/>
+            android:src="@drawable/chicken_cool_image"/>
 
 
     </LinearLayout>

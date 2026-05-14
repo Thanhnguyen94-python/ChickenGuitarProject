@@ -1,61 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- ==================== MATERIAL 3 CORE (Dark) ==================== -->
-    <color name="colorPrimary">#FFB300</color>
+    <!-- ==================== MATERIAL 3 CORE (Light) ==================== -->
+    <!-- Màu chủ đạo (Sử dụng sắc độ đậm hơn để nổi bật trên nền trắng) -->
+    <color name="colorPrimary">#FF8F00</color>
+    <color name="primaryContainer">#FFECB3</color>
+    <color name="onPrimaryContainer">#291800</color>
 
-    <!-- Ánh xạ tên cũ -->
-    <color name="dark_orange">#CC7000</color>
-    <color name="darkestColor">#1C1B1F</color>           <!-- Surface dark -->
-    <color name="darkColor">#2C2C2C</color>              <!-- Surface variant -->
-    <color name="mediumColor">#FFB300</color>            <!-- Primary accent cho buttons -->
+    <!-- Màu phụ -->
+    <color name="secondary">#944B00</color>
+    <color name="onSecondary">#FFFFFF</color>
 
-    <color name="lightColor">#FFECB3</color>             <!-- Light accent -->
-    <color name="lightestColor">#FF8F00</color>          <!-- On primary variant -->
-
-    <!-- M3 Dark Mode Roles -->
-    <color name="surface">#1C1B1F</color>
-    <color name="onSurface">#E6E1E5</color>
-    <color name="surfaceVariant">#2C2C2C</color>
-    <color name="onSurfaceVariant">#C9C5D0</color>
-
-    <color name="primaryContainer">#FF8F00</color>
-    <color name="onPrimaryContainer">#FFFFFF</color>
-
-    <color name="secondary">#FFAB40</color>
-    <color name="onSecondary">#1C1B1F</color>
-
-    <color name="background">#121212</color>
-    <color name="onBackground">#E6E1E5</color>
+    <!-- Nền và Bề mặt (Light) -->
+    <color name="background">#FFFBFE</color>
+    <color name="onBackground">#1C1B1F</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="onSurface">#1C1B1F</color>
+    <color name="surfaceVariant">#E7E0EC</color>
+    <color name="onSurfaceVariant">#49454F</color>
 
     <!-- AppBar & Toolbar -->
-    <color name="appbar_background">#1C1B1F</color>
-    <color name="secondary_toolbar_background">#2C2C2C</color>
-    <color name="toolbar_title_color">#FFB300</color>
-    <color name="toolbar_divider_color">#3C3C3C</color>
+    <color name="appbar_background">#FFFFFF</color>
+    <color name="secondary_toolbar_background">#F5F5F5</color>
+    <color name="toolbar_title_color">#FF8F00</color>
+    <color name="toolbar_divider_color">#E0E0E0</color>
 
-    <!-- Text -->
-<!--    <color name="color_text_light">#E6E1E5</color>-->
-    <color name="textLightColorSelector">#E6E1E5</color>
+    <!-- Ánh xạ tên cũ (Đã điều chỉnh độ sáng/tối) -->
+    <color name="darkestColor">#FFFFFF</color>           <!-- Lightest surface -->
+    <color name="darkColor">#F5F5F5</color>              <!-- Light surface variant -->
+    <color name="mediumColor">#FF8F00</color>            <!-- Primary action -->
+    <color name="lightColor">#291800</color>             <!-- Text/Contrast color -->
+    <color name="lightestColor">#FFECB3</color>          <!-- Container color -->
 
-    <!-- Error & Status -->
-    <color name="dark_red">#F28B82</color>
-    <color name="error">#F28B82</color>
-    <color name="onError">#410E0B</color>
+    <!-- Văn bản & Trạng thái -->
+    <color name="textLightColorSelector">#1C1B1F</color> <!-- Chuyển sang chữ tối -->
+    <color name="error">#B3261E</color>                  <!-- Đỏ đậm hơn cho nền sáng -->
+    <color name="onError">#FFFFFF</color>
 
-    <!-- Premium -->
-    <color name="premium_gold">#FFB300</color>
-    <color name="dim_gray">#9E9E9E</color>
+    <!-- Icons đặc thù cho app âm nhạc -->
+    <color name="icon_tint_default">#49454F</color>
+    <color name="icon_tint_toggle_layout">#FF8F00</color>
+    <color name="icon_tint_transport_player">#944B00</color>
+    <color name="icon_tint_metronome_enabled">#FF8F00</color>
+    <color name="icon_tint_mute_on">#B3261E</color>
 
-    <!-- Google -->
-    <color name="google_blue">#4285F4</color>
+    <color name="premium_gold">#FF8F00</color>
+    <color name="dim_gray">#757575</color>
+    <color name="dark_orange">#CC7000</color> ```
 
-    <!-- Icons -->
-    <color name="icon_tint_default">#E6E1E5</color>
-    <color name="icon_tint_toggle_layout">#FFB300</color>
-    <color name="icon_tint_transport_player">#FFAB40</color>
-    <color name="icon_tint_lyrics">#FFAB40</color>
-    <color name="icon_tint_metronome_enabled">#FFB300</color>
-    <color name="icon_tint_metronome_disabled">#E6E1E5</color>
-    <color name="icon_tint_mute_off">#E6E1E5</color>
-    <color name="icon_tint_mute_on">#F28B82</color>
+    <!-- Dùng cho text luôn sáng -->
+    <color name="text_color_white">#FFFFFF</color>
 </resources>

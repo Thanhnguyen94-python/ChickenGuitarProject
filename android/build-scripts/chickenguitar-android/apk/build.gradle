@@ -47,6 +47,7 @@ android {
 		targetCompatibility JavaVersion.VERSION_17
 	}
 
+
 	defaultConfig {
 		//ĐỔI TÊN DỰ ÁN: 2. THAY ĐỔI Ở ĐÂY.
 		applicationId "com.jay.chickenguitar"
@@ -92,6 +93,9 @@ android {
 			java.srcDirs = ['./build/generated/chickenguitar-android-apk-src/src']
 			resources.srcDirs = ['./build/generated/chickenguitar-android-apk-src/share']
 		}
+	}
+	buildFeatures {
+		viewBinding true
 	}
 }
 
@@ -179,6 +183,10 @@ dependencies {
 
 	implementation 'androidx.gridlayout:gridlayout:1.0.0'
 	implementation 'androidx.appcompat:appcompat:1.6.1'
+
+	implementation 'com.google.android.material:material:1.12.0'
+	implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.2'
+	implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.6.2'
 
 }
 apply plugin: 'com.google.gms.google-services'

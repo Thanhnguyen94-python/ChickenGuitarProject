@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:tools="http://schemas.android.com/tools"
 	android:installLocation="auto" >
 
 	<uses-sdk android:minSdkVersion="24" />
@@ -12,7 +13,6 @@
 		android:name="app.chickenguitar.android.application.TGApplication"
 		android:allowBackup="false"
 		android:fullBackupContent="false"
-		android:icon="@drawable/ic_app_logo"
 		android:label="@string/app_name"
 		android:theme="@style/TGTheme"
 		android:largeHeap="true" >

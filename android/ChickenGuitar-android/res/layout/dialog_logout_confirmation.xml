@@ -11,7 +11,7 @@
         android:background="@drawable/rounded_top_bg"
         android:padding="10dp"
         android:text="@string/drawer_logout_title"
-        android:textColor="?attr/darkestColor"
+        android:textColor="@color/text_color_white"
         android:textSize="14sp"
         android:textStyle="bold"
         android:layout_width="match_parent"
@@ -30,7 +30,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/drawer_logout_message"
-            android:textColor="?attr/mediumColor"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="14sp" />
     </ScrollView>
 

@@ -1,115 +1,141 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    android:background="#FFFFFF">
+    android:background="?attr/colorSurface">
 
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="24dp"
-        android:gravity="center">
+        android:padding="24dp">
 
         <TextView
+            android:id="@+id/registerTitleTextView"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/register_dlg_title"
             android:textSize="24sp"
             android:textStyle="bold"
-            android:textColor="#2196F3"
-            android:layout_marginBottom="40dp" />
+            android:textColor="?attr/colorPrimary"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="32dp" />
 
-        <!-- Email Field -->
-        <EditText
-            android:id="@+id/emailRegisterEditText"
-            style="@style/ModernEditText"
+        <!-- Email -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/emailTextInputLayout"
+            style="@style/LoginEditTextStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
             android:hint="@string/login_dlg_email"
-            android:inputType="textEmailAddress" />
+            app:layout_constraintTop_toBottomOf="@id/registerTitleTextView"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="32dp">
 
-        <!-- Password Field -->
-        <LinearLayout
-            style="@style/ModernInputContainer"
-            android:addStatesFromChildren="true">
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/emailRegisterEditText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textEmailAddress"
+                android:textColor="#1C1B1F" />
+        </com.google.android.material.textfield.TextInputLayout>
 
-            <EditText
+        <!-- Password -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/passwordTextInputLayout"
+            style="@style/LoginEditTextStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:hint="@string/register_dlg_password"
+            app:endIconMode="password_toggle"
+            app:layout_constraintTop_toBottomOf="@id/emailTextInputLayout"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="12dp">
+
+            <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/passwordRegisterEditText"
-                style="@style/ModernEditText"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginBottom="0dp"
-                android:hint="@string/register_dlg_password"
                 android:inputType="textPassword"
-                android:background="@android:color/transparent"
-                android:padding="0dp" />
+                android:textColor="#1C1B1F" />
+        </com.google.android.material.textfield.TextInputLayout>
 
-            <ImageButton
-                android:id="@+id/togglePasswordVisibilityMain"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/login_dlg_hide_unhide_password"
-                android:scaleType="centerInside"
-                android:src="@drawable/cg_eye_slash" />
-        </LinearLayout>
+        <!-- Confirm Password -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/confirmPasswordTextInputLayout"
+            style="@style/LoginEditTextStyle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:hint="@string/register_dlg_password_confirm"
+            app:endIconMode="password_toggle"
+            app:layout_constraintTop_toBottomOf="@id/passwordTextInputLayout"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="12dp">
 
-        <!-- Confirm Password Field -->
-        <LinearLayout
-            style="@style/ModernInputContainer"
-            android:layout_marginBottom="24dp"
-            android:addStatesFromChildren="true">
-
-            <EditText
+            <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/confirmPasswordEditText"
-                style="@style/ModernEditText"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginBottom="0dp"
-                android:hint="@string/register_dlg_password_confirm"
                 android:inputType="textPassword"
-                android:background="@android:color/transparent"
-                android:padding="0dp" />
+                android:textColor="#1C1B1F" />
+        </com.google.android.material.textfield.TextInputLayout>
 
-            <ImageButton
-                android:id="@+id/togglePasswordVisibility"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/login_dlg_hide_unhide_password"
-                android:scaleType="centerInside"
-                android:src="@drawable/cg_eye_slash" />
-        </LinearLayout>
-
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/registerButton"
-            style="@style/ModernButton"
-            android:text="@string/register_dlg_button" />
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:text="@string/register_dlg_button"
+            android:textAllCaps="false"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:cornerRadius="8dp"
+            app:backgroundTint="?attr/colorPrimary"
+            android:textColor="?attr/colorOnPrimary"
+            app:layout_constraintTop_toBottomOf="@id/confirmPasswordTextInputLayout"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="24dp" />
 
-        <!-- Progress Indicator -->
         <ProgressBar
             android:id="@+id/registerProgressBar"
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:layout_marginTop="20dp"
-            android:visibility="gone" />
+            android:visibility="gone"
+            app:layout_constraintTop_toBottomOf="@id/registerButton"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="20dp" />
 
         <TextView
             android:id="@+id/statusRegisterTextView"
             style="@style/ModernErrorText"
-            android:layout_marginTop="10dp"
-            android:visibility="gone" />
+            android:layout_width="0dp"
+            android:visibility="gone"
+            app:layout_constraintTop_toBottomOf="@id/registerProgressBar"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="8dp" />
 
         <TextView
             android:id="@+id/backToLoginTextView"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/register_dlg_back_to_login"
-            android:textColor="#2196F3"
+            android:textColor="?attr/colorPrimary"
             android:textStyle="bold"
-            android:padding="8dp" />
+            android:padding="8dp"
+            app:layout_constraintTop_toBottomOf="@id/statusRegisterTextView"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="24dp"
+            app:layout_constraintBottom_toBottomOf="parent" />
 
-    </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>

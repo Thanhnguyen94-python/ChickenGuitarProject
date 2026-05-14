@@ -150,7 +150,7 @@ public class DeviceManagementDialog extends DialogFragment {
                 String name = (String) device.get("name");
                 text.setText(name != null ? name : getContext().getString(R.string.devices_manager_unknown_device));
                 // Dùng màu phù hợp với theme (nếu cần set màu cụ thể)
-                text.setTextColor(0xFF000000);
+//                text.setTextColor(0xFF000000);
                 text.setPadding(0, 0, 0, 0);
             }
             return convertView;

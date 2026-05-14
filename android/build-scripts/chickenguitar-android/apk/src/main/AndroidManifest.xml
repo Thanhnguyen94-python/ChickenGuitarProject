@@ -13,8 +13,9 @@
 		android:name="app.chickenguitar.android.application.TGApplication"
 		android:allowBackup="false"
 		android:fullBackupContent="false"
-		tools:replace="android:allowBackup,android:fullBackupContent"
-		android:icon="@drawable/ic_app_logo"
+		tools:replace="android:allowBackup,android:fullBackupContent,android:icon,android:roundIcon"
+		android:icon="@mipmap/ic_launcher"
+		android:roundIcon="@mipmap/ic_launcher_round"
 		android:label="@string/app_name"
 		android:theme="@style/TGTheme"
 		android:largeHeap="true" >
@@ -50,15 +51,6 @@
 				<data android:scheme="content" />
 				<data android:scheme="file" />
 				<data android:host="*" />
-
-<!--				<data android:mimeType="application/x-chickenguitar" />-->
-<!--				<data android:pathPattern=".*\\.cg" />-->
-<!--				<data android:pathPattern=".*\\..*\\.cg" />-->
-<!--				<data android:pathPattern=".*\\..*\\..*\\.cg" />-->
-<!--				<data android:pathPattern=".*\\..*\\..*\\..*\\.cg" />-->
-<!--				<data android:pathPattern=".*\\..*\\..*\\..*\\..*\\.cg" />-->
-<!--				<data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\.cg" />-->
-<!--				<data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\.cg" />-->
 
 				<data android:mimeType="application/x-tuxguitar" />
 				<data android:pathPattern=".*\\.tg" />

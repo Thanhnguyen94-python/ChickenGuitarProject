@@ -66,6 +66,15 @@
 		<item name="mainDrawerTransportPanelStyle">@style/TGDrawer.TransportPanel</item>
 	</style>
 
+	////// dành co phần Login/Register.
+	<style name="Material3OutlinedEditText" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+		<item name="android:textColorHint">?attr/colorOnSurfaceVariant</item>
+		<item name="boxStrokeColor">?attr/colorPrimary</item>
+		<item name="boxBackgroundColor">?attr/colorSurface</item>
+		<item name="errorIconDrawable">@null</item>
+		<item name="endIconTint">?attr/colorOnSurfaceVariant</item>
+	</style>
+
 	<!-- Style cho EditText Hiện Đại -->
 	<style name="ModernEditText">
 
@@ -93,16 +102,11 @@
 		<item name="android:layout_marginBottom">16dp</item>
 	</style>
 
-	<style name="ModernButtonGoogleLogin" parent="Widget.AppCompat.Button">
-		<item name="android:layout_width">match_parent</item>
-		<item name="android:layout_height">0dp</item>
-		<item name="android:background">@drawable/modern_button_google_bg</item>
-		<item name="android:textColor">#FFFFFF</item>
-		<item name="android:textSize">16sp</item>
-		<item name="android:textStyle">bold</item>
-		<item name="android:textAllCaps">false</item>
-		<item name="android:stateListAnimator">@null</item>
-		<item name="android:layout_marginBottom">0dp</item>
+	<style name="LoginEditTextStyle" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+		<item name="boxBackgroundColor">#FFFFFF</item>
+		<item name="boxStrokeColor">@color/colorPrimary</item>
+		<item name="hintTextColor">@color/colorPrimary</item>
+		<item name="android:textColorHint">#49454F</item>
 	</style>
 
 	<!-- Style cho Thông báo lỗi -->
