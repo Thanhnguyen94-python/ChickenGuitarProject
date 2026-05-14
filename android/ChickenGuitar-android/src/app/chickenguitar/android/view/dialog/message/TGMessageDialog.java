@@ -29,9 +29,9 @@ public class TGMessageDialog extends TGDialogFragment {
 		});
 		androidx.appcompat.app.AlertDialog dialog = builder.create();
 		// 3. Thiết lập nền trong suốt để bo góc (như bạn mong muốn)
-		if (dialog.getWindow() != null) {
-			dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
-		}
+//		if (dialog.getWindow() != null) {
+//			dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+//		}
 		// 4. QUAN TRỌNG: Phải return dialog này
 		return dialog;
 	}

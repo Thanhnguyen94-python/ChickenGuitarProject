@@ -5,6 +5,7 @@
 	<!-- ========================================================= -->
 
 	<style name="AppBaseTheme" parent="Theme.Material3.DayNight.NoActionBar">
+		<item name="android:alertDialogTheme">@style/MyCustomAlertDialogTheme</item>
 		<item name="colorPrimary">@color/colorPrimary</item>
 	</style>
 	<style name="AppBaseWidget.Spinner" parent="Widget.AppCompat.Spinner.Underlined"/>
@@ -147,6 +148,8 @@
 <!--	<item name="android:foreground">?android:attr/selectableItemBackground</item>-->
 	<item name="android:scaleType">fitCenter</item>
 	</style>
+
+	///////
 	<style name="TGImageButton" parent="android:Widget.ImageButton">
 		<item name="android:layout_width">32dp</item>
 		<item name="android:layout_height">32dp</item>
@@ -314,19 +317,17 @@
 	<style name="TGDialog.Spacer">
 		<item name="android:layout_height">24dp</item>
 	</style>
-
+	////////
 	<!-- Custom Alert Themes -->
 	<style name="TGDialog.Alert" parent="Theme.Material3.DayNight.Dialog.Alert">
-		<item name="android:windowBackground">@drawable/rounded_dialog_bg_16dp_20per</item>
+		<item name="android:windowBackground">@drawable/rounded_dialog_bg_solid</item>
 		<item name="android:windowIsFloating">true</item>
-		<item name="colorAccent">?attr/mediumColor</item>
-		<item name="android:backgroundDimEnabled">true</item>
 		<item name="android:backgroundDimAmount">0.55</item>
 	</style>
 
-	<style name="TGDialog.Alert.Primary" parent="TGDialog.Alert">
-		<item name="android:background">@drawable/rounded_dialog_bg_16dp_20per</item>
-	</style>
+	<style name="TGDialog.Alert.Primary" />
+
+	/////////
 
 	<style name="TGDialog.Alert.Secondary" parent="TGDialog.Alert"></style>
 
@@ -334,9 +335,10 @@
 
 	<!-- Compatibility Aliases -->
 	<style name="MyCustomAlertDialogTheme" parent="TGDialog.Alert.Primary">
-	<item name="android:windowMinWidthMajor">280dp</item>   <!-- chiều rộng tối thiểu theo hướng chính -->
-	<item name="android:windowMinWidthMinor">320dp</item>
+		<item name="android:windowMinWidthMajor">280dp</item>
+		<item name="android:windowMinWidthMinor">320dp</item>
 	</style>
+
 	<style name="MyCustomAlertDialogTheme_2" parent="TGDialog.Alert.Secondary" />
 	<style name="MyCustomAlertDialogTheme_3" parent="TGDialog.Alert.Teal" />
 

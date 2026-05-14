@@ -44,8 +44,6 @@
 				android:inputType="text"
 				android:layout_width="0dp"
 				android:layout_height="wrap_content"
-				android:textColor="?attr/darkestColor"
-				android:textColorHint="?attr/colorOnSurfaceVariant"
 				android:importantForAutofill="no"
 				android:layout_columnWeight="1" />
 
