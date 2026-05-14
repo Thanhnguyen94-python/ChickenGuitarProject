@@ -6,6 +6,7 @@ import android.graphics.Color;
 import android.graphics.Point;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.GestureDetector;
@@ -241,13 +242,18 @@ public class TGTrackManagerDialogController implements TGDialogController {
     private static class SwipeToDeleteCallback extends ItemTouchHelper.SimpleCallback {
         private final TrackAdapter adapter;
         private final Drawable icon;
-        private final ColorDrawable background;
+        private final GradientDrawable background;
 
         SwipeToDeleteCallback(TGActivity activity, TrackAdapter adapter) {
             super(0, ItemTouchHelper.RIGHT);
             this.adapter = adapter;
             icon = AppCompatResources.getDrawable(activity, R.drawable.cg_trash);
-            background = new ColorDrawable(ContextCompat.getColor(activity, android.R.color.holo_red_dark));
+            background = new GradientDrawable();
+            background.setShape(GradientDrawable.RECTANGLE);
+            background.setColor(ContextCompat.getColor(activity, R.color.error));
+            float radius = 16 * activity.getResources().getDisplayMetrics().density;
+            background.setCornerRadius(radius);
+
         }
 
         @Override
@@ -271,11 +277,11 @@ public class TGTrackManagerDialogController implements TGDialogController {
 
             if (dX > 0) {
                 background.setBounds(itemView.getLeft(), itemView.getTop(),
-                        itemView.getLeft() + (int) dX, itemView.getBottom());
+                        itemView.getLeft() + (int) dX + 20, itemView.getBottom());
                 background.draw(c);
-                icon.setBounds(itemView.getLeft() + iconMargin, itemView.getTop() + iconMargin,
-                        itemView.getLeft() + iconMargin + icon.getIntrinsicWidth(),
-                        itemView.getBottom() - iconMargin);
+                int iconLeft = itemView.getLeft() + iconMargin;
+                int iconTop = itemView.getTop() + (itemView.getHeight() - icon.getIntrinsicHeight()) / 2;
+                icon.setBounds(iconLeft, iconTop, iconLeft + icon.getIntrinsicWidth(), iconTop + icon.getIntrinsicHeight());
                 icon.draw(c);
             }
             super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive);

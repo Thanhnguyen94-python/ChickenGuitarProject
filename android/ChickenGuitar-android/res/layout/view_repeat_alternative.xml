@@ -11,7 +11,7 @@
 		android:background="@drawable/rounded_top_bg"
 		android:padding="10dp"
 		android:text="@string/repeat_alternative_dlg_title"
-		android:textColor="?attr/darkestColor"
+		android:textColor="@color/title_text_color_white"
 		android:textSize="14sp"
 		android:textStyle="bold"
 		android:layout_width="match_parent"
