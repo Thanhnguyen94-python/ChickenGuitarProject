@@ -4,6 +4,9 @@ import app.chickenguitar.song.models.TGDuration;
 import app.chickenguitar.song.models.TGMeasureHeader;
 import app.chickenguitar.song.models.TGSong;
 import app.chickenguitar.song.models.TGVelocities;
+import app.chickenguitar.util.properties.TGProperties;
+import app.chickenguitar.util.properties.TGPropertiesManager;
+import app.chickenguitar.util.properties.TGPropertiesUtil;
 
 public class MidiPlayerCountDown {
 
@@ -26,41 +29,51 @@ public class MidiPlayerCountDown {
 	public void start(){
 		try {
 			this.running = true;
-
 			int channelId = this.player.getPercussionChannelId();
 			if( channelId >= 0 ){
 				TGMeasureHeader header = this.findMeasureHeader();
 				if( header != null ){
 					Object timerLock = new Object();
-
-					int  tgTempo = ((header.getTempo().getQuarterValue() * this.getTempoPercent()) / DEFAULT_TEMPO_PERCENT);
+					int tgTempo = ((header.getTempo().getQuarterValue() * this.getTempoPercent()) / DEFAULT_TEMPO_PERCENT);
 					long tgLength = header.getTimeSignature().getDenominator().getTime();
 					long tickLength = (long)(1000.00 * (60.00 / tgTempo * tgLength) / TGDuration.QUARTER_TIME);
 					long tickStart = System.currentTimeMillis();
-
 					int tickIndex = 0;
-					
+
+					// Load Metronome Key from properties
+					int metronomeKey = 37;
+					int volumePercent = 100;
+					try {
+						TGProperties properties = TGPropertiesManager.getInstance(this.player.getContext()).createProperties();
+						TGPropertiesManager.getInstance(this.player.getContext()).readProperties(properties, "settings", "chickenguitar");
+						metronomeKey = TGPropertiesUtil.getIntegerValue(properties, "metronome.note.key", 37);
+						volumePercent = TGPropertiesUtil.getIntegerValue(properties, "metronome.volume", 100);
+					} catch (Throwable e) { }
+
 					int localTickCount = (this.tickCount != 0) ? this.tickCount : header.getTimeSignature().getNumerator();
-					while( this.isRunning() && tickIndex <= localTickCount ){
-							long currentTime = System.currentTimeMillis();
-							if( tickStart <= currentTime ){
-								tickStart += tickLength;
-								tickIndex ++;
-								if( tickIndex <= localTickCount ){
-									this.player.getOutputTransmitter().sendNoteOn(channelId, 37, TGVelocities.DEFAULT, -1, false);
-									synchronized (timerLock) {
-										timerLock.wait( 1 );
-									}
-									this.player.getOutputTransmitter().sendNoteOff(channelId, 37, TGVelocities.DEFAULT, -1, false);
+					while( this.isRunning() && tickIndex < localTickCount ){  // sửa < thay vì <=
+						long currentTime = System.currentTimeMillis();
+						if( tickStart <= currentTime ){
+							tickStart += tickLength;
+							tickIndex ++;  // tăng trước để tickIndex từ 1 đến localTickCount
+							if( tickIndex <= localTickCount ){
+								// Phân biệt phách mạnh (tickIndex==1) và phách nhẹ
+								int baseVelocity = (tickIndex == 1) ? 115 : 80;
+								int velocity = baseVelocity * volumePercent / 100;
+								velocity = Math.max(1, Math.min(127, velocity));
+								this.player.getOutputTransmitter().sendNoteOn(channelId, metronomeKey, velocity, -1, false);
+								synchronized (timerLock) {
+									timerLock.wait( 1 );
 								}
+								this.player.getOutputTransmitter().sendNoteOff(channelId, metronomeKey, velocity, -1, false);
 							}
+						}
 						synchronized (timerLock) {
 							timerLock.wait( 10 );
 						}
 					}
 				}
 			}
-
 			this.running = false;
 		} catch (Throwable throwable) {
 			throwable.printStackTrace();

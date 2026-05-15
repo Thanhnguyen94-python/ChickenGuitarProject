@@ -24,9 +24,14 @@ import app.chickenguitar.song.models.effects.TGEffectBend.BendPoint;
 import app.chickenguitar.song.models.effects.TGEffectHarmonic;
 import app.chickenguitar.song.models.effects.TGEffectTremoloBar;
 import app.chickenguitar.song.models.effects.TGEffectTremoloBar.TremoloBarPoint;
+import app.chickenguitar.util.properties.TGProperties;
+import app.chickenguitar.util.properties.TGPropertiesManager;
+import app.chickenguitar.util.properties.TGPropertiesUtil;
 
 public class MidiSequenceParser {
-
+	private static final int STRONG_VELOCITY = 115;
+	private static final int WEAK_VELOCITY = 80;
+	private int metronomeVolume = 100;
 	public static final int NO_CONTROL_CHANGE_PROGRAM_CHANGE = 0;	// all flags inhibited
 	public static final int ADD_DEFAULT_CONTROLS = 0x01;
 	public static final int ADD_MIXER_MESSAGES = 0x02;
@@ -55,6 +60,7 @@ public class MidiSequenceParser {
 	private int eHeader;
 	private TreeMap<Long, TGTempo> tempoMap;	// ordered map of ticks where tempo changes
 	private TreeMap<Long, Long> timestampMap;	// ordered map of timestamps (in ms) where tempo changes
+	private int metronomeKey = DEFAULT_METRONOME_KEY;
 
 	public MidiSequenceParser(TGSong song, TGSongManager songManager, int flags) {
 		this.song = song;
@@ -67,6 +73,9 @@ public class MidiSequenceParser {
 		this.firstTickMove = (int) ((flags & ADD_FIRST_TICK_MOVE) != 0 ? -TGDuration.QUARTER_TIME : 0);
 		this.tempoMap = new TreeMap<Long, TGTempo>();
 		this.timestampMap = new TreeMap<Long, Long>();
+	}
+	public void setMetronomeVolume(int volume) {
+		this.metronomeVolume = Math.max(0, Math.min(100, volume));
 	}
 
 	public int getInfoTrack(){
@@ -107,6 +116,10 @@ public class MidiSequenceParser {
 
 	public void setTranspose(int transpose) {
 		this.transpose = transpose;
+	}
+	
+	public void setMetronomeKey(int metronomeKey) {
+		this.metronomeKey = metronomeKey;
 	}
 
 	public void parse(MidiSequenceHandler sequence) {
@@ -341,13 +354,16 @@ public class MidiSequenceParser {
 		sh.getSequence().addTrackName(tick,trackNum,track.getName());
 	}
 
-	public void addMetronome(MidiSequenceHelper sh,TGMeasureHeader header, long startMove){
+	public void addMetronome(MidiSequenceHelper sh, TGMeasureHeader header, long startMove){
 		if( (this.flags & ADD_METRONOME) != 0) {
 			if( this.metronomeChannelId >= 0 ){
 				long start = (startMove + header.getStart());
 				long length = header.getTimeSignature().getDenominator().getTime();
-				for(int i = 1; i <= header.getTimeSignature().getNumerator();i ++){
-					addNote(sh,getMetronomeTrack(),DEFAULT_METRONOME_KEY,start,length,TGVelocities.DEFAULT,this.metronomeChannelId,-1,false);
+				for(int i = 1; i <= header.getTimeSignature().getNumerator(); i ++){
+					int baseVelocity = (i == 1) ? 115 : 80;
+					int velocity = baseVelocity * metronomeVolume / 100;
+					velocity = Math.max(1, Math.min(127, velocity));
+					addNote(sh, getMetronomeTrack(), this.metronomeKey, start, length, velocity, this.metronomeChannelId, -1, false);
 					start += length;
 				}
 			}

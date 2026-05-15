@@ -48,6 +48,7 @@ import app.chickenguitar.android.action.impl.dialog.TGOpenTremoloBarDialogAction
 import app.chickenguitar.android.action.impl.dialog.TGOpenTremoloPickingDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTrillDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTripletFeelDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGShowMetronomeDialogAction;
 import app.chickenguitar.android.action.impl.edit.TGSetVoice1Action;
 import app.chickenguitar.android.action.impl.edit.TGSetVoice2Action;
 import app.chickenguitar.android.action.impl.gui.TGBackAction;
@@ -407,6 +408,7 @@ public class TGActionInstaller {
 		installAction(new TGTransportSetLoopSHeaderAction(context));
 		installAction(new TGTransportSetLoopEHeaderAction(context));
 		installAction(new TGTransportLoadSettingsAction(context));
+		installAction(new TGShowMetronomeDialogAction(context));
 
 		//layout actions
 		installAction(new TGSetLayoutScaleAction(context));
@@ -481,6 +483,7 @@ public class TGActionInstaller {
 				this.manager.getLockableActionListener().addActionId(actionId);
 			}
 
+			this.manager.getUpdatableActionListener().getControllers().set(actionId, config.getUpdateController());
 			this.manager.getUpdatableActionListener().getControllers().set(actionId, config.getUpdateController());
 			this.manager.getUndoableActionListener().getControllers().set(actionId, config.getUndoableController());
 		}

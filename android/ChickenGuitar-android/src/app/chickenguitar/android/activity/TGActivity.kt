@@ -42,6 +42,7 @@ import app.chickenguitar.android.view.dialog.info.TGAboutDialogController
 import app.chickenguitar.android.view.dialog.info.TGShortcutsHelpDialogController
 import app.chickenguitar.android.view.dialog.measure.TGMeasureCopyDialogController
 import app.chickenguitar.android.view.dialog.measure.TGMeasurePasteDialogController
+import app.chickenguitar.android.view.dialog.metronome.TGMetronomeDialogController
 import app.chickenguitar.android.view.dialog.text.TGTextDialogController
 import app.chickenguitar.android.view.dialog.track.TGTrackManagerDialogController
 import app.chickenguitar.android.view.dialog.transport.TGTransportOptionsDialogController
@@ -207,7 +208,8 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             openDialog(TGTrackManagerDialogController())
         }
         findViewById<ImageButton>(R.id.add_chord).setOnClickListener {
-            Toast.makeText(this, "Đang phát triển", Toast.LENGTH_SHORT).show()
+//            Toast.makeText(this, "Đang phát triển", Toast.LENGTH_SHORT).show()
+            openDialog(TGMetronomeDialogController())
         }
         findViewById<ImageButton>(R.id.action_menu_about).setOnClickListener {
             openDialog(TGAboutDialogController())

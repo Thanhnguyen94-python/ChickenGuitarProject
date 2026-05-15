@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:background="@drawable/rounded_dialog_bg_16dp_50per"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:minWidth="280dp">
+
+    <TextView
+        android:id="@+id/metronome_manager_title"
+        android:background="@drawable/rounded_top_bg"
+        android:padding="10dp"
+        android:text="Chọn tiếng Metronome"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:textColor="@color/title_text_color_white"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="12dp"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Âm lượng: "
+            android:textColor="@android:color/white"
+            android:textSize="14sp"/>
+
+        <SeekBar
+            android:id="@+id/metronome_volume_slider"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progress="100"
+            android:progressTint="#0099FF"
+            android:thumbTint="#0099FF" />
+
+        <TextView
+            android:id="@+id/metronome_volume_percent"
+            android:layout_width="40dp"
+            android:layout_height="wrap_content"
+            android:text="100%"
+            android:textColor="@android:color/white"
+            android:textSize="12sp"
+            android:gravity="end"/>
+    </LinearLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/metronome_recycler_view"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="8dp"
+        android:clipToPadding="false"
+        android:scrollbars="vertical" />
+    <LinearLayout
+        android:background="@drawable/rounded_bottom_bg"
+        android:orientation="horizontal"
+        android:gravity="end"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp"
+        android:paddingStart="4dp"
+        android:paddingEnd="30dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <Button
+            android:id="@+id/btn_save_metronome"
+            android:text="@string/global_button_ok"
+            style="?attr/buttonBarButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/dark_orange"/>
+    </LinearLayout>
+</LinearLayout>

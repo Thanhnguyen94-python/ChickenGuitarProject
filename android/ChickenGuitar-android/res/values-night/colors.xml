@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ==================== MATERIAL 3 CORE (Dark) ==================== -->
+    <!-- Màu chủ đạo (Cam/Vàng) -->
+    <color name="colorPrimary">#FFB300</color>
+    <color name="primaryContainer">#FF8F00</color>
+    <color name="onPrimaryContainer">#FFFFFF</color>
+
+    <!-- Màu phụ -->
+    <color name="secondary">#FFAB40</color>
+    <color name="onSecondary">#1C1B1F</color>
+
+    <!-- Nền và Bề mặt (Dark) -->
+    <color name="background">#121212</color>
+    <color name="onBackground">#E6E1E5</color>
+    <color name="surface">#1C1B1F</color>
+    <color name="onSurface">#E6E1E5</color>
+    <color name="surfaceVariant">#2C2C2C</color>
+    <color name="onSurfaceVariant">#C9C5D0</color>
+
+    <!-- AppBar & Toolbar -->
+    <color name="appbar_background">#1C1B1F</color>
+    <color name="secondary_toolbar_background">#2C2C2C</color>
+    <color name="toolbar_title_color">#FFB300</color>
+    <color name="toolbar_divider_color">#3C3C3C</color>
+
+    <!-- Ánh xạ tên cũ (Legacy support) -->
+    <color name="darkestColor">#1C1B1F</color>
+    <color name="darkColor">#2C2C2C</color>
+    <color name="mediumColor">#FFB300</color>
+    <color name="lightColor">#FFECB3</color>
+    <color name="lightestColor">#FF8F00</color>
+
+    <!-- Văn bản & Trạng thái -->
+    <color name="textLightColorSelector">#E6E1E5</color>
+    <color name="error">#F28B82</color>
+    <color name="onError">#410E0B</color>
+
+    <!-- Icons đặc thù cho app âm nhạc -->
+    <color name="icon_tint_default">#E6E1E5</color>
+    <color name="icon_tint_toggle_layout">#FFB300</color>
+    <color name="icon_tint_transport_player">#FFAB40</color>
+    <color name="icon_tint_metronome_enabled">#FFB300</color>
+    <color name="icon_tint_mute_on">#F28B82</color>
+
+    <color name="premium_gold">#FFB300</color>
+    <color name="dim_gray">#9E9E9E</color>
+    <color name="dark_orange">#FFAB40</color> ```
+
+</resources>

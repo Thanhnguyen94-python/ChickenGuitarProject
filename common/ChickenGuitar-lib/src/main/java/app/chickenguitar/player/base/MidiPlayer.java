@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+import app.chickenguitar.android.transport.TGTransportProperties;
 import app.chickenguitar.document.TGDocumentManager;
 import app.chickenguitar.event.TGEventListener;
 import app.chickenguitar.event.TGEventManager;
@@ -540,7 +541,6 @@ public class MidiPlayer{
 	public void addSequence() {
 		try{
 			this.lock();
-
 			MidiSequenceParser midiSequenceParser = new MidiSequenceParser(this.getSong(), this.getSongManager(), MidiSequenceParser.DEFAULT_PLAY_FLAGS);
 			midiSequenceParser.setTempoPercent(getMode().getCurrentPercent());
 			if (this.selectionEndBeat!=null) {
@@ -551,6 +551,9 @@ public class MidiPlayer{
 				midiSequenceParser.setEHeader( getLoopEHeader() );
 			}
 			midiSequenceParser.setMetronomeChannelId(getPercussionChannelId());
+			TGTransportProperties props = new TGTransportProperties(this.context);
+			midiSequenceParser.setMetronomeKey(props.getMetronomeKey());
+			midiSequenceParser.setMetronomeVolume(props.getMetronomeVolume());
 			midiSequenceParser.parse(getSequencer().createSequence(this.getSong().countTracks() + 2));
 			this.tempoMap = midiSequenceParser.getTempoMap();
 			this.timestampMap = midiSequenceParser.getTimestampMap();
@@ -1372,5 +1375,8 @@ public class MidiPlayer{
 		this.isNewSelection = (this.selectionStartBeat!=start || this.selectionEndBeat!=end);
 		this.selectionStartBeat = start;
 		this.selectionEndBeat = end;
+	}
+	public TGContext getContext() {
+		return this.context;
 	}
 }
