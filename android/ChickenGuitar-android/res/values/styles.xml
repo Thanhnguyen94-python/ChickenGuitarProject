@@ -229,7 +229,7 @@
 		<item name="android:layout_height">wrap_content</item>
 		<item name="android:textSize">16sp</item>
 		<item name="android:padding">8sp</item>
-		<item name="android:textColor">?attr/textLightColorSelector</item>
+		<item name="android:textColor">@color/mediumColor</item>
 	</style>
 
 	<style name="TGDrawer.Toolbar">
@@ -240,7 +240,7 @@
 
 	<style name="TGDrawer.TransportPanel">
 		<item name="android:background">?attr/mediumColor</item>
-		<item name="android:textColor">?attr/darkestColor</item>
+		<item name="android:textColor">@color/text_color_dark</item>
 	</style>
 
 	<style name="ModernToolbarIcon" parent="Widget.AppCompat.ImageButton">
