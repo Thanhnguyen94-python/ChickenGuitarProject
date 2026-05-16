@@ -2,12 +2,19 @@ package app.chickenguitar.android.view.dialog.metronome;
 
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckedTextView;
+import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.SeekBar;
+import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -35,12 +42,23 @@ public class TGMetronomeDialogController implements TGDialogController {
     private int selectedVolume = 100;
     private MetronomeAdapter adapter;
 
-    // Quản lý preview thread
-    private Thread currentPreviewThread = null;
-    private volatile boolean cancelPreview = false;
+    private Handler loopHandler;
+    private Runnable previewRunnable;
+    private boolean isPlaying = false;
+    private int currentBpm = 120;
+    private TGActivity currentActivity;
+
+    private LinearLayout beatContainer;
+    private View[] beatColumns;
+    private int currentBeatIndex = 0;
+    private int currentBeatsPerBar = 4; // mặc định 4/4
+
+    private ImageButton playPauseButton;
+    private Spinner timeSignatureSpinner;
 
     @Override
     public void showDialog(final TGActivity activity, final TGDialogContext context) {
+        this.currentActivity = activity;
         LayoutInflater inflater = LayoutInflater.from(activity);
         View view = inflater.inflate(R.layout.dialog_metronome_select, null);
 
@@ -53,73 +71,168 @@ public class TGMetronomeDialogController implements TGDialogController {
         this.selectedKey = currentKey;
         this.selectedVolume = currentVolume;
 
-        // Khởi tạo slider
+        // Time Signature Spinner
+        timeSignatureSpinner = view.findViewById(R.id.time_signature_spinner);
+        ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(activity,
+                R.array.time_signatures, android.R.layout.simple_spinner_item);
+        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        timeSignatureSpinner.setAdapter(spinnerAdapter);
+        timeSignatureSpinner.setSelection(2); // 4/4 at index 2
+        timeSignatureSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                String selected = parent.getItemAtPosition(position).toString();
+                currentBeatsPerBar = getBeatsFromTimeSignature(selected);
+                if (isPlaying) {
+                    stopPreview();
+                    startPreview(); // restart with new beats per bar
+                } else {
+                    recreateBeatColumns(currentBeatsPerBar);
+                }
+            }
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
+
+        // Volume slider
         SeekBar volumeSlider = view.findViewById(R.id.metronome_volume_slider);
-        TextView volumePercent = view.findViewById(R.id.metronome_volume_percent);
+        final TextView volumePercent = view.findViewById(R.id.metronome_volume_percent);
         volumeSlider.setProgress(selectedVolume);
         volumePercent.setText(selectedVolume + "%");
-
         volumeSlider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 if (fromUser) {
                     selectedVolume = progress;
                     volumePercent.setText(progress + "%");
-
                 }
             }
-
             @Override
             public void onStartTrackingTouch(SeekBar seekBar) {
+                if (isPlaying) stopPreview();
+            }
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {}
+        });
 
-                cancelPreview = true;
-                if (currentPreviewThread != null) {
-                    currentPreviewThread.interrupt();
-                    currentPreviewThread = null;
+        // BPM controls
+        SeekBar bpmSeekBar = view.findViewById(R.id.metronome_bpm_slider);
+        final TextView bpmValueText = view.findViewById(R.id.metronome_bpm_value);
+        ImageButton btnMinus = view.findViewById(R.id.btn_bpm_minus);
+        ImageButton btnPlus = view.findViewById(R.id.btn_bpm_plus);
+        playPauseButton = view.findViewById(R.id.btn_play_pause);
+
+        int bpmMin = 40;
+        int bpmMax = 240;
+        bpmSeekBar.setMax(bpmMax - bpmMin);
+        bpmSeekBar.setProgress(currentBpm - bpmMin);
+        bpmValueText.setText(String.valueOf(currentBpm));
+
+        SeekBar.OnSeekBarChangeListener bpmListener = new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (fromUser) {
+                    currentBpm = bpmMin + progress;
+                    bpmValueText.setText(String.valueOf(currentBpm));
+                    if (isPlaying) {
+                        stopPreview();
+                        startPreview();
+                    }
                 }
             }
-
             @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {
+            public void onStartTrackingTouch(SeekBar seekBar) {}
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {}
+        };
+        bpmSeekBar.setOnSeekBarChangeListener(bpmListener);
 
-                previewMetronome(activity, selectedKey, selectedVolume);
+        btnMinus.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int newBpm = currentBpm - 1;
+                if (newBpm >= bpmMin) {
+                    currentBpm = newBpm;
+                    bpmSeekBar.setProgress(currentBpm - bpmMin);
+                    bpmValueText.setText(String.valueOf(currentBpm));
+                    if (isPlaying) {
+                        stopPreview();
+                        startPreview();
+                    }
+                }
             }
         });
 
-        Button btnSave = view.findViewById(R.id.btn_save_metronome);
-//        Button btnCancel = view.findViewById(R.id.btn_cancel_metronome);
+        btnPlus.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int newBpm = currentBpm + 1;
+                if (newBpm <= bpmMax) {
+                    currentBpm = newBpm;
+                    bpmSeekBar.setProgress(currentBpm - bpmMin);
+                    bpmValueText.setText(String.valueOf(currentBpm));
+                    if (isPlaying) {
+                        stopPreview();
+                        startPreview();
+                    }
+                }
+            }
+        });
 
+        playPauseButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (isPlaying) {
+                    stopPreview();
+                } else {
+                    startPreview();
+                }
+            }
+        });
+
+        // Beat indicator container
+        beatContainer = view.findViewById(R.id.beat_indicator_container);
+        recreateBeatColumns(currentBeatsPerBar);
+
+        // Save button
+        Button btnSave = view.findViewById(R.id.btn_save_metronome);
         AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
         builder.setView(view);
-        builder.setOnDismissListener(dialog -> activity.resetDialogState());
+        builder.setOnDismissListener(dialog -> {
+            stopPreview();
+            activity.resetDialogState();
+        });
         final AlertDialog dialog = builder.create();
 
-        btnSave.setOnClickListener(v -> {
-            // Lưu key và volume
-            transportProperties.setMetronomeKey(selectedKey);
-            transportProperties.setMetronomeVolume(selectedVolume);
-            try {
-                TGPropertiesManager manager = TGPropertiesManager.getInstance(activity.findContext());
-                TGProperties properties = manager.createProperties();
-                manager.readProperties(properties, TGTransportProperties.RESOURCE, TGTransportProperties.MODULE);
-                TGPropertiesUtil.setValue(properties, TGTransportProperties.PROPERTY_METRONOME_KEY, selectedKey);
-                TGPropertiesUtil.setValue(properties, TGTransportProperties.PROPERTY_METRONOME_VOLUME, selectedVolume);
-                manager.writeProperties(properties, TGTransportProperties.RESOURCE, TGTransportProperties.MODULE);
-            } catch (Throwable e) {
-                e.printStackTrace();
+        btnSave.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                transportProperties.setMetronomeKey(selectedKey);
+                transportProperties.setMetronomeVolume(selectedVolume);
+                try {
+                    TGPropertiesManager manager = TGPropertiesManager.getInstance(activity.findContext());
+                    TGProperties properties = manager.createProperties();
+                    manager.readProperties(properties, TGTransportProperties.RESOURCE, TGTransportProperties.MODULE);
+                    TGPropertiesUtil.setValue(properties, TGTransportProperties.PROPERTY_METRONOME_KEY, selectedKey);
+                    TGPropertiesUtil.setValue(properties, TGTransportProperties.PROPERTY_METRONOME_VOLUME, selectedVolume);
+                    manager.writeProperties(properties, TGTransportProperties.RESOURCE, TGTransportProperties.MODULE);
+                } catch (Throwable e) {
+                    e.printStackTrace();
+                }
+                dialog.dismiss();
             }
-            dialog.dismiss();
         });
 
-//        if (btnCancel != null) {
-//            btnCancel.setOnClickListener(v -> dialog.dismiss());
-//        }
-
-        adapter = new MetronomeAdapter(activity, currentKey, selectedKey, key -> {
-            selectedKey = key;
-            previewMetronome(activity, selectedKey, selectedVolume);
-            adapter.setSelectedKey(key);
-            adapter.notifyDataSetChanged();
+        adapter = new MetronomeAdapter(activity, currentKey, selectedKey, new OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(int key) {
+                selectedKey = key;
+                if (!isPlaying) {
+                    playSingleBeat(key, selectedVolume);
+                }
+                adapter.setSelectedKey(key);
+                adapter.notifyDataSetChanged();
+            }
         });
         recyclerView.setAdapter(adapter);
 
@@ -130,43 +243,102 @@ public class TGMetronomeDialogController implements TGDialogController {
         TGDialogUIUtils.applyStandardSize(activity, dialog);
     }
 
-    private void previewMetronome(TGActivity activity, int key, int volumePercent) {
-        // Hủy preview đang chạy
-        cancelPreview = true;
-        if (currentPreviewThread != null) {
-            currentPreviewThread.interrupt();
-            currentPreviewThread = null;
+    private int getBeatsFromTimeSignature(String ts) {
+        switch (ts) {
+            case "2/4": return 2;
+            case "3/4": return 3;
+            case "4/4": return 4;
+            case "6/8": return 6;
+            default: return 4;
         }
+    }
 
-        cancelPreview = false;
-        currentPreviewThread = new Thread(() -> {
-            try {
-                final MidiPlayer player = MidiPlayer.getInstance(activity.findContext());
-                int percChannel = player.getPercussionChannelId();
-                if (percChannel >= 0 && player.getOutputTransmitter() != null) {
-                    int[] velocities = {115, 80, 80, 80}; // mạnh, nhẹ, nhẹ, nhẹ
-                    for (int i = 0; i < velocities.length && !cancelPreview; i++) {
-                        int velocity = velocities[i] * volumePercent / 100;
-                        velocity = Math.max(1, Math.min(127, velocity));
-                        player.getOutputTransmitter().sendNoteOn(percChannel, key, velocity, -1, false);
-                        Thread.sleep(120);
-                        player.getOutputTransmitter().sendNoteOff(percChannel, key, velocity, -1, false);
-                        if (i < velocities.length - 1 && !cancelPreview) {
-                            Thread.sleep(400);
-                        }
-                    }
-                }
-            } catch (InterruptedException e) {
-                // Bị hủy, thoát im lặng
-            } catch (Exception e) {
-                e.printStackTrace();
-            } finally {
-                if (Thread.currentThread() == currentPreviewThread) {
-                    currentPreviewThread = null;
-                }
+    private void recreateBeatColumns(int beats) {
+        if (beatContainer == null) return;
+        beatContainer.removeAllViews();
+        beatColumns = new View[beats];
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+        params.setMargins(4, 0, 4, 0);
+        for (int i = 0; i < beats; i++) {
+            View column = new View(currentActivity);
+            column.setLayoutParams(params);
+            column.setBackgroundColor(Color.parseColor("#555555"));
+            beatContainer.addView(column);
+            beatColumns[i] = column;
+        }
+    }
+
+    private void updateBeatIndicator(int beatIndex) {
+        if (beatColumns == null) return;
+        for (int i = 0; i < beatColumns.length; i++) {
+            if (i == beatIndex) {
+                int color = (i == 0) ? Color.parseColor("#FF8800") : Color.parseColor("#FFB347");
+                beatColumns[i].setBackgroundColor(color);
+            } else {
+                beatColumns[i].setBackgroundColor(Color.parseColor("#555555"));
             }
-        });
-        currentPreviewThread.start();
+        }
+    }
+
+    private void startPreview() {
+        if (isPlaying) return;
+        isPlaying = true;
+        playPauseButton.setImageResource(R.drawable.cg_pause);
+        currentBeatIndex = 0;
+        updateBeatIndicator(0);
+        loopHandler = new Handler(Looper.getMainLooper());
+        scheduleBeat();
+    }
+
+    private void stopPreview() {
+        if (loopHandler != null) {
+            loopHandler.removeCallbacks(previewRunnable);
+            loopHandler = null;
+        }
+        isPlaying = false;
+        playPauseButton.setImageResource(R.drawable.cg_play);
+        if (beatColumns != null) {
+            for (View v : beatColumns) v.setBackgroundColor(Color.parseColor("#555555"));
+        }
+    }
+
+    private void scheduleBeat() {
+        final int intervalMs = 60000 / currentBpm;
+        previewRunnable = new Runnable() {
+            @Override
+            public void run() {
+                if (!isPlaying) return;
+                playSingleBeat(selectedKey, selectedVolume);
+                currentBeatIndex = (currentBeatIndex + 1) % currentBeatsPerBar;
+                updateBeatIndicator(currentBeatIndex);
+                loopHandler.postDelayed(this, intervalMs);
+            }
+        };
+        loopHandler.postDelayed(previewRunnable, 0);
+    }
+
+    private void playSingleBeat(int key, int volumePercent) {
+        if (currentActivity == null) return;
+        try {
+            final MidiPlayer player = MidiPlayer.getInstance(currentActivity.findContext());
+            int percChannel = player.getPercussionChannelId();
+            if (percChannel >= 0 && player.getOutputTransmitter() != null) {
+                int calculatedVelocity = 100 * volumePercent / 100;
+                calculatedVelocity = Math.max(1, Math.min(127, calculatedVelocity));
+                final int velocityFinal = calculatedVelocity;
+                player.getOutputTransmitter().sendNoteOn(percChannel, key, velocityFinal, -1, false);
+                new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            player.getOutputTransmitter().sendNoteOff(percChannel, key, velocityFinal, -1, false);
+                        } catch (Exception ignored) {}
+                    }
+                }, 80);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     private interface OnItemSelectedListener {
@@ -202,7 +374,12 @@ public class TGMetronomeDialogController implements TGDialogController {
             holder.checkedTextView.setText(name);
             holder.checkedTextView.setChecked(key == selectedKey);
             holder.muteBtn.setVisibility(View.GONE);
-            holder.checkedTextView.setOnClickListener(v -> listener.onItemSelected(key));
+            holder.checkedTextView.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    listener.onItemSelected(key);
+                }
+            });
         }
 
         @Override
