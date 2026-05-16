@@ -265,13 +265,13 @@ public class TGActionConfigMap extends TGActionMap<TGActionConfig> {
 	}
 
 	public void createConfigMap() {
-		//Bạn có thể thêm DISABLE_ON_PLAY nếu muốn vô hiệu khi đang phát nhạc.
+		//Bạn có thể thêm DISABLE_ON_PLAY nếu muốn nó vô hiệu khi đang phát nhạc.
 		//file actions
 		this.map(TGLoadSongAction.NAME, LOCKABLE | STOP_TRANSPORT | DISABLE_ON_PLAY, UPDATE_SONG_LOADED_CTL);
 		this.map(TGNewSongAction.NAME, LOCKABLE | STOP_TRANSPORT | DISABLE_ON_PLAY, UPDATE_ITEMS_CTL);
 		this.map(TGLoadTemplateAction.NAME, LOCKABLE | STOP_TRANSPORT | DISABLE_ON_PLAY, UPDATE_ITEMS_CTL);
 		this.map(TGReadSongAction.NAME, LOCKABLE | STOP_TRANSPORT | DISABLE_ON_PLAY, UPDATE_ITEMS_CTL);
-		this.map(TGWriteSongAction.NAME, LOCKABLE, UPDATE_SONG_SAVED_CTL);
+		this.map(TGWriteSongAction.NAME, LOCKABLE , UPDATE_SONG_SAVED_CTL);
 
 		//edit actions
 		this.map(TGUndoAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_ITEMS_CTL);
@@ -289,16 +289,16 @@ public class TGActionConfigMap extends TGActionMap<TGActionConfig> {
 
 
 		//song actions
-		this.map(TGCopySongFromAction.NAME, LOCKABLE, UPDATE_SONG_CTL, UNDOABLE_SONG_GENERIC);
+		this.map(TGCopySongFromAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_SONG_CTL, UNDOABLE_SONG_GENERIC);
 		this.map(TGClearSongAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_ITEMS_CTL);
 		this.map(TGOpenSongInfoDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
-		this.map(TGOpenTempoDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
-		this.map(TGOpenTimeSignatureDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
-		this.map(TGOpenClefDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
-		this.map(TGOpenKeySignatureDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
-		this.map(TGOpenRepeatCloseDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
-		this.map(TGOpenRepeatAlternativeDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
-		this.map(TGOpenTripletFeelDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenTempoDialogAction.NAME, LOCKABLE | DISABLE_ON_PLAY | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenTimeSignatureDialogAction.NAME, LOCKABLE | DISABLE_ON_PLAY | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenClefDialogAction.NAME, LOCKABLE | DISABLE_ON_PLAY | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenKeySignatureDialogAction.NAME, LOCKABLE | DISABLE_ON_PLAY | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenRepeatCloseDialogAction.NAME, LOCKABLE | DISABLE_ON_PLAY | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenRepeatAlternativeDialogAction.NAME, LOCKABLE | DISABLE_ON_PLAY | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenTripletFeelDialogAction.NAME, LOCKABLE | DISABLE_ON_PLAY | SYNC_THREAD, UPDATE_ITEMS_CTL);
 
 
 
@@ -375,8 +375,8 @@ public class TGActionConfigMap extends TGActionMap<TGActionConfig> {
 		this.map(TGChangeStrokeAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_MEASURE_CTL, UNDOABLE_MEASURE_GENERIC);
 		this.map(TGInsertTextAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_MEASURE_CTL, UNDOABLE_MEASURE_GENERIC);
 		this.map(TGRemoveTextAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_MEASURE_CTL, UNDOABLE_MEASURE_GENERIC);
-		this.map(TGOpenTextDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
-		this.map(TGOpenStrokeDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenTextDialogAction.NAME, LOCKABLE | DISABLE_ON_PLAY | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenStrokeDialogAction.NAME, LOCKABLE | DISABLE_ON_PLAY | SYNC_THREAD, UPDATE_ITEMS_CTL);
 
 
 		//effect actions
@@ -400,12 +400,12 @@ public class TGActionConfigMap extends TGActionMap<TGActionConfig> {
 		this.map(TGChangeTremoloPickingAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_MEASURE_CTL, UNDOABLE_MEASURE_GENERIC);
 		this.map(TGChangeTrillNoteAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_MEASURE_CTL, UNDOABLE_MEASURE_GENERIC);
 		this.map(TGChangeVibratoNoteAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_MEASURE_CTL, UNDOABLE_MEASURE_GENERIC);
-		this.map(TGOpenBendDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
-		this.map(TGOpenTremoloBarDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
-		this.map(TGOpenHarmonicDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
-		this.map(TGOpenGraceDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
-		this.map(TGOpenTrillDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
-		this.map(TGOpenTremoloPickingDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenBendDialogAction.NAME, LOCKABLE | DISABLE_ON_PLAY | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenTremoloBarDialogAction.NAME, LOCKABLE | DISABLE_ON_PLAY | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenHarmonicDialogAction.NAME, LOCKABLE | DISABLE_ON_PLAY | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenGraceDialogAction.NAME, LOCKABLE | DISABLE_ON_PLAY | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenTrillDialogAction.NAME, LOCKABLE | DISABLE_ON_PLAY | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenTremoloPickingDialogAction.NAME, LOCKABLE | DISABLE_ON_PLAY | SYNC_THREAD, UPDATE_ITEMS_CTL);
 
 		//duration actions
 		this.map(TGSetDurationAction.NAME, LOCKABLE | DISABLE_ON_PLAY, new TGUpdateModifiedDurationController(), UNDOABLE_MEASURE_GENERIC);
@@ -452,7 +452,7 @@ public class TGActionConfigMap extends TGActionMap<TGActionConfig> {
 		this.map(TGTransportLoadSettingsAction.NAME, LOCKABLE, UPDATE_ITEMS_CTL);
 
 		//layout actions
-		this.map(TGSetLayoutScaleAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_SONG_CTL);
+		this.map(TGSetLayoutScaleAction.NAME, LOCKABLE , UPDATE_SONG_CTL);//TODO test thử khi chơi nhạc có thể cho zomm màn hình
 		this.map(TGSetScoreEnabledAction.NAME, LOCKABLE, UPDATE_SONG_CTL);
 		this.map(TGSetChordNameEnabledAction.NAME, LOCKABLE, UPDATE_SONG_CTL);
 		this.map(TGSetChordDiagramEnabledAction.NAME, LOCKABLE, UPDATE_SONG_CTL);
