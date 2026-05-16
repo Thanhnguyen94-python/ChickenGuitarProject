@@ -613,7 +613,11 @@ public class TGMeasureImpl extends TGMeasure{
 			ts.setSize(TGTrackSpacing.POSITION_CHORD,layout.getDefaultChordSpacing());
 		}
 		if(this.text){
-			ts.setSize(TGTrackSpacing.POSITION_TEXT,layout.getTextSpacing());
+			if ((layout.getStyle() & TGLayout.DISPLAY_TEXT) != 0) {
+				ts.setSize(TGTrackSpacing.POSITION_TEXT, layout.getTextSpacing());
+			} else {
+				ts.setSize(TGTrackSpacing.POSITION_TEXT, 0);
+			}
 		}
 		if(this.getHeader().getRepeatAlternative() > 0){
 			ts.setSize(TGTrackSpacing.POSITION_REPEAT_ENDING,layout.getRepeatEndingSpacing());
@@ -1173,6 +1177,9 @@ public class TGMeasureImpl extends TGMeasure{
 	}
 
 	private void paintTexts(TGLayout layout,UIPainter painter, float fromX, float fromY){
+		if ((layout.getStyle() & TGLayout.DISPLAY_TEXT) == 0) {
+			return;
+		}
 		Iterator<TGBeat> it = getBeats().iterator();
 		while(it.hasNext()){
 			TGBeat beat = it.next();

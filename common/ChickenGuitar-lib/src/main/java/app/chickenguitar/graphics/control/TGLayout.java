@@ -32,6 +32,8 @@ public abstract class TGLayout {
 	public static final int DISPLAY_MODE_BLACK_WHITE = 0x40;
 	public static final int HIGHLIGHT_PLAYED_BEAT = 0x80;
 	public static final int CONTINUOUS_SCROLL = 0x0100;
+	public static final int DISPLAY_LYRICS = 0x0200;
+	public static final int DISPLAY_TEXT = 0x0400;
 
 	private int style;
 	private float scale;
@@ -300,7 +302,9 @@ public abstract class TGLayout {
 		}
 
 		//pinto los lyrics
-		((TGLyricImpl)measure.getTrackImpl().getLyrics()).paintCurrentNoteBeats(painter,this,measure,measure.getPosX(), measure.getPosY());
+		if ((this.style & DISPLAY_LYRICS) != 0) {
+			((TGLyricImpl)measure.getTrackImpl().getLyrics()).paintCurrentNoteBeats(painter,this,measure,measure.getPosX(), measure.getPosY());
+		}
 
 		this.playModeEnabled = false;
 	}

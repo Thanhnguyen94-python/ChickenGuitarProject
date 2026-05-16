@@ -62,7 +62,9 @@ import app.chickenguitar.android.action.impl.intent.TGProcessIntentAction;
 import app.chickenguitar.android.action.impl.layout.TGSetChordDiagramEnabledAction;
 import app.chickenguitar.android.action.impl.layout.TGSetChordNameEnabledAction;
 import app.chickenguitar.android.action.impl.layout.TGSetLayoutScaleAction;
+import app.chickenguitar.android.action.impl.layout.TGSetLyricsEnabledAction;
 import app.chickenguitar.android.action.impl.layout.TGSetScoreEnabledAction;
+import app.chickenguitar.android.action.impl.layout.TGSetTextEnabledAction;
 import app.chickenguitar.android.action.impl.layout.TGToggleHighlightPlayedBeatAction;
 import app.chickenguitar.android.action.impl.measure.TGGoFirstMeasureAction;
 import app.chickenguitar.android.action.impl.measure.TGGoLastMeasureAction;
@@ -457,6 +459,8 @@ public class TGActionConfigMap extends TGActionMap<TGActionConfig> {
 		this.map(TGSetChordNameEnabledAction.NAME, LOCKABLE, UPDATE_SONG_CTL);
 		this.map(TGSetChordDiagramEnabledAction.NAME, LOCKABLE, UPDATE_SONG_CTL);
 		this.map(TGToggleHighlightPlayedBeatAction.NAME, LOCKABLE, UPDATE_SONG_CTL);
+		this.map(TGSetLyricsEnabledAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_SONG_CTL);
+		this.map(TGSetTextEnabledAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_SONG_CTL);
 
 		//view actions
 		this.map(TGToggleTabKeyboardAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);

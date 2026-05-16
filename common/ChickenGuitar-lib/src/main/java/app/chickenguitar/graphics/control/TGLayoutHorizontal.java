@@ -72,7 +72,11 @@ public class TGLayoutHorizontal extends TGLayout{
 					ts.setSize(TGTrackSpacing.POSITION_TABLATURE_TOP_SEPARATOR, ((style & DISPLAY_SCORE) != 0 ? getMinScoreTabSpacing() : Math.max(Math.abs(minY), getStringSpacing()) ));
 					ts.setSize(TGTrackSpacing.POSITION_TABLATURE, ((style & DISPLAY_SCORE) != 0 ?  track.getTabHeight() + getStringSpacing() + 1 : Math.max(maxY, track.getTabHeight() + getStringSpacing() + 1) ));
 				}
-				ts.setSize(TGTrackSpacing.POSITION_LYRIC, ((TGLyricImpl)track.getLyrics()).getHeight());
+				if ((style & DISPLAY_LYRICS) != 0) {
+					ts.setSize(TGTrackSpacing.POSITION_LYRIC, ((TGLyricImpl)track.getLyrics()).getHeight());
+				} else {
+					ts.setSize(TGTrackSpacing.POSITION_LYRIC, 0);
+				}
 				checkDefaultSpacing(ts);
 
 				//----------------------------------------------------
@@ -142,7 +146,9 @@ public class TGLayoutHorizontal extends TGLayout{
 			boolean isAtY = (posY + ts.getSize() > clientArea.getY() && posY < clientArea.getY() + clientArea.getHeight() + 80);
 			if(isAtX && isAtY){
 				paintMeasure(measure, painter, measureSpacing);
-				((TGLyricImpl)track.getLyrics()).paintCurrentNoteBeats(painter,this,measure,posX, posY);
+				if ((getStyle() & DISPLAY_LYRICS) != 0) {
+					((TGLyricImpl)track.getLyrics()).paintCurrentNoteBeats(painter,this,measure,posX, posY);
+				}
 			}else{
 				measure.setOutOfBounds(true);
 			}
