@@ -35,6 +35,10 @@ public class TGMetronomeDialogController implements TGDialogController {
     private int selectedVolume = 100;
     private MetronomeAdapter adapter;
 
+    // Quản lý preview thread
+    private Thread currentPreviewThread = null;
+    private volatile boolean cancelPreview = false;
+
     @Override
     public void showDialog(final TGActivity activity, final TGDialogContext context) {
         LayoutInflater inflater = LayoutInflater.from(activity);
@@ -61,14 +65,25 @@ public class TGMetronomeDialogController implements TGDialogController {
                 if (fromUser) {
                     selectedVolume = progress;
                     volumePercent.setText(progress + "%");
-                    // Preview với key hiện tại và volume mới
-                    previewMetronome(activity, selectedKey, selectedVolume);
+
                 }
             }
+
             @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {}
+            public void onStartTrackingTouch(SeekBar seekBar) {
+
+                cancelPreview = true;
+                if (currentPreviewThread != null) {
+                    currentPreviewThread.interrupt();
+                    currentPreviewThread = null;
+                }
+            }
+
             @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {}
+            public void onStopTrackingTouch(SeekBar seekBar) {
+
+                previewMetronome(activity, selectedKey, selectedVolume);
+            }
         });
 
         Button btnSave = view.findViewById(R.id.btn_save_metronome);
@@ -116,25 +131,42 @@ public class TGMetronomeDialogController implements TGDialogController {
     }
 
     private void previewMetronome(TGActivity activity, int key, int volumePercent) {
-        try {
-            final MidiPlayer player = MidiPlayer.getInstance(activity.findContext());
-            int percChannel = player.getPercussionChannelId();
-            if (percChannel >= 0 && player.getOutputTransmitter() != null) {
-                new Thread(() -> {
-                    try {
-                        int[] velocities = {115, 80, 80, 80}; // mạnh, nhẹ, nhẹ, nhẹ
-                        for (int i = 0; i < velocities.length; i++) {
-                            int velocity = velocities[i] * volumePercent / 100;
-                            velocity = Math.max(1, Math.min(127, velocity));
-                            player.getOutputTransmitter().sendNoteOn(percChannel, key, velocity, -1, false);
-                            Thread.sleep(120);
-                            player.getOutputTransmitter().sendNoteOff(percChannel, key, velocity, -1, false);
+        // Hủy preview đang chạy
+        cancelPreview = true;
+        if (currentPreviewThread != null) {
+            currentPreviewThread.interrupt();
+            currentPreviewThread = null;
+        }
+
+        cancelPreview = false;
+        currentPreviewThread = new Thread(() -> {
+            try {
+                final MidiPlayer player = MidiPlayer.getInstance(activity.findContext());
+                int percChannel = player.getPercussionChannelId();
+                if (percChannel >= 0 && player.getOutputTransmitter() != null) {
+                    int[] velocities = {115, 80, 80, 80}; // mạnh, nhẹ, nhẹ, nhẹ
+                    for (int i = 0; i < velocities.length && !cancelPreview; i++) {
+                        int velocity = velocities[i] * volumePercent / 100;
+                        velocity = Math.max(1, Math.min(127, velocity));
+                        player.getOutputTransmitter().sendNoteOn(percChannel, key, velocity, -1, false);
+                        Thread.sleep(120);
+                        player.getOutputTransmitter().sendNoteOff(percChannel, key, velocity, -1, false);
+                        if (i < velocities.length - 1 && !cancelPreview) {
                             Thread.sleep(400);
                         }
-                    } catch (Exception e) { e.printStackTrace(); }
-                }).start();
+                    }
+                }
+            } catch (InterruptedException e) {
+                // Bị hủy, thoát im lặng
+            } catch (Exception e) {
+                e.printStackTrace();
+            } finally {
+                if (Thread.currentThread() == currentPreviewThread) {
+                    currentPreviewThread = null;
+                }
             }
-        } catch (Exception e) { e.printStackTrace(); }
+        });
+        currentPreviewThread.start();
     }
 
     private interface OnItemSelectedListener {
@@ -174,7 +206,9 @@ public class TGMetronomeDialogController implements TGDialogController {
         }
 
         @Override
-        public int getItemCount() { return NAMES.length; }
+        public int getItemCount() {
+            return NAMES.length;
+        }
 
         static class ViewHolder extends RecyclerView.ViewHolder {
             CheckedTextView checkedTextView;

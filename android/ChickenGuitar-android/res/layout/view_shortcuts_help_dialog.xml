@@ -51,7 +51,6 @@
             <TableRow><TextView android:text="P" android:paddingEnd="20dp" android:textColor="@color/text_color_white"/><TextView android:text="@string/shortcut_palm_mute" android:textColor="@color/text_color_white"/></TableRow>
             <TableRow><TextView android:text="V" android:paddingEnd="20dp" android:textColor="@color/text_color_white"/><TextView android:text="@string/shortcut_vibrato" android:textColor="@color/text_color_white"/></TableRow>
             <TableRow><TextView android:text="D" android:paddingEnd="20dp" android:textColor="@color/text_color_white"/><TextView android:text="@string/shortcut_delete_note" android:textColor="@color/text_color_white"/></TableRow>
-            <TableRow><TextView android:text="M" android:paddingEnd="20dp" android:textColor="@color/text_color_white"/><TextView android:text="@string/shortcut_smart_menu" android:textColor="@color/text_color_white"/></TableRow>
             <TableRow><TextView android:text="T" android:paddingEnd="20dp" android:textColor="@color/text_color_white"/><TextView android:text="@string/shortcut_insert_text" android:textColor="@color/text_color_white"/></TableRow>
 
         </TableLayout>

@@ -17,6 +17,7 @@ import androidx.appcompat.widget.Toolbar
 import androidx.core.app.ActivityCompat
 import app.chickenguitar.action.TGActionManager
 import app.chickenguitar.android.R
+import app.chickenguitar.android.view.metronom.TGMetronomeManager
 import app.chickenguitar.android.action.TGActionAdapterManager
 import app.chickenguitar.android.action.impl.dialog.TGOpenSongInfoDialogAction
 import app.chickenguitar.android.action.impl.gui.TGBackAction
@@ -73,6 +74,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     private lateinit var premiumManager: PremiumFeatureManager
     private lateinit var shortcutManager: TGShortcutManager
     private lateinit var layoutManager: TGLayoutManager
+    private lateinit var metronomeManager: TGMetronomeManager
     private var destroyed = false
     private var context: TGContext? = null
     
@@ -154,9 +156,10 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         premiumManager = PremiumFeatureManager(this)
         shortcutManager = TGShortcutManager(this)
 
+        metronomeManager = TGMetronomeManager(this, findContext())
+        metronomeManager.setup()
         setupToolbar()
         setupButtons()
-        setupMetronome()
         setupManagers(savedInstanceState)
 
         premiumManager.checkAndNotifySubscriptionStatus()
@@ -208,34 +211,12 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             openDialog(TGTrackManagerDialogController())
         }
         findViewById<ImageButton>(R.id.add_chord).setOnClickListener {
-//            Toast.makeText(this, "Đang phát triển", Toast.LENGTH_SHORT).show()
-            openDialog(TGMetronomeDialogController())
+            Toast.makeText(this, "Đang phát triển", Toast.LENGTH_SHORT).show()
         }
         findViewById<ImageButton>(R.id.action_menu_about).setOnClickListener {
             openDialog(TGAboutDialogController())
         }
     }
-
-    private fun setupMetronome() {
-        val metronomeButton = findViewById<ImageButton>(R.id.action_transport_metronome)
-        updateMetronomeIcon(metronomeButton)
-
-        metronomeButton.setOnClickListener {
-            TGActionManager.getInstance(findContext()).execute(TGTransportMetronomeAction.NAME)
-            metronomeButton.postDelayed({
-                updateMetronomeIcon(metronomeButton)
-                val isEnabled = MidiPlayer.getInstance(findContext()).isMetronomeEnabled
-                val status = if (isEnabled) "Bật" else "Tắt"
-                Toast.makeText(this, "Máy gõ nhịp: $status", Toast.LENGTH_SHORT).show()
-            }, 8)
-        }
-    }
-
-    private fun updateMetronomeIcon(button: ImageButton) {
-        val isEnabled = MidiPlayer.getInstance(findContext()).isMetronomeEnabled
-        button.setImageResource(if (isEnabled) R.drawable.cg_metronome_on else R.drawable.cg_metronome)
-    }
-
     private fun setupManagers(savedInstanceState: Bundle?) {
         registerForContextMenu(findViewById(R.id.root_layout))
 
