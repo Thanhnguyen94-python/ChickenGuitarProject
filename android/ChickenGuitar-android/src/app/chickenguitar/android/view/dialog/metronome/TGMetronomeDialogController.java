@@ -2,25 +2,27 @@ package app.chickenguitar.android.view.dialog.metronome;
 
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
 import android.widget.CheckedTextView;
-import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.SeekBar;
-import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.AutoCompleteTextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.button.MaterialButton;
 
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
@@ -51,10 +53,10 @@ public class TGMetronomeDialogController implements TGDialogController {
     private LinearLayout beatContainer;
     private View[] beatColumns;
     private int currentBeatIndex = 0;
-    private int currentBeatsPerBar = 4; // mặc định 4/4
+    private int currentBeatsPerBar = 4;
 
-    private ImageButton playPauseButton;
-    private Spinner timeSignatureSpinner;
+    private MaterialButton playPauseButton;
+    private AutoCompleteTextView timeSignatureSpinner;
 
     @Override
     public void showDialog(final TGActivity activity, final TGDialogContext context) {
@@ -71,30 +73,34 @@ public class TGMetronomeDialogController implements TGDialogController {
         this.selectedKey = currentKey;
         this.selectedVolume = currentVolume;
 
-        // Time Signature Spinner
         timeSignatureSpinner = view.findViewById(R.id.time_signature_spinner);
         ArrayAdapter<CharSequence> spinnerAdapter = ArrayAdapter.createFromResource(activity,
                 R.array.time_signatures, android.R.layout.simple_spinner_item);
-        spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         timeSignatureSpinner.setAdapter(spinnerAdapter);
-        timeSignatureSpinner.setSelection(2); // 4/4 at index 2
-        timeSignatureSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+
+        String[] timeSignatures = activity.getResources().getStringArray(R.array.time_signatures);
+        if (timeSignatures.length > 2) {
+            timeSignatureSpinner.setText(timeSignatures[2], false);
+            currentBeatsPerBar = getBeatsFromTimeSignature(timeSignatures[2]);
+        }
+
+        timeSignatureSpinner.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
                 String selected = parent.getItemAtPosition(position).toString();
                 currentBeatsPerBar = getBeatsFromTimeSignature(selected);
+
+                // Cải tiến: Luôn cập nhật lại số cột ngay khi bấm chọn nhịp mới (Hỗ trợ 6/8 tuyệt hảo)
+                recreateBeatColumns(currentBeatsPerBar);
+
                 if (isPlaying) {
                     stopPreview();
-                    startPreview(); // restart with new beats per bar
-                } else {
-                    recreateBeatColumns(currentBeatsPerBar);
+                    startPreview();
                 }
             }
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {}
         });
 
-        // Volume slider
+        // Volume
         SeekBar volumeSlider = view.findViewById(R.id.metronome_volume_slider);
         final TextView volumePercent = view.findViewById(R.id.metronome_volume_percent);
         volumeSlider.setProgress(selectedVolume);
@@ -115,11 +121,12 @@ public class TGMetronomeDialogController implements TGDialogController {
             public void onStopTrackingTouch(SeekBar seekBar) {}
         });
 
-        // BPM controls
+        // BPM Controls
         SeekBar bpmSeekBar = view.findViewById(R.id.metronome_bpm_slider);
         final TextView bpmValueText = view.findViewById(R.id.metronome_bpm_value);
-        ImageButton btnMinus = view.findViewById(R.id.btn_bpm_minus);
-        ImageButton btnPlus = view.findViewById(R.id.btn_bpm_plus);
+
+        View btnMinus = view.findViewById(R.id.btn_bpm_minus);
+        View btnPlus = view.findViewById(R.id.btn_bpm_plus);
         playPauseButton = view.findViewById(R.id.btn_play_pause);
 
         int bpmMin = 40;
@@ -190,12 +197,11 @@ public class TGMetronomeDialogController implements TGDialogController {
             }
         });
 
-        // Beat indicator container
         beatContainer = view.findViewById(R.id.beat_indicator_container);
         recreateBeatColumns(currentBeatsPerBar);
 
-        // Save button
-        Button btnSave = view.findViewById(R.id.btn_save_metronome);
+        // Save
+        View btnSave = view.findViewById(R.id.btn_save_metronome);
         AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
         builder.setView(view);
         builder.setOnDismissListener(dialog -> {
@@ -253,38 +259,59 @@ public class TGMetronomeDialogController implements TGDialogController {
         }
     }
 
+    // Cải tiến: Thiết lập bo góc 4dp cho từng thanh nhịp thông qua GradientDrawable
     private void recreateBeatColumns(int beats) {
         if (beatContainer == null) return;
         beatContainer.removeAllViews();
         beatColumns = new View[beats];
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-        params.setMargins(4, 0, 4, 0);
+        params.setMargins(6, 0, 6, 0);
+
+        int cornerRadius = (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 4, currentActivity.getResources().getDisplayMetrics());
+
         for (int i = 0; i < beats; i++) {
             View column = new View(currentActivity);
             column.setLayoutParams(params);
-            column.setBackgroundColor(Color.parseColor("#555555"));
+
+            GradientDrawable shape = new GradientDrawable();
+            shape.setShape(GradientDrawable.RECTANGLE);
+            shape.setCornerRadius(cornerRadius);
+            shape.setColor(Color.parseColor("#444444"));
+
+            column.setBackground(shape);
             beatContainer.addView(column);
             beatColumns[i] = column;
         }
     }
 
+    // Cải tiến: Đồng bộ giữ nguyên bo góc khi thanh nhịp nhấp nháy chuyển màu sáng
     private void updateBeatIndicator(int beatIndex) {
         if (beatColumns == null) return;
+        int cornerRadius = (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, 4, currentActivity.getResources().getDisplayMetrics());
+
         for (int i = 0; i < beatColumns.length; i++) {
+            GradientDrawable shape = new GradientDrawable();
+            shape.setShape(GradientDrawable.RECTANGLE);
+            shape.setCornerRadius(cornerRadius);
+
             if (i == beatIndex) {
                 int color = (i == 0) ? Color.parseColor("#FF8800") : Color.parseColor("#FFB347");
-                beatColumns[i].setBackgroundColor(color);
+                shape.setColor(color);
             } else {
-                beatColumns[i].setBackgroundColor(Color.parseColor("#555555"));
+                shape.setColor(Color.parseColor("#444444"));
             }
+            beatColumns[i].setBackground(shape);
         }
     }
 
     private void startPreview() {
         if (isPlaying) return;
         isPlaying = true;
-        playPauseButton.setImageResource(R.drawable.cg_pause);
+        playPauseButton.setIconResource(R.drawable.cg_pause);
         currentBeatIndex = 0;
+        recreateBeatColumns(currentBeatsPerBar); // Đảm bảo số cột luôn chuẩn khi bắt đầu chạy
         updateBeatIndicator(0);
         loopHandler = new Handler(Looper.getMainLooper());
         scheduleBeat();
@@ -296,9 +323,17 @@ public class TGMetronomeDialogController implements TGDialogController {
             loopHandler = null;
         }
         isPlaying = false;
-        playPauseButton.setImageResource(R.drawable.cg_play);
+        playPauseButton.setIconResource(R.drawable.cg_play);
         if (beatColumns != null) {
-            for (View v : beatColumns) v.setBackgroundColor(Color.parseColor("#555555"));
+            int cornerRadius = (int) TypedValue.applyDimension(
+                    TypedValue.COMPLEX_UNIT_DIP, 4, currentActivity.getResources().getDisplayMetrics());
+            for (View v : beatColumns) {
+                GradientDrawable shape = new GradientDrawable();
+                shape.setShape(GradientDrawable.RECTANGLE);
+                shape.setCornerRadius(cornerRadius);
+                shape.setColor(Color.parseColor("#444444"));
+                v.setBackground(shape);
+            }
         }
     }
 

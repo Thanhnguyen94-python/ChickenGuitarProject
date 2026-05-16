@@ -1,187 +1,186 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical"
-    android:background="@drawable/rounded_dialog_bg_16dp_50per"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:minWidth="280dp">
+    android:minWidth="300dp"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:background="@drawable/rounded_dialog_bg_16dp_50per">
 
     <TextView
         android:id="@+id/metronome_manager_title"
-        android:background="@drawable/rounded_top_bg"
-        android:padding="10dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:text="Chọn tiếng Metronome"
-        android:textSize="14sp"
-        android:textStyle="bold"
         android:textColor="@color/title_text_color_white"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="8dp"/>
 
-    <!-- Time Signature Selector -->
-    <LinearLayout
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/metronome_nested_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:overScrollMode="never">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/time_signature_layout"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                android:layout_width="140dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:hint="Nhịp"
+                android:textColorHint="@android:color/darker_gray"
+                app:hintTextColor="@android:color/white"
+                app:boxStrokeColor="@android:color/white">
+
+                <AutoCompleteTextView
+                    android:id="@+id/time_signature_spinner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="none"
+                    android:textColor="@android:color/white"
+                    android:popupBackground="@drawable/rounded_dialog_bg_16dp_50per"
+                    tools:text="4/4" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:id="@+id/metronome_bpm_value"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="12dp"
+                android:text="120"
+                android:textColor="@android:color/white"
+                android:textSize="44sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/lbl_bpm"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:text="BPM"
+                android:textColor="@android:color/darker_gray"
+                android:textSize="12sp"
+                android:layout_marginBottom="8dp"/>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_play_pause"
+                style="@style/Widget.Material3.Button.IconButton.Filled"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_gravity="center_horizontal"
+                app:icon="@drawable/cg_play"
+                app:iconSize="26dp"
+                app:backgroundTint="#0099FF" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="12dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_bpm_minus"
+                    style="@style/Widget.Material3.Button.IconButton"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    app:icon="@drawable/cg_minus_circle"
+                    app:iconTint="@android:color/white" />
+
+                <SeekBar
+                    android:id="@+id/metronome_bpm_slider"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:max="200"
+                    android:progress="80"
+                    android:progressTint="#0099FF"
+                    android:thumbTint="#0099FF" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_bpm_plus"
+                    style="@style/Widget.Material3.Button.IconButton"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    app:icon="@drawable/cg_plus_circle"
+                    app:iconTint="@android:color/white" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/beat_indicator_container"
+                android:layout_width="match_parent"
+                android:layout_height="12dp"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal"
+                android:gravity="center" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginTop="16dp">
+
+                <TextView
+                    android:id="@+id/lbl_volume"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Âm lượng: "
+                    android:textColor="@android:color/white"
+                    android:textSize="14sp" />
+
+                <SeekBar
+                    android:id="@+id/metronome_volume_slider"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:max="100"
+                    android:progress="100"
+                    android:progressTint="#0099FF"
+                    android:thumbTint="#0099FF" />
+
+                <TextView
+                    android:id="@+id/metronome_volume_percent"
+                    android:layout_width="40dp"
+                    android:layout_height="wrap_content"
+                    android:text="100%"
+                    android:textColor="@android:color/white"
+                    android:textSize="12sp"
+                    android:gravity="end" />
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/metronome_recycler_view"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:clipToPadding="false"
+                android:scrollbars="vertical"
+                android:nestedScrollingEnabled="false" />
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_save_metronome"
+        style="@style/Widget.Material3.Button"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:paddingStart="12dp"
-        android:paddingTop="8dp"
-        android:paddingEnd="12dp"
-        android:gravity="center_vertical">
+        android:layout_marginTop="16dp"
+        android:text="@string/global_button_ok"
+        android:textColor="@android:color/white"
+        app:backgroundTint="@color/dark_orange" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Nhịp: "
-            android:textColor="@android:color/white"
-            android:textSize="14sp"/>
-
-        <Spinner
-            android:id="@+id/time_signature_spinner"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:entries="@array/time_signatures"
-            android:spinnerMode="dropdown"
-            android:popupBackground="@drawable/rounded_dialog_bg_16dp_50per"
-            android:padding="4dp"/>
-    </LinearLayout>
-
-    <!-- BPM Control with +/- and play/pause -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:paddingLeft="25dp"
-        android:paddingRight="25dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="12dp"
-        android:gravity="center_vertical">
-
-        <ImageButton
-            android:id="@+id/btn_bpm_minus"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:src="@drawable/cg_minus_circle"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:padding="4dp"/>
-
-        <SeekBar
-            android:id="@+id/metronome_bpm_slider"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:max="200"
-            android:progress="80"
-            android:progressTint="#0099FF"
-            android:thumbTint="#0099FF" />
-
-        <TextView
-            android:id="@+id/metronome_bpm_value"
-            android:layout_width="45dp"
-            android:layout_height="wrap_content"
-            android:text="120"
-            android:textColor="@android:color/white"
-            android:textSize="14sp"
-            android:gravity="center"
-            android:textStyle="bold"/>
-
-        <ImageButton
-            android:id="@+id/btn_bpm_plus"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:src="@drawable/cg_plus_circle"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:padding="4dp"/>
-    </LinearLayout>
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="12dp"
-        android:gravity="center">
-
-        <ImageButton
-            android:id="@+id/btn_play_pause"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:src="@drawable/cg_play"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:padding="4dp"/>
-    </LinearLayout>
-
-    <!-- Beat indicator (columns) -->
-    <LinearLayout
-        android:id="@+id/beat_indicator_container"
-        android:layout_width="match_parent"
-        android:layout_height="30dp"
-        android:layout_marginStart="12dp"
-        android:layout_marginEnd="12dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="8dp"
-        android:orientation="horizontal"
-        android:gravity="center" />
-
-    <!-- Volume Control -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:paddingBottom="8dp"
-        android:gravity="center_vertical">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Âm lượng: "
-            android:textColor="@android:color/white"
-            android:textSize="14sp"/>
-
-        <SeekBar
-            android:id="@+id/metronome_volume_slider"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:max="100"
-            android:progress="100"
-            android:progressTint="#0099FF"
-            android:thumbTint="#0099FF" />
-
-        <TextView
-            android:id="@+id/metronome_volume_percent"
-            android:layout_width="40dp"
-            android:layout_height="wrap_content"
-            android:text="100%"
-            android:textColor="@android:color/white"
-            android:textSize="12sp"
-            android:gravity="end"/>
-    </LinearLayout>
-
-    <!-- RecyclerView -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/metronome_recycler_view"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="8dp"
-        android:clipToPadding="false"
-        android:scrollbars="vertical" />
-
-    <!-- Save button -->
-    <LinearLayout
-        android:background="@drawable/rounded_bottom_bg"
-        android:orientation="horizontal"
-        android:gravity="end"
-        android:paddingTop="4dp"
-        android:paddingBottom="4dp"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content">
-
-        <Button
-            android:id="@+id/btn_save_metronome"
-            android:text="@string/global_button_ok"
-            style="?attr/buttonBarButtonStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="@color/dark_orange"/>
-    </LinearLayout>
 </LinearLayout>
