@@ -17,7 +17,6 @@ public class TGOpenKeySignatureDialogAction extends TGActionBase {
     protected void processAction(TGActionContext context) {
         TGActivity activity = (TGActivity) getContext().getAttribute(TGActivity.class.getName());
         if (activity != null) {
-//            activity.openPremiumDialog(new TGKeySignatureDialogController(), "KeySignature");
             activity.openDialog(new TGKeySignatureDialogController());
         }
     }

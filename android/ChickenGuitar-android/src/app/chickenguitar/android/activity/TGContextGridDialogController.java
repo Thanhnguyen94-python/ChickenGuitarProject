@@ -86,7 +86,7 @@ public class TGContextGridDialogController implements TGDialogController {
         compositionItems.add(new GridMenuItem(R.drawable.cg_speedometer, "Tempo", TGOpenTempoDialogAction.NAME));
         compositionItems.add(new GridMenuItem(R.drawable.ic_time_signature_24dp, "Số chỉ nhịp", TGOpenTimeSignatureDialogAction.NAME));
         compositionItems.add(new GridMenuItem(R.drawable.cg_g_clef_musical, "Khóa nhạc",TGOpenClefDialogAction.NAME));
-        compositionItems.add(new GridMenuItem(R.drawable.cg_hash, "Hóa biểu", TGOpenKeySignatureDialogAction.NAME));
+        compositionItems.add(new GridMenuItem(R.drawable.cg_flat_sharp, "Hóa biểu", TGOpenKeySignatureDialogAction.NAME));
         compositionItems.add(new GridMenuItem(R.drawable.ic_repeat_open_24dp, "Mở lặp", TGRepeatOpenAction.NAME));
         compositionItems.add(new GridMenuItem(R.drawable.ic_repeat_close_24dp, "Đóng lặp", TGOpenRepeatCloseDialogAction.NAME));
         compositionItems.add(new GridMenuItem(R.drawable.ic_repeat_alternative_24dp, "Lặp thay thế", TGOpenRepeatAlternativeDialogAction.NAME));
@@ -112,12 +112,12 @@ public class TGContextGridDialogController implements TGDialogController {
         // --- Beat ---
         beatItems.add(new GridMenuItem(R.drawable.ic_tiednote_24dp, "Nối nốt", TGChangeTiedNoteAction.NAME));
         beatItems.add(new GridMenuItem(R.drawable.ic_delete_note_24dp, "Xóa nốt", TGDeleteNoteOrRestAction.NAME));
-        beatItems.add(new GridMenuItem(R.drawable.cg_thirty_second_note_rest, "Dấu nghỉ", TGInsertRestBeatAction.NAME));
+        beatItems.add(new GridMenuItem(R.drawable.cg_rest_quarter, "Dấu nghỉ", TGInsertRestBeatAction.NAME));
         beatItems.add(new GridMenuItem(R.drawable.cg_text_t, "Văn bản", TGOpenTextDialogAction.NAME));
         beatItems.add(new GridMenuItem(R.drawable.cg_broom, "Dọn phách", TGCleanBeatAction.NAME));
         beatItems.add(new GridMenuItem(R.drawable.cg_arrows_down_up, "Stroke", TGOpenStrokeDialogAction.NAME));
-        beatItems.add(new GridMenuItem(R.drawable.cg_hash, "Nâng nốt", TGIncrementNoteSemitoneAction.NAME));
-        beatItems.add(new GridMenuItem(R.drawable.cg_music_flat, "Giáng nốt", TGDecrementNoteSemitoneAction.NAME));
+        beatItems.add(new GridMenuItem(R.drawable.ic_3_sharps, "Nâng nốt", TGIncrementNoteSemitoneAction.NAME));
+        beatItems.add(new GridMenuItem(R.drawable.ic_3_flats, "Giáng nốt", TGDecrementNoteSemitoneAction.NAME));
         beatItems.add(new GridMenuItem(R.drawable.cg_piano_keys, "Lên quãng", TGShiftNoteUpAction.NAME));
         beatItems.add(new GridMenuItem(R.drawable.cg_piano_keys, "Xuống quãng", TGShiftNoteDownAction.NAME));
 
