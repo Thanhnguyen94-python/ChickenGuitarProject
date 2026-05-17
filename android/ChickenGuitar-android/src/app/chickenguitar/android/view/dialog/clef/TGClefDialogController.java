@@ -17,6 +17,7 @@ import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
+import app.chickenguitar.android.view.util.TGDialogUIUtils;
 import app.chickenguitar.android.view.util.TGSelectableItem;
 import app.chickenguitar.document.TGDocumentContextAttributes;
 import app.chickenguitar.document.TGDocumentManager;
@@ -129,24 +130,7 @@ public class TGClefDialogController implements TGDialogController {
 
 		dialog.show();
 
-		// Điều chỉnh kích thước dialog (giữ nguyên logic cũ)
-		if (dialog.getWindow() != null) {
-			android.view.WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
-			android.view.Display display = dialog.getWindow().getWindowManager().getDefaultDisplay();
-			android.graphics.Point size = new android.graphics.Point();
-			display.getSize(size);
-			int screenWidth = size.x;
-			float density = dialog.getContext().getResources().getDisplayMetrics().density;
-			float thresholdX = 420 * density;
-			if (screenWidth < thresholdX) {
-				params.width = (int) (screenWidth * 0.85f);
-			} else {
-				params.width = (int) (screenWidth * 0.50f);
-			}
-			params.height = android.view.WindowManager.LayoutParams.WRAP_CONTENT;
-			params.dimAmount = 0.55f;
-			dialog.getWindow().setAttributes(params);
-		}
+		TGDialogUIUtils.applyStandardSize(activity, dialog);
 	}
 
 	/**
