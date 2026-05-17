@@ -46,14 +46,7 @@ public class TGLyricsDialogController implements TGDialogController {
 		if (dialog.getWindow() != null) {
 			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
 		}
-
-		// Xử lý nút từ layout
-//		Button cancelButton = view.findViewById(R.id.btn_cancel);
 		Button saveButton = view.findViewById(R.id.btn_save);
-//		cancelButton.setOnClickListener(v -> {
-//			activity.resetDialogState();
-//			dialog.dismiss();
-//		});
 		saveButton.setOnClickListener(v -> {
 			TGSongManager songManager = TGDocumentManager.getInstance(activity.findContext()).getSongManager();
 			TGLyric newLyric = songManager.getFactory().newLyric();

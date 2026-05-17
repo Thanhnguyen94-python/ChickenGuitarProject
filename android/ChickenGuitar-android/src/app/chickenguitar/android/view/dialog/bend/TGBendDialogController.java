@@ -21,6 +21,7 @@ import app.chickenguitar.document.TGDocumentContextAttributes;
 import app.chickenguitar.document.TGDocumentManager;
 import app.chickenguitar.editor.action.TGActionProcessor;
 import app.chickenguitar.editor.action.effect.TGChangeBendNoteAction;
+import app.chickenguitar.player.base.MidiPlayer;
 import app.chickenguitar.song.factory.TGFactory;
 import app.chickenguitar.song.managers.TGSongManager;
 import app.chickenguitar.song.models.TGBeat;
@@ -34,6 +35,9 @@ import java.util.List;
 
 public class TGBendDialogController implements TGDialogController {
 
+	private TGEffectBend originalBend;   // effect ban đầu của note (để khôi phục khi cancel)
+	private boolean isSaved = false;     // đánh dấu đã lưu thay đổi
+
 	@Override
 	public void showDialog(final TGActivity activity, final TGDialogContext context) {
 		final TGMeasure measure = TGSongViewController.getInstance(activity.findContext()).getCaret().getMeasure();
@@ -42,6 +46,10 @@ public class TGBendDialogController implements TGDialogController {
 		final TGString string = TGSongViewController.getInstance(activity.findContext()).getCaret().getSelectedString();
 		final TGSongManager songManager = TGDocumentManager.getInstance(activity.findContext()).getSongManager();
 		if (measure == null || beat == null || note == null || string == null || songManager == null) return;
+
+		// Lưu effect ban đầu (clone để tránh tham chiếu bị thay đổi)
+		originalBend = cloneEffect(songManager.getFactory(), note.getEffect().getBend());
+		isSaved = false;
 
 		LayoutInflater inflater = LayoutInflater.from(activity);
 		View view = inflater.inflate(R.layout.view_bend_dialog, null);
@@ -65,23 +73,31 @@ public class TGBendDialogController implements TGDialogController {
 			bendEditor.loadBend(defaultBend);
 		}
 
-		// Xử lý chọn preset
+		// Runnable preview tạm thời (áp dụng effect nhưng không lưu vĩnh viễn)
+		final Runnable applyPreview = () -> {
+			if (measure == null || beat == null || string == null) return;
+			TGEffectBend currentBend = bendEditor.createBend(songManager.getFactory());
+			applyTemporaryEffect(activity, measure, beat, string, currentBend);
+		};
+
+		// Xử lý chọn preset: load và preview
 		presetSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
 			@Override
 			public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
 				TGBendPreset selected = (TGBendPreset) ((TGSelectableItem) presetSpinner.getSelectedItem()).getItem();
 				if (selected != null) {
 					bendEditor.loadBend(selected.getBend());
+					applyPreview.run();
 				}
 			}
 			@Override
 			public void onNothingSelected(AdapterView<?> parent) {}
 		});
 
-		// Cập nhật spinner khi editor thay đổi
+		// Lắng nghe thay đổi từ editor: preview và reset spinner
 		bendEditor.setListener(() -> {
-			// Khi user chỉnh sửa, đặt spinner về "Select" (position 0)
 			presetSpinner.setSelection(0, false);
+			applyPreview.run();
 		});
 
 		// Chọn preset mặc định nếu có
@@ -98,44 +114,100 @@ public class TGBendDialogController implements TGDialogController {
 
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
 		builder.setView(view);
-		builder.setOnDismissListener(dialog -> activity.resetDialogState());
+		builder.setOnDismissListener(dialog -> {
+			// Nếu chưa lưu (thoát bằng back hoặc click ngoài) thì khôi phục effect gốc
+			if (!isSaved) {
+				restoreOriginalEffect(activity, measure, beat, string);
+			}
+			activity.resetDialogState();
+		});
 		AlertDialog dialog = builder.create();
 
 		if (dialog.getWindow() != null) {
 			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
 		}
 
-		// Xử lý nút từ layout
-//		Button cancelButton = view.findViewById(R.id.btn_cancel);
 		Button cleanButton = view.findViewById(R.id.btn_clean);
 		Button saveButton = view.findViewById(R.id.btn_save);
 
-//		cancelButton.setOnClickListener(v -> {
-//			activity.resetDialogState();
-//			dialog.dismiss();
-//		});
-
+		// Clean: xóa effect, lưu vĩnh viễn và đóng
 		cleanButton.setOnClickListener(v -> {
+			isSaved = true;
 			updateEffect(activity, measure, beat, string, null);
 			activity.resetDialogState();
 			dialog.dismiss();
 		});
 
+		// Save: lưu effect hiện tại và đóng
 		saveButton.setOnClickListener(v -> {
-			TGEffectBend bend = bendEditor.createBend(songManager.getFactory());
-			updateEffect(activity, measure, beat, string, bend);
+			isSaved = true;
+			TGEffectBend finalBend = bendEditor.createBend(songManager.getFactory());
+			updateEffect(activity, measure, beat, string, finalBend);
 			activity.resetDialogState();
 			dialog.dismiss();
 		});
 
 		dialog.show();
 
-		// Dim amount
+		// Độ mờ nền
 		if (dialog.getWindow() != null) {
 			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
 			params.dimAmount = 0.55f;
 			dialog.getWindow().setAttributes(params);
 		}
+	}
+
+	/**
+	 * Áp dụng effect tạm thời (dùng để preview) - thay đổi model, redraw và phát âm thanh.
+	 * Effect này sẽ bị ghi đè nếu preview lại, hoặc được khôi phục khi cancel.
+	 */
+	private void applyTemporaryEffect(TGActivity activity, TGMeasure measure, TGBeat beat, TGString string, TGEffectBend bend) {
+		if (measure == null || beat == null || string == null) return;
+		try {
+			TGActionProcessor processor = new TGActionProcessor(activity.findContext(), TGChangeBendNoteAction.NAME);
+			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_MEASURE, measure);
+			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_BEAT, beat);
+			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_STRING, string);
+			processor.setAttribute(TGChangeBendNoteAction.ATTRIBUTE_EFFECT, bend);
+			processor.process(); // đồng bộ, thay đổi model ngay
+
+			TGSongViewController.getInstance(activity.findContext()).redraw();
+			MidiPlayer.getInstance(activity.findContext()).playBeat(beat);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
+
+	/**
+	 * Khôi phục effect ban đầu khi thoát dialog mà không lưu.
+	 */
+	private void restoreOriginalEffect(TGActivity activity, TGMeasure measure, TGBeat beat, TGString string) {
+		if (measure == null || beat == null || string == null) return;
+		try {
+			TGActionProcessor processor = new TGActionProcessor(activity.findContext(), TGChangeBendNoteAction.NAME);
+			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_MEASURE, measure);
+			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_BEAT, beat);
+			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_STRING, string);
+			processor.setAttribute(TGChangeBendNoteAction.ATTRIBUTE_EFFECT, originalBend);
+			processor.process();
+			TGSongViewController.getInstance(activity.findContext()).redraw();
+			// Không cần playBeat khi restore
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
+
+	/**
+	 * Clone effect để lưu trạng thái ban đầu.
+	 */
+	private TGEffectBend cloneEffect(TGFactory factory, TGEffectBend source) {
+		if (source == null) return null;
+		TGEffectBend clone = factory.newEffectBend();
+		for (int i = 0; i < source.getPoints().size(); i++) {
+			TGEffectBend.BendPoint point = source.getPoints().get(i);
+			clone.addPoint(point.getPosition(), point.getValue());
+		}
+		return clone;
 	}
 
 	private List<TGBendPreset> createPresets(TGActivity activity, TGSongManager songManager) {

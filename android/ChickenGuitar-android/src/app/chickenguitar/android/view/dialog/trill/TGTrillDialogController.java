@@ -6,6 +6,7 @@ import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.WindowManager;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.RadioButton;
@@ -22,6 +23,8 @@ import app.chickenguitar.document.TGDocumentContextAttributes;
 import app.chickenguitar.document.TGDocumentManager;
 import app.chickenguitar.editor.action.TGActionProcessor;
 import app.chickenguitar.editor.action.effect.TGChangeTrillNoteAction;
+import app.chickenguitar.player.base.MidiPlayer;
+import app.chickenguitar.song.factory.TGFactory;
 import app.chickenguitar.song.managers.TGSongManager;
 import app.chickenguitar.song.models.TGBeat;
 import app.chickenguitar.song.models.TGDuration;
@@ -35,6 +38,9 @@ import java.util.List;
 
 public class TGTrillDialogController implements TGDialogController {
 
+	private TGEffectTrill originalEffect;
+	private boolean isSaved = false;
+
 	@Override
 	public void showDialog(final TGActivity activity, final TGDialogContext context) {
 		final TGMeasure measure = TGSongViewController.getInstance(activity.findContext()).getCaret().getMeasure();
@@ -44,13 +50,15 @@ public class TGTrillDialogController implements TGDialogController {
 		final TGSongManager songManager = TGDocumentManager.getInstance(activity.findContext()).getSongManager();
 		if (measure == null || beat == null || note == null || string == null || songManager == null) return;
 
+		originalEffect = cloneEffect(songManager.getFactory(), note.getEffect().isTrill() ? note.getEffect().getTrill() : null);
+		isSaved = false;
+
 		LayoutInflater inflater = LayoutInflater.from(activity);
 		View view = inflater.inflate(R.layout.view_trill_dialog, null);
 
 		final Spinner fretSpinner = view.findViewById(R.id.trill_dlg_fret_value);
 		final RadioGroup durationGroup = view.findViewById(R.id.trill_dlg_duration_group);
 
-		// Tạo danh sách fret từ 0..100
 		List<TGSelectableItem> fretItems = new ArrayList<>();
 		for (int i = 0; i <= 100; i++) {
 			fretItems.add(new TGSelectableItem(i, String.valueOf(i)));
@@ -59,7 +67,6 @@ public class TGTrillDialogController implements TGDialogController {
 		fretAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
 		fretSpinner.setAdapter(fretAdapter);
 
-		// Lấy giá trị hiện tại
 		int defaultFret;
 		int currentDuration;
 		if (note.getEffect().isTrill()) {
@@ -71,7 +78,6 @@ public class TGTrillDialogController implements TGDialogController {
 			currentDuration = TGDuration.EIGHTH;
 		}
 
-		// Chọn fret
 		for (int i = 0; i < fretItems.size(); i++) {
 			if ((Integer) fretItems.get(i).getItem() == defaultFret) {
 				fretSpinner.setSelection(i);
@@ -79,7 +85,6 @@ public class TGTrillDialogController implements TGDialogController {
 			}
 		}
 
-		// Gán tag cho các radio button duration
 		RadioButton rb16 = view.findViewById(R.id.trill_dlg_duration_16);
 		RadioButton rb32 = view.findViewById(R.id.trill_dlg_duration_32);
 		RadioButton rb64 = view.findViewById(R.id.trill_dlg_duration_64);
@@ -92,53 +97,105 @@ public class TGTrillDialogController implements TGDialogController {
 		else if (currentDuration == TGDuration.SIXTY_FOURTH) rb64.setChecked(true);
 		else rb16.setChecked(true);
 
-		// Tạo dialog
+		final Runnable applyPreview = () -> {
+			if (measure == null || beat == null || string == null) return;
+			int fret = (Integer) ((TGSelectableItem) fretSpinner.getSelectedItem()).getItem();
+			int duration = getSelectedDuration(durationGroup);
+			TGEffectTrill trill = songManager.getFactory().newEffectTrill();
+			trill.setFret(fret);
+			trill.getDuration().setValue(duration);
+			applyTemporaryEffect(activity, measure, beat, string, trill);
+		};
+
+		fretSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+			@Override public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) { applyPreview.run(); }
+			@Override public void onNothingSelected(AdapterView<?> parent) {}
+		});
+		durationGroup.setOnCheckedChangeListener((group, checkedId) -> applyPreview.run());
+
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
 		builder.setView(view);
-		builder.setOnDismissListener(dialog -> activity.resetDialogState());
+		builder.setOnDismissListener(dialog -> {
+			if (!isSaved) {
+				restoreOriginalEffect(activity, measure, beat, string);
+			}
+			activity.resetDialogState();
+		});
 		AlertDialog dialog = builder.create();
 
 		if (dialog.getWindow() != null) {
 			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
 		}
 
-		// Xử lý nút
-//		Button cancelButton = view.findViewById(R.id.btn_cancel);
 		Button cleanButton = view.findViewById(R.id.btn_clean);
 		Button saveButton = view.findViewById(R.id.btn_save);
 
-//		cancelButton.setOnClickListener(v -> {
-//			activity.resetDialogState();
-//			dialog.dismiss();
-//		});
-
 		cleanButton.setOnClickListener(v -> {
+			isSaved = true;
 			updateEffect(activity, measure, beat, string, null);
 			activity.resetDialogState();
 			dialog.dismiss();
 		});
 
 		saveButton.setOnClickListener(v -> {
+			isSaved = true;
 			int fret = (Integer) ((TGSelectableItem) fretSpinner.getSelectedItem()).getItem();
 			int duration = getSelectedDuration(durationGroup);
-
 			TGEffectTrill trill = songManager.getFactory().newEffectTrill();
 			trill.setFret(fret);
 			trill.getDuration().setValue(duration);
-
 			updateEffect(activity, measure, beat, string, trill);
 			activity.resetDialogState();
 			dialog.dismiss();
 		});
 
 		dialog.show();
-
-		// Dim amount
 		if (dialog.getWindow() != null) {
 			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
 			params.dimAmount = 0.55f;
 			dialog.getWindow().setAttributes(params);
 		}
+	}
+
+	// --- Live preview helpers ---
+	private void applyTemporaryEffect(TGActivity activity, TGMeasure measure, TGBeat beat, TGString string, TGEffectTrill effect) {
+		if (measure == null || beat == null || string == null) return;
+		try {
+			TGActionProcessor processor = new TGActionProcessor(activity.findContext(), TGChangeTrillNoteAction.NAME);
+			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_MEASURE, measure);
+			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_BEAT, beat);
+			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_STRING, string);
+			processor.setAttribute(TGChangeTrillNoteAction.ATTRIBUTE_EFFECT, effect);
+			processor.process();
+
+			TGSongViewController.getInstance(activity.findContext()).redraw();
+			MidiPlayer.getInstance(activity.findContext()).playBeat(beat);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
+
+	private void restoreOriginalEffect(TGActivity activity, TGMeasure measure, TGBeat beat, TGString string) {
+		if (measure == null || beat == null || string == null) return;
+		try {
+			TGActionProcessor processor = new TGActionProcessor(activity.findContext(), TGChangeTrillNoteAction.NAME);
+			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_MEASURE, measure);
+			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_BEAT, beat);
+			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_STRING, string);
+			processor.setAttribute(TGChangeTrillNoteAction.ATTRIBUTE_EFFECT, originalEffect);
+			processor.process();
+			TGSongViewController.getInstance(activity.findContext()).redraw();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
+
+	private TGEffectTrill cloneEffect(TGFactory factory, TGEffectTrill source) {
+		if (source == null) return null;
+		TGEffectTrill clone = factory.newEffectTrill();
+		clone.setFret(source.getFret());
+		clone.getDuration().setValue(source.getDuration().getValue());
+		return clone;
 	}
 
 	private int getSelectedDuration(RadioGroup group) {

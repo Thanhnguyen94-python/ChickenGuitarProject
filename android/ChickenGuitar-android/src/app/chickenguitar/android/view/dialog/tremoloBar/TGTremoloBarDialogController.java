@@ -22,6 +22,7 @@ import app.chickenguitar.document.TGDocumentContextAttributes;
 import app.chickenguitar.document.TGDocumentManager;
 import app.chickenguitar.editor.action.TGActionProcessor;
 import app.chickenguitar.editor.action.effect.TGChangeTremoloBarAction;
+import app.chickenguitar.player.base.MidiPlayer;
 import app.chickenguitar.song.factory.TGFactory;
 import app.chickenguitar.song.managers.TGSongManager;
 import app.chickenguitar.song.models.TGBeat;
@@ -35,6 +36,9 @@ import java.util.List;
 
 public class TGTremoloBarDialogController implements TGDialogController {
 
+	private TGEffectTremoloBar originalEffect;
+	private boolean isSaved = false;
+
 	@Override
 	public void showDialog(final TGActivity activity, final TGDialogContext context) {
 		final TGMeasure measure = TGSongViewController.getInstance(activity.findContext()).getCaret().getMeasure();
@@ -43,6 +47,10 @@ public class TGTremoloBarDialogController implements TGDialogController {
 		final TGString string = TGSongViewController.getInstance(activity.findContext()).getCaret().getSelectedString();
 		final TGSongManager songManager = TGDocumentManager.getInstance(activity.findContext()).getSongManager();
 		if (measure == null || beat == null || note == null || string == null || songManager == null) return;
+
+		// Lưu hiệu ứng ban đầu (clone)
+		originalEffect = cloneEffect(songManager.getFactory(), note.getEffect().getTremoloBar());
+		isSaved = false;
 
 		LayoutInflater inflater = LayoutInflater.from(activity);
 		View view = inflater.inflate(R.layout.view_tremolo_bar_dialog, null);
@@ -55,34 +63,44 @@ public class TGTremoloBarDialogController implements TGDialogController {
 		final TGTremoloBarPreset defaultPreset = findDefaultPreset(presets, note);
 		final TGEffectTremoloBar defaultTremoloBar = findDefaultTremoloBar(note, defaultPreset);
 
-		// Tạo adapter cho spinner preset
+		// Adapter cho spinner preset
 		TGSelectableItem[] presetItems = createSelectablePresets(activity, presets);
 		ArrayAdapter<TGSelectableItem> adapter = new ArrayAdapter<>(activity, android.R.layout.simple_spinner_item, presetItems);
 		adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
 		presetSpinner.setAdapter(adapter);
 
-		// Load tremolo bar hiện tại vào editor
 		if (defaultTremoloBar != null) {
 			tremoloBarEditor.loadTremoloBar(defaultTremoloBar);
 		}
 
-		// Xử lý chọn preset
+		// Runnable preview tạm thời
+		final Runnable applyPreview = () -> {
+			if (measure == null || beat == null || string == null) return;
+			TGEffectTremoloBar current = tremoloBarEditor.createTremoloBar(songManager.getFactory());
+			applyTemporaryEffect(activity, measure, beat, string, current);
+		};
+
+		// Preset selection
 		presetSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
 			@Override
 			public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
 				TGTremoloBarPreset selected = (TGTremoloBarPreset) ((TGSelectableItem) presetSpinner.getSelectedItem()).getItem();
 				if (selected != null) {
 					tremoloBarEditor.loadTremoloBar(selected.getTremoloBar());
+					applyPreview.run();
 				}
 			}
 			@Override
 			public void onNothingSelected(AdapterView<?> parent) {}
 		});
 
-		// Cập nhật spinner khi editor thay đổi
-		tremoloBarEditor.setListener(() -> presetSpinner.setSelection(0, false));
+		// Editor change listener
+		tremoloBarEditor.setListener(() -> {
+			presetSpinner.setSelection(0, false);
+			applyPreview.run();
+		});
 
-		// Chọn preset mặc định nếu có
+		// Chọn preset mặc định
 		if (defaultPreset != null) {
 			for (int i = 0; i < presetItems.length; i++) {
 				if (presetItems[i].getItem() == defaultPreset) {
@@ -96,40 +114,81 @@ public class TGTremoloBarDialogController implements TGDialogController {
 
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
 		builder.setView(view);
-		builder.setOnDismissListener(dialog -> activity.resetDialogState());
+		builder.setOnDismissListener(dialog -> {
+			if (!isSaved) {
+				restoreOriginalEffect(activity, measure, beat, string);
+			}
+			activity.resetDialogState();
+		});
 		AlertDialog dialog = builder.create();
 
 		if (dialog.getWindow() != null) {
 			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
 		}
 
-		// Xử lý nút từ layout
-//		Button cancelButton = view.findViewById(R.id.btn_cancel);
 		Button cleanButton = view.findViewById(R.id.btn_clean);
 		Button saveButton = view.findViewById(R.id.btn_save);
 
-//		cancelButton.setOnClickListener(v -> {
-//			activity.resetDialogState();
-//			dialog.dismiss();
-//		});
-
 		cleanButton.setOnClickListener(v -> {
+			isSaved = true;
 			updateEffect(activity, measure, beat, string, null);
 			activity.resetDialogState();
 			dialog.dismiss();
 		});
 
 		saveButton.setOnClickListener(v -> {
-			TGEffectTremoloBar tremoloBar = tremoloBarEditor.createTremoloBar(songManager.getFactory());
-			updateEffect(activity, measure, beat, string, tremoloBar);
+			isSaved = true;
+			TGEffectTremoloBar finalEffect = tremoloBarEditor.createTremoloBar(songManager.getFactory());
+			updateEffect(activity, measure, beat, string, finalEffect);
 			activity.resetDialogState();
 			dialog.dismiss();
 		});
 
 		dialog.show();
-
-		// điều chỉnh kích thước dialog
 		TGDialogUIUtils.applyStandardSize(activity, dialog);
+	}
+
+	// --- Live preview helpers ---
+	private void applyTemporaryEffect(TGActivity activity, TGMeasure measure, TGBeat beat, TGString string, TGEffectTremoloBar effect) {
+		if (measure == null || beat == null || string == null) return;
+		try {
+			TGActionProcessor processor = new TGActionProcessor(activity.findContext(), TGChangeTremoloBarAction.NAME);
+			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_MEASURE, measure);
+			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_BEAT, beat);
+			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_STRING, string);
+			processor.setAttribute(TGChangeTremoloBarAction.ATTRIBUTE_EFFECT, effect);
+			processor.process(); // đồng bộ
+
+			TGSongViewController.getInstance(activity.findContext()).redraw();
+			MidiPlayer.getInstance(activity.findContext()).playBeat(beat);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
+
+	private void restoreOriginalEffect(TGActivity activity, TGMeasure measure, TGBeat beat, TGString string) {
+		if (measure == null || beat == null || string == null) return;
+		try {
+			TGActionProcessor processor = new TGActionProcessor(activity.findContext(), TGChangeTremoloBarAction.NAME);
+			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_MEASURE, measure);
+			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_BEAT, beat);
+			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_STRING, string);
+			processor.setAttribute(TGChangeTremoloBarAction.ATTRIBUTE_EFFECT, originalEffect);
+			processor.process();
+			TGSongViewController.getInstance(activity.findContext()).redraw();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
+
+	private TGEffectTremoloBar cloneEffect(TGFactory factory, TGEffectTremoloBar source) {
+		if (source == null) return null;
+		TGEffectTremoloBar clone = factory.newEffectTremoloBar();
+		for (int i = 0; i < source.getPoints().size(); i++) {
+			TGEffectTremoloBar.TremoloBarPoint point = source.getPoints().get(i);
+			clone.addPoint(point.getPosition(), point.getValue());
+		}
+		return clone;
 	}
 
 	private List<TGTremoloBarPreset> createPresets(TGActivity activity, TGSongManager songManager) {

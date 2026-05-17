@@ -53,7 +53,6 @@ import app.chickenguitar.editor.action.note.*;
 import app.chickenguitar.editor.action.duration.*;
 import app.chickenguitar.editor.action.effect.*;
 
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -70,9 +69,12 @@ public class TGContextGridDialogController implements TGDialogController {
     private List<GridMenuItem> durationItems = new ArrayList<>();
     private List<GridMenuItem> dynamicItems = new ArrayList<>();
     private List<GridMenuItem> effectItems = new ArrayList<>();
-    
+
     private List<GridMenuItem> allItems = new ArrayList<>();
     private AlertDialog dialog;
+
+    // Store the context to pass to child dialogs for live preview
+    private TGDialogContext currentContext;
 
     public TGContextGridDialogController() {
         initItems();
@@ -91,15 +93,14 @@ public class TGContextGridDialogController implements TGDialogController {
         compositionItems.add(new GridMenuItem(R.drawable.ic_music_triplet_24dp, "Triplet Feel",  TGOpenTripletFeelDialogAction.NAME));
 
         // --- Track ---
-
         trackItems.add(new GridMenuItem(R.drawable.cg_stack_plus, "Nhân bản", TGAddNewTrackAction.NAME));
         trackItems.add(new GridMenuItem(R.drawable.cg_stack_minus, "Xóa Track", TGRemoveTrackAction.NAME));
         trackItems.add(new GridMenuItem(R.drawable.cg_arrow_line_up, "Lên trên", TGMoveTrackUpAction.NAME));
         trackItems.add(new GridMenuItem(R.drawable.cg_arrow_line_down, "Xuống dưới", TGMoveTrackDownAction.NAME));
         trackItems.add(new GridMenuItem(R.drawable.cg_lyrics, "Lời nhạc", TGOpenLyricsDialogAction.NAME));
-        trackItems.add(new GridMenuItem(R.drawable.bass_guitar_image, "Nhạc cụ", TGTrackChannelDialogController.class.getName()));//TODO change to call with action
-        trackItems.add(new GridMenuItem(R.drawable.tunning_image, "Tuning", TGTrackTuningDialogController.class.getName()));//TODO change to call with action
-        trackItems.add(new GridMenuItem(R.drawable.string_count_image, "Số dây", TGTrackStringCountDialogController.class.getName()));//TODO change to call with action
+        trackItems.add(new GridMenuItem(R.drawable.bass_guitar_image, "Nhạc cụ", TGTrackChannelDialogController.class.getName()));
+        trackItems.add(new GridMenuItem(R.drawable.tunning_image, "Tuning", TGTrackTuningDialogController.class.getName()));
+        trackItems.add(new GridMenuItem(R.drawable.string_count_image, "Số dây", TGTrackStringCountDialogController.class.getName()));
 
         // --- Measure ---
         measureItems.add(new GridMenuItem(R.drawable.cg_copy, "Sao chép", TGOpenMeasureCopyDialogAction.NAME));
@@ -119,7 +120,6 @@ public class TGContextGridDialogController implements TGDialogController {
         beatItems.add(new GridMenuItem(R.drawable.cg_music_flat, "Giáng nốt", TGDecrementNoteSemitoneAction.NAME));
         beatItems.add(new GridMenuItem(R.drawable.cg_piano_keys, "Lên quãng", TGShiftNoteUpAction.NAME));
         beatItems.add(new GridMenuItem(R.drawable.cg_piano_keys, "Xuống quãng", TGShiftNoteDownAction.NAME));
-
 
         // --- Duration ---
         durationItems.add(new GridMenuItem(R.drawable.duration_1, "Tròn", TGSetWholeDurationAction.NAME));
@@ -176,10 +176,12 @@ public class TGContextGridDialogController implements TGDialogController {
 
     @Override
     public void showDialog(TGActivity activity, TGDialogContext context) {
+        // Store the context for later use in child dialogs
+        this.currentContext = context;
+
         LayoutInflater inflater = LayoutInflater.from(activity);
         View view = inflater.inflate(R.layout.dialog_context_grid, null);
 
-        // Populate grids (giữ nguyên)
         populateGrid(view.findViewById(R.id.recent_grid), getRecentItems(activity), activity);
         populateGrid(view.findViewById(R.id.grid_composition), compositionItems, activity);
         populateGrid(view.findViewById(R.id.grid_track), trackItems, activity);
@@ -199,11 +201,8 @@ public class TGContextGridDialogController implements TGDialogController {
         }
 
         dialog.show();
-
-        // điều chỉnh kích thước dialog
         TGDialogUIUtils.applyStandardSize(activity, dialog);
 
-        // Lưu dialog reference để có thể dismiss sau khi chọn item
         this.dialog = dialog;
     }
 
@@ -214,33 +213,37 @@ public class TGContextGridDialogController implements TGDialogController {
             return;
         }
         grid.setVisibility(View.VISIBLE);
-        
+
         for (GridMenuItem item : items) {
             View cell = LayoutInflater.from(activity).inflate(R.layout.grid_menu_item, grid, false);
             ImageView icon = cell.findViewById(R.id.icon);
             TextView label = cell.findViewById(R.id.label);
-            
+
             icon.setImageResource(item.getIconResId());
-            
-            // Xử lý màu sắc: 
-            // - Ưu tiên màu riêng biệt của item nếu có
-            // - Nếu không có, gỡ bỏ setColorFilter hoàn toàn để hiện màu gốc (ảnh thực tế)
             if (item.getColor() != null) {
                 icon.setColorFilter(item.getColor());
             } else {
                 icon.clearColorFilter();
             }
-            
+
             label.setText(item.getLabel());
-            
+
             cell.setOnClickListener(v -> executeAction(activity, item.getActionName()));
             grid.addView(cell);
         }
     }
 
     private void executeAction(TGActivity activity, String actionName) {
+        // Dismiss the grid dialog immediately before executing any action
+        // This ensures UI is freed and no accidental re-showing occurs
+        if (dialog != null && dialog.isShowing()) {
+            dialog.dismiss();
+            dialog = null;
+            activity.resetDialogState();
+        }
+
         try {
-            // Xử lý đặc biệt cho ChordDialog (cần context)
+            // Special handling for ChordDialog (needs custom context with caret attributes)
             if (actionName.equals(TGChordDialogController.class.getName())) {
                 TGDialogContext chordContext = new TGDialogContext();
                 TGSongViewController controller = TGSongViewController.getInstance(activity.findContext());
@@ -250,27 +253,27 @@ public class TGContextGridDialogController implements TGDialogController {
                 chordContext.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_VOICE, controller.getCaret().getSelectedVoice());
                 new TGChordDialogController().showDialog(activity, chordContext);
             }
-            // Xử lý đặc biệt cho DivisionTypeDialog (không cần context)
-            else if (actionName.equals(TGDivisionTypeDialogController.class.getName())) {
-                new TGDivisionTypeDialogController().showDialog(activity, null);
+            // Special handling for DivisionTypeDialog – pass the stored context (instead of null)
+            else if (actionName.equals(TGOpenDivisionTypeDialogAction.NAME)) {
+                new TGDivisionTypeDialogController().showDialog(activity, currentContext);
             }
+            // Generic DialogController: instantiate and show with the stored context
             else if (actionName.contains("DialogController")) {
                 try {
                     Class<?> clazz = Class.forName(actionName);
                     TGDialogController controller = (TGDialogController) clazz.newInstance();
-                    activity.openDialog(controller);
+                    // Pass the original context so that the child dialog can access caret, track, etc.
+                    controller.showDialog(activity, currentContext);
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
             } else {
+                // Regular action (non-dialog) – execute via action manager
                 TGActionManager.getInstance(activity.findContext()).execute(actionName);
             }
 
+            // Save the executed action to recent list
             saveRecentAction(activity, actionName);
-            if (this.dialog != null && this.dialog.isShowing()) {
-                this.dialog.dismiss();
-            }
-            activity.resetDialogState();
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -302,7 +305,7 @@ public class TGContextGridDialogController implements TGDialogController {
         }
         actions.add(0, actionName);
         if (actions.size() > MAX_RECENT) actions = actions.subList(0, MAX_RECENT);
-        
+
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < actions.size(); i++) {
             sb.append(actions.get(i)).append(i < actions.size() - 1 ? "," : "");

@@ -1,17 +1,16 @@
 package app.chickenguitar.android.view.dialog.tempo;
 
-
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.WindowManager;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
+import android.widget.AdapterView;
 
 import androidx.appcompat.app.AlertDialog;
 
@@ -44,6 +43,14 @@ public class TGTempoDialogController implements TGDialogController {
 		if (header == null) return;
 
 		final TGTempo currentTempo = header.getTempo();
+
+		// 1. Lưu lại các giá trị gốc để có thể revert nếu người dùng Cancel/Dismiss
+		final int originalRawValue = currentTempo.getRawValue();
+		final int originalBase = currentTempo.getBase();
+		final boolean originalDotted = currentTempo.isDotted();
+
+		// Cờ kiểm soát việc xác nhận lưu
+		final boolean[] isConfirmed = {false};
 
 		LayoutInflater inflater = LayoutInflater.from(activity);
 		View view = inflater.inflate(R.layout.view_tempo_dialog, null);
@@ -100,6 +107,22 @@ public class TGTempoDialogController implements TGDialogController {
 		tempoSpinner.setAdapter(adapter);
 		tempoSpinner.setSelection(getPosition(tempoValues, currentTempo.getRawValue()));
 
+		// --- Lắng nghe sự kiện để Live Preview ---
+		tempoSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+			@Override
+			public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+				updateLivePreview(activity, currentTempo, tempoSpinner, tempoBaseGroup);
+			}
+
+			@Override
+			public void onNothingSelected(AdapterView<?> parent) {
+			}
+		});
+
+		tempoBaseGroup.setOnCheckedChangeListener((group, checkedId) -> {
+			updateLivePreview(activity, currentTempo, tempoSpinner, tempoBaseGroup);
+		});
+
 		// --- Apply to RadioGroup ---
 		final RadioGroup applyGroup = view.findViewById(R.id.tempo_dlg_options_group);
 		RadioButton applyToSong = view.findViewById(R.id.tempo_dlg_options_apply_to_song);
@@ -108,7 +131,19 @@ public class TGTempoDialogController implements TGDialogController {
 		// --- Build dialog (custom theme, no title from builder) ---
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
 		builder.setView(view);
-		builder.setOnDismissListener(d -> activity.resetDialogState());
+
+		// Xử lý khi dismiss dialog (click ra ngoài hoặc bấm nút back)
+		builder.setOnDismissListener(d -> {
+			activity.resetDialogState();
+			// Nếu tắt dialog mà không qua nút OK, tiến hành revert về giá trị ban đầu
+			if (!isConfirmed[0]) {
+				currentTempo.setValueBase(originalRawValue, originalBase, originalDotted);
+				TGSongViewController controller = TGSongViewController.getInstance(activity.findContext());
+				controller.resetLayout();
+				controller.redraw();
+			}
+		});
+
 		this.dialog = builder.create();
 
 		if (dialog.getWindow() != null) {
@@ -116,19 +151,22 @@ public class TGTempoDialogController implements TGDialogController {
 		}
 
 		// --- Handle custom buttons ---
-//		Button cancelButton = view.findViewById(R.id.btn_cancel);
 		Button okButton = view.findViewById(R.id.btn_ok);
-//		cancelButton.setOnClickListener(v -> {
-//			activity.resetDialogState();
-//			dialog.dismiss();
-//		});
 		okButton.setOnClickListener(v -> {
+			// Đánh dấu đã xác nhận để DismissListener không bị revert data
+			isConfirmed[0] = true;
+
 			int selectedTempoValue = (Integer) tempoSpinner.getSelectedItem();
 			int selectedBaseIndex = tempoBaseGroup.getCheckedRadioButtonId();
 			int selectedBase = tempoBase[selectedBaseIndex].getBase();
 			boolean isDotted = tempoBase[selectedBaseIndex].isDotted();
 			int applyTo = getApplyToValue(applyGroup);
 
+			// RẤT QUAN TRỌNG: Trả lại data gốc trước khi gọi ActionProcessor
+			// Điều này giúp hệ thống Undo/Redo ghi nhận sự thay đổi từ "Original State -> New State" một cách chính xác
+			currentTempo.setValueBase(originalRawValue, originalBase, originalDotted);
+
+			// Gửi Action thay đổi vĩnh viễn
 			TGActionProcessor processor = new TGActionProcessor(activity.findContext(), TGChangeTempoRangeAction.NAME);
 			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_SONG, song);
 			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_HEADER, header);
@@ -146,6 +184,31 @@ public class TGTempoDialogController implements TGDialogController {
 
 		// điều chỉnh kích thước dialog
 		TGDialogUIUtils.applyStandardSize(activity, dialog);
+	}
+
+	/**
+	 * Hàm cập nhật Tablature ngay lập tức nhưng không ghi vào file / Action History (Visual only)
+	 */
+	private void updateLivePreview(TGActivity activity, TGTempo currentTempo, Spinner tempoSpinner, RadioGroup tempoBaseGroup) {
+		if (tempoSpinner.getSelectedItem() == null || tempoBaseGroup.getCheckedRadioButtonId() == -1) {
+			return;
+		}
+
+		int selectedTempoValue = (Integer) tempoSpinner.getSelectedItem();
+		int selectedBaseIndex = tempoBaseGroup.getCheckedRadioButtonId();
+
+		if (selectedBaseIndex >= 0 && selectedBaseIndex < tempoBase.length) {
+			int selectedBase = tempoBase[selectedBaseIndex].getBase();
+			boolean isDotted = tempoBase[selectedBaseIndex].isDotted();
+
+			// Thay đổi data trực tiếp trong object trên memory
+			currentTempo.setValueBase(selectedTempoValue, selectedBase, isDotted);
+
+			// Ra lệnh vẽ lại giao diện (không sinh ra Undo rác và không phát âm thanh)
+			TGSongViewController controller = TGSongViewController.getInstance(activity.findContext());
+			controller.resetLayout();
+			controller.redraw();
+		}
 	}
 
 	private Integer[] createTempoValues() {

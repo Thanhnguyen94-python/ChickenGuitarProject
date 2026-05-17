@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Màu nền: Kính xanh da trời trong suốt 30% -->
+    <solid android:color="#4D2196F3" />
+
+    <!-- Bo góc để tạo cảm giác mềm mại như kính hiện đại -->
+    <corners android:radius="16dp" />
+
+    <!-- Đường viền: Màu trắng trong suốt 40% (Tạo hiệu ứng lấp lánh ở mép kính) -->
+    <stroke android:width="1.5dp" android:color="#66FFFFFF" />
+</shape>
