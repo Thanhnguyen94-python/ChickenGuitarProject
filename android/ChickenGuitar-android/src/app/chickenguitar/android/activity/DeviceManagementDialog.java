@@ -1,6 +1,8 @@
 package app.chickenguitar.android.activity;
 
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
+
+import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
 import android.graphics.Color;
@@ -9,30 +11,34 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.WindowManager;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
-
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
-
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-
 import app.chickenguitar.android.R;
+import app.chickenguitar.android.view.util.TGDialogUIUtils;
 
 public class DeviceManagementDialog extends DialogFragment {
+    private AlertDialog dialog;
 
     private List<Map<String, Object>> devices;
     private DeviceAdapter adapter;
+
+    private Activity activity;
+
+    @Override
+    public void onAttach(@NonNull Context context) {
+        super.onAttach(context);
+        activity = (Activity) context;
+    }
 
     @NonNull
     @Override
@@ -58,25 +64,15 @@ public class DeviceManagementDialog extends DialogFragment {
         AlertDialog.Builder builder = new AlertDialog.Builder(requireActivity(), R.style.MyCustomAlertDialogTheme);
         builder.setView(view);
         builder.setOnDismissListener(dialog -> {});
-        AlertDialog dialog = builder.create();
+        this.dialog = builder.create();
 
         // Nền trong suốt để hiện bo góc
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         }
 
-        // Nút Close
-//        Button closeButton = view.findViewById(R.id.btn_close);
-//        closeButton.setOnClickListener(v -> dialog.dismiss());
-
         dialog.show();
-
-        // Dim nền
-        if (dialog.getWindow() != null) {
-            WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
-            params.dimAmount = 0.55f;
-            dialog.getWindow().setAttributes(params);
-        }
+        TGDialogUIUtils.applyStandardSize(activity, dialog);
 
         return dialog;
     }

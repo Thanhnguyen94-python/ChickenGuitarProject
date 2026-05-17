@@ -1,6 +1,6 @@
 package app.chickenguitar.android.view.dialog.logout;
 
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
@@ -16,6 +16,7 @@ import app.chickenguitar.android.activity.LoginActivity;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
+import app.chickenguitar.android.view.util.TGDialogUIUtils;
 
 public class TGLogoutDialogController implements TGDialogController {
 
@@ -44,12 +45,6 @@ public class TGLogoutDialogController implements TGDialogController {
             params.dimAmount = 0.55f;
             dialog.getWindow().setAttributes(params);
         }
-
-//        cancelButton.setOnClickListener(v -> {
-//            activity.resetDialogState();
-//            dialog.dismiss();
-//        });
-
         confirmButton.setOnClickListener(v -> {
             FirebaseAuth.getInstance().signOut();
             Intent intent = new Intent(activity, LoginActivity.class);
@@ -60,5 +55,6 @@ public class TGLogoutDialogController implements TGDialogController {
         });
 
         dialog.show();
+        TGDialogUIUtils.applyStandardSize(activity, dialog);
     }
 }

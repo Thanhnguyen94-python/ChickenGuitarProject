@@ -1,23 +1,19 @@
 package app.chickenguitar.android.view.dialog.viewoptions;
 
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.WindowManager;
 import android.widget.CompoundButton;
 import android.widget.CheckBox;
-
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
+import app.chickenguitar.android.view.util.TGDialogUIUtils;
 import app.chickenguitar.editor.action.TGActionProcessor;
-import app.chickenguitar.android.action.impl.layout.TGSetChordDiagramEnabledAction;
-import app.chickenguitar.android.action.impl.layout.TGSetChordNameEnabledAction;
-import app.chickenguitar.android.action.impl.layout.TGSetScoreEnabledAction;
 import app.chickenguitar.android.action.impl.layout.TGSetTablatureEnabledAction;
 import app.chickenguitar.android.action.impl.layout.TGSetLyricsEnabledAction;
 import app.chickenguitar.android.action.impl.layout.TGSetTextEnabledAction;
@@ -109,12 +105,6 @@ public class TGViewOptionsDialogController implements TGDialogController {
         dialog.setOnDismissListener(d -> activity.resetDialogState());
 
         dialog.show();
-
-        // Giữ nguyên thiết lập độ mờ background (dimAmount) gốc của ứng dụng Chicken Guitar
-        if (dialog.getWindow() != null) {
-            WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
-            params.dimAmount = 0.55f;
-            dialog.getWindow().setAttributes(params);
-        }
+        TGDialogUIUtils.applyStandardSize(activity, dialog);
     }
 }

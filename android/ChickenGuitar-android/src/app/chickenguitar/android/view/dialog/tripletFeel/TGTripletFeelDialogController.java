@@ -1,6 +1,6 @@
 package app.chickenguitar.android.view.dialog.tripletFeel;
 
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
@@ -16,6 +16,7 @@ import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
+import app.chickenguitar.android.view.util.TGDialogUIUtils;
 import app.chickenguitar.document.TGDocumentContextAttributes;
 import app.chickenguitar.editor.action.TGActionProcessor;
 import app.chickenguitar.editor.action.composition.TGChangeTripletFeelAction;
@@ -68,14 +69,7 @@ public class TGTripletFeelDialogController implements TGDialogController {
 		if (dialog.getWindow() != null) {
 			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
 		}
-
-		// Handle buttons from layout
-//		Button cancelButton = view.findViewById(R.id.btn_cancel);
 		Button okButton = view.findViewById(R.id.btn_ok);
-//		cancelButton.setOnClickListener(v -> {
-//			activity.resetDialogState();
-//			dialog.dismiss();
-//		});
 		okButton.setOnClickListener(v -> {
 			int selectedFeel = getSelectedTripletFeel(radioGroup);
 			boolean apply = applyToEnd.isChecked();
@@ -93,12 +87,7 @@ public class TGTripletFeelDialogController implements TGDialogController {
 
 		dialog.show();
 
-		// Dim background
-		if (dialog.getWindow() != null) {
-			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
-			params.dimAmount = 0.55f;
-			dialog.getWindow().setAttributes(params);
-		}
+		TGDialogUIUtils.applyStandardSize(activity, dialog);
 	}
 
 	private int getSelectedTripletFeel(RadioGroup group) {

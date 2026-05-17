@@ -15,6 +15,7 @@ import app.chickenguitar.android.action.impl.layout.TGToggleHighlightPlayedBeatA
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
+import app.chickenguitar.android.view.util.TGDialogUIUtils;
 import app.chickenguitar.editor.action.TGActionProcessor;
 import app.chickenguitar.editor.action.transport.TGTransportCountDownAction;
 import app.chickenguitar.graphics.control.TGLayout;
@@ -70,14 +71,7 @@ public class TGTransportOptionsDialogController implements TGDialogController {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         }
 
-//        closeButton.setOnClickListener(v -> dialog.dismiss());
-
         dialog.show();
-
-        if (dialog.getWindow() != null) {
-            WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
-            params.dimAmount = 0.55f;
-            dialog.getWindow().setAttributes(params);
-        }
+        TGDialogUIUtils.applyStandardSize(activity, dialog);
     }
 }

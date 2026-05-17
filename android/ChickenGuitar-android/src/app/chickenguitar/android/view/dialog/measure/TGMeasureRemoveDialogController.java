@@ -1,21 +1,20 @@
 package app.chickenguitar.android.view.dialog.measure;
 
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.WindowManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.Spinner;
-
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
+import app.chickenguitar.android.view.util.TGDialogUIUtils;
 import app.chickenguitar.android.view.util.TGSelectableItem;
 import app.chickenguitar.document.TGDocumentContextAttributes;
 import app.chickenguitar.editor.action.TGActionProcessor;
@@ -95,14 +94,7 @@ public class TGMeasureRemoveDialogController implements TGDialogController {
 		if (dialog.getWindow() != null) {
 			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
 		}
-
-		// Handle custom buttons
-//		Button cancelButton = view.findViewById(R.id.btn_cancel);
 		Button okButton = view.findViewById(R.id.btn_ok);
-//		cancelButton.setOnClickListener(v -> {
-//			activity.resetDialogState();
-//			dialog.dismiss();
-//		});
 		okButton.setOnClickListener(v -> {
 			int from = (Integer) ((TGSelectableItem) fromSpinner.getSelectedItem()).getItem();
 			int to = (Integer) ((TGSelectableItem) toSpinner.getSelectedItem()).getItem();
@@ -118,12 +110,6 @@ public class TGMeasureRemoveDialogController implements TGDialogController {
 		});
 
 		dialog.show();
-
-		// Dim background
-		if (dialog.getWindow() != null) {
-			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
-			params.dimAmount = 0.55f;
-			dialog.getWindow().setAttributes(params);
-		}
+		TGDialogUIUtils.applyStandardSize(activity, dialog);
 	}
 }

@@ -4,6 +4,7 @@
     android:background="@drawable/rounded_dialog_bg_16dp_80per"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:contextClickable="true"
     android:minWidth="280dp">
 
     <TextView
@@ -42,7 +43,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/action_view_layout_show_tablature"
-                android:textColor="?attr/colorOnSurface"
+                android:textColor="@color/text_color_white"
                 android:layout_marginBottom="12dp" />
 
             <CheckBox
@@ -50,7 +51,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Show Lyrics"
-                android:textColor="?attr/colorOnSurface"
+                android:textColor="@color/text_color_white"
                 android:layout_marginBottom="12dp" />
 
             <CheckBox
@@ -58,7 +59,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Show Text"
-                android:textColor="?attr/colorOnSurface"
+                android:textColor="@color/text_color_white"
                 android:layout_marginBottom="12dp" />
 
             <CheckBox

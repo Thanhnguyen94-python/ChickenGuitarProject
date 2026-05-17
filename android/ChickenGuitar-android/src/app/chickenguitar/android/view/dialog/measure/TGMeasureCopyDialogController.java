@@ -1,11 +1,10 @@
 package app.chickenguitar.android.view.dialog.measure;
 
-import android.app.AlertDialog;
+import androidx.appcompat.app.AlertDialog;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
-import android.view.View;
-import android.view.WindowManager;
+import android.view.View;;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
@@ -15,6 +14,7 @@ import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
+import app.chickenguitar.android.view.util.TGDialogUIUtils;
 import app.chickenguitar.android.view.util.TGSelectableItem;
 import app.chickenguitar.document.TGDocumentContextAttributes;
 import app.chickenguitar.document.TGDocumentManager;
@@ -22,7 +22,6 @@ import app.chickenguitar.editor.action.TGActionProcessor;
 import app.chickenguitar.editor.action.measure.TGCopyMeasureAction;
 import app.chickenguitar.song.models.TGSong;
 import app.chickenguitar.song.models.TGTrack;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -75,19 +74,11 @@ public class TGMeasureCopyDialogController implements TGDialogController {
 		builder.setView(view); // Không setTitle, không setPositiveButton/NegativeButton
 		builder.setOnDismissListener(dialog -> activity.resetDialogState());
 		AlertDialog dialog = builder.create();
-
 		// Nền trong suốt để hiện bo góc
 		if (dialog.getWindow() != null) {
 			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
 		}
-
-		// Xử lý nút từ layout
-//		Button cancelButton = view.findViewById(R.id.btn_cancel);
 		Button copyButton = view.findViewById(R.id.btn_copy);
-//		cancelButton.setOnClickListener(v -> {
-//			activity.resetDialogState();
-//			dialog.dismiss();
-//		});
 		copyButton.setOnClickListener(v -> {
 			int from = ((Integer) ((TGSelectableItem) fromSpinner.getSelectedItem()).getItem());
 			int to = ((Integer) ((TGSelectableItem) toSpinner.getSelectedItem()).getItem());
@@ -106,6 +97,7 @@ public class TGMeasureCopyDialogController implements TGDialogController {
 		});
 
 		dialog.show();
+		TGDialogUIUtils.applyStandardSize(activity, dialog);
 
 	}
 }
