@@ -3,7 +3,7 @@ package app.chickenguitar.android.action.impl.dialog;
 import app.chickenguitar.action.TGActionContext;
 import app.chickenguitar.android.action.TGActionBase;
 import app.chickenguitar.android.activity.TGActivity;
-import app.chickenguitar.android.activity.TGDivisionTypeDialogController;
+import app.chickenguitar.android.view.dialog.measure.TGDivisionTypeDialogController;
 import app.chickenguitar.util.TGContext;
 
 public class TGOpenDivisionTypeDialogAction extends TGActionBase {

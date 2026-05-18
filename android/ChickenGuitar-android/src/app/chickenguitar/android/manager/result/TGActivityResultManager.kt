@@ -1,6 +1,7 @@
-package app.chickenguitar.android.activity
+package app.chickenguitar.android.manager.result
 
 import android.content.Intent
+import app.chickenguitar.android.activity.TGActivityResultHandler
 import java.util.ArrayList
 import java.util.HashMap
 
@@ -26,7 +27,7 @@ class TGActivityResultManager {
     }
 
     /**
-     * Tạo một mã yêu cầu mới và tăng giá trị đếm. 
+     * Tạo một mã yêu cầu mới và tăng giá trị đếm.
      * Được đồng bộ hóa (synchronized) để đảm bảo an toàn trong môi trường đa luồng.
      */
     fun createRequestCode(): Int {

@@ -1,10 +1,13 @@
-package app.chickenguitar.android.activity
+package app.chickenguitar.android.manager.premium
 
 import android.app.Activity
 import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import app.chickenguitar.android.R
+import app.chickenguitar.android.util.constants.Constants
+import app.chickenguitar.android.activity.TGActivity
+import app.chickenguitar.android.manager.billing.BillingManager
 import app.chickenguitar.android.view.dialog.TGDialogController
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
@@ -23,13 +26,14 @@ class PremiumFeatureManager(private val activity: Activity) {
         userRef.get().addOnSuccessListener { document ->
             if (document.exists()) {
                 val expiry = document.getTimestamp("premiumExpiry")
-                val now = Timestamp.now()
+                val now = Timestamp.Companion.now()
                 val isPremium = expiry != null && expiry > now
                 Log.d(TAG, "Premium status: $isPremium, expiry=$expiry")
                 // Không cần cache, chỉ log để debug
             } else {
                 // Tạo trial 30 ngày
-                val trialExpiry = Timestamp(Date(System.currentTimeMillis() + 30L * 24 * 3600 * 1000))
+                val trialExpiry =
+                    Timestamp(Date(System.currentTimeMillis() + 30L * 24 * 3600 * 1000))
                 userRef.set(mapOf("premiumExpiry" to trialExpiry))
                     .addOnSuccessListener {
                         Log.d(TAG, "Trial created, expiry=$trialExpiry")
@@ -52,14 +56,15 @@ class PremiumFeatureManager(private val activity: Activity) {
         db.collection("users").document(user.uid).get()
             .addOnSuccessListener { document ->
                 val expiry = document.getTimestamp("premiumExpiry")
-                val now = Timestamp.now()
+                val now = Timestamp.Companion.now()
                 val isPremium = expiry != null && expiry > now
                 if (isPremium) {
                     onPremium()
                 } else {
                     // Nếu chưa có expiry (user mới chưa được tạo) -> tạo trial rồi thử lại
                     if (expiry == null) {
-                        val trialExpiry = Timestamp(Date(System.currentTimeMillis() + Constants.PREMIUM_TRIAL_DAYS * 24 * 3600 * 1000))
+                        val trialExpiry =
+                            Timestamp(Date(System.currentTimeMillis() + Constants.PREMIUM_TRIAL_DAYS * 24 * 3600 * 1000))
                         document.reference.set(mapOf("premiumExpiry" to trialExpiry))
                             .addOnSuccessListener {
                                 requirePremiumFeature(featureName, onPremium) // thử lại lần nữa

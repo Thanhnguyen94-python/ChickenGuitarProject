@@ -1,23 +1,36 @@
-package app.chickenguitar.android.activity
+package app.chickenguitar.android.manager.shortcut
 
 import android.view.KeyEvent
 import app.chickenguitar.action.TGActionManager
-import app.chickenguitar.android.action.impl.caret.*
-import app.chickenguitar.android.action.impl.dialog.TGOpenSongInfoDialogAction
+import app.chickenguitar.android.action.impl.caret.TGGoDownAction
+import app.chickenguitar.android.action.impl.caret.TGGoLeftAction
+import app.chickenguitar.android.action.impl.caret.TGGoRightAction
+import app.chickenguitar.android.action.impl.caret.TGGoUpAction
 import app.chickenguitar.android.action.impl.gui.TGBackAction
 import app.chickenguitar.android.action.impl.shortcuts.TGShortcutsHelpAction
 import app.chickenguitar.android.action.impl.storage.TGSaveDocumentAction
 import app.chickenguitar.android.action.impl.track.TGOpenLyricsDialogAction
 import app.chickenguitar.android.action.impl.transport.TGTransportPlayAction
-import app.chickenguitar.android.view.dialog.TGDialogController
-import app.chickenguitar.android.activity.TGContextGridDialogController
+import app.chickenguitar.android.activity.TGActivity
+import app.chickenguitar.android.view.dialog.context.TGContextGridDialogController
 import app.chickenguitar.android.view.dialog.text.TGTextDialogController
 import app.chickenguitar.android.view.dialog.viewoptions.TGViewOptionsDialogController
 import app.chickenguitar.editor.action.TGActionProcessor
-import app.chickenguitar.editor.action.duration.*
-import app.chickenguitar.editor.action.effect.*
-import app.chickenguitar.editor.action.note.*
+import app.chickenguitar.editor.action.duration.TGChangeDottedDurationAction
+import app.chickenguitar.editor.action.duration.TGDecrementDurationAction
+import app.chickenguitar.editor.action.duration.TGIncrementDurationAction
 import app.chickenguitar.editor.action.edit.TGUndoAction
+import app.chickenguitar.editor.action.effect.TGChangeLetRingAction
+import app.chickenguitar.editor.action.effect.TGChangePalmMuteAction
+import app.chickenguitar.editor.action.effect.TGChangeVibratoNoteAction
+import app.chickenguitar.editor.action.note.TGChangeTiedNoteAction
+import app.chickenguitar.editor.action.note.TGDecrementNoteSemitoneAction
+import app.chickenguitar.editor.action.note.TGDeleteNoteOrRestAction
+import app.chickenguitar.editor.action.note.TGIncrementNoteSemitoneAction
+import app.chickenguitar.editor.action.note.TGInsertRestBeatAction
+import app.chickenguitar.editor.action.note.TGSetNoteFretNumberAction
+import app.chickenguitar.editor.action.note.TGShiftNoteDownAction
+import app.chickenguitar.editor.action.note.TGShiftNoteUpAction
 
 /**
  * Handles all keyboard shortcuts for TGActivity.

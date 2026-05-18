@@ -1,4 +1,4 @@
-package app.chickenguitar.android.activity
+package app.chickenguitar.android.manager.layout
 
 import android.content.Context
 import android.os.Handler
@@ -6,6 +6,7 @@ import android.os.Looper
 import android.view.View
 import android.widget.ImageButton
 import app.chickenguitar.android.R
+import app.chickenguitar.android.activity.TGActivity
 import app.chickenguitar.android.view.tablature.TGSongViewController
 import app.chickenguitar.graphics.control.TGLayoutHorizontal
 import app.chickenguitar.graphics.control.TGLayoutVertical

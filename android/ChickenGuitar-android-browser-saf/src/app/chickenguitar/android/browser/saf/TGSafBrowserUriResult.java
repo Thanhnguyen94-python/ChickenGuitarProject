@@ -4,7 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 
 import app.chickenguitar.android.activity.TGActivityResultHandler;
-import app.chickenguitar.android.activity.TGActivityResultManager;
+import app.chickenguitar.android.manager.result.TGActivityResultManager;
 
 public class TGSafBrowserUriResult implements TGActivityResultHandler {
 

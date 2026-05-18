@@ -3,7 +3,7 @@ package app.chickenguitar.android.storage.saf;
 import android.content.Intent;
 
 import app.chickenguitar.android.activity.TGActivityResultHandler;
-import app.chickenguitar.android.activity.TGActivityResultManager;
+import app.chickenguitar.android.manager.result.TGActivityResultManager;
 
 public abstract class TGSafBaseHandler implements TGActivityResultHandler {
 

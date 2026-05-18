@@ -1,4 +1,4 @@
-package app.chickenguitar.android.activity;
+package app.chickenguitar.android.view.dialog.device;
 
 import androidx.appcompat.app.AlertDialog;
 

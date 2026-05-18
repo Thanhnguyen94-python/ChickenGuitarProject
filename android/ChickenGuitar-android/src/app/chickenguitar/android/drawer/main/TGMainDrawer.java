@@ -1,8 +1,6 @@
 package app.chickenguitar.android.drawer.main;
 
-import android.app.AlertDialog;
 import android.content.Context;
-import android.content.Intent;
 import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.View;
@@ -25,11 +23,10 @@ import com.google.firebase.firestore.FirebaseFirestore;
 
 import java.util.List;
 import java.util.Map;
-import app.chickenguitar.android.activity.Constants;
+import app.chickenguitar.android.util.constants.Constants;
 import app.chickenguitar.android.R;
-import app.chickenguitar.android.activity.DeviceManagementDialog;
-import app.chickenguitar.android.activity.LoginActivity;
-import app.chickenguitar.android.activity.PremiumFeatureManager;
+import app.chickenguitar.android.view.dialog.device.DeviceManagementDialog;
+import app.chickenguitar.android.manager.premium.PremiumFeatureManager;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.application.TGApplicationUtil;
 import app.chickenguitar.android.view.dialog.logout.TGLogoutDialogController;

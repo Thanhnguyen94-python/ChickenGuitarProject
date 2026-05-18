@@ -1,12 +1,13 @@
-package app.chickenguitar.android.activity
+package app.chickenguitar.android.manager.device
 
 import android.content.Context
+import app.chickenguitar.android.R
+import app.chickenguitar.android.util.constants.Constants
+import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
 import java.util.Date
-import com.google.firebase.Timestamp
-import app.chickenguitar.android.R
 
 object DeviceManager {
     private const val MAX_DEVICES = 2
@@ -24,7 +25,7 @@ object DeviceManager {
         }
     }
 
-    suspend fun registerDeviceForUser(context: Context,userId: String, deviceId: String, deviceName: String): RegistrationResult {
+    suspend fun registerDeviceForUser(context: Context, userId: String, deviceId: String, deviceName: String): RegistrationResult {
         val db = FirebaseFirestore.getInstance()
         val userRef = db.collection("users").document(userId)
 
@@ -79,7 +80,7 @@ object DeviceManager {
         }
     }
 
-    suspend fun createNewUserWithDevice(context: Context,userId: String, email: String, deviceId: String, deviceName: String): RegistrationResult {
+    suspend fun createNewUserWithDevice(context: Context, userId: String, email: String, deviceId: String, deviceName: String): RegistrationResult {
         val db = FirebaseFirestore.getInstance()
         val userRef = db.collection("users").document(userId)
         val deviceRef = db.collection("device_trials").document(deviceId)
@@ -90,7 +91,8 @@ object DeviceManager {
                 return RegistrationResult.FAILURE(context.getString(R.string.device_already_registered))
             }
             // Tạo trial 7 ngày
-            val trialExpiry = Timestamp(Date(System.currentTimeMillis() + Constants.PREMIUM_TRIAL_DAYS * 24 * 3600 * 1000))
+            val trialExpiry =
+                Timestamp(Date(System.currentTimeMillis() + Constants.PREMIUM_TRIAL_DAYS * 24 * 3600 * 1000))
 
             val userData = hashMapOf(
                 "email" to email,

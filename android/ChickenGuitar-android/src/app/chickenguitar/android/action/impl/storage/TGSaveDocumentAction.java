@@ -2,7 +2,7 @@ package app.chickenguitar.android.action.impl.storage;
 
 import app.chickenguitar.action.TGActionContext;
 import app.chickenguitar.android.action.TGActionBase;
-import app.chickenguitar.android.activity.PremiumFeatureManager;
+import app.chickenguitar.android.manager.premium.PremiumFeatureManager;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.storage.TGStorageManager;
 import app.chickenguitar.util.TGContext;

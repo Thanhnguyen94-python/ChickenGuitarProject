@@ -1,4 +1,4 @@
-package app.chickenguitar.android.activity;
+package app.chickenguitar.android.view.dialog.context;
 
 import app.chickenguitar.android.action.impl.dialog.TGOpenBendDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenClefDialogAction;
@@ -18,13 +18,15 @@ import app.chickenguitar.android.action.impl.dialog.TGOpenStrokeDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTempoDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTextDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTimeSignatureDialogAction;
-import app.chickenguitar.android.action.impl.dialog.TGOpenTrackNameDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTremoloBarDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTremoloPickingDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTrillDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTripletFeelDialogAction;
 import app.chickenguitar.android.action.impl.track.TGOpenLyricsDialogAction;
+import app.chickenguitar.android.activity.TGActivity;
+import app.chickenguitar.android.view.dialog.measure.TGDivisionTypeDialogController;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
+import app.chickenguitar.android.view.menu.GridMenuItem;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
 import app.chickenguitar.android.view.util.TGDialogUIUtils;
 import app.chickenguitar.document.TGDocumentContextAttributes;
@@ -153,7 +155,7 @@ public class TGContextGridDialogController implements TGDialogController {
         effectItems.add(new GridMenuItem(R.drawable.ic_effect_ghost_24dp, "Nốt ma", TGChangeGhostNoteAction.NAME));
         effectItems.add(new GridMenuItem(R.drawable.ic_effect_accentuated_24dp, "Nhấn", TGChangeAccentuatedNoteAction.NAME));
         effectItems.add(new GridMenuItem(R.drawable.ic_effect_heavy_accentuated_24dp, "Nhấn mạnh", TGChangeHeavyAccentuatedNoteAction.NAME));
-        effectItems.add(new GridMenuItem(R.drawable.let_ring_image, "Let Ring", TGChangeLetRingAction.NAME));
+        effectItems.add(new GridMenuItem(R.drawable.cg_let_ring, "Let Ring", TGChangeLetRingAction.NAME));
         effectItems.add(new GridMenuItem(R.drawable.ic_effect_harmonic_24dp, "Hammer", TGOpenHarmonicDialogAction.NAME));
         effectItems.add(new GridMenuItem(R.drawable.cg_magic_wand, "Grace", TGOpenGraceDialogAction.NAME));
         effectItems.add(new GridMenuItem(R.drawable.ic_effect_trill_24dp, "Trill", TGOpenTrillDialogAction.NAME));

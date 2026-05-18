@@ -1,4 +1,4 @@
-package app.chickenguitar.android.activity;
+package app.chickenguitar.android.view.menu;
 
 public class GridMenuItem {
     private int iconResId;

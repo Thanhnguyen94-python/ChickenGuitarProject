@@ -1,7 +1,7 @@
 package app.chickenguitar.android.view.tablature;
 
 import app.chickenguitar.android.activity.TGActivity;
-import app.chickenguitar.android.activity.TGContextGridDialogController;
+import app.chickenguitar.android.view.dialog.context.TGContextGridDialogController;
 import app.chickenguitar.android.action.impl.caret.TGMoveToAxisPositionAction;
 import app.chickenguitar.android.application.TGApplicationUtil;
 import app.chickenguitar.editor.action.TGActionProcessor;

@@ -184,7 +184,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/main_drawer_user_logout"
-                        app:icon="@drawable/sign" app:iconGravity="textStart"
+                        app:icon="@drawable/cg_sign" app:iconGravity="textStart"
                         style="@style/Widget.MaterialComponents.Button.TextButton"/>
 
 

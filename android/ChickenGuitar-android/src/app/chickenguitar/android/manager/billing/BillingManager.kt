@@ -1,8 +1,18 @@
-package app.chickenguitar.android.activity
+package app.chickenguitar.android.manager.billing
 
 import android.app.Activity
 import android.content.Context
-import com.android.billingclient.api.*
+import app.chickenguitar.android.R
+import com.android.billingclient.api.AcknowledgePurchaseParams
+import com.android.billingclient.api.BillingClient
+import com.android.billingclient.api.BillingClientStateListener
+import com.android.billingclient.api.BillingFlowParams
+import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.ConsumeParams
+import com.android.billingclient.api.Purchase
+import com.android.billingclient.api.PurchasesUpdatedListener
+import com.android.billingclient.api.QueryProductDetailsParams
+import com.android.billingclient.api.QueryPurchasesParams
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -11,7 +21,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import java.util.Date
-import app.chickenguitar.android.R
 
 class BillingManager(private val context: Context, private val callback: BillingCallback) :
     PurchasesUpdatedListener {
@@ -132,7 +141,7 @@ class BillingManager(private val context: Context, private val callback: Billing
             try {
                 val userDoc = db.collection("users").document(user.uid).get().await()
                 val currentExpiry = userDoc.getTimestamp("premiumExpiry")
-                val now = Timestamp.now()
+                val now = Timestamp.Companion.now()
                 val newExpiry = if (currentExpiry != null && currentExpiry > now) {
                     Timestamp(Date(currentExpiry.toDate().time + 90L * 24 * 3600 * 1000))
                 } else {

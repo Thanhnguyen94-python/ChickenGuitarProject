@@ -30,6 +30,10 @@ import app.chickenguitar.android.action.impl.track.TGOpenLyricsDialogAction
 import app.chickenguitar.android.drawer.TGDrawerManager
 import app.chickenguitar.android.error.TGErrorHandlerImpl
 import app.chickenguitar.android.fragment.impl.TGMainFragmentController
+import app.chickenguitar.android.manager.layout.TGLayoutManager
+import app.chickenguitar.android.manager.premium.PremiumFeatureManager
+import app.chickenguitar.android.manager.result.TGActivityResultManager
+import app.chickenguitar.android.manager.shortcut.TGShortcutManager
 import app.chickenguitar.android.menu.controller.TGMenuContextualInflater
 import app.chickenguitar.android.menu.controller.TGMenuController
 import app.chickenguitar.android.navigation.TGNavigationManager
