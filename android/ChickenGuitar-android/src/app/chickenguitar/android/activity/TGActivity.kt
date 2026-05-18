@@ -365,6 +365,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             }
             tb.requestLayout()
             tb.invalidate()
+
         }
     }
 

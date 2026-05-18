@@ -5,6 +5,7 @@ import app.chickenguitar.android.action.TGActionBase;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
 import app.chickenguitar.graphics.control.TGLayout;
 import app.chickenguitar.util.TGContext;
+import app.chickenguitar.editor.TGEditorManager;
 
 //public class TGSetTablatureEnabledAction extends TGActionBase{
 //
@@ -46,5 +47,9 @@ public class TGSetTablatureEnabledAction extends TGActionBase{
             tgLayout.setStyle( ( tgLayout.getStyle() ^ TGLayout.DISPLAY_SCORE) );
         }
         */
+
+		// Thông báo cho hệ thống cập nhật layout và yêu cầu redraw
+//		TGEditorManager.getInstance(getContext()).updateSong();
+		TGEditorManager.getInstance(getContext()).redraw();
 	}
 }

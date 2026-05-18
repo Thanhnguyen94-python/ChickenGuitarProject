@@ -18,6 +18,7 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Rect;
+import android.os.Looper;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
@@ -69,7 +70,12 @@ public class TGSongView extends View {
 
 	public void redraw() {
 		this.setPainting(true);
-		this.postInvalidate();
+		// Ưu tiên invalidate trực tiếp nếu đang ở UI thread
+		if (Looper.myLooper() == Looper.getMainLooper()) {
+			this.invalidate();
+		} else {
+			this.postInvalidate();
+		}
 	}
 
 	public void paintBuffer(Canvas canvas) {

@@ -138,6 +138,9 @@ public class TGSongViewController implements TGController {
 	public TGSongManager getSongManager() {
 		return TGDocumentManager.getInstance(getContext()).getSongManager();
 	}
+	public void refreshLayoutPainter() {
+		this.layoutPainter.refreshBuffer();
+	}
 
 	public TGSong getSong() {
 		return TGDocumentManager.getInstance(getContext()).getSong();

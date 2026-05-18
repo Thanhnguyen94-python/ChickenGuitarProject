@@ -11,24 +11,16 @@ import app.chickenguitar.android.view.tablature.TGSongViewController
 import app.chickenguitar.graphics.control.TGLayoutHorizontal
 import app.chickenguitar.graphics.control.TGLayoutVertical
 
-/**
- * Quản lý việc chuyển đổi giữa chế độ hiển thị dọc (Vertical) và ngang (Horizontal)
- * cho khuông nhạc (tablature).
- */
 class TGLayoutManager(private val activity: TGActivity) {
 
     private var isHorizontal: Boolean = false
     private lateinit var toggleButton: ImageButton
+    private val mainHandler = Handler(Looper.getMainLooper())
 
-    // Dùng delegated property để truy cập SharedPreferences một cách lazy
     private val prefs by lazy {
         activity.getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
     }
 
-    /**
-     * Gọi trong onCreate() của Activity sau khi setContentView.
-     * Tìm nút toggle, đọc trạng thái đã lưu, áp dụng layout ban đầu và gán sự kiện click.
-     */
     fun initialize() {
         toggleButton = activity.findViewById(R.id.action_toggle_layout)
         isHorizontal = prefs.getBoolean("layout_horizontal", false)
@@ -38,10 +30,6 @@ class TGLayoutManager(private val activity: TGActivity) {
         toggleButton.setOnClickListener { toggle() }
     }
 
-    /**
-     * Áp dụng layout ban đầu dựa trên giá trị isHorizontal.
-     * Được gọi khi khởi tạo và khi cần reset layout.
-     */
     private fun applyInitialLayout() {
         val context = activity.findContext()
         val controller = TGSongViewController.getInstance(context)
@@ -53,34 +41,27 @@ class TGLayoutManager(private val activity: TGActivity) {
             TGLayoutVertical(controller, currentStyle)
         }
 
+        val songView = controller.songView
+        songView?.let {
+            initialLayout.loadStyles(it.defaultScale)
+        }
+
         controller.setLayout(initialLayout)
         controller.setHorizontalScrollEnabled(isHorizontal)
+        controller.resetScroll()
+        controller.getCaret().setChanges(true)
         controller.updateTablature()
-        controller.redraw()
+        controller.layoutPainter.refreshBuffer()  // ⭐ Xóa cache vẽ cũ
+
+        forceRedraw(controller, songView)
     }
 
-    /**
-     * Cập nhật icon trên toolbar dựa vào chế độ hiện tại.
-     */
-    private fun updateIcon() {
-        val resId = if (isHorizontal) {
-            R.drawable.cg_split_horizontal
-        } else {
-            R.drawable.cg_split_vertical
-        }
-        toggleButton.setImageResource(resId)
-    }
-
-    /**
-     * Chuyển đổi giữa chế độ ngang và dọc.
-     * Lưu trạng thái, cập nhật giao diện, và force vẽ lại để tránh hiện tượng treo layout.
-     */
     private fun toggle() {
         val context = activity.findContext()
         val controller = TGSongViewController.getInstance(context)
         val currentStyle = controller.layout.style
+        val songView = controller.songView ?: return
 
-        // Đảo trạng thái và tạo layout mới
         val newLayout = if (isHorizontal) {
             isHorizontal = false
             TGLayoutVertical(controller, currentStyle)
@@ -89,20 +70,51 @@ class TGLayoutManager(private val activity: TGActivity) {
             TGLayoutHorizontal(controller, currentStyle)
         }
 
+        newLayout.loadStyles(songView.defaultScale)
+
         controller.setLayout(newLayout)
         controller.setHorizontalScrollEnabled(isHorizontal)
+        controller.resetScroll()
+        controller.getCaret().setChanges(true)
+
+        songView.recycleBuffer()
+        songView.requestLayout()
+
         controller.updateTablature()
-        controller.redraw()
+        controller.layoutPainter.refreshBuffer()  // ⭐ Xóa cache
 
-        // Delay nhẹ để đảm bảo layout được vẽ lại hoàn toàn
-        Handler(Looper.getMainLooper()).postDelayed({
-            controller.redraw()
-            // Force invalidate toàn bộ root view
-            activity.window.decorView.findViewById<View>(android.R.id.content)?.invalidate()
-        }, 30)
+        forceRedraw(controller, songView)
 
-        // Lưu trạng thái
         prefs.edit().putBoolean("layout_horizontal", isHorizontal).apply()
         updateIcon()
+    }
+
+    private fun forceRedraw(controller: TGSongViewController, songView: View?) {
+        if (songView == null) return
+
+        // Hàm redraw mạnh
+        fun redrawNow() {
+            controller.redraw()
+            songView.invalidate()
+            activity.window.decorView.findViewById<View>(android.R.id.content)?.invalidate()
+        }
+
+        // Redraw ngay lập tức
+        redrawNow()
+
+        // Redraw nhiều lần trong 200ms để đảm bảo trên mọi refresh rate
+        val delays = longArrayOf(16, 33, 66, 100, 150, 200)
+        for (delay in delays) {
+            mainHandler.postDelayed({ redrawNow() }, delay)
+        }
+    }
+
+    private fun updateIcon() {
+        val resId = if (isHorizontal) {
+            R.drawable.cg_split_horizontal
+        } else {
+            R.drawable.cg_split_vertical
+        }
+        toggleButton.setImageResource(resId)
     }
 }

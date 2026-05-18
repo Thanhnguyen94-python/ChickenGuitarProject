@@ -2,6 +2,7 @@ package app.chickenguitar.android.action.impl.layout;
 
 import app.chickenguitar.action.TGActionContext;
 import app.chickenguitar.android.action.TGActionBase;
+import app.chickenguitar.editor.TGEditorManager;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
 import app.chickenguitar.graphics.control.TGLayout;
 import app.chickenguitar.util.TGContext;
@@ -22,5 +23,9 @@ public class TGSetScoreEnabledAction extends TGActionBase{
 		if((tgLayout.getStyle() & TGLayout.DISPLAY_TABLATURE) == 0 && (tgLayout.getStyle() & TGLayout.DISPLAY_SCORE) == 0 ){
 			tgLayout.setStyle( ( tgLayout.getStyle() ^ TGLayout.DISPLAY_TABLATURE) );
 		}
+
+		// Update layout and request redraw so view is refreshed immediately
+//		TGEditorManager.getInstance(getContext()).updateSong();
+		TGEditorManager.getInstance(getContext()).redraw();
 	}
 }
