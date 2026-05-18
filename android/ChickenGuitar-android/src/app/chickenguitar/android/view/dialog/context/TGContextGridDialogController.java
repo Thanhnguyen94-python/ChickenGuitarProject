@@ -30,7 +30,7 @@ import app.chickenguitar.android.view.menu.GridMenuItem;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
 import app.chickenguitar.android.view.util.TGDialogUIUtils;
 import app.chickenguitar.document.TGDocumentContextAttributes;
-
+import app.chickenguitar.android.util.ViewExtensionsKt;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -229,6 +229,9 @@ public class TGContextGridDialogController implements TGDialogController {
             }
 
             label.setText(item.getLabel());
+
+            // Áp dụng hiệu ứng nhấn (Scale + Rung + Âm thanh) cho từng ô item
+            app.chickenguitar.android.util.ViewExtensionsKt.addClickEffect(cell);
 
             cell.setOnClickListener(v -> executeAction(activity, item.getActionName()));
             grid.addView(cell);

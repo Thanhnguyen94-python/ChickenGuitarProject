@@ -95,7 +95,7 @@ public class DeviceManagementDialog extends DialogFragment {
 
     private void confirmRemoveDevice(String deviceId, String deviceName) {
         String message = getContext().getString(R.string.devices_manager_msg_confirm_remove, deviceName);
-        new AlertDialog.Builder(new android.view.ContextThemeWrapper(getContext(), android.R.style.Theme_DeviceDefault_Dialog_Alert))
+        new AlertDialog.Builder(getContext(), R.style.MyCustomAlertDialogTheme)
                 .setTitle(R.string.devices_manager_title_remove)
                 .setMessage(message)
                 .setPositiveButton(R.string.devices_dlg_btn_remove, (d, which) -> removeDevice(deviceId))

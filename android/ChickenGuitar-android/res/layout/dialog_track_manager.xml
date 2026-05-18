@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
     android:background="@drawable/rounded_dialog_bg_16dp_50per"
     android:layout_width="match_parent"
@@ -31,14 +32,15 @@
     <LinearLayout
         android:background="@drawable/rounded_bottom_bg"
         android:orientation="horizontal"
-        android:gravity="end"
+        android:gravity="left"
         android:padding="8dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
         <ImageButton
             android:id="@+id/btn_add_track"
             style="@style/TGImageButton"
-            android:layout_marginEnd="48dp"
+            app:tint="@color/text_color_white"
+            android:layout_marginStart="50dp"
             android:src="@drawable/cg_stack_plus"
             android:contentDescription="@string/action_track_add" />
     </LinearLayout>

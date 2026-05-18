@@ -4,10 +4,16 @@ import android.app.Activity;
 import android.graphics.Point;
 import android.view.Display;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.Button;
+import android.widget.ImageButton;
+
 import androidx.appcompat.app.AlertDialog;
+
+import app.chickenguitar.android.util.ViewExtensionsKt;
 
 public class TGDialogUIUtils {
 
@@ -54,5 +60,26 @@ public class TGDialogUIUtils {
                 contentView.getViewTreeObserver().removeOnGlobalLayoutListener(this);
             }
         });
+        if (dialog != null && dialog.getWindow() != null) {
+            View decorView = dialog.getWindow().getDecorView();
+            applyClickEffectToAllButtons(decorView);
+        }
+    }
+
+    /**
+     * Hàm đệ quy tìm kiếm toàn bộ Button/ImageButton trong Layout của Dialog để gắn hiệu ứng
+     */
+    private static void applyClickEffectToAllButtons(View view) {
+        if (view instanceof Button || view instanceof ImageButton) {
+            // Loại trừ các trường hợp không muốn nhận hiệu ứng (nếu cần)
+            if (view.isClickable()) {
+                ViewExtensionsKt.addClickEffect(view);
+            }
+        } else if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                applyClickEffectToAllButtons(group.getChildAt(i));
+            }
+        }
     }
 }

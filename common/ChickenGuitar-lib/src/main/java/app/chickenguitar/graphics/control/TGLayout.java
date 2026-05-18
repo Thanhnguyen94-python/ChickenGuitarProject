@@ -458,7 +458,7 @@ public abstract class TGLayout {
 		setLineStyle(painter, true);
 	}
 	public void setLineStyle(UIPainter painter, boolean isValid){
-		painter.setLineWidth(getLineWidth(0));
+		painter.setLineWidth(getLineWidth(0) * 1.2f);
 		if (isValid) {
 			painter.setForeground(getDarkColor( getResources().getLineColor()));
 		} else {

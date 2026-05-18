@@ -17,6 +17,7 @@ import androidx.appcompat.widget.Toolbar
 import androidx.core.app.ActivityCompat
 import app.chickenguitar.action.TGActionManager
 import app.chickenguitar.android.R
+import app.chickenguitar.android.util.addClickEffect
 import app.chickenguitar.android.view.metronom.TGMetronomeManager
 import app.chickenguitar.android.action.TGActionAdapterManager
 import app.chickenguitar.android.action.impl.dialog.TGOpenSongInfoDialogAction
@@ -181,6 +182,18 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     }
 
     private fun setupButtons() {
+        // 1. Áp dụng hiệu ứng Scale UI cho tất cả các nút (Không ảnh hưởng logic)
+        val buttonIds = listOf(
+            R.id.action_track_lyrics, R.id.action_change_text, R.id.action_song_info,
+            R.id.action_delete_note_or_rest, R.id.btn_quick_save, R.id.action_copy,
+            R.id.action_paste, R.id.action_menu_view, R.id.action_transport_player,
+            R.id.action_menu_shortcuts_help, R.id.action_track_list, R.id.add_chord,
+            R.id.action_menu_about, R.id.action_transport_metronome, R.id.action_toggle_layout
+        )
+
+        buttonIds.forEach { id ->
+            findViewById<ImageButton>(id)?.addClickEffect()
+        }
         findViewById<ImageButton>(R.id.action_track_lyrics).setOnClickListener {
             TGActionManager.getInstance(findContext()).execute(TGOpenLyricsDialogAction.NAME)
         }

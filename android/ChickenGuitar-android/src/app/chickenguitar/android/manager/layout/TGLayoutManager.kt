@@ -92,21 +92,27 @@ class TGLayoutManager(private val activity: TGActivity) {
     private fun forceRedraw(controller: TGSongViewController, songView: View?) {
         if (songView == null) return
 
-        // Hàm redraw mạnh
         fun redrawNow() {
             controller.redraw()
             songView.invalidate()
             activity.window.decorView.findViewById<View>(android.R.id.content)?.invalidate()
         }
 
-        // Redraw ngay lập tức
+        // 1. Vẽ phát đầu tiên
         redrawNow()
 
-        // Redraw nhiều lần trong 200ms để đảm bảo trên mọi refresh rate
-        val delays = longArrayOf(16, 33, 66, 100, 150, 200)
-        for (delay in delays) {
-            mainHandler.postDelayed({ redrawNow() }, delay)
-        }
+        // 2. Khởi tạo bộ cưỡng bức khung hình chạy trong 200ms
+        android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 200
+            // Dùng LinearInterpolator để tốc độ phân phối lệnh vẽ đều từ đầu đến cuối
+            interpolator = android.view.animation.LinearInterpolator()
+
+            addUpdateListener {
+                // Cứ mỗi khi màn hình chuẩn bị refresh (8.33ms trên Tab S10),
+                // hàm này sẽ bị ép chạy để gọi redrawNow()
+                redrawNow()
+            }
+        }.start()
     }
 
     private fun updateIcon() {

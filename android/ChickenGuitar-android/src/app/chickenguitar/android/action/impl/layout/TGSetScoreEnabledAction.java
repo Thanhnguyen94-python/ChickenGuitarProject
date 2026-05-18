@@ -25,7 +25,7 @@ public class TGSetScoreEnabledAction extends TGActionBase{
 		}
 
 		// Update layout and request redraw so view is refreshed immediately
-//		TGEditorManager.getInstance(getContext()).updateSong();
+		TGEditorManager.getInstance(getContext()).updateSong();
 		TGEditorManager.getInstance(getContext()).redraw();
 	}
 }

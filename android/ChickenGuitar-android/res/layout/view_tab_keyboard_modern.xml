@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="6dp">
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guide_left_section"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.44" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guide_center_section"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        app:layout_constraintGuide_percent="0.58" />
+
+    <ImageButton
+        android:id="@+id/tab_kb_button_number_7"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="3dp"
+        app:tint="?attr/colorOnSurface"
+        android:background="@drawable/rounded_dialog_bg_16dp_20per"
+        style="?attr/tabKeyBoardImageButtonKey7Style"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/tab_kb_button_number_8"
+        app:layout_constraintHorizontal_chainStyle="spread"/>
+
+    <ImageButton
+        android:id="@+id/tab_kb_button_number_8"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="3dp"
+        android:background="@drawable/rounded_dialog_bg_16dp_20per"
+        style="?attr/tabKeyBoardImageButtonKey8Style"
+        app:tint="?attr/colorSecondary"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/tab_kb_button_number_7"
+        app:layout_constraintEnd_toStartOf="@+id/tab_kb_button_number_9"/>
+
+    <ImageButton
+        android:id="@+id/tab_kb_button_number_9"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="3dp"
+        android:background="@drawable/rounded_dialog_bg_16dp_20per"
+        app:tint="?attr/colorOnSurface"
+        style="?attr/tabKeyBoardImageButtonKey9Style"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/tab_kb_button_number_8"
+        app:layout_constraintEnd_toStartOf="@+id/tab_kb_button_insert"/>
+
+    <ImageButton
+        android:id="@+id/tab_kb_button_insert"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="3dp"
+        android:background="@drawable/rounded_dialog_bg_16dp_20per"
+        app:tint="?attr/colorPrimary"
+        style="?attr/tabKeyBoardImageButtonInsertStyle"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/tab_kb_button_number_9"
+        app:layout_constraintEnd_toStartOf="@id/guide_left_section"/>
+
+    <ImageButton
+        android:id="@+id/tab_kb_button_number_4"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="3dp"
+        android:background="@drawable/rounded_dialog_bg_16dp_20per"
+        style="?attr/tabKeyBoardImageButtonKey4Style"
+        app:tint="?attr/colorSecondary"
+        app:layout_constraintTop_toBottomOf="@+id/tab_kb_button_number_7"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/tab_kb_button_number_5"/>
+
+    <ImageButton
+        android:id="@+id/tab_kb_button_number_5"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="3dp"
+        android:background="@drawable/rounded_dialog_bg_16dp_20per"
+        style="?attr/tabKeyBoardImageButtonKey5Style"
+        app:tint="?attr/colorSecondary"
+        app:layout_constraintTop_toBottomOf="@+id/tab_kb_button_number_8"
+        app:layout_constraintStart_toEndOf="@+id/tab_kb_button_number_4"
+        app:layout_constraintEnd_toStartOf="@+id/tab_kb_button_number_6"/>
+
+    <ImageButton
+        android:id="@+id/tab_kb_button_number_6"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="3dp"
+        android:background="@drawable/rounded_dialog_bg_16dp_20per"
+        style="?attr/tabKeyBoardImageButtonKey6Style"
+        app:tint="?attr/colorSecondary"
+        app:layout_constraintTop_toBottomOf="@+id/tab_kb_button_number_9"
+        app:layout_constraintStart_toEndOf="@+id/tab_kb_button_number_5"
+        app:layout_constraintEnd_toStartOf="@+id/tab_kb_button_delete"/>
+
+    <ImageButton
+        android:id="@+id/tab_kb_button_delete"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="3dp"
+        android:background="@drawable/rounded_dialog_bg_16dp_20per"
+        app:tint="?attr/colorError"
+        style="?attr/tabKeyBoardImageButtonDeleteStyle"
+        app:layout_constraintTop_toBottomOf="@+id/tab_kb_button_insert"
+        app:layout_constraintStart_toEndOf="@+id/tab_kb_button_number_6"
+        app:layout_constraintEnd_toStartOf="@id/guide_left_section"/>
+
+    <ImageButton
+        android:id="@+id/tab_kb_button_number_1"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="3dp"
+        android:background="@drawable/rounded_dialog_bg_16dp_20per"
+        app:tint="?attr/colorOnSurface"
+        style="?attr/tabKeyBoardImageButtonKey1Style"
+        app:layout_constraintTop_toBottomOf="@+id/tab_kb_button_number_4"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/tab_kb_button_number_2"/>
+
+    <ImageButton
+        android:id="@+id/tab_kb_button_number_2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="3dp"
+        android:background="@drawable/rounded_dialog_bg_16dp_20per"
+        style="?attr/tabKeyBoardImageButtonKey2Style"
+        app:tint="?attr/colorSecondary"
+        app:layout_constraintTop_toBottomOf="@+id/tab_kb_button_number_5"
+        app:layout_constraintStart_toEndOf="@+id/tab_kb_button_number_1"
+        app:layout_constraintEnd_toStartOf="@+id/tab_kb_button_number_3"/>
+
+    <ImageButton
+        android:id="@+id/tab_kb_button_number_3"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="3dp"
+        android:background="@drawable/rounded_dialog_bg_16dp_20per"
+        app:tint="?attr/colorOnSurface"
+        style="?attr/tabKeyBoardImageButtonKey3Style"
+        app:layout_constraintTop_toBottomOf="@+id/tab_kb_button_number_6"
+        app:layout_constraintStart_toEndOf="@+id/tab_kb_button_number_2"
+        app:layout_constraintEnd_toStartOf="@+id/tab_kb_button_number_0"/>
+
+    <ImageButton
+        android:id="@+id/tab_kb_button_number_0"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="3dp"
+        android:background="@drawable/rounded_dialog_bg_16dp_20per"
+        app:tint="?attr/colorOnSurface"
+        style="?attr/tabKeyBoardImageButtonKey0Style"
+        app:layout_constraintTop_toBottomOf="@+id/tab_kb_button_delete"
+        app:layout_constraintStart_toEndOf="@+id/tab_kb_button_number_3"
+        app:layout_constraintEnd_toStartOf="@id/guide_left_section"/>
+
+
+    <ImageButton
+        android:id="@+id/tab_kb_button_increment_duration"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/rounded_dialog_bg_16dp_20per"
+        app:tint="?attr/colorPrimary"
+        style="?attr/tabKeyBoardImageButtonDurationIncrementStyle"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/tab_kb_button_set_duration"
+        app:layout_constraintStart_toEndOf="@id/guide_left_section"
+        app:layout_constraintEnd_toStartOf="@id/guide_center_section"
+        app:layout_constraintVertical_chainStyle="packed"/>
+
+    <ImageButton
+        android:id="@+id/tab_kb_button_set_duration"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginVertical="8dp"
+        android:background="@drawable/rounded_dialog_bg_16dp_20per"
+        android:backgroundTint="?attr/colorPrimaryContainer"
+        android:contentDescription="Switch Keyboard Style"
+        android:padding="8dp"
+        android:scaleType="fitCenter"
+        style="?attr/tabKeyBoardImageButtonDurationStyle"
+        android:src="@drawable/ic_app_logo"
+        app:layout_constraintTop_toBottomOf="@+id/tab_kb_button_increment_duration"
+        app:layout_constraintBottom_toTopOf="@+id/tab_kb_button_decrement_duration"
+        app:layout_constraintStart_toEndOf="@id/guide_left_section"
+        app:layout_constraintEnd_toStartOf="@id/guide_center_section"/>
+
+    <ImageButton
+        android:id="@+id/tab_kb_button_decrement_duration"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/rounded_dialog_bg_16dp_20per"
+        app:tint="?attr/colorPrimary"
+        style="?attr/tabKeyBoardImageButtonDurationDecrementStyle"
+        app:layout_constraintTop_toBottomOf="@+id/tab_kb_button_set_duration"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@id/guide_left_section"
+        app:layout_constraintEnd_toStartOf="@id/guide_center_section"/>
+
+
+    <ImageButton
+        android:id="@+id/tab_kb_button_up"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/rounded_dialog_bg_16dp_20per"
+        app:tint="?attr/colorOnSurface"
+        style="?attr/tabKeyBoardImageButtonUpStyle"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@+id/tab_kb_button_select"
+        app:layout_constraintStart_toEndOf="@+id/tab_kb_button_left"
+        app:layout_constraintEnd_toStartOf="@+id/tab_kb_button_right"
+        app:layout_constraintVertical_chainStyle="packed"/>
+
+    <ImageButton
+        android:id="@+id/tab_kb_button_left"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/rounded_dialog_bg_16dp_20per"
+        app:tint="?attr/colorOnSurface"
+        style="?attr/tabKeyBoardImageButtonLeftStyle"
+        app:layout_constraintTop_toTopOf="@+id/tab_kb_button_select"
+        app:layout_constraintBottom_toBottomOf="@+id/tab_kb_button_select"
+        app:layout_constraintEnd_toStartOf="@+id/tab_kb_button_select"
+        app:layout_constraintStart_toEndOf="@id/guide_center_section"
+        app:layout_constraintHorizontal_chainStyle="packed"/>
+
+    <ImageButton
+        android:id="@+id/tab_kb_button_select"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="4dp"
+        android:background="@drawable/rounded_dialog_bg_16dp_20per"
+        android:backgroundTint="?attr/colorSecondaryContainer"
+        style="?attr/tabKeyBoardImageButtonSelectStyle"
+        app:tint="?attr/colorSecondary"
+        app:layout_constraintTop_toBottomOf="@+id/tab_kb_button_up"
+        app:layout_constraintBottom_toTopOf="@+id/tab_kb_button_down"
+        app:layout_constraintStart_toEndOf="@+id/tab_kb_button_left"
+        app:layout_constraintEnd_toStartOf="@+id/tab_kb_button_right"/>
+
+    <ImageButton
+        android:id="@+id/tab_kb_button_right"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/rounded_dialog_bg_16dp_20per"
+        app:tint="?attr/colorOnSurface"
+        style="?attr/tabKeyBoardImageButtonRightStyle"
+        app:layout_constraintTop_toTopOf="@+id/tab_kb_button_select"
+        app:layout_constraintBottom_toBottomOf="@+id/tab_kb_button_select"
+        app:layout_constraintStart_toEndOf="@+id/tab_kb_button_select"
+        app:layout_constraintEnd_toEndOf="parent"/>
+
+    <ImageButton
+        android:id="@+id/tab_kb_button_down"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/rounded_dialog_bg_16dp_20per"
+        app:tint="?attr/colorOnSurface"
+        style="?attr/tabKeyBoardImageButtonDownStyle"
+        app:layout_constraintTop_toBottomOf="@+id/tab_kb_button_select"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/tab_kb_button_left"
+        app:layout_constraintEnd_toStartOf="@+id/tab_kb_button_right"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

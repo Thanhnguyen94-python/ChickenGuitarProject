@@ -22,7 +22,7 @@ public class TGSetChordNameEnabledAction extends TGActionBase{
 		tgLayout.setStyle((tgLayout.getStyle() ^ TGLayout.DISPLAY_CHORD_NAME));
 
 		// Update layout and redraw
-//		TGEditorManager.getInstance(getContext()).updateSong();
+		TGEditorManager.getInstance(getContext()).updateSong();
 		TGEditorManager.getInstance(getContext()).redraw();
 	}
 }

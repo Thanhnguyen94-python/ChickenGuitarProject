@@ -3,7 +3,10 @@ package app.chickenguitar.android.view.keyboard;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.util.AttributeSet;
+import android.view.LayoutInflater;
+import android.view.View;
 import android.widget.FrameLayout;
 
 import app.chickenguitar.android.R;
@@ -19,6 +22,7 @@ import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.application.TGApplicationUtil;
 import app.chickenguitar.android.menu.controller.TGMenuController;
 import app.chickenguitar.android.menu.controller.impl.contextual.TGDurationMenu;
+import app.chickenguitar.android.util.ViewExtensionsKt;
 import app.chickenguitar.editor.action.duration.TGDecrementDurationAction;
 import app.chickenguitar.editor.action.duration.TGIncrementDurationAction;
 import app.chickenguitar.editor.action.note.TGDeleteNoteOrRestAction;
@@ -28,12 +32,16 @@ import app.chickenguitar.util.TGContext;
 
 public class TGTabKeyboard extends FrameLayout {
 
+	private static final String PREF_NAME = "tg_keyboard_prefs";
+	private static final String KEY_IS_MODERN = "is_modern_layout";
+
 	public TGTabKeyboard(Context context, AttributeSet attrs) {
 		super(context, attrs);
 	}
 
 	@Override
 	public void onFinishInflate() {
+		this.inflateInnerLayout();
 		this.attachView();
 		this.addListeners();
 		super.onFinishInflate();
@@ -43,32 +51,119 @@ public class TGTabKeyboard extends FrameLayout {
 		TGTabKeyboardController.getInstance(TGApplicationUtil.findContext(this)).setView(this);
 	}
 
+	/**
+	 * Tự động kiểm tra SharedPreferences để nạp đúng giao diện người dùng chọn
+	 */
+	private void inflateInnerLayout() {
+		SharedPreferences prefs = getContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+		boolean isModern = prefs.getBoolean(KEY_IS_MODERN, false);
+		int layoutRes = isModern ? R.layout.view_tab_keyboard_modern : R.layout.view_tab_keyboard_classic;
+		LayoutInflater.from(getContext()).inflate(layoutRes, this, true);
+	}
+
+	/**
+	 * Logic chuyển đổi bàn phím mượt mà và lưu lại cấu hình
+	 */
+	public void switchLayout() {
+		SharedPreferences prefs = getContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+		boolean isModern = prefs.getBoolean(KEY_IS_MODERN, false);
+		prefs.edit().putBoolean(KEY_IS_MODERN, !isModern).apply();
+
+		// Làm sạch view cũ, nạp view mới và bind lại sự kiện
+		this.removeAllViews();
+		this.inflateInnerLayout();
+		this.addListeners();
+	}
+
 	public void addListeners() {
 		TGContext context = this.findContext();
-		findViewById(R.id.tab_kb_button_number_0).setOnClickListener(new TGActionProcessorListener(context, TGSetNoteFretNumberAction.getActionName(0)));
-		findViewById(R.id.tab_kb_button_number_1).setOnClickListener(new TGActionProcessorListener(context, TGSetNoteFretNumberAction.getActionName(1)));
-		findViewById(R.id.tab_kb_button_number_2).setOnClickListener(new TGActionProcessorListener(context, TGSetNoteFretNumberAction.getActionName(2)));
-		findViewById(R.id.tab_kb_button_number_3).setOnClickListener(new TGActionProcessorListener(context, TGSetNoteFretNumberAction.getActionName(3)));
-		findViewById(R.id.tab_kb_button_number_4).setOnClickListener(new TGActionProcessorListener(context, TGSetNoteFretNumberAction.getActionName(4)));
-		findViewById(R.id.tab_kb_button_number_5).setOnClickListener(new TGActionProcessorListener(context, TGSetNoteFretNumberAction.getActionName(5)));
-		findViewById(R.id.tab_kb_button_number_6).setOnClickListener(new TGActionProcessorListener(context, TGSetNoteFretNumberAction.getActionName(6)));
-		findViewById(R.id.tab_kb_button_number_7).setOnClickListener(new TGActionProcessorListener(context, TGSetNoteFretNumberAction.getActionName(7)));
-		findViewById(R.id.tab_kb_button_number_8).setOnClickListener(new TGActionProcessorListener(context, TGSetNoteFretNumberAction.getActionName(8)));
-		findViewById(R.id.tab_kb_button_number_9).setOnClickListener(new TGActionProcessorListener(context, TGSetNoteFretNumberAction.getActionName(9)));
+		View btn0 = findViewById(R.id.tab_kb_button_number_0);
+		btn0.setOnClickListener(new TGActionProcessorListener(context, TGSetNoteFretNumberAction.getActionName(0)));
+		ViewExtensionsKt.addClickEffect(btn0);
 
-		findViewById(R.id.tab_kb_button_insert).setOnClickListener(new TGActionProcessorListener(context, TGInsertRestBeatAction.NAME));
-		findViewById(R.id.tab_kb_button_delete).setOnClickListener(new TGActionProcessorListener(context, TGDeleteNoteOrRestAction.NAME));
+		View btn1 = findViewById(R.id.tab_kb_button_number_1);
+		btn1.setOnClickListener(new TGActionProcessorListener(context, TGSetNoteFretNumberAction.getActionName(1)));
+		ViewExtensionsKt.addClickEffect(btn1);
 
-		findViewById(R.id.tab_kb_button_up).setOnClickListener(new TGActionProcessorListener(context, TGGoUpAction.NAME));
-		findViewById(R.id.tab_kb_button_down).setOnClickListener(new TGActionProcessorListener(context, TGGoDownAction.NAME));
-		findViewById(R.id.tab_kb_button_left).setOnClickListener(new TGActionProcessorListener(context, TGGoLeftAction.NAME));
-		findViewById(R.id.tab_kb_button_right).setOnClickListener(new TGActionProcessorListener(context, TGGoRightAction.NAME));
+		View btn2 = findViewById(R.id.tab_kb_button_number_2);
+		btn2.setOnClickListener(new TGActionProcessorListener(context, TGSetNoteFretNumberAction.getActionName(2)));
+		ViewExtensionsKt.addClickEffect(btn2);
 
-		findViewById(R.id.tab_kb_button_increment_duration).setOnClickListener(new TGActionProcessorListener(context, TGIncrementDurationAction.NAME));
-		findViewById(R.id.tab_kb_button_decrement_duration).setOnClickListener(new TGActionProcessorListener(context, TGDecrementDurationAction.NAME));
-//		findViewById(R.id.tab_kb_button_set_duration).setOnClickListener(createContextMenuActionListener(new TGDurationMenu(this.findActivity())));
+		View btn3 = findViewById(R.id.tab_kb_button_number_3);
+		btn3.setOnClickListener(new TGActionProcessorListener(context, TGSetNoteFretNumberAction.getActionName(3)));
+		ViewExtensionsKt.addClickEffect(btn3);
 
-		findViewById(R.id.tab_kb_button_select).setOnClickListener(new TGActionProcessorListener(context, TGTransportPlayAction.NAME));
+		View btn4 = findViewById(R.id.tab_kb_button_number_4);
+		btn4.setOnClickListener(new TGActionProcessorListener(context, TGSetNoteFretNumberAction.getActionName(4)));
+		ViewExtensionsKt.addClickEffect(btn4);
+
+		View btn5 = findViewById(R.id.tab_kb_button_number_5);
+		btn5.setOnClickListener(new TGActionProcessorListener(context, TGSetNoteFretNumberAction.getActionName(5)));
+		ViewExtensionsKt.addClickEffect(btn5);
+
+		View btn6 = findViewById(R.id.tab_kb_button_number_6);
+		btn6.setOnClickListener(new TGActionProcessorListener(context, TGSetNoteFretNumberAction.getActionName(6)));
+		ViewExtensionsKt.addClickEffect(btn6);
+
+		View btn7 = findViewById(R.id.tab_kb_button_number_7);
+		btn7.setOnClickListener(new TGActionProcessorListener(context, TGSetNoteFretNumberAction.getActionName(7)));
+		ViewExtensionsKt.addClickEffect(btn7);
+
+		View btn8 = findViewById(R.id.tab_kb_button_number_8);
+		btn8.setOnClickListener(new TGActionProcessorListener(context, TGSetNoteFretNumberAction.getActionName(8)));
+		ViewExtensionsKt.addClickEffect(btn8);
+
+		View btn9 = findViewById(R.id.tab_kb_button_number_9);
+		btn9.setOnClickListener(new TGActionProcessorListener(context, TGSetNoteFretNumberAction.getActionName(9)));
+		ViewExtensionsKt.addClickEffect(btn9);
+
+		View insertBtn = findViewById(R.id.tab_kb_button_insert);
+		insertBtn.setOnClickListener(new TGActionProcessorListener(context, TGInsertRestBeatAction.NAME));
+		ViewExtensionsKt.addClickEffect(insertBtn);
+
+		View deleteBtn = findViewById(R.id.tab_kb_button_delete);
+		deleteBtn.setOnClickListener(new TGActionProcessorListener(context, TGDeleteNoteOrRestAction.NAME));
+		ViewExtensionsKt.addClickEffect(deleteBtn);
+
+		View upBtn = findViewById(R.id.tab_kb_button_up);
+		upBtn.setOnClickListener(new TGActionProcessorListener(context, TGGoUpAction.NAME));
+		ViewExtensionsKt.addClickEffect(upBtn);
+
+		View downBtn = findViewById(R.id.tab_kb_button_down);
+		downBtn.setOnClickListener(new TGActionProcessorListener(context, TGGoDownAction.NAME));
+		ViewExtensionsKt.addClickEffect(downBtn);
+
+		View leftBtn = findViewById(R.id.tab_kb_button_left);
+		leftBtn.setOnClickListener(new TGActionProcessorListener(context, TGGoLeftAction.NAME));
+		ViewExtensionsKt.addClickEffect(leftBtn);
+
+		View rightBtn = findViewById(R.id.tab_kb_button_right);
+		rightBtn.setOnClickListener(new TGActionProcessorListener(context, TGGoRightAction.NAME));
+		ViewExtensionsKt.addClickEffect(rightBtn);
+
+		View incrementBtn = findViewById(R.id.tab_kb_button_increment_duration);
+		incrementBtn.setOnClickListener(new TGActionProcessorListener(context, TGIncrementDurationAction.NAME));
+		ViewExtensionsKt.addClickEffect(incrementBtn);
+
+		View decrementBtn = findViewById(R.id.tab_kb_button_decrement_duration);
+		decrementBtn.setOnClickListener(new TGActionProcessorListener(context, TGDecrementDurationAction.NAME));
+		ViewExtensionsKt.addClickEffect(decrementBtn);
+
+		// ĐÈ LÊN NÚT LOGO: Chức năng chuyển đổi kiểu bàn phím song song
+		View toggleBtn = findViewById(R.id.tab_kb_button_set_duration);
+		if (toggleBtn != null) {
+			toggleBtn.setOnClickListener(new View.OnClickListener() {
+				@Override
+				public void onClick(View v) {
+					switchLayout();
+				}
+			});
+			ViewExtensionsKt.addClickEffect(toggleBtn);
+		}
+
+		View selectBtn = findViewById(R.id.tab_kb_button_select);
+		selectBtn.setOnClickListener(new TGActionProcessorListener(context, TGTransportPlayAction.NAME));
+		ViewExtensionsKt.addClickEffect(selectBtn);
 	}
 
 	public TGActionProcessorListener createContextMenuActionListener(TGMenuController controller) {

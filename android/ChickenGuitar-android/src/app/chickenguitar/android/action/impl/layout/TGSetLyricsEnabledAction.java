@@ -22,7 +22,7 @@ public class TGSetLyricsEnabledAction extends TGActionBase {
         tgLayout.setStyle((tgLayout.getStyle() ^ TGLayout.DISPLAY_LYRICS));
 
         // Update layout and redraw so the view refreshes with/without lyrics
-//        TGEditorManager.getInstance(getContext()).updateSong();
+        TGEditorManager.getInstance(getContext()).updateSong();
         TGEditorManager.getInstance(getContext()).redraw();
     }
 }
