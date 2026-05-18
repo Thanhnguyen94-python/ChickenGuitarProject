@@ -380,6 +380,8 @@ public class TGSongWriterImpl extends TGStream implements TGSongWriter {
 			Source input = new DOMSource(this.document);
 			Result output = new StreamResult(stream);
 			idTransform.setOutputProperty(OutputKeys.INDENT, "no");
+			idTransform.setOutputProperty(OutputKeys.ENCODING, "UTF-8");
+			idTransform.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "no");
 			idTransform.transform(input, output);
 		}catch(Throwable throwable){
 			throwable.printStackTrace();
