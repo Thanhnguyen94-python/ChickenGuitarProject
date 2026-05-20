@@ -30,16 +30,33 @@ object DeviceManager {
         val userRef = db.collection("users").document(userId)
 
         return try {
+            android.util.Log.d("DeviceManager", "registerDeviceForUser: START userId=$userId deviceId=$deviceId deviceName=$deviceName")
             val userDoc = userRef.get().await()
+            
+            // If user document doesn't exist, create it with this device
             if (!userDoc.exists()) {
-                return RegistrationResult.FAILURE(context.getString(R.string.user_doc_not_found))
+                android.util.Log.d("DeviceManager", "registerDeviceForUser: user doc does not exist, creating new doc with device")
+                val newDevice = mapOf(
+                    "deviceId" to deviceId,
+                    "name" to deviceName,
+                    "lastActive" to System.currentTimeMillis()
+                )
+                val userData = hashMapOf(
+                    "devices" to listOf(newDevice)
+                )
+                userRef.set(userData, com.google.firebase.firestore.SetOptions.merge()).await()
+                android.util.Log.d("DeviceManager", "registerDeviceForUser: SUCCESS - new user doc created with device")
+                return RegistrationResult.SUCCESS
             }
 
+            android.util.Log.d("DeviceManager", "registerDeviceForUser: user doc exists, data=${userDoc.data}")
             val devices = userDoc.get("devices") as? List<Map<String, Any>> ?: emptyList()
+            android.util.Log.d("DeviceManager", "registerDeviceForUser: existing devices count=${devices.size}")
             val currentDeviceIds = devices.mapNotNull { it["deviceId"] as? String }
 
             // Kiểm tra nếu thiết bị đã tồn tại
             if (currentDeviceIds.contains(deviceId)) {
+                android.util.Log.d("DeviceManager", "registerDeviceForUser: device already registered, updating lastActive")
                 // Cập nhật lastActive
                 val updatedDevices = devices.map {
                     if (it["deviceId"] == deviceId) {
@@ -49,33 +66,31 @@ object DeviceManager {
                     } else it
                 }
                 userRef.update("devices", updatedDevices).await()
+                android.util.Log.d("DeviceManager", "registerDeviceForUser: SUCCESS - lastActive updated")
                 return RegistrationResult.SUCCESS
             }
 
             // Kiểm tra giới hạn
             if (currentDeviceIds.size >= MAX_DEVICES) {
+                android.util.Log.d("DeviceManager", "registerDeviceForUser: DEVICE_LIMIT_REACHED (max=$MAX_DEVICES)")
                 return RegistrationResult.DEVICE_LIMIT_REACHED(MAX_DEVICES)
             }
 
             // Thêm thiết bị mới
+            android.util.Log.d("DeviceManager", "registerDeviceForUser: adding new device")
             val newDevice = mapOf(
                 "deviceId" to deviceId,
                 "name" to deviceName,
                 "lastActive" to System.currentTimeMillis()
             )
 
-            // Khi cập nhật lastActive cho thiết bị cũ
-            val updatedDevices = devices.map {
-                if (it["deviceId"] == deviceId) {
-                    it.toMutableMap().apply {
-                        this["lastActive"] = System.currentTimeMillis()
-                    }
-                } else it
-            }
             val newDevicesList = devices + newDevice
+            android.util.Log.d("DeviceManager", "registerDeviceForUser: updating devices list, new size=${newDevicesList.size}")
             userRef.update("devices", newDevicesList).await()
+            android.util.Log.d("DeviceManager", "registerDeviceForUser: SUCCESS - new device added")
             RegistrationResult.SUCCESS
         } catch (e: Exception) {
+            android.util.Log.w("DeviceManager", "registerDeviceForUser: FAILURE - ${e.message}", e)
             RegistrationResult.FAILURE(e.message ?: context.getString(R.string.billing_error_unknown))
         }
     }

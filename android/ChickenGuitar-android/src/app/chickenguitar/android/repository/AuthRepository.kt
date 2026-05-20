@@ -12,6 +12,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import com.google.firebase.firestore.SetOptions
 import app.chickenguitar.android.R
 
 class AuthRepository(private val context: Context) {
@@ -124,6 +125,7 @@ class AuthRepository(private val context: Context) {
      */
     suspend fun saveUserAndDevice(email: String, deviceId: String, deviceName: String): Result<Unit> = withContext(Dispatchers.IO) {
         try {
+            android.util.Log.d("AuthRepository", "saveUserAndDevice: START email=$email deviceId=$deviceId deviceName=$deviceName")
             val uid = auth.currentUser?.uid ?: throw Exception("User UID not found")
             val currentTime = System.currentTimeMillis()
 
@@ -146,11 +148,15 @@ class AuthRepository(private val context: Context) {
             )
 
             val batch = firestore.batch()
-            batch.set(firestore.collection("users").document(uid), userData)
+            // Use merge when setting user document so we don't accidentally overwrite
+            // fields created by other flows (e.g. premiumExpiry created by PremiumFeatureManager).
+            batch.set(firestore.collection("users").document(uid), userData, SetOptions.merge())
             batch.set(firestore.collection("device_trials").document(deviceId), deviceData)
             batch.commit().await()
+            android.util.Log.d("AuthRepository", "saveUserAndDevice: SUCCESS for uid=$uid")
             Result.success(Unit)
         } catch (e: Exception) {
+            android.util.Log.w("AuthRepository", "saveUserAndDevice: FAILURE - ${e.message}", e)
             Result.failure(e)
         }
     }

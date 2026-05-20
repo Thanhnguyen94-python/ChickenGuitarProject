@@ -31,7 +31,7 @@ class PremiumFeatureManager(private val activity: Activity) {
                 Log.d(TAG, "Premium status: $isPremium, expiry=$expiry")
             } else {
                 val trialExpiry =
-                    Timestamp(Date(System.currentTimeMillis() + 30L * 24 * 3600 * 1000))
+                    Timestamp(Date(System.currentTimeMillis() + Constants.PREMIUM_TRIAL_DAYS * 24 * 3600 * 1000))
                 userRef.set(mapOf("premiumExpiry" to trialExpiry))
                     .addOnSuccessListener {
                         Log.d(TAG, "Trial created, expiry=$trialExpiry")
@@ -101,12 +101,15 @@ class PremiumFeatureManager(private val activity: Activity) {
             .show()
     }
 
-    fun launchPremiumUpgrade() {
+    fun launchPremiumUpgrade(onSuccessUpdateUI: Runnable? = null) {
         lateinit var billingManager: BillingManager
         val callback = object : BillingManager.BillingCallback {
             override fun onPurchaseSuccess(productId: String) {
                 // BillingManager đã gánh việc cộng dồn Data, ở đây chỉ thông báo UI
                 Toast.makeText(activity, activity.getString(R.string.premium_welcome_toast), Toast.LENGTH_SHORT).show()
+
+                // GỌI LỆNH UPDATE GIAO DIỆN NGAY LẬP TỨC
+                onSuccessUpdateUI?.run()
             }
 
             override fun onPurchaseError(error: String) {
@@ -114,7 +117,7 @@ class PremiumFeatureManager(private val activity: Activity) {
             }
 
             override fun onBillingSetupFinished() {
-                billingManager.launchBillingFlow(activity, "premium_3_month_pack")
+                billingManager.launchBillingFlow(activity, Constants.PRODUCT_PREMIUM_3_MONTH)
             }
         }
         billingManager = BillingManager(activity, callback)

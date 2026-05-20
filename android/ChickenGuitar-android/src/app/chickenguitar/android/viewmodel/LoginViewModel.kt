@@ -84,7 +84,22 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                 if (idToken != null) {
                     val result = authRepository.signInWithGoogle(idToken)
                     _uiState.update { it.copy(isLoading = false) }
-                    result.onSuccess {
+                    result.onSuccess { user ->
+                        // Ensure user document and device info exist for Google sign-in users as well.
+                        try {
+                            val deviceId = android.provider.Settings.Secure.getString(
+                                getApplication<android.app.Application>().contentResolver,
+                                android.provider.Settings.Secure.ANDROID_ID
+                            )
+                            val deviceName = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}"
+                            // Attempt to save/merge user document with device info. Ignore failure here.
+                            val saveResult = authRepository.saveUserAndDevice(user.email ?: "", deviceId, deviceName)
+                            if (saveResult.isFailure) {
+                                android.util.Log.w("LoginViewModel", "saveUserAndDevice failed for google user: ${saveResult.exceptionOrNull()?.message}")
+                            }
+                        } catch (e: Exception) {
+                            android.util.Log.w("LoginViewModel", "Failed to ensure user/device for Google sign-in", e)
+                        }
                         _event.emit(LoginUiEvent.NavigateToMain)
                     }.onFailure { e ->
                         _uiState.update { it.copy(errorMessage = e.message ?: "Google đăng nhập thất bại") }

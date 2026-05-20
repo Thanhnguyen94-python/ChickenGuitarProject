@@ -82,6 +82,17 @@ class LoginActivity : AppCompatActivity() {
                     when (event) {
                         is LoginUiEvent.ShowToast -> Toast.makeText(this@LoginActivity, event.message, Toast.LENGTH_LONG).show()
                         LoginUiEvent.NavigateToMain -> {
+                            val user = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+                            if (user != null) {
+                                val deviceId = android.provider.Settings.Secure.getString(contentResolver, android.provider.Settings.Secure.ANDROID_ID)
+                                val deviceName = android.os.Build.MODEL ?: "Unknown Device"
+
+                                lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                                    app.chickenguitar.android.manager.device.DeviceManager.registerDeviceForUser(
+                                        applicationContext, user.uid, deviceId, deviceName
+                                    )
+                                }
+                            }
                             // Chuyển sang màn hình chính của ứng dụng
                             val intent = Intent(this@LoginActivity, TGActivity::class.java)
                             startActivity(intent)

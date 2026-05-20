@@ -20,6 +20,8 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.ListenerRegistration;
+import android.util.Log;
 
 import java.util.List;
 import java.util.Map;
@@ -44,6 +46,7 @@ public class TGMainDrawer extends RelativeLayout {
 	private Button upgradeBtn;
 	private LinearLayout upgradeContainer, thanksContainer;
 	private TextView upgradeDesc, thanksMessage;
+	private ListenerRegistration userDocumentListener;
 
 	public TGMainDrawer(Context context, AttributeSet attrs) {
 		super(context, attrs);
@@ -88,19 +91,26 @@ public class TGMainDrawer extends RelativeLayout {
 		if (user != null) {
 			if (emailText != null) emailText.setText(getContext().getString(R.string.drawer_email_prefix) + user.getEmail());
 
-			FirebaseFirestore.getInstance().collection("users").document(user.getUid())
-					.get()
-					.addOnSuccessListener(document -> {
-						if (document.exists()) {
+			if (userDocumentListener != null) {
+				userDocumentListener.remove();
+			}
+			userDocumentListener = FirebaseFirestore.getInstance().collection("users").document(user.getUid())
+					.addSnapshotListener((document, e) -> {
+						if (e != null) {
+							if (accountTypeText != null) accountTypeText.setText(getContext().getString(R.string.drawer_load_error));
+							return;
+						}
+						if (document != null && document.exists()) {
 							displayAccountInfo(document, accountTypeText, deviceCountText);
 						}
-					})
-					.addOnFailureListener(e -> {
-						if (accountTypeText != null) accountTypeText.setText(getContext().getString(R.string.drawer_load_error));
 					});
 		} else {
 			if (emailText != null) emailText.setText(R.string.main_drawer_guest);
 			if (accountTypeText != null) accountTypeText.setText("Chưa đăng nhập");
+			if (userDocumentListener != null) {
+				userDocumentListener.remove();
+				userDocumentListener = null;
+			}
 		}
 	}
 
@@ -157,9 +167,33 @@ public class TGMainDrawer extends RelativeLayout {
 			if (upgradeBtn != null) startBlinkAnimation();
 		}
 
-		List<Map<String, Object>> devices = (List<Map<String, Object>>) document.get("devices");
+		Object raw = document.get("devices");
+		List<Map<String, Object>> devices = normalizeDevices(raw);
 		int count = (devices != null) ? devices.size() : 0;
 		deviceTxt.setText(String.format(getContext().getString(R.string.drawer_device_count), count));
+	}
+
+	@SuppressWarnings("unchecked")
+	private List<Map<String, Object>> normalizeDevices(Object raw) {
+		if (raw == null) return null;
+		try {
+			if (raw instanceof List) {
+				return (List<Map<String, Object>>) raw;
+			} else if (raw instanceof Map) {
+				Map<String, Object> map = (Map<String, Object>) raw;
+				List<Map<String, Object>> list = new java.util.ArrayList<>();
+				for (Object v : map.values()) {
+					if (v instanceof Map) list.add((Map<String, Object>) v);
+				}
+				return list;
+			} else {
+				Log.w("TGMainDrawer", "normalizeDevices: unexpected devices type: " + raw.getClass());
+				return null;
+			}
+		} catch (Exception e) {
+			Log.w("TGMainDrawer", "normalizeDevices: failed to normalize devices", e);
+			return null;
+		}
 	}
 
 	private void startBlinkAnimation() {
@@ -182,7 +216,7 @@ public class TGMainDrawer extends RelativeLayout {
 		Button logoutBtn = findViewById(R.id.btn_logout);
 		Button manageDevicesBtn = findViewById(R.id.btn_manage_devices);
 		if (upgradeBtn != null) {
-			upgradeBtn.setOnClickListener(v -> premiumManager.launchPremiumUpgrade());
+			upgradeBtn.setOnClickListener(v -> premiumManager.launchPremiumUpgrade(this::updateUserInfo));
 		}
 		if (manageDevicesBtn != null) {
 			manageDevicesBtn.setOnClickListener(v -> {
@@ -201,12 +235,17 @@ public class TGMainDrawer extends RelativeLayout {
 	protected void onAttachedToWindow() {
 		super.onAttachedToWindow();
 		this.attachListeners();
+		this.updateUserInfo();
 	}
 
 	@Override
 	protected void onDetachedFromWindow() {
 		super.onDetachedFromWindow();
 		this.detachListeners();
+		if (this.userDocumentListener != null) {
+			this.userDocumentListener.remove();
+			this.userDocumentListener = null;
+		}
 	}
 
 	public void createTabs() {

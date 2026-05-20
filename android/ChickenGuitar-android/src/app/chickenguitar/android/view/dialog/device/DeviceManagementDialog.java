@@ -20,6 +20,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
+import android.util.Log;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -78,19 +79,27 @@ public class DeviceManagementDialog extends DialogFragment {
     }
 
     private void loadDevices() {
+        if (FirebaseAuth.getInstance().getCurrentUser() == null) {
+            Log.w("DeviceMgmt", "loadDevices: current user is null");
+            return;
+        }
         String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
         FirebaseFirestore.getInstance().collection("users").document(uid)
                 .get()
                 .addOnSuccessListener(doc -> {
                     if (doc.exists()) {
-                        List<Map<String, Object>> fetchedDevices = (List<Map<String, Object>>) doc.get("devices");
+                        Object raw = doc.get("devices");
+                        List<Map<String, Object>> fetchedDevices = normalizeDevices(raw);
                         devices.clear();
                         if (fetchedDevices != null) {
                             devices.addAll(fetchedDevices);
                         }
                         adapter.notifyDataSetChanged();
+                    } else {
+                        Log.d("DeviceMgmt", "loadDevices: user document does not exist for uid=" + uid);
                     }
-                });
+                })
+                .addOnFailureListener(e -> Log.w("DeviceMgmt", "loadDevices: failed to fetch user doc", e));
     }
 
     private void confirmRemoveDevice(String deviceId, String deviceName) {
@@ -104,11 +113,15 @@ public class DeviceManagementDialog extends DialogFragment {
     }
 
     private void removeDevice(String deviceId) {
+        if (FirebaseAuth.getInstance().getCurrentUser() == null) {
+            Log.w("DeviceMgmt", "removeDevice: current user is null");
+            return;
+        }
         String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
         FirebaseFirestore.getInstance().collection("users").document(uid)
                 .get()
                 .addOnSuccessListener(doc -> {
-                    List<Map<String, Object>> currentDevices = (List<Map<String, Object>>) doc.get("devices");
+                    List<Map<String, Object>> currentDevices = normalizeDevices(doc.get("devices"));
                     if (currentDevices == null) return;
 
                     List<Map<String, Object>> newDevices = new ArrayList<>();
@@ -124,9 +137,46 @@ public class DeviceManagementDialog extends DialogFragment {
                                 loadDevices();
                             })
                             .addOnFailureListener(e -> {
-                                Toast.makeText(getContext(), R.string.devices_dlg_error + e.getMessage(), Toast.LENGTH_SHORT).show();
+                                Toast.makeText(getContext(), getContext().getString(R.string.devices_dlg_error) + ": " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                                Log.w("DeviceMgmt", "removeDevice: update failed", e);
                             });
-                });
+                })
+                .addOnFailureListener(e -> Log.w("DeviceMgmt", "removeDevice: failed to fetch user doc", e));
+    }
+
+    /**
+     * Normalize different possible shapes of the "devices" field into a List<Map<String,Object>>
+     */
+    @SuppressWarnings("unchecked")
+    private List<Map<String, Object>> normalizeDevices(Object raw) {
+        if (raw == null) {
+            Log.d("DeviceMgmt", "normalizeDevices: raw is null");
+            return new ArrayList<>();
+        }
+        try {
+            Log.d("DeviceMgmt", "normalizeDevices: raw class=" + raw.getClass().getName() + " toString=" + String.valueOf(raw));
+            if (raw instanceof List) {
+                return (List<Map<String, Object>>) raw;
+            } else if (raw instanceof Map) {
+                // If devices stored as a map of id -> object
+                Map<String, Object> map = (Map<String, Object>) raw;
+                List<Map<String, Object>> list = new ArrayList<>();
+                for (Object v : map.values()) {
+                    if (v instanceof Map) {
+                        list.add((Map<String, Object>) v);
+                    } else {
+                        Log.d("DeviceMgmt", "normalizeDevices: skipping non-map value=" + String.valueOf(v));
+                    }
+                }
+                return list;
+            } else {
+                Log.w("DeviceMgmt", "normalizeDevices: unexpected devices type: " + raw.getClass());
+                return new ArrayList<>();
+            }
+        } catch (Exception e) {
+            Log.w("DeviceMgmt", "normalizeDevices: failed to normalize", e);
+            return new ArrayList<>();
+        }
     }
 
     private class DeviceAdapter extends ArrayAdapter<Map<String, Object>> {

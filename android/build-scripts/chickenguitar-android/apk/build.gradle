@@ -70,6 +70,8 @@ android {
 
 	buildTypes {
 		release {
+			// Testing: resource shrinking has been identified as the culprit.
+			// Re-enable it here to confirm. If device list disappears, we'll add resource keep rules.
 			signingConfig signingConfigs.release
 			minifyEnabled true
 			shrinkResources true

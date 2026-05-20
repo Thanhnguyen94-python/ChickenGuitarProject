@@ -7,6 +7,8 @@ import android.os.Handler
 import android.os.Looper
 import androidx.appcompat.app.AppCompatActivity
 import app.chickenguitar.android.repository.AuthRepository
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
 class SplashActivity : AppCompatActivity() {
 
@@ -29,6 +31,15 @@ class SplashActivity : AppCompatActivity() {
         val isLoggedIn = currentUser != null && currentUser.isEmailVerified
 
         val intent = if (isLoggedIn) {
+            val deviceId = android.provider.Settings.Secure.getString(contentResolver, android.provider.Settings.Secure.ANDROID_ID)
+            val deviceName = android.os.Build.MODEL ?: "Unknown Device"
+
+            // Sử dụng lifecycleScope của AppCompatActivity để chạy Coroutine ngầm
+            lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                app.chickenguitar.android.manager.device.DeviceManager.registerDeviceForUser(
+                    applicationContext, currentUser!!.uid, deviceId, deviceName
+                )
+            }
             // Đã đăng nhập và xác thực email -> vào màn hình chính
             Intent(this, TGActivity::class.java)
         } else {
