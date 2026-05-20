@@ -88,11 +88,27 @@
       },
       "oauth_client": [
         {
+          "client_id": "897580847687-6s1fr6qo5lans0427mv9fmr7b3mhknna.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.jay.chickenguitar",
+            "certificate_hash": "c86a76df1df7d75cb320facbf650ad0256a695cc"
+          }
+        },
+        {
           "client_id": "897580847687-s49mh3t626ireqqn2kuhqhcc3kgmpeku.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.jay.chickenguitar",
             "certificate_hash": "5a44f6e22e30d2a30e681bb9ec3a63e5a3d5e20c"
+          }
+        },
+        {
+          "client_id": "897580847687-srcr6dmhckqhtgdqd1ccjvl690ap2sfk.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.jay.chickenguitar",
+            "certificate_hash": "901f7958d0b339fde9f7717681c4a5a5e9bfc256"
           }
         },
         {

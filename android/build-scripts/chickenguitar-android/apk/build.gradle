@@ -8,6 +8,7 @@ plugins {
 	id 'com.android.application'
 	id 'com.google.gms.google-services'
 	id 'com.google.firebase.appdistribution'
+	id 'com.google.firebase.crashlytics'
 }
 
 def getAutoVersionCode() {
@@ -174,6 +175,7 @@ dependencies {
 	implementation 'com.google.firebase:firebase-auth-ktx'
 	implementation 'com.google.android.gms:play-services-auth:21.2.0'
 	implementation 'com.google.firebase:firebase-firestore-ktx'
+	implementation 'com.google.firebase:firebase-crashlytics-ktx'
 	
 	// Google Play Billing (Premium)
 	implementation 'com.android.billingclient:billing-ktx:7.0.0'
@@ -190,3 +192,4 @@ dependencies {
 
 }
 apply plugin: 'com.google.gms.google-services'
+apply plugin: 'com.google.firebase.crashlytics'

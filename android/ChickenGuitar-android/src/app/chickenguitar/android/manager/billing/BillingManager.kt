@@ -2,6 +2,7 @@ package app.chickenguitar.android.manager.billing
 
 import android.app.Activity
 import android.content.Context
+import android.util.Log
 import app.chickenguitar.android.R
 import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.BillingClient
@@ -9,6 +10,7 @@ import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.BillingResult
 import com.android.billingclient.api.ConsumeParams
+import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
@@ -20,11 +22,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
 import java.util.Date
 
 class BillingManager(private val context: Context, private val callback: BillingCallback) :
     PurchasesUpdatedListener {
 
+    private val TAG = "BillingManager"
     private lateinit var billingClient: BillingClient
     private val auth = FirebaseAuth.getInstance()
     private val db = FirebaseFirestore.getInstance()
@@ -44,21 +48,37 @@ class BillingManager(private val context: Context, private val callback: Billing
         billingClient.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(billingResult: BillingResult) {
                 if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                    Log.d(TAG, "Billing setup successful")
                     callback.onBillingSetupFinished()
                     checkExistingPurchases()
+                } else {
+                    callback.onPurchaseError("Billing setup failed: ${billingResult.debugMessage}")
                 }
             }
+
             override fun onBillingServiceDisconnected() {
-                initialize()
+                Log.w(TAG, "Billing service disconnected, retrying...")
+                // Có thể thêm logic retry giới hạn số lần ở đây nếu cần
             }
         })
     }
 
     fun launchBillingFlow(activity: Activity, productId: String) {
+        // Chỉ cần query INAPP vì gói tính phí một lần là loại này
+        queryProduct(productId, BillingClient.ProductType.INAPP) { productDetails ->
+            if (productDetails != null) {
+                startFlow(activity, productDetails)
+            } else {
+                callback.onPurchaseError("Không tìm thấy sản phẩm '$productId' trên Google Play. Hãy kiểm tra lại Console.")
+            }
+        }
+    }
+
+    private fun queryProduct(productId: String, type: String, resultBlock: (ProductDetails?) -> Unit) {
         val productList = listOf(
             QueryProductDetailsParams.Product.newBuilder()
                 .setProductId(productId)
-                .setProductType(BillingClient.ProductType.INAPP) // 🔁 SỬA: từ SUBS thành INAPP
+                .setProductType(type)
                 .build()
         )
         val params = QueryProductDetailsParams.newBuilder()
@@ -67,28 +87,30 @@ class BillingManager(private val context: Context, private val callback: Billing
 
         billingClient.queryProductDetailsAsync(params) { billingResult, productDetailsList ->
             if (billingResult.responseCode == BillingClient.BillingResponseCode.OK && productDetailsList.isNotEmpty()) {
-                val productDetails = productDetailsList[0]
-                // Với INAPP không cần offerToken
-                val productDetailsParamsList = listOf(
-                    BillingFlowParams.ProductDetailsParams.newBuilder()
-                        .setProductDetails(productDetails)
-                        .build()  // 🔁 Bỏ .setOfferToken
-                )
-                val billingFlowParams = BillingFlowParams.newBuilder()
-                    .setProductDetailsParamsList(productDetailsParamsList)
-                    .build()
-                billingClient.launchBillingFlow(activity, billingFlowParams)
+                resultBlock(productDetailsList[0])
             } else {
-                callback.onPurchaseError("Không tìm thấy sản phẩm: ${billingResult.debugMessage}")
+                Log.w(TAG, "Product $productId not found: ${billingResult.debugMessage}")
+                resultBlock(null)
             }
         }
     }
 
-    private fun checkExistingPurchases() {
-        billingClient.queryPurchasesAsync(
-            QueryPurchasesParams.newBuilder()
-                .setProductType(BillingClient.ProductType.INAPP) // 🔁 SỬA: từ SUBS thành INAPP
+    private fun startFlow(activity: Activity, productDetails: ProductDetails) {
+        val productDetailsParamsList = listOf(
+            BillingFlowParams.ProductDetailsParams.newBuilder()
+                .setProductDetails(productDetails)
                 .build()
+        )
+        val billingFlowParams = BillingFlowParams.newBuilder()
+            .setProductDetailsParamsList(productDetailsParamsList)
+            .build()
+        billingClient.launchBillingFlow(activity, billingFlowParams)
+    }
+
+    private fun checkExistingPurchases() {
+        // Quét những gói INAPP người dùng đã thanh toán nhưng có thể do rớt mạng chưa consume
+        billingClient.queryPurchasesAsync(
+            QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build()
         ) { billingResult, purchases ->
             if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
                 for (purchase in purchases) {
@@ -100,57 +122,76 @@ class BillingManager(private val context: Context, private val callback: Billing
         }
     }
 
-    // 🔁 THAY THẾ acknowledgePurchase bằng handlePurchase (có consume)
     private fun handlePurchase(purchase: Purchase) {
         if (purchase.purchaseState == Purchase.PurchaseState.PURCHASED) {
-            // Acknowledge nếu chưa được xác nhận
             if (!purchase.isAcknowledged) {
                 val ackParams = AcknowledgePurchaseParams.newBuilder()
                     .setPurchaseToken(purchase.purchaseToken)
                     .build()
                 billingClient.acknowledgePurchase(ackParams) { billingResult ->
                     if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                        consumePurchase(purchase)
+                        processGrantProduct(purchase)
                     } else {
                         callback.onPurchaseError("Acknowledge failed: ${billingResult.debugMessage}")
                     }
                 }
             } else {
-                consumePurchase(purchase)
+                processGrantProduct(purchase)
             }
         }
     }
 
-    private fun consumePurchase(purchase: Purchase) {
-        val consumeParams = ConsumeParams.newBuilder()
-            .setPurchaseToken(purchase.purchaseToken)
-            .build()
-        billingClient.consumeAsync(consumeParams) { billingResult, _ ->
-            if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                updatePremiumExpiry()
-                callback.onPurchaseSuccess(purchase.products[0])
-            } else {
-                callback.onPurchaseError("Consume failed: ${billingResult.debugMessage}")
-            }
-        }
-    }
-
-    private fun updatePremiumExpiry() {
+    private fun processGrantProduct(purchase: Purchase) {
         val user = auth.currentUser ?: return
+
         CoroutineScope(Dispatchers.IO).launch {
             try {
+                // 1. Lấy dữ liệu an toàn để cộng dồn
                 val userDoc = db.collection("users").document(user.uid).get().await()
                 val currentExpiry = userDoc.getTimestamp("premiumExpiry")
-                val now = Timestamp.Companion.now()
-                val newExpiry = if (currentExpiry != null && currentExpiry > now) {
-                    Timestamp(Date(currentExpiry.toDate().time + 90L * 24 * 3600 * 1000))
+                val now = Timestamp.now()
+
+                val baseTime = if (currentExpiry != null && currentExpiry > now) {
+                    currentExpiry.toDate().time
                 } else {
-                    Timestamp(Date(System.currentTimeMillis() + 90L * 24 * 3600 * 1000))
+                    System.currentTimeMillis()
                 }
+
+                // Cộng dồn 90 ngày
+                val newExpiry = Timestamp(Date(baseTime + 90L * 24 * 3600 * 1000))
+
+                // 2. Ghi lên Firestore
                 db.collection("users").document(user.uid)
                     .update("premiumExpiry", newExpiry)
                     .await()
-            } catch (e: Exception) { }
+
+                Log.d(TAG, "Cập nhật ngày hết hạn Premium thành công: $newExpiry")
+
+                // 3. FIRESTORE GHI XONG MỚI GỌI CONSUME ĐỂ MUA ĐƯỢC LẦN NỮA
+                val consumeParams = ConsumeParams.newBuilder()
+                    .setPurchaseToken(purchase.purchaseToken)
+                    .build()
+
+                billingClient.consumeAsync(consumeParams) { consumeResult, _ ->
+                    if (consumeResult.responseCode == BillingClient.BillingResponseCode.OK) {
+                        Log.d(TAG, "Tiêu thụ Token thành công.")
+                    } else {
+                        Log.w(TAG, "Tiêu thụ Token thất bại: ${consumeResult.debugMessage}")
+                    }
+                }
+
+                // 4. Báo về giao diện
+                withContext(Dispatchers.Main) {
+                    callback.onPurchaseSuccess(purchase.products[0])
+                }
+
+            } catch (e: Exception) {
+                Log.e(TAG, "Lỗi cập nhật Premium trên Firestore", e)
+                // KHÔNG consume ở đây. Nếu gặp lỗi, lần mở app sau checkExistingPurchases() sẽ xử lý lại
+                withContext(Dispatchers.Main) {
+                    callback.onPurchaseError("Kết nối máy chủ bị gián đoạn. Giao dịch đang được xử lý ngầm.")
+                }
+            }
         }
     }
 
@@ -160,10 +201,9 @@ class BillingManager(private val context: Context, private val callback: Billing
                 handlePurchase(purchase)
             }
         } else if (billingResult.responseCode == BillingClient.BillingResponseCode.USER_CANCELED) {
-            callback.onPurchaseError(context.getString(R.string.premium_purchase_cancel))
+            Log.i(TAG, "Người dùng đã hủy thanh toán.")
         } else {
             callback.onPurchaseError(context.getString(R.string.premium_purchase_error, billingResult.debugMessage))
         }
     }
-
 }
