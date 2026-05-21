@@ -30,6 +30,11 @@ object DeviceManager {
         val userRef = db.collection("users").document(userId)
 
         return try {
+            // mục đích: ngăn chặn đăng ký lại thiết bị đã bị vô hiệu hoá trước đó
+            val canRegister = canRegisterOnThisDevice(deviceId)
+            if (!canRegister) {
+                return RegistrationResult.FAILURE(context.getString(R.string.device_already_registered))
+            }
             val userDoc = userRef.get().await()
 
             // If user document doesn't exist, create it with this device

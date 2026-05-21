@@ -134,6 +134,20 @@ public class DeviceManagementDialog extends DialogFragment {
                             .update("devices", newDevices)
                             .addOnSuccessListener(aVoid -> {
                                 Toast.makeText(getContext(), R.string.devices_dlg_removed, Toast.LENGTH_SHORT).show();
+                                // mục đích: đánh dấu thiết bị đã bị xóa/vo hieu hoa trong device_trials
+                                // để tránh app tự động đăng ký lại thiết bị khi khởi động lại
+                                java.util.Map<String, Object> disabled = new java.util.HashMap<>();
+                                disabled.put("status", "disabled");
+                                disabled.put("disabledBy", uid);
+                                disabled.put("disabledAt", com.google.firebase.firestore.FieldValue.serverTimestamp());
+                                FirebaseFirestore.getInstance().collection("device_trials").document(deviceId)
+                                        .set(disabled)
+                                        .addOnSuccessListener(a -> {
+                                            // ignore
+                                        })
+                                        .addOnFailureListener(e -> {
+                                            android.util.Log.w("DeviceMgmt", "removeDevice: failed to write disabled flag", e);
+                                        });
                                 loadDevices();
                             })
                             .addOnFailureListener(e -> {

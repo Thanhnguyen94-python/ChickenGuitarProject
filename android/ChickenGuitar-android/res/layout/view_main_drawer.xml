@@ -172,6 +172,15 @@
                         android:text="@string/main_drawer_user_devices"
                         app:icon="@drawable/cg_device" app:iconGravity="textStart"
                         style="@style/Widget.MaterialComponents.Button.TextButton"/>
+                    <!-- Nút đổi mật khẩu: gộp chung với chức năng Quên mật khẩu bằng cách gửi email đặt lại -->
+                    <Button
+                        android:id="@+id/btn_change_password"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Đổi mật khẩu"
+                        app:icon="@drawable/cg_password"
+                        app:iconGravity="textStart"
+                        style="@style/Widget.MaterialComponents.Button.TextButton"/>
                     <!-- Container logout -->
                     <View
                         android:layout_width="match_parent"

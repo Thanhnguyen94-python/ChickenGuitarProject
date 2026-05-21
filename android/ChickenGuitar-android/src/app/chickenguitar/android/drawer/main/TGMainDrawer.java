@@ -224,6 +224,27 @@ public class TGMainDrawer extends RelativeLayout {
 				dialog.show(findActivity().getSupportFragmentManager(), "DeviceManagement");
 			});
 		}
+		Button changePasswordBtn = findViewById(R.id.btn_change_password);
+		if (changePasswordBtn != null) {
+			// mục đích: cho phép người dùng đang đăng nhập yêu cầu gửi email đổi mật khẩu
+			changePasswordBtn.setOnClickListener(v -> {
+				com.google.firebase.auth.FirebaseUser user = com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
+				if (user == null || user.getEmail() == null) {
+					android.widget.Toast.makeText(getContext(), getContext().getString(R.string.main_drawer_guest), android.widget.Toast.LENGTH_SHORT).show();
+					return;
+				}
+				new androidx.appcompat.app.AlertDialog.Builder(getContext())
+					.setTitle("Đổi mật khẩu")
+					.setMessage(getContext().getString(R.string.devices_manager_msg_confirm_remove, user.getEmail()))
+					.setPositiveButton("Gửi email đổi mật khẩu", (dialog, which) -> {
+						com.google.firebase.auth.FirebaseAuth.getInstance().sendPasswordResetEmail(user.getEmail())
+							.addOnSuccessListener(aVoid -> android.widget.Toast.makeText(getContext(), "Đã gửi email đổi mật khẩu", android.widget.Toast.LENGTH_SHORT).show())
+							.addOnFailureListener(e -> android.widget.Toast.makeText(getContext(), "Gửi email thất bại: " + e.getMessage(), android.widget.Toast.LENGTH_SHORT).show());
+					})
+					.setNegativeButton(android.R.string.cancel, null)
+					.show();
+			});
+		}
 		if (logoutBtn != null) {
 			logoutBtn.setOnClickListener(v -> {
 				new TGLogoutDialogController().showDialog(findActivity(), null);

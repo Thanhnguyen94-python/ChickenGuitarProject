@@ -118,6 +118,19 @@ class AuthRepository(private val context: Context) {
     }
 
     /**
+     * Gửi email reset mật khẩu (Forgot Password)
+     * // mục đích: cung cấp API cho ViewModel/Activity để gửi mail đặt lại mật khẩu
+     */
+    suspend fun sendPasswordResetEmail(email: String): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            auth.sendPasswordResetEmail(email).await()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    /**
      * Lưu thông tin user và device vào Firestore
      * @param email Email người dùng
      * @param deviceId Android ID
@@ -131,7 +144,6 @@ class AuthRepository(private val context: Context) {
             val userData = hashMapOf(
                 "email" to email,
                 "startDate" to com.google.firebase.firestore.FieldValue.serverTimestamp(),
-                "isPremium" to false,
                 "devices" to listOf(
                     mapOf(
                         "deviceId" to deviceId,

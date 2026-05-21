@@ -12,6 +12,8 @@ import app.chickenguitar.android.view.dialog.TGDialogController
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import android.provider.Settings
+import com.google.firebase.firestore.FieldValue
 import java.util.Date
 
 class PremiumFeatureManager(private val activity: Activity) {
@@ -30,14 +32,28 @@ class PremiumFeatureManager(private val activity: Activity) {
                 val isPremium = expiry != null && expiry > now
                 Log.d(TAG, "Premium status: $isPremium, expiry=$expiry")
             } else {
-                val trialExpiry =
-                    Timestamp(Date(System.currentTimeMillis() + Constants.PREMIUM_TRIAL_DAYS * 24 * 3600 * 1000))
-                userRef.set(mapOf("premiumExpiry" to trialExpiry))
-                    .addOnSuccessListener {
-                        Log.d(TAG, "Trial created, expiry=$trialExpiry")
+                // mục đích: trước khi cấp trial mặc định, kiểm tra xem thiết bị này
+                // đã từng nhận trial trước đó hay đã bị vô hiệu hoá hay chưa.
+                val deviceId = Settings.Secure.getString(activity.contentResolver, Settings.Secure.ANDROID_ID)
+                db.collection("device_trials").document(deviceId).get()
+                    .addOnSuccessListener { deviceDoc ->
+                        if (deviceDoc.exists()) {
+                            // Nếu thiết bị đã tồn tại trong device_trials, không cấp trial
+                            Log.d(TAG, "Device $deviceId has device_trials entry; not granting trial")
+                        } else {
+                            val trialExpiry =
+                                Timestamp(Date(System.currentTimeMillis() + Constants.PREMIUM_TRIAL_DAYS * 24 * 3600 * 1000))
+                            userRef.set(mapOf("premiumExpiry" to trialExpiry))
+                                .addOnSuccessListener {
+                                    Log.d(TAG, "Trial created, expiry=$trialExpiry")
+                                }
+                                .addOnFailureListener { e ->
+                                    Log.e(TAG, "Failed to create trial", e)
+                                }
+                        }
                     }
                     .addOnFailureListener { e ->
-                        Log.e(TAG, "Failed to create trial", e)
+                        Log.e(TAG, "Failed to check device_trials", e)
                     }
             }
         }
@@ -59,11 +75,24 @@ class PremiumFeatureManager(private val activity: Activity) {
                     onPremium()
                 } else {
                     if (expiry == null) {
-                        val trialExpiry =
-                            Timestamp(Date(System.currentTimeMillis() + Constants.PREMIUM_TRIAL_DAYS * 24 * 3600 * 1000))
-                        document.reference.set(mapOf("premiumExpiry" to trialExpiry))
-                            .addOnSuccessListener {
-                                requirePremiumFeature(featureName, onPremium)
+                        // mục đích: trước khi cấp trial, kiểm tra device_trials để tránh lạm dụng
+                        val deviceId = Settings.Secure.getString(activity.contentResolver, Settings.Secure.ANDROID_ID)
+                        FirebaseFirestore.getInstance().collection("device_trials").document(deviceId).get()
+                            .addOnSuccessListener { deviceDoc ->
+                                if (deviceDoc.exists()) {
+                                    // Thiết bị đã từng có trial/đã bị vô hiệu hoá -> yêu cầu nâng cấp
+                                    showPremiumPromptDialog(featureName)
+                                } else {
+                                    val trialExpiry =
+                                        Timestamp(Date(System.currentTimeMillis() + Constants.PREMIUM_TRIAL_DAYS * 24 * 3600 * 1000))
+                                    document.reference.set(mapOf("premiumExpiry" to trialExpiry))
+                                        .addOnSuccessListener {
+                                            requirePremiumFeature(featureName, onPremium)
+                                        }
+                                        .addOnFailureListener {
+                                            showPremiumPromptDialog(featureName)
+                                        }
+                                }
                             }
                             .addOnFailureListener {
                                 showPremiumPromptDialog(featureName)

@@ -122,4 +122,26 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
     fun getGoogleSignInIntent(): android.content.Intent {
         return authRepository.getGoogleSignInIntent()
     }
+
+    /**
+     * Yêu cầu gửi email đặt lại mật khẩu
+     * // mục đích: xử lý logic forgot/reset password từ UI
+     */
+    fun requestPasswordReset(email: String) {
+        if (email.isBlank()) {
+            _uiState.update { it.copy(errorMessage = "Vui lòng nhập email để đặt lại mật khẩu") }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            val result = authRepository.sendPasswordResetEmail(email)
+            _uiState.update { it.copy(isLoading = false) }
+            result.onSuccess {
+                _event.emit(LoginUiEvent.ShowToast("Đã gửi email đặt lại mật khẩu. Vui lòng kiểm tra hộp thư."))
+            }.onFailure { e ->
+                _uiState.update { it.copy(errorMessage = e.message ?: "Gửi email đặt lại mật khẩu thất bại") }
+            }
+        }
+    }
 }

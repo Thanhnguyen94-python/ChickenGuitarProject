@@ -52,6 +52,26 @@ class LoginActivity : AppCompatActivity() {
         binding.goToRegisterTextView.setOnClickListener {
             viewModel.navigateToRegister()
         }
+
+        // Thêm xử lý "Quên mật khẩu?" -> hiển thị dialog nhập email
+        // mục đích: cho phép user gửi yêu cầu đặt lại mật khẩu
+        binding.forgotPasswordTextView.setOnClickListener {
+            val prefill = binding.emailEditText.text?.toString() ?: ""
+            val input = android.widget.EditText(this)
+            input.setText(prefill)
+            input.inputType = android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Đặt lại mật khẩu")
+                .setMessage("Vui lòng nhập email để nhận hướng dẫn đặt lại mật khẩu")
+                .setView(input)
+                .setPositiveButton("Gửi") { dialog, which ->
+                    val email = input.text?.toString() ?: ""
+                    viewModel.requestPasswordReset(email)
+                }
+                .setNegativeButton("Hủy", null)
+                .show()
+        }
     }
 
     private fun observeState() {
