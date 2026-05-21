@@ -93,12 +93,9 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                             )
                             val deviceName = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}"
                             // Attempt to save/merge user document with device info. Ignore failure here.
-                            val saveResult = authRepository.saveUserAndDevice(user.email ?: "", deviceId, deviceName)
-                            if (saveResult.isFailure) {
-                                android.util.Log.w("LoginViewModel", "saveUserAndDevice failed for google user: ${saveResult.exceptionOrNull()?.message}")
-                            }
-                        } catch (e: Exception) {
-                            android.util.Log.w("LoginViewModel", "Failed to ensure user/device for Google sign-in", e)
+                            authRepository.saveUserAndDevice(user.email ?: "", deviceId, deviceName)
+                        } catch (_: Exception) {
+                            // ignore
                         }
                         _event.emit(LoginUiEvent.NavigateToMain)
                     }.onFailure { e ->
