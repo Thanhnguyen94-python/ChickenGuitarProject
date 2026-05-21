@@ -215,41 +215,70 @@ public class TGMainDrawer extends RelativeLayout {
 	private void setupAccountButtons() {
 		Button logoutBtn = findViewById(R.id.btn_logout);
 		Button manageDevicesBtn = findViewById(R.id.btn_manage_devices);
+		Button changePasswordBtn = findViewById(R.id.btn_change_password);
+
 		if (upgradeBtn != null) {
 			upgradeBtn.setOnClickListener(v -> premiumManager.launchPremiumUpgrade(this::updateUserInfo));
 		}
+
 		if (manageDevicesBtn != null) {
 			manageDevicesBtn.setOnClickListener(v -> {
 				DeviceManagementDialog dialog = new DeviceManagementDialog();
 				dialog.show(findActivity().getSupportFragmentManager(), "DeviceManagement");
 			});
 		}
-		Button changePasswordBtn = findViewById(R.id.btn_change_password);
-		if (changePasswordBtn != null) {
-			// mục đích: cho phép người dùng đang đăng nhập yêu cầu gửi email đổi mật khẩu
-			changePasswordBtn.setOnClickListener(v -> {
-				com.google.firebase.auth.FirebaseUser user = com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser();
-				if (user == null || user.getEmail() == null) {
-					android.widget.Toast.makeText(getContext(), getContext().getString(R.string.main_drawer_guest), android.widget.Toast.LENGTH_SHORT).show();
-					return;
+
+		// --- ĐOẠN CODE KIỂM TRA VÀ ẨN NÚT ĐỔI MẬT KHẨU ---
+		FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+		boolean isGoogleUser = false;
+
+		if (user != null) {
+			// Duyệt qua các phương thức đăng nhập liên kết với tài khoản này
+			for (com.google.firebase.auth.UserInfo profile : user.getProviderData()) {
+				if (profile.getProviderId().equals(com.google.firebase.auth.GoogleAuthProvider.PROVIDER_ID)) {
+					isGoogleUser = true;
+					break;
 				}
-				new androidx.appcompat.app.AlertDialog.Builder(getContext())
-					.setTitle("Đổi mật khẩu")
-					.setMessage(getContext().getString(R.string.devices_manager_msg_confirm_remove, user.getEmail()))
-					.setPositiveButton("Gửi email đổi mật khẩu", (dialog, which) -> {
-						com.google.firebase.auth.FirebaseAuth.getInstance().sendPasswordResetEmail(user.getEmail())
-							.addOnSuccessListener(aVoid -> android.widget.Toast.makeText(getContext(), "Đã gửi email đổi mật khẩu", android.widget.Toast.LENGTH_SHORT).show())
-							.addOnFailureListener(e -> android.widget.Toast.makeText(getContext(), "Gửi email thất bại: " + e.getMessage(), android.widget.Toast.LENGTH_SHORT).show());
-					})
-					.setNegativeButton(android.R.string.cancel, null)
-					.show();
-			});
+			}
 		}
+
+		if (changePasswordBtn != null) {
+			if (isGoogleUser) {
+				// Nếu là tài khoản Google, ẩn hoàn toàn nút này đi để tránh sai logic UX
+				changePasswordBtn.setVisibility(View.GONE);
+			} else {
+				// Ngược lại, hiển thị bình thường và gán sự kiện click (gọi hàm đã tách ở câu trước)
+				changePasswordBtn.setVisibility(View.VISIBLE);
+				changePasswordBtn.setOnClickListener(v -> requestPasswordReset());
+			}
+		}
+
 		if (logoutBtn != null) {
 			logoutBtn.setOnClickListener(v -> {
 				new TGLogoutDialogController().showDialog(findActivity(), null);
 			});
 		}
+	}
+
+	// Hàm mới được tách riêng để xử lý logic đổi mật khẩu
+	private void requestPasswordReset() {
+		FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+		if (user == null || user.getEmail() == null) {
+			android.widget.Toast.makeText(getContext(), getContext().getString(R.string.main_drawer_guest), android.widget.Toast.LENGTH_SHORT).show();
+			return;
+		}
+
+		new androidx.appcompat.app.AlertDialog.Builder(getContext())
+				.setTitle("Đổi mật khẩu")
+				// Đã sửa: Dùng đúng string resource dành riêng cho việc đổi mật khẩu
+				.setMessage(getContext().getString(R.string.drawer_password_reset_confirm, user.getEmail()))
+				.setPositiveButton("Gửi email đổi mật khẩu", (dialog, which) -> {
+					FirebaseAuth.getInstance().sendPasswordResetEmail(user.getEmail())
+							.addOnSuccessListener(aVoid -> android.widget.Toast.makeText(getContext(), "Đã gửi email đổi mật khẩu", android.widget.Toast.LENGTH_SHORT).show())
+							.addOnFailureListener(e -> android.widget.Toast.makeText(getContext(), "Gửi email thất bại: " + e.getMessage(), android.widget.Toast.LENGTH_SHORT).show());
+				})
+				.setNegativeButton(android.R.string.cancel, null)
+				.show();
 	}
 
 	@Override

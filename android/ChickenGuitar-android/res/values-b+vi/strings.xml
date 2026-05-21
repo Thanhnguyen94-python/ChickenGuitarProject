@@ -192,7 +192,6 @@
 	<!-- =================================================================== -->
 
 	<string name="main_drawer_file">Tập tin</string>
-	<string name="main_drawer_tracks">Tracks</string>
 	<string name="main_drawer_user_management">Tài khoản</string>
 	<string name="main_drawer_guest">Chưa đăng nhập.</string>
 	<string name="main_drawer_user_type">Loại: Premium</string>
@@ -201,8 +200,8 @@
 	<string name="main_drawer_user_type_loading">Loại: Đang tải...</string>
 	<string name="main_drawer_user_devices_loading">Devices: Đang tải...</string>
 	<string name="main_drawer_user_logout">Đăng xuất</string>
-	<string name="main_drawer_user_devices">Quản lý thiết bị.</string>
-	<string name="main_drawer_user_title">TÀI KHOẢN:</string>
+	<string name="main_drawer_user_devices">Quản lý thiết bị</string>
+	<string name="main_drawer_user_title">Quản lý tài khoản:</string>
 
 	<string name="trial_status_active">Loại: Dùng thử (Còn %1$d ngày)</string>
 
