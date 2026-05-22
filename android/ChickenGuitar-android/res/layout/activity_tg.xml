@@ -280,6 +280,10 @@
             android:layout_height="match_parent" />
 
     </LinearLayout>
+    <FrameLayout
+        android:id="@+id/adContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
 
     <!-- Mở rộng lên 300dp để hiển thị đủ các Tab -->
     <FrameLayout

@@ -14,11 +14,14 @@ import app.chickenguitar.android.databinding.ActivityLoginBinding
 import app.chickenguitar.android.R
 import app.chickenguitar.android.viewmodel.LoginViewModel
 import app.chickenguitar.android.viewmodel.LoginUiEvent
+import app.chickenguitar.android.manager.ads.AdManager
 
 class LoginActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityLoginBinding
     private val viewModel: LoginViewModel by viewModels()
+    private lateinit var adManager: AdManager
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,6 +31,8 @@ class LoginActivity : AppCompatActivity() {
         setupUI()
         observeState()
         observeEvents()
+        adManager = AdManager.getInstance(this)
+        adManager.loadBanner(findViewById(R.id.adContainer))
     }
 
     private fun setupUI() {

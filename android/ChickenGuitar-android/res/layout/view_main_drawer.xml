@@ -30,12 +30,21 @@
             android:layout_height="wrap_content"
             app:tabTextColor="#FFFFFF"   app:tabIndicatorColor="#FFFFFF"      app:tabIndicatorHeight="3dp"
             android:layout_alignParentTop="true" />
+        <!-- Banner Ad container -->
+        <FrameLayout
+            android:id="@+id/adContainerDrawer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/main_drawer_tabHost"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
+            android:visibility="gone" />
 
         <FrameLayout
             android:id="@+id/main_drawer_tabContent"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_below="@+id/main_drawer_tabHost">
+            android:layout_below="@+id/adContainerDrawer">
 
             <!-- Tab: File -->
             <FrameLayout

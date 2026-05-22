@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.util.Log
 import app.chickenguitar.android.R
+import app.chickenguitar.android.manager.ads.PremiumStatusRepository
 import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
@@ -155,6 +156,9 @@ class BillingManager(private val context: Context, private val callback: Billing
                     currentExpiry.toDate().time
                 } else {
                     System.currentTimeMillis()
+                }
+                withContext(Dispatchers.Main) {
+                    PremiumStatusRepository.getInstance(context).forceRefresh()
                 }
 
                 // Cộng dồn 90 ngày

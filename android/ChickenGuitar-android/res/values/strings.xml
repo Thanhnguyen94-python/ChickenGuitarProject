@@ -643,8 +643,8 @@
 	<string name="effect_title">Effect</string>
 
 	<!-- Premium Feature Manager -->
-	<string name="premium_feature_title">Premium Feature</string>
-	<string name="premium_feature_message">The feature \'%s\' is only for Premium members.\n\nUpgrade now to experience all premium features.</string>
+	<string name="premium_feature_title">Premium</string>
+	<string name="premium_feature_message">Upgrade to the 3-month Premium plan for an uninterrupted experience.</string>
 	<string name="premium_upgrade_button">Upgrade now</string>
 	<string name="premium_later_button">Maybe later</string>
 	<string name="premium_welcome_toast">Welcome to Premium!</string>

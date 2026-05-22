@@ -58,7 +58,7 @@ public class MidiPlayerCountDown {
 							tickIndex ++;  // tăng trước để tickIndex từ 1 đến localTickCount
 							if( tickIndex <= localTickCount ){
 								// Phân biệt phách mạnh (tickIndex==1) và phách nhẹ
-								int baseVelocity = (tickIndex == 1) ? 115 : 80;
+								int baseVelocity = (tickIndex == 1) ? 120 : 70;// TODO thay doi tieng manh nhe metronom
 								int velocity = baseVelocity * volumePercent / 100;
 								velocity = Math.max(1, Math.min(127, velocity));
 								this.player.getOutputTransmitter().sendNoteOn(channelId, metronomeKey, velocity, -1, false);

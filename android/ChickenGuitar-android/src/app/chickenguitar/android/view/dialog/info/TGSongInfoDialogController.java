@@ -5,7 +5,14 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.WindowManager;
+import com.google.android.gms.ads.AdRequest;
+import com.google.android.gms.ads.AdSize;
+import com.google.android.gms.ads.AdView;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+
+import app.chickenguitar.android.manager.ads.AdManager;
+import app.chickenguitar.android.manager.ads.PremiumStatusRepository;
 import android.widget.Button;
 import android.widget.EditText;
 
@@ -30,6 +37,7 @@ public class TGSongInfoDialogController implements TGDialogController {
 		LayoutInflater inflater = LayoutInflater.from(activity);
 		View view = inflater.inflate(R.layout.view_song_info, null);
 
+		// Ánh xạ các EditText
 		final EditText nameEdit = view.findViewById(R.id.song_properties_dlg_name_value);
 		final EditText artistEdit = view.findViewById(R.id.song_properties_dlg_artist_value);
 		final EditText albumEdit = view.findViewById(R.id.song_properties_dlg_album_value);
@@ -40,7 +48,7 @@ public class TGSongInfoDialogController implements TGDialogController {
 		final EditText transcriberEdit = view.findViewById(R.id.song_properties_dlg_transcriber_value);
 		final EditText commentsEdit = view.findViewById(R.id.song_properties_dlg_comments_value);
 
-		// Gán giá trị hiện tại của bài hát
+		// Gán giá trị hiện tại
 		nameEdit.setText(song.getName());
 		artistEdit.setText(song.getArtist());
 		albumEdit.setText(song.getAlbum());
@@ -51,6 +59,21 @@ public class TGSongInfoDialogController implements TGDialogController {
 		transcriberEdit.setText(song.getTranscriber());
 		commentsEdit.setText(song.getComments());
 
+		// Xử lý banner quảng cáo
+		FrameLayout bannerContainer = view.findViewById(R.id.adContainerDialog);
+		PremiumStatusRepository premiumRepo = PremiumStatusRepository.getInstance(activity);
+
+		if (!premiumRepo.isPremium().getValue()) {
+			AdManager adManager = AdManager.getInstance(activity);
+			AdView adView = adManager.createBannerAdView();
+			bannerContainer.addView(adView);
+			adView.loadAd(new AdRequest.Builder().build());
+			bannerContainer.setVisibility(View.VISIBLE);
+		} else {
+			bannerContainer.setVisibility(View.GONE);
+		}
+
+		// Tạo dialog
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
 		builder.setView(view);
 		builder.setOnDismissListener(dialog -> activity.resetDialogState());
@@ -60,15 +83,7 @@ public class TGSongInfoDialogController implements TGDialogController {
 			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
 		}
 
-		// Xử lý nút từ layout
-//		Button cancelButton = view.findViewById(R.id.btn_cancel);
 		Button saveButton = view.findViewById(R.id.btn_save);
-
-//		cancelButton.setOnClickListener(v -> {
-//			activity.resetDialogState();
-//			dialog.dismiss();
-//		});
-
 		saveButton.setOnClickListener(v -> {
 			TGActionProcessor processor = new TGActionProcessor(activity.findContext(), TGChangeInfoAction.NAME);
 			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_SONG, song);
@@ -84,8 +99,7 @@ public class TGSongInfoDialogController implements TGDialogController {
 
 			processor.setOnFinish(() -> {
 				activity.runOnUiThread(() -> {
-					activity.updateSongTitle(); // cập nhật title trên ActionBar
-					// TGSongViewController.getInstance(activity.findContext()).redraw(); // nếu cần
+					activity.updateSongTitle();
 				});
 			});
 
@@ -95,7 +109,6 @@ public class TGSongInfoDialogController implements TGDialogController {
 		});
 
 		dialog.show();
-		// điều chỉnh kích thước dialog
 		TGDialogUIUtils.applyStandardSize(activity, dialog);
 	}
 }

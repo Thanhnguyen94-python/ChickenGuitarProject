@@ -75,6 +75,9 @@ dependencies {
 	// Google Sign-In
 	implementation 'com.google.android.gms:play-services-auth:20.7.0'
 
+	// Google Ads
+	implementation 'com.google.android.gms:play-services-ads:23.6.0'
+
 	// Google Play Billing
 	implementation 'com.android.billingclient:billing:6.1.0'
 

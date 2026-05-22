@@ -594,8 +594,8 @@
 	<string name="song_untitled">Chưa có tên bài hát</string>
 
 	<!-- Premium Feature Manager -->
-	<string name="premium_feature_title">Tính năng Premium</string>
-	<string name="premium_feature_message">Tính năng \'%s\' chỉ dành cho thành viên Premium.\n\nHãy nâng cấp để trải nghiệm đầy đủ các tính năng cao cấp.</string>
+	<string name="premium_feature_title">Premium</string>
+	<string name="premium_feature_message">Hãy nâng cấp gói Premium 3 tháng để trải nghiệm không bị gián đoạn.</string>
 	<string name="premium_upgrade_button">Nâng cấp ngay</string>
 	<string name="premium_later_button">Để sau</string>
 	<string name="premium_welcome_toast">Chào mừng bạn đến với Premium!</string>

@@ -122,7 +122,7 @@ class PremiumFeatureManager(private val activity: Activity) {
     private fun showPremiumPromptDialog(featureName: String) {
         AlertDialog.Builder(activity, R.style.PremiumUpgradeDialogTheme)
             .setTitle(activity.getString(R.string.premium_feature_title))
-            .setMessage(activity.getString(R.string.premium_feature_message, featureName))
+            .setMessage(activity.getString(R.string.premium_feature_message))
             .setPositiveButton(activity.getString(R.string.premium_upgrade_button)) { _, _ ->
                 launchPremiumUpgrade()
             }

@@ -15,6 +15,8 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.app.ActivityCompat
+//import androidx.glance.visibility
+import android.view.ViewGroup
 import app.chickenguitar.action.TGActionManager
 import app.chickenguitar.android.R
 import app.chickenguitar.android.util.addClickEffect
@@ -60,7 +62,8 @@ import app.chickenguitar.editor.action.TGActionProcessor
 import app.chickenguitar.editor.action.file.TGLoadTemplateAction
 import app.chickenguitar.editor.action.note.TGDeleteNoteOrRestAction
 import app.chickenguitar.editor.action.transport.TGTransportMetronomeAction
-import app.chickenguitar.player.base.MidiPlayer
+import app.chickenguitar.android.manager.ads.AdManager
+import app.chickenguitar.android.manager.ads.PremiumStatusRepository
 import app.chickenguitar.resource.TGResourceBundle
 import app.chickenguitar.resource.TGResourceManager
 import app.chickenguitar.song.helpers.tuning.TuningManager
@@ -96,6 +99,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         
     private var maintainDisplayON = false
     private var isDialogShowing = false
+    private lateinit var adManager: AdManager
 
     fun openPremiumDialog(controller: TGDialogController, featureName: String) {
         premiumManager.requirePremiumFeature(featureName) {
@@ -168,6 +172,17 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         setupManagers(savedInstanceState)
 
         premiumManager.checkAndNotifySubscriptionStatus()
+        adManager = AdManager.getInstance(this)
+        val adContainer = findViewById<ViewGroup>(R.id.adContainer)
+        // Chỉ load nếu chắc chắn không phải Premium
+        if (!PremiumStatusRepository.getInstance(this).isPremium.value) {
+            adManager.loadBanner(adContainer)
+            // Gọi hiển thị quảng cáo Interstitial
+            adManager.showInterstitialIfAvailable(this)
+        } else {
+            adContainer.visibility = View.GONE
+        }
+
     }
 
     private fun setupToolbar() {
@@ -195,10 +210,10 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             findViewById<ImageButton>(id)?.addClickEffect()
         }
         findViewById<ImageButton>(R.id.action_track_lyrics).setOnClickListener {
-            TGActionManager.getInstance(findContext()).execute(TGOpenLyricsDialogAction.NAME)
+            adManager.showInterstitialIfAvailable(this){TGActionManager.getInstance(findContext()).execute(TGOpenLyricsDialogAction.NAME)}
         }
         findViewById<ImageButton>(R.id.action_change_text).setOnClickListener {
-            openDialog(TGTextDialogController())
+            adManager.showInterstitialIfAvailable(this){openDialog(TGTextDialogController())}
         }
         findViewById<ImageButton>(R.id.action_song_info).setOnClickListener {
             TGActionManager.getInstance(findContext()).execute(TGOpenSongInfoDialogAction.NAME)

@@ -29,8 +29,8 @@ import app.chickenguitar.util.properties.TGPropertiesManager;
 import app.chickenguitar.util.properties.TGPropertiesUtil;
 
 public class MidiSequenceParser {
-	private static final int STRONG_VELOCITY = 115;
-	private static final int WEAK_VELOCITY = 80;
+	private static final int STRONG_VELOCITY = 120;  //TODO thay doi tieng manh nhe metronom
+	private static final int WEAK_VELOCITY = 70;
 	private int metronomeVolume = 100;
 	public static final int NO_CONTROL_CHANGE_PROGRAM_CHANGE = 0;	// all flags inhibited
 	public static final int ADD_DEFAULT_CONTROLS = 0x01;
@@ -360,7 +360,7 @@ public class MidiSequenceParser {
 				long start = (startMove + header.getStart());
 				long length = header.getTimeSignature().getDenominator().getTime();
 				for(int i = 1; i <= header.getTimeSignature().getNumerator(); i ++){
-					int baseVelocity = (i == 1) ? 115 : 80;
+					int baseVelocity = (i == 1) ? 120 : 70;//TODO thay doi tieng manh nhe metronom
 					int velocity = baseVelocity * metronomeVolume / 100;
 					velocity = Math.max(1, Math.min(127, velocity));
 					addNote(sh, getMetronomeTrack(), this.metronomeKey, start, length, velocity, this.metronomeChannelId, -1, false);

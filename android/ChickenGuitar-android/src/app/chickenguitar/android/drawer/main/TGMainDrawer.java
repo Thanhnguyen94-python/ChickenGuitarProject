@@ -22,7 +22,11 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
 import android.util.Log;
-
+import android.widget.FrameLayout;
+import com.google.android.gms.ads.AdView;
+import com.google.android.gms.ads.AdRequest;
+import app.chickenguitar.android.manager.ads.AdManager;
+import app.chickenguitar.android.manager.ads.PremiumStatusRepository;
 import java.util.List;
 import java.util.Map;
 import app.chickenguitar.android.util.constants.Constants;
@@ -47,6 +51,7 @@ public class TGMainDrawer extends RelativeLayout {
 	private LinearLayout upgradeContainer, thanksContainer;
 	private TextView upgradeDesc, thanksMessage;
 	private ListenerRegistration userDocumentListener;
+	private AdView drawerBannerAdView;
 
 	public TGMainDrawer(Context context, AttributeSet attrs) {
 		super(context, attrs);
@@ -79,7 +84,23 @@ public class TGMainDrawer extends RelativeLayout {
 		setupAccountButtons();
 		createTabs();
 		fillFileListView();
+		setupDrawerBanner();  // Call Ads
 
+	}
+	private void setupDrawerBanner() {
+		FrameLayout bannerContainer = findViewById(R.id.adContainerDrawer);
+		if (bannerContainer == null) return;
+
+		PremiumStatusRepository premiumRepo = PremiumStatusRepository.getInstance(getContext());
+		if (!premiumRepo.isPremium().getValue()) {
+			AdManager adManager = AdManager.getInstance(findActivity());
+			drawerBannerAdView = adManager.createBannerAdView();
+			bannerContainer.addView(drawerBannerAdView);
+			drawerBannerAdView.loadAd(new AdRequest.Builder().build());
+			bannerContainer.setVisibility(View.VISIBLE);
+		} else {
+			bannerContainer.setVisibility(View.GONE);
+		}
 	}
 
 	private void updateUserInfo() {
