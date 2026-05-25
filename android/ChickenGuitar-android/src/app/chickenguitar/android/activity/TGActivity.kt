@@ -15,8 +15,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.app.ActivityCompat
-//import androidx.glance.visibility
-import android.view.ViewGroup
+import android.view.MenuItem
 import app.chickenguitar.action.TGActionManager
 import app.chickenguitar.android.R
 import app.chickenguitar.android.util.addClickEffect
@@ -174,9 +173,9 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         premiumManager.checkAndNotifySubscriptionStatus()
 
         //TODO Ads
-//        adManager = AdManager.getInstance(this)
-//        val adContainer = findViewById<ViewGroup>(R.id.adContainer)
-        // Chỉ load nếu chắc chắn không phải Premium
+        adManager = AdManager.getInstance(this)
+////        val adContainer = findViewById<ViewGroup>(R.id.adContainer)
+////         Chỉ load nếu chắc chắn không phải Premium
 //        if (!PremiumStatusRepository.getInstance(this).isPremium.value) {
 ////            adManager.loadBanner(adContainer)
 //            // Gọi hiển thị quảng cáo Interstitial
@@ -212,13 +211,16 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             findViewById<ImageButton>(id)?.addClickEffect()
         }
         findViewById<ImageButton>(R.id.action_track_lyrics).setOnClickListener {
-            adManager.showInterstitialIfAvailable(this){TGActionManager.getInstance(findContext()).execute(TGOpenLyricsDialogAction.NAME)}
+            adManager.showInterstitialIfAvailable(this){TGActionManager.getInstance(findContext()).execute(TGOpenLyricsDialogAction.NAME)}/// Mở Dialog ACTION
         }
         findViewById<ImageButton>(R.id.action_change_text).setOnClickListener {
-            adManager.showInterstitialIfAvailable(this){openDialog(TGTextDialogController())}
+            openDialog(TGTextDialogController())
+//            adManager.showInterstitialIfAvailable(this){openDialog(TGTextDialogController())} /// mở Dialog CONTROLLER
         }
         findViewById<ImageButton>(R.id.action_song_info).setOnClickListener {
-            TGActionManager.getInstance(findContext()).execute(TGOpenSongInfoDialogAction.NAME)
+//            TGActionManager.getInstance(findContext()).execute(TGOpenSongInfoDialogAction.NAME)
+            adManager.showInterstitialIfAvailable(this){TGActionManager.getInstance(findContext()).execute(
+                TGOpenSongInfoDialogAction.NAME)}
         }
         findViewById<ImageButton>(R.id.action_delete_note_or_rest).setOnClickListener {
             TGActionManager.getInstance(findContext()).execute(TGDeleteNoteOrRestAction.NAME)
@@ -233,16 +235,19 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             openDialog(TGMeasurePasteDialogController())
         }
         findViewById<ImageButton>(R.id.action_menu_view).setOnClickListener {
-            TGViewOptionsDialogController().showDialog(this, null)
+//            TGViewOptionsDialogController().showDialog(this, null)
+            adManager.showInterstitialIfAvailable(this){TGViewOptionsDialogController().showDialog(this, null)}
         }
         findViewById<ImageButton>(R.id.action_transport_player).setOnClickListener {
-            TGTransportOptionsDialogController().showDialog(this, null)
+//            TGTransportOptionsDialogController().showDialog(this, null)
+            adManager.showInterstitialIfAvailable(this){TGTransportOptionsDialogController().showDialog(this, null)}
         }
         findViewById<ImageButton>(R.id.action_menu_shortcuts_help).setOnClickListener {
             openDialog(TGShortcutsHelpDialogController())
         }
         findViewById<ImageButton>(R.id.action_track_list).setOnClickListener {
-            openDialog(TGTrackManagerDialogController())
+//            openDialog(TGTrackManagerDialogController())
+            adManager.showInterstitialIfAvailable(this){openDialog(TGTrackManagerDialogController())}
         }
         findViewById<ImageButton>(R.id.add_chord).setOnClickListener {
             Toast.makeText(this, "Đang phát triển", Toast.LENGTH_SHORT).show()
@@ -331,6 +336,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     }
 
     override fun onCreateContextMenu(menu: ContextMenu, v: View, menuInfo: ContextMenuInfo?) {
+
         super.onCreateContextMenu(menu, v, menuInfo)
         TGMenuContextualInflater.getInstance(findContext()).inflate(menu, menuInflater)
     }

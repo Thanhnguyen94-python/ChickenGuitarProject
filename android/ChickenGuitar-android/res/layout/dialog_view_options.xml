@@ -18,6 +18,17 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_horizontal" />
+    <FrameLayout
+        android:id="@+id/adContainerDialog"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/rounded_ads_bg_12dp"
+        android:clipChildren="true"
+        android:clipToPadding="true"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="4dp"
+        android:layout_marginLeft="8dp"
+        android:layout_marginRight="8dp" />
 
     <ScrollView
         android:layout_width="match_parent"

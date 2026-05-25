@@ -63,8 +63,9 @@ class AdManager private constructor(private val activity: Activity) {
     fun createAndLoadBannerAdView(container: ViewGroup): AdView {
         if (premiumRepo.isPremium.value) {
             container.visibility = View.GONE
-            return AdView(activity) // dummy
+            return AdView(activity)
         }
+        container.clipToOutline = true // ÉP CẮT THEO GÓC BO CỦA BACKGROUND XML
 
         val adView = AdView(activity).apply {
             adUnitId = bannerAdUnitId
@@ -128,16 +129,16 @@ class AdManager private constructor(private val activity: Activity) {
      * Dùng cho các dialog hoặc view cần banner riêng.
      * @return AdView đã được cấu hình sẵn (chưa load quảng cáo)
      */
-    fun createBannerAdView(container: ViewGroup): AdView {
-        return AdView(activity).apply {
-            adUnitId = bannerAdUnitId
-            setAdSize(getAdaptiveAdSize(container))
-            layoutParams = FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        }
-    }
+//    fun createBannerAdView(container: ViewGroup): AdView {
+//        return AdView(activity).apply {
+//            adUnitId = bannerAdUnitId
+//            setAdSize(getAdaptiveAdSize(container))
+//            layoutParams = FrameLayout.LayoutParams(
+//                ViewGroup.LayoutParams.MATCH_PARENT,
+//                ViewGroup.LayoutParams.WRAP_CONTENT
+//            )
+//        }
+//    }
 
     private fun showBannerIfNeeded() {
         if (premiumRepo.isPremium.value) return

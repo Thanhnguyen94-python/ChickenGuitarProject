@@ -8,9 +8,14 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
+
+import com.google.android.gms.ads.AdView;
 
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
+import app.chickenguitar.android.manager.ads.AdManager;
+import app.chickenguitar.android.manager.ads.PremiumStatusRepository;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
@@ -36,6 +41,21 @@ public class TGLyricsDialogController implements TGDialogController {
 
 		if (track.getLyrics() != null) {
 			lyricsInput.setText(track.getLyrics().getLyrics());
+		}
+
+		// Xử lý banner quảng cáo
+		FrameLayout bannerContainer = view.findViewById(R.id.adContainerDialog);
+		PremiumStatusRepository premiumRepo = PremiumStatusRepository.getInstance(activity);
+
+		if (!premiumRepo.isPremium().getValue()) {
+			AdManager adManager = AdManager.getInstance(activity);
+			AdView adView = adManager.createAndLoadBannerAdView(bannerContainer);
+//			AdView adView = adManager.createBannerAdView(bannerContainer);
+//			bannerContainer.addView(adView);
+//			adView.loadAd(new AdRequest.Builder().build());
+			bannerContainer.setVisibility(View.VISIBLE);
+		} else {
+			bannerContainer.setVisibility(View.GONE);
 		}
 
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);

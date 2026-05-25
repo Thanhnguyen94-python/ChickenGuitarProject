@@ -8,10 +8,16 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
+
+import com.google.android.gms.ads.AdView;
+
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
+import app.chickenguitar.android.manager.ads.AdManager;
+import app.chickenguitar.android.manager.ads.PremiumStatusRepository;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
 import app.chickenguitar.android.view.util.TGDialogUIUtils;
@@ -48,6 +54,21 @@ public class TGMeasurePasteDialogController implements TGDialogController {
 		adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
 		countSpinner.setAdapter(adapter);
 		countSpinner.setSelection(0);
+
+		// Xử lý banner quảng cáo
+		FrameLayout bannerContainer = view.findViewById(R.id.adContainerDialog);
+		PremiumStatusRepository premiumRepo = PremiumStatusRepository.getInstance(activity);
+
+		if (!premiumRepo.isPremium().getValue()) {
+			AdManager adManager = AdManager.getInstance(activity);
+			AdView adView = adManager.createAndLoadBannerAdView(bannerContainer);
+//			AdView adView = adManager.createBannerAdView(bannerContainer);
+//			bannerContainer.addView(adView);
+//			adView.loadAd(new AdRequest.Builder().build());
+			bannerContainer.setVisibility(View.VISIBLE);
+		} else {
+			bannerContainer.setVisibility(View.GONE);
+		}
 
 		// Mặc định chọn Replace
 		view.findViewById(R.id.measure_paste_dlg_options_mode_replace).performClick();

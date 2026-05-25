@@ -16,6 +16,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.CheckedTextView;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import androidx.annotation.NonNull;
 import androidx.appcompat.content.res.AppCompatResources;
@@ -23,11 +24,16 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.gms.ads.AdView;
+
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
+import app.chickenguitar.android.manager.ads.AdManager;
+import app.chickenguitar.android.manager.ads.PremiumStatusRepository;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
@@ -75,6 +81,21 @@ public class TGTrackManagerDialogController implements TGDialogController {
             processor.processOnCurrentThread();
             new Handler(Looper.getMainLooper()).postDelayed(adapter::refreshData, 100);
         });
+
+        // Xử lý banner quảng cáo
+        FrameLayout bannerContainer = view.findViewById(R.id.adContainerDialog);
+        PremiumStatusRepository premiumRepo = PremiumStatusRepository.getInstance(activity);
+
+        if (!premiumRepo.isPremium().getValue()) {
+            AdManager adManager = AdManager.getInstance(activity);
+            AdView adView = adManager.createAndLoadBannerAdView(bannerContainer);
+//			AdView adView = adManager.createBannerAdView(bannerContainer);
+//			bannerContainer.addView(adView);
+//			adView.loadAd(new AdRequest.Builder().build());
+            bannerContainer.setVisibility(View.VISIBLE);
+        } else {
+            bannerContainer.setVisibility(View.GONE);
+        }
 
         AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
         builder.setView(view);

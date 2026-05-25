@@ -54,6 +54,7 @@ import app.chickenguitar.editor.action.track.*;
 import app.chickenguitar.editor.action.note.*;
 import app.chickenguitar.editor.action.duration.*;
 import app.chickenguitar.editor.action.effect.*;
+import app.chickenguitar.android.manager.ads.AdManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -238,15 +239,34 @@ public class TGContextGridDialogController implements TGDialogController {
         }
     }
 
-    private void executeAction(TGActivity activity, String actionName) {
+    private void executeAction(final TGActivity activity, final String actionName) {
         // Dismiss the grid dialog immediately before executing any action
-        // This ensures UI is freed and no accidental re-showing occurs
         if (dialog != null && dialog.isShowing()) {
             dialog.dismiss();
             dialog = null;
             activity.resetDialogState();
         }
 
+        // Kiểm tra xem action này có thuộc danh sách cần hiện quảng cáo không
+        if (isAdRequiredAction(actionName)) {
+            AdManager.getInstance(activity).showInterstitialIfAvailable(activity, new Runnable() {
+                @Override
+                public void run() {
+                    performActualAction(activity, actionName);
+                }
+            });
+        } else {
+            performActualAction(activity, actionName);
+        }
+    }
+
+    private boolean isAdRequiredAction(String actionName) {
+        return actionName.equals(TGOpenSongInfoDialogAction.NAME)
+                || actionName.equals(TGOpenLyricsDialogAction.NAME)
+                || actionName.equals(TGOpenTempoDialogAction.NAME);
+    }
+
+    private void performActualAction(TGActivity activity, String actionName) {
         try {
             // Special handling for ChordDialog (needs custom context with caret attributes)
             if (actionName.equals(TGChordDialogController.class.getName())) {
