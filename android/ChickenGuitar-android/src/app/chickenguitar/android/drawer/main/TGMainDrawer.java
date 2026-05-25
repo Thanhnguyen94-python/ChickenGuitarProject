@@ -94,9 +94,10 @@ public class TGMainDrawer extends RelativeLayout {
 		PremiumStatusRepository premiumRepo = PremiumStatusRepository.getInstance(getContext());
 		if (!premiumRepo.isPremium().getValue()) {
 			AdManager adManager = AdManager.getInstance(findActivity());
-			drawerBannerAdView = adManager.createBannerAdView();
-			bannerContainer.addView(drawerBannerAdView);
-			drawerBannerAdView.loadAd(new AdRequest.Builder().build());
+			drawerBannerAdView = adManager.createAndLoadBannerAdView(bannerContainer);
+//			drawerBannerAdView = adManager.createBannerAdView(bannerContainer);
+//			bannerContainer.addView(drawerBannerAdView);
+//			drawerBannerAdView.loadAd(new AdRequest.Builder().build());
 			bannerContainer.setVisibility(View.VISIBLE);
 		} else {
 			bannerContainer.setVisibility(View.GONE);
@@ -316,6 +317,11 @@ public class TGMainDrawer extends RelativeLayout {
 		if (this.userDocumentListener != null) {
 			this.userDocumentListener.remove();
 			this.userDocumentListener = null;
+		}
+		// TỐI ƯU THÊM: Hủy view quảng cáo riêng của drawer khi view bị tháo khỏi màn hình
+		if (this.drawerBannerAdView != null) {
+			this.drawerBannerAdView.destroy();
+			this.drawerBannerAdView = null;
 		}
 	}
 

@@ -172,16 +172,18 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         setupManagers(savedInstanceState)
 
         premiumManager.checkAndNotifySubscriptionStatus()
-        adManager = AdManager.getInstance(this)
-        val adContainer = findViewById<ViewGroup>(R.id.adContainer)
+
+        //TODO Ads
+//        adManager = AdManager.getInstance(this)
+//        val adContainer = findViewById<ViewGroup>(R.id.adContainer)
         // Chỉ load nếu chắc chắn không phải Premium
-        if (!PremiumStatusRepository.getInstance(this).isPremium.value) {
-            adManager.loadBanner(adContainer)
-            // Gọi hiển thị quảng cáo Interstitial
-            adManager.showInterstitialIfAvailable(this)
-        } else {
-            adContainer.visibility = View.GONE
-        }
+//        if (!PremiumStatusRepository.getInstance(this).isPremium.value) {
+////            adManager.loadBanner(adContainer)
+//            // Gọi hiển thị quảng cáo Interstitial
+//            adManager.showInterstitialIfAvailable(this)
+////        } else {
+////            adContainer.visibility = View.GONE
+//        }
 
     }
 
@@ -277,6 +279,10 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         detachInstance()
         destroyModules()
         clearContext()
+        // GIẢI PHÁP: Gọi onDestroy của adManager để hủy bannerAdView
+        if (::adManager.isInitialized) {
+            adManager.onDestroy()
+        }
         destroyed = true
     }
 

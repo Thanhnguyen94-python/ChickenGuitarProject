@@ -44,6 +44,56 @@ class AdManager private constructor(private val activity: Activity) {
             }
         }
     }
+    private fun getAdaptiveAdSize(container: ViewGroup): AdSize {
+        // Lấy thông số màn hình hiện tại
+        val displayMetrics = activity.resources.displayMetrics
+
+        // Đo chiều rộng của container chứa quảng cáo, nếu chưa render xong (bằng 0) thì lấy chiều rộng màn hình
+        var adWidthPixels = container.width.toFloat()
+        if (adWidthPixels == 0f) {
+            adWidthPixels = displayMetrics.widthPixels * 0.9f
+        }
+
+        val density = displayMetrics.density
+        val adWidth = (adWidthPixels / density).toInt()
+
+        // Trả về kích thước Adaptive chuẩn Google dựa trên chiều rộng tính được
+        return AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(activity, adWidth)
+    }
+    fun createAndLoadBannerAdView(container: ViewGroup): AdView {
+        if (premiumRepo.isPremium.value) {
+            container.visibility = View.GONE
+            return AdView(activity) // dummy
+        }
+
+        val adView = AdView(activity).apply {
+            adUnitId = bannerAdUnitId
+            layoutParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+
+        container.addView(adView)
+
+        // Đợi layout xong rồi set size + load
+        adView.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
+            override fun onLayoutChange(v: View?, left: Int, top: Int, right: Int, bottom: Int,
+                                        oldLeft: Int, oldTop: Int, oldRight: Int, oldBottom: Int) {
+                if (right - left > 0) {
+                    adView.removeOnLayoutChangeListener(this)
+
+                    val adaptiveSize = getAdaptiveAdSize(container)
+                    adView.setAdSize(adaptiveSize)
+                    adView.loadAd(AdRequest.Builder().build())
+
+                    container.visibility = View.VISIBLE
+                }
+            }
+        })
+
+        return adView
+    }
 
     fun loadBanner(container: ViewGroup) {
         // QUAN TRỌNG: Nếu là Premium thì không làm gì cả và ẩn container
@@ -56,7 +106,9 @@ class AdManager private constructor(private val activity: Activity) {
 
         bannerAdView = AdView(activity).apply {
             adUnitId = bannerAdUnitId
-            setAdSize(AdSize.BANNER)
+            val adaptiveSize = getAdaptiveAdSize(container)
+            setAdSize(adaptiveSize)
+
             layoutParams = FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
@@ -64,7 +116,6 @@ class AdManager private constructor(private val activity: Activity) {
             container.addView(this)
             loadAd(AdRequest.Builder().build())
 
-            // Lắng nghe trạng thái để ẩn/hiện container
             adListener = object : AdListener() {
                 override fun onAdLoaded() {
                     container.visibility = if (premiumRepo.isPremium.value) View.GONE else View.VISIBLE
@@ -77,10 +128,10 @@ class AdManager private constructor(private val activity: Activity) {
      * Dùng cho các dialog hoặc view cần banner riêng.
      * @return AdView đã được cấu hình sẵn (chưa load quảng cáo)
      */
-    fun createBannerAdView(): AdView {
+    fun createBannerAdView(container: ViewGroup): AdView {
         return AdView(activity).apply {
             adUnitId = bannerAdUnitId
-            setAdSize(AdSize.BANNER)
+            setAdSize(getAdaptiveAdSize(container))
             layoutParams = FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
@@ -141,7 +192,9 @@ class AdManager private constructor(private val activity: Activity) {
 
     fun onDestroy() {
         bannerAdView?.destroy()
+        bannerAdView = null // Giải phóng view quảng cáo
         interstitialAd = null
+        instance = null // Xóa luôn instance để xóa tận gốc reference của Activity cũ
     }
 
     companion object {

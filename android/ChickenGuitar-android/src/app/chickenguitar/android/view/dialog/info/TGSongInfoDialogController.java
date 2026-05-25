@@ -65,9 +65,10 @@ public class TGSongInfoDialogController implements TGDialogController {
 
 		if (!premiumRepo.isPremium().getValue()) {
 			AdManager adManager = AdManager.getInstance(activity);
-			AdView adView = adManager.createBannerAdView();
-			bannerContainer.addView(adView);
-			adView.loadAd(new AdRequest.Builder().build());
+			AdView adView = adManager.createAndLoadBannerAdView(bannerContainer);
+//			AdView adView = adManager.createBannerAdView(bannerContainer);
+//			bannerContainer.addView(adView);
+//			adView.loadAd(new AdRequest.Builder().build());
 			bannerContainer.setVisibility(View.VISIBLE);
 		} else {
 			bannerContainer.setVisibility(View.GONE);
