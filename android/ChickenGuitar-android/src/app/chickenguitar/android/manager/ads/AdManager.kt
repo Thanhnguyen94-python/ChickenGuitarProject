@@ -162,26 +162,29 @@ class AdManager private constructor(private val activity: Activity) {
     }
 
     fun showInterstitialIfAvailable(activity: Activity, onDismissed: (() -> Unit)? = null) {
-        if (premiumRepo.isPremium.value) {
-            onDismissed?.invoke()
-            return
-        }
-        val ad = interstitialAd
-        if (ad != null) {
-            ad.fullScreenContentCallback = object : FullScreenContentCallback() {
-                override fun onAdDismissedFullScreenContent() {
-                    loadInterstitial()
-                    onDismissed?.invoke()
-                }
-                override fun onAdFailedToShowFullScreenContent(adError: AdError) {
-                    loadInterstitial()
-                    onDismissed?.invoke()
-                }
+        activity.runOnUiThread {
+            if (premiumRepo.isPremium.value) {
+                onDismissed?.invoke()
+                return@runOnUiThread
             }
-            ad.show(activity) // Sử dụng activity truyền vào
-        } else {
-            loadInterstitial()
-            onDismissed?.invoke()
+            val ad = interstitialAd
+            if (ad != null) {
+                ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+                    override fun onAdDismissedFullScreenContent() {
+                        loadInterstitial()
+                        onDismissed?.invoke()
+                    }
+
+                    override fun onAdFailedToShowFullScreenContent(adError: AdError) {
+                        loadInterstitial()
+                        onDismissed?.invoke()
+                    }
+                }
+                ad.show(activity) // Sử dụng activity truyền vào
+            } else {
+                loadInterstitial()
+                onDismissed?.invoke()
+            }
         }
     }
     // Overload dành cho Java (Runnable) – đặt riêng, không lồng

@@ -52,6 +52,8 @@ public class TGSaveDocumentAction extends TGActionBase {
 
 		// Tăng bộ đếm và hiển thị interstitial
 		saveLimit.incrementSaveCount();
-		AdManager.getInstance(activity).showInterstitialIfAvailable(activity, (Runnable) null);
+		activity.runOnUiThread(() -> {
+			AdManager.getInstance(activity).showInterstitialIfAvailable(activity, (Runnable) null);
+		});
 	}
 }

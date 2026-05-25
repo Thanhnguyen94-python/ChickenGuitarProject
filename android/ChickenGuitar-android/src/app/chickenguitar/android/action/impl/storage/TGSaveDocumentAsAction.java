@@ -49,6 +49,8 @@ public class TGSaveDocumentAsAction extends TGActionBase {
 		TGStorageManager.getInstance(this.getContext()).saveDocumentAs();
 
 		saveLimit.incrementSaveCount();
-		AdManager.getInstance(activity).showInterstitialIfAvailable(activity, (Runnable) null);
+		activity.runOnUiThread(() -> {
+			AdManager.getInstance(activity).showInterstitialIfAvailable(activity, (Runnable) null);
+		});
 	}
 }
