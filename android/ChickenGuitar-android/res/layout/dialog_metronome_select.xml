@@ -13,7 +13,7 @@
         android:id="@+id/metronome_manager_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Chọn tiếng Metronome"
+        android:text="@string/metronome_dialog_title"
         android:textColor="@color/title_text_color_white"
         android:textSize="18sp"
         android:textStyle="bold"
@@ -137,7 +137,7 @@
                     android:id="@+id/lbl_volume"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Âm lượng: "
+                    android:text="@string/metronome_dialog_volume_label"
                     android:textColor="@android:color/white"
                     android:textSize="14sp" />
 

@@ -59,6 +59,8 @@
 	<string name="action_view_layout_show_score">Hiện nốt nhạc</string>
 	<string name="action_view_layout_show_chord_name">Hiện tên hợp âm</string>
 	<string name="action_view_layout_show_chord_diagram">Hiện sơ đồ hợp âm</string>
+	<string name="action_view_layout_show_lyric">Hiện lời nhạc</string>
+	<string name="action_view_layout_show_text">Hiện ghi chú</string>
 
 	<string name="action_transport_play">Phát</string>
 	<string name="action_transport_stop">Ngừng phát</string>
@@ -202,6 +204,8 @@
 	<string name="main_drawer_user_logout">Đăng xuất</string>
 	<string name="main_drawer_user_devices">Quản lý thiết bị</string>
 	<string name="main_drawer_user_title">Quản lý tài khoản:</string>
+	<string name="main_drawer_thank">Gà xin cảm ơn Bạn đã luôn tin tưởng và ủng hộ Gà. Chúc Bạn chơi nhạc vui vẻ.</string>
+	<string name="main_drawer_info">Nâng cấp để lưu và mở file không giới hạn, hỗ trợ phát triển ứng dụng!</string>
 
 	<string name="trial_status_active">Loại: Dùng thử (Còn %1$d ngày)</string>
 
@@ -686,6 +690,45 @@
 	<string name="shortcut_delete_note">Xóa nốt</string>
 	<string name="shortcut_smart_menu">Menu thông minh</string>
 	<string name="shortcut_insert_text">Chèn văn bản</string>
+
+	<!-- dialog change password -->
+	<string name="drawer_password_reset_confirm">Are you sure you want to send a password reset email to the address %1$s?</string>
+	<string name="forgot_password_title">Đặt lại mật khẩu</string>
+	<string name="forgot_password_message">Vui lòng nhập email để nhận hướng dẫn đặt lại mật khẩu</string>
+	<string name="forgot_password_button_send">Gửi</string>
+
+	<!-- Drawer -->
+
+	<string name="drawer_password_reset_title">Đổi mật khẩu</string>
+	<string name="drawer_password_reset_button_send">Gửi email đổi mật khẩu</string>
+	<string name="drawer_password_reset_success">Đã gửi email đổi mật khẩu</string>
+	<string name="drawer_password_reset_failed">Gửi email thất bại: %s</string>
+
+	<!-- Global buttons -->
+	<string name="global_button_apply">Áp dụng</string>
+	<string name="global_button_delete">Xóa</string>
+
+	<!-- Chord dialog -->
+	<string name="chord_saved_to_library">Đã lưu hợp âm %s vào thư viện cá nhân!</string>
+	<string name="chord_enter_name_to_save">Vui lòng nhập tên hợp âm để lưu</string>
+
+	<!-- Feedback -->
+	<string name="feedback_empty_message">Vui lòng nhập nội dung góp ý</string>
+	<string name="feedback_thank_you">Cảm ơn bạn đã góp ý!</string>
+	<string name="feedback_error_prefix">Lỗi: %s</string>
+
+	<!-- Metronome -->
+	<string name="metronome_status_toast">Máy gõ nhịp: %s</string>
+	<string name="metronome_dialog_title">Máy gõ nhịp</string>
+	<string name="metronome_dialog_volume_label">Âm lượng:</string>
+	<string name="metronome_status_on">Bật</string>
+	<string name="metronome_status_off">Tắt</string>
+	<!-- Save limit dialog -->
+	<string name="save_limit_title">Hết lượt lưu trong ngày</string>
+	<string name="save_limit_message">Bạn chỉ được lưu tối đa %d lần mỗi ngày. Hãy nâng cấp Premium để lưu không giới hạn.</string>
+	<string name="save_limit_upgrade_button">Nâng cấp</string>
+	<string name="save_limit_later_button">Để sau</string>
+
 
 
 </resources>

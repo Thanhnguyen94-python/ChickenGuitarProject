@@ -1,14 +1,3 @@
-//package app.chickenguitar.android.view.dialog.info;
-//
-//import app.chickenguitar.android.view.dialog.fragment.TGModalFragmentController;
-//
-//public class TGAboutDialogController extends TGModalFragmentController<TGAboutDialog> {
-//
-//	@Override
-//	public TGAboutDialog createNewInstance() {
-//		return new TGAboutDialog();
-//	}
-//}
 package app.chickenguitar.android.view.dialog.info;
 
 import android.app.AlertDialog;

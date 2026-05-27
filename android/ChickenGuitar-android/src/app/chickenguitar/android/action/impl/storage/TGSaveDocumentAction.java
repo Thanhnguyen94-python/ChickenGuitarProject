@@ -1,6 +1,7 @@
 package app.chickenguitar.android.action.impl.storage;
 
 import app.chickenguitar.action.TGActionContext;
+import app.chickenguitar.android.R;
 import app.chickenguitar.android.action.TGActionBase;
 import app.chickenguitar.android.manager.ads.AdManager;
 import app.chickenguitar.android.manager.ads.PremiumStatusRepository;
@@ -35,13 +36,13 @@ public class TGSaveDocumentAction extends TGActionBase {
 		if (!saveLimit.canSaveNonPremium()) {
 			activity.runOnUiThread(() -> {
 				new androidx.appcompat.app.AlertDialog.Builder(activity)
-						.setTitle("Hết lượt lưu trong ngày")
-						.setMessage("Bạn chỉ được lưu tối đa 3 lần mỗi ngày. Hãy nâng cấp Premium để lưu không giới hạn.")
-						.setPositiveButton("Nâng cấp", (d, w) -> {
+						.setTitle(activity.getString(R.string.save_limit_title))
+						.setMessage(activity.getString(R.string.save_limit_message, 3)) // 3 là số lần giới hạn
+						.setPositiveButton(activity.getString(R.string.save_limit_upgrade_button), (d, w) -> {
 							new app.chickenguitar.android.manager.premium.PremiumFeatureManager(activity)
 									.launchPremiumUpgrade(null);
 						})
-						.setNegativeButton("Để sau", null)
+						.setNegativeButton(activity.getString(R.string.save_limit_later_button), null)
 						.show();
 			});
 			return;

@@ -67,14 +67,14 @@ class LoginActivity : AppCompatActivity() {
             input.inputType = android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
 
             androidx.appcompat.app.AlertDialog.Builder(this)
-                .setTitle("Đặt lại mật khẩu")
-                .setMessage("Vui lòng nhập email để nhận hướng dẫn đặt lại mật khẩu")
+                .setTitle(getString(R.string.forgot_password_title))
+                .setMessage(getString(R.string.forgot_password_message))
                 .setView(input)
-                .setPositiveButton("Gửi") { dialog, which ->
+                .setPositiveButton(getString(R.string.forgot_password_button_send)) { _, _ ->
                     val email = input.text?.toString() ?: ""
                     viewModel.requestPasswordReset(email)
                 }
-                .setNegativeButton("Hủy", null)
+                .setNegativeButton(getString(R.string.global_button_cancel), null)
                 .show()
         }
     }

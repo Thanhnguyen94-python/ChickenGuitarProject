@@ -23,6 +23,8 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
 import android.util.Log;
 import android.widget.FrameLayout;
+import android.widget.Toast;
+
 import com.google.android.gms.ads.AdView;
 import com.google.android.gms.ads.AdRequest;
 import app.chickenguitar.android.manager.ads.AdManager;
@@ -95,9 +97,6 @@ public class TGMainDrawer extends RelativeLayout {
 		if (!premiumRepo.isPremium().getValue()) {
 			AdManager adManager = AdManager.getInstance(findActivity());
 			drawerBannerAdView = adManager.createAndLoadBannerAdView(bannerContainer);
-//			drawerBannerAdView = adManager.createBannerAdView(bannerContainer);
-//			bannerContainer.addView(drawerBannerAdView);
-//			drawerBannerAdView.loadAd(new AdRequest.Builder().build());
 			bannerContainer.setVisibility(View.VISIBLE);
 		} else {
 			bannerContainer.setVisibility(View.GONE);
@@ -128,7 +127,7 @@ public class TGMainDrawer extends RelativeLayout {
 					});
 		} else {
 			if (emailText != null) emailText.setText(R.string.main_drawer_guest);
-			if (accountTypeText != null) accountTypeText.setText("Chưa đăng nhập");
+			if (accountTypeText != null) accountTypeText.setText(getContext().getString(R.string.main_drawer_guest));
 			if (userDocumentListener != null) {
 				userDocumentListener.remove();
 				userDocumentListener = null;
@@ -178,7 +177,7 @@ public class TGMainDrawer extends RelativeLayout {
 			}
 		} else {
 			// Tài khoản thường
-			typeTxt.setText("Tài khoản thường");
+			typeTxt.setText(getContext().getString(R.string.drawer_normal_account));
 			typeTxt.setTextColor(0xFFF44336);
 			typeTxt.setShadowLayer(0, 0, 0, 0);
 			if (upgradeContainer != null) upgradeContainer.setVisibility(View.VISIBLE);
@@ -291,13 +290,13 @@ public class TGMainDrawer extends RelativeLayout {
 		}
 
 		new androidx.appcompat.app.AlertDialog.Builder(getContext())
-				.setTitle("Đổi mật khẩu")
+				.setTitle(getContext().getString(R.string.drawer_password_reset_title))
 				// Đã sửa: Dùng đúng string resource dành riêng cho việc đổi mật khẩu
 				.setMessage(getContext().getString(R.string.drawer_password_reset_confirm, user.getEmail()))
-				.setPositiveButton("Gửi email đổi mật khẩu", (dialog, which) -> {
+				.setPositiveButton(getContext().getString(R.string.drawer_password_reset_button_send), (dialog, which) -> {
 					FirebaseAuth.getInstance().sendPasswordResetEmail(user.getEmail())
-							.addOnSuccessListener(aVoid -> android.widget.Toast.makeText(getContext(), "Đã gửi email đổi mật khẩu", android.widget.Toast.LENGTH_SHORT).show())
-							.addOnFailureListener(e -> android.widget.Toast.makeText(getContext(), "Gửi email thất bại: " + e.getMessage(), android.widget.Toast.LENGTH_SHORT).show());
+							.addOnSuccessListener(aVoid -> android.widget.Toast.makeText(getContext(), getContext().getString(R.string.drawer_password_reset_success), android.widget.Toast.LENGTH_SHORT).show())
+							.addOnFailureListener(e -> android.widget.Toast.makeText(getContext(), getContext().getString(R.string.drawer_password_reset_failed, e.getMessage()), Toast.LENGTH_SHORT).show());
 				})
 				.setNegativeButton(android.R.string.cancel, null)
 				.show();

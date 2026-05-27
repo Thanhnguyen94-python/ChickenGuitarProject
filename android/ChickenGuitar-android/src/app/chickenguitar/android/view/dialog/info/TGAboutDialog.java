@@ -71,7 +71,7 @@ public class TGAboutDialog extends TGModalFragment {
 						if (!message.isEmpty()) {
 							sendFeedbackToFirestore(message);
 						} else {
-							Toast.makeText(getContext(), "Vui lòng nhập nội dung góp ý", Toast.LENGTH_SHORT).show() ;
+							Toast.makeText(getContext(), getString(R.string.feedback_empty_message), Toast.LENGTH_SHORT).show();
 						}
 					}
 				});
@@ -100,14 +100,14 @@ public class TGAboutDialog extends TGModalFragment {
 				.add(feedback)
 				.addOnSuccessListener(documentReference -> {
 					if (getContext() != null) {
-						Toast.makeText(getContext(), "Cảm ơn bạn đã góp ý!", Toast.LENGTH_LONG).show();
+						Toast.makeText(getContext(), getString(R.string.feedback_thank_you), Toast.LENGTH_LONG).show();
 						if(feedbackEditText != null) feedbackEditText.setText("");
 					}
 					if(sendFeedbackButton != null) sendFeedbackButton.setEnabled(true);
 				})
 				.addOnFailureListener(e -> {
 					if (getContext() != null) {
-						Toast.makeText(getContext(), "Lỗi: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+						Toast.makeText(getContext(), getString(R.string.feedback_error_prefix, e.getMessage()), Toast.LENGTH_SHORT).show();
 					}
 					if(sendFeedbackButton != null) sendFeedbackButton.setEnabled(true);
 				});

@@ -61,7 +61,7 @@
                 android:id="@+id/option_show_lyrics"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Show Lyrics"
+                android:text="@string/action_view_layout_show_lyric"
                 android:textColor="@color/text_color_white"
                 android:layout_marginBottom="12dp" />
 
@@ -69,7 +69,7 @@
                 android:id="@+id/option_show_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Show Text"
+                android:text="@string/action_view_layout_show_text"
                 android:textColor="@color/text_color_white"
                 android:layout_marginBottom="12dp" />
 

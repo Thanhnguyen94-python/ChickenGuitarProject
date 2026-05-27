@@ -26,8 +26,8 @@ class TGMetronomeManager(
             metronomeButton.postDelayed({
                 updateIcon()
                 val isEnabled = MidiPlayer.getInstance(context).isMetronomeEnabled
-                val status = if (isEnabled) "Bật" else "Tắt"
-                Toast.makeText(activity, "Máy gõ nhịp: $status", Toast.LENGTH_SHORT).show()
+                val status = if (isEnabled) activity.getString(R.string.metronome_status_on) else activity.getString(R.string.metronome_status_off)
+                Toast.makeText(activity, activity.getString(R.string.metronome_status_toast, status), Toast.LENGTH_SHORT).show()
             }, 8)
         }
 
