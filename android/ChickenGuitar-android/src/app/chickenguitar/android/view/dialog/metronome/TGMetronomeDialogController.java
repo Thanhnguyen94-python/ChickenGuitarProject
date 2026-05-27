@@ -311,8 +311,8 @@ public class TGMetronomeDialogController implements TGDialogController {
         isPlaying = true;
         playPauseButton.setIconResource(R.drawable.cg_pause);
         currentBeatIndex = 0;
-        recreateBeatColumns(currentBeatsPerBar); // Đảm bảo số cột luôn chuẩn khi bắt đầu chạy
-        updateBeatIndicator(0);
+        recreateBeatColumns(currentBeatsPerBar);
+        // KHÔNG gọi updateBeatIndicator ở đây nữa
         loopHandler = new Handler(Looper.getMainLooper());
         scheduleBeat();
     }
@@ -343,9 +343,13 @@ public class TGMetronomeDialogController implements TGDialogController {
             @Override
             public void run() {
                 if (!isPlaying) return;
-                playSingleBeat(selectedKey, selectedVolume);
-                currentBeatIndex = (currentBeatIndex + 1) % currentBeatsPerBar;
+                // 1. Cập nhật thanh nhịp cho cột HIỆN TẠI (trước khi phát)
                 updateBeatIndicator(currentBeatIndex);
+                // 2. Chọn key: phách mạnh (cột 0) dùng selectedKey, còn lại dùng selectedKey - 1
+                int keyToPlay = (currentBeatIndex == 0) ? selectedKey : Math.max(0, selectedKey - 1);//TODO cập nhập tiếng phách mạnh khác với các phác còn lại
+                playSingleBeat(keyToPlay, selectedVolume);
+                // 3. Tăng chỉ số cho lần phát tiếp theo
+                currentBeatIndex = (currentBeatIndex + 1) % currentBeatsPerBar;
                 loopHandler.postDelayed(this, intervalMs);
             }
         };

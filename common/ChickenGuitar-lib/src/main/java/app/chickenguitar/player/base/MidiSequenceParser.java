@@ -360,10 +360,12 @@ public class MidiSequenceParser {
 				long start = (startMove + header.getStart());
 				long length = header.getTimeSignature().getDenominator().getTime();
 				for(int i = 1; i <= header.getTimeSignature().getNumerator(); i ++){
-					int baseVelocity = (i == 1) ? 120 : 70;//TODO thay doi tieng manh nhe metronom
+					// Phách mạnh (i==1) dùng metronomeKey, phách nhẹ dùng metronomeKey - 1
+					int noteKey = (i == 1) ? this.metronomeKey : Math.max(0, this.metronomeKey - 1); ///TODO làm cho âm phách nhẹ khác đi
+					int baseVelocity = (i == 1) ? 120 : 70; // giữ nguyên velocity cũ
 					int velocity = baseVelocity * metronomeVolume / 100;
 					velocity = Math.max(1, Math.min(127, velocity));
-					addNote(sh, getMetronomeTrack(), this.metronomeKey, start, length, velocity, this.metronomeChannelId, -1, false);
+					addNote(sh, getMetronomeTrack(), noteKey, start, length, velocity, this.metronomeChannelId, -1, false);
 					start += length;
 				}
 			}
