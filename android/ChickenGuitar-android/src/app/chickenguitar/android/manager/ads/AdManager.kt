@@ -12,11 +12,14 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.Job
 
 class AdManager private constructor(private val activity: Activity) {
     private var bannerAdView: AdView? = null
     private var interstitialAd: InterstitialAd? = null
     private val premiumRepo = PremiumStatusRepository.getInstance(activity)
+    private val dialogBannerScopes = mutableListOf<CoroutineScope>()
 
     // Test Ad Unit IDs
     private val bannerAdUnitId = "ca-app-pub-3940256099942544/6300978111"
@@ -28,6 +31,7 @@ class AdManager private constructor(private val activity: Activity) {
         loadInterstitial()
         startObservingPremiumStatus()
     }
+
 
     private fun startObservingPremiumStatus() {
         CoroutineScope(Dispatchers.Main).launch {
@@ -193,11 +197,70 @@ class AdManager private constructor(private val activity: Activity) {
             onDismissed?.run()
         }
     }
+    /**
+     * Setup banner cho Dialog - Tối ưu để ẩn ngay khi lên Premium
+     */
+    fun setupBannerForDialog(container: ViewGroup): AdView? {
+        if (premiumRepo.isPremium.value) {
+            container.visibility = View.GONE
+            return null
+        }
+
+        container.clipToOutline = true
+
+        val adView = AdView(activity).apply {
+            adUnitId = bannerAdUnitId
+            layoutParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+
+        container.addView(adView)
+
+        // Observer mạnh + tự destroy
+        val dialogScope = CoroutineScope(Dispatchers.Main + Job())
+        dialogBannerScopes.add(dialogScope)
+
+        dialogScope.launch {
+            premiumRepo.isPremium.collectLatest { isPremium ->
+                if (isPremium) {
+                    container.visibility = View.GONE
+                    adView.visibility = View.GONE
+                    try {
+                        adView.destroy()           // Quan trọng: destroy quảng cáo
+                    } catch (e: Exception) {}
+                    container.removeAllViews()     // Xóa sạch view quảng cáo
+                } else {
+                    container.visibility = View.VISIBLE
+                    adView.visibility = View.VISIBLE
+                }
+            }
+        }
+
+        // Load banner
+        adView.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
+            override fun onLayoutChange(v: View?, left: Int, top: Int, right: Int, bottom: Int,
+                                        oldLeft: Int, oldTop: Int, oldRight: Int, oldBottom: Int) {
+                if (right - left > 0) {
+                    adView.removeOnLayoutChangeListener(this)
+                    val adaptiveSize = getAdaptiveAdSize(container)
+                    adView.setAdSize(adaptiveSize)
+                    adView.loadAd(AdRequest.Builder().build())
+                }
+            }
+        })
+
+        return adView
+    }
+
 
     fun onDestroy() {
         bannerAdView?.destroy()
         bannerAdView = null // Giải phóng view quảng cáo
         interstitialAd = null
+        dialogBannerScopes.forEach { it.cancel() }
+        dialogBannerScopes.clear()
         instance = null // Xóa luôn instance để xóa tận gốc reference của Activity cũ
     }
 

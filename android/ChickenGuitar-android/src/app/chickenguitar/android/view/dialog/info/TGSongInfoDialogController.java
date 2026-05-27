@@ -61,14 +61,12 @@ public class TGSongInfoDialogController implements TGDialogController {
 
 		// Xử lý banner quảng cáo
 		FrameLayout bannerContainer = view.findViewById(R.id.adContainerDialog);
-		PremiumStatusRepository premiumRepo = PremiumStatusRepository.getInstance(activity);
+		AdManager adManager = AdManager.getInstance(activity);
 
-		if (!premiumRepo.isPremium().getValue()) {
-			AdManager adManager = AdManager.getInstance(activity);
-			AdView adView = adManager.createAndLoadBannerAdView(bannerContainer);
-//			AdView adView = adManager.createBannerAdView(bannerContainer);
-//			bannerContainer.addView(adView);
-//			adView.loadAd(new AdRequest.Builder().build());
+		// Gọi hàm setup mới
+		AdView adView = adManager.setupBannerForDialog(bannerContainer);
+
+		if (adView != null) {
 			bannerContainer.setVisibility(View.VISIBLE);
 		} else {
 			bannerContainer.setVisibility(View.GONE);

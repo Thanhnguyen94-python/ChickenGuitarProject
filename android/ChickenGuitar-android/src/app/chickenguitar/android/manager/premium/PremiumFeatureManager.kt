@@ -13,6 +13,7 @@ import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import android.provider.Settings
+import app.chickenguitar.android.manager.ads.PremiumStatusRepository
 import com.google.firebase.firestore.FieldValue
 import java.util.Date
 
@@ -134,11 +135,18 @@ class PremiumFeatureManager(private val activity: Activity) {
         lateinit var billingManager: BillingManager
         val callback = object : BillingManager.BillingCallback {
             override fun onPurchaseSuccess(productId: String) {
-                // BillingManager đã gánh việc cộng dồn Data, ở đây chỉ thông báo UI
                 Toast.makeText(activity, activity.getString(R.string.premium_welcome_toast), Toast.LENGTH_SHORT).show()
 
-                // GỌI LỆNH UPDATE GIAO DIỆN NGAY LẬP TỨC
+                // Cập nhật trạng thái ngay lập tức
+                val premiumRepo = PremiumStatusRepository.getInstance(activity)
+                premiumRepo.forceRefresh()
+
+                // Gọi callback UI cũ nếu có
                 onSuccessUpdateUI?.run()
+
+                // Thông báo cho người dùng (nhẹ nhàng)
+                Toast.makeText(activity, "Hãy đăng nhập lại ứng dụng để trải nghiệm được tốt nhất nhé.",
+                    Toast.LENGTH_LONG).show()
             }
 
             override fun onPurchaseError(error: String) {
