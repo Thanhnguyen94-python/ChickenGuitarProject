@@ -101,9 +101,9 @@ public class TGContextGridDialogController implements TGDialogController {
         trackItems.add(new GridMenuItem(R.drawable.cg_arrow_line_up, "Lên trên", TGMoveTrackUpAction.NAME));
         trackItems.add(new GridMenuItem(R.drawable.cg_arrow_line_down, "Xuống dưới", TGMoveTrackDownAction.NAME));
         trackItems.add(new GridMenuItem(R.drawable.cg_lyrics, "Lời nhạc", TGOpenLyricsDialogAction.NAME));
-        trackItems.add(new GridMenuItem(R.drawable.bass_guitar_image, "Nhạc cụ", TGTrackChannelDialogController.class.getName()));
-        trackItems.add(new GridMenuItem(R.drawable.tunning_image, "Tuning", TGTrackTuningDialogController.class.getName()));
-        trackItems.add(new GridMenuItem(R.drawable.string_count_image, "Số dây", TGTrackStringCountDialogController.class.getName()));
+//        trackItems.add(new GridMenuItem(R.drawable.bass_guitar_image, "Nhạc cụ", TGTrackChannelDialogController.class.getName()));
+//        trackItems.add(new GridMenuItem(R.drawable.tunning_image, "Tuning", TGTrackTuningDialogController.class.getName()));
+//        trackItems.add(new GridMenuItem(R.drawable.string_count_image, "Số dây", TGTrackStringCountDialogController.class.getName()));
 
         // --- Measure ---
         measureItems.add(new GridMenuItem(R.drawable.cg_copy, "Sao chép", TGOpenMeasureCopyDialogAction.NAME));

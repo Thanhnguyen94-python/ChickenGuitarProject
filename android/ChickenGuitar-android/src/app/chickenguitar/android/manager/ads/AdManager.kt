@@ -25,10 +25,15 @@ class AdManager private constructor(private val activity: Activity) {
     private val bannerAdUnitId = "ca-app-pub-3940256099942544/6300978111"
     private val interstitialAdUnitId = "ca-app-pub-3940256099942544/1033173712"
 
+    // ✅ THÊM DÒNG NÀY - Bật/tắt quảng cáo để test
+    private val adsEnabled = false  // false = ẩn quảng cáo, true = hiển thị quảng cáo
+
     init {
         // Khởi tạo SDK
         MobileAds.initialize(activity)
-        loadInterstitial()
+        if (adsEnabled) {  // ✅ Chỉ load nếu adsEnabled = true
+            loadInterstitial()
+        }
         startObservingPremiumStatus()
     }
 
@@ -37,7 +42,7 @@ class AdManager private constructor(private val activity: Activity) {
         CoroutineScope(Dispatchers.Main).launch {
             premiumRepo.isPremium.collectLatest { isPremium ->
                 val container = activity.findViewById<ViewGroup>(R.id.adContainer)
-                if (isPremium) {
+                if (isPremium || !adsEnabled) {  // ✅ Thêm điều kiện này
                     hideBanner()
                     container?.visibility = View.GONE
                     interstitialAd = null // Giải phóng interstitial nếu đã load
@@ -65,7 +70,7 @@ class AdManager private constructor(private val activity: Activity) {
         return AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(activity, adWidth)
     }
     fun createAndLoadBannerAdView(container: ViewGroup): AdView {
-        if (premiumRepo.isPremium.value) {
+        if (premiumRepo.isPremium.value || !adsEnabled) {  // ✅ Thêm điều kiện này
             container.visibility = View.GONE
             return AdView(activity)
         }
@@ -102,7 +107,7 @@ class AdManager private constructor(private val activity: Activity) {
 
     fun loadBanner(container: ViewGroup) {
         // QUAN TRỌNG: Nếu là Premium thì không làm gì cả và ẩn container
-        if (premiumRepo.isPremium.value) {
+        if (premiumRepo.isPremium.value || !adsEnabled) {  // ✅ Thêm điều kiện này
             container.visibility = View.GONE
             return
         }
@@ -167,7 +172,7 @@ class AdManager private constructor(private val activity: Activity) {
 
     fun showInterstitialIfAvailable(activity: Activity, onDismissed: (() -> Unit)? = null) {
         activity.runOnUiThread {
-            if (premiumRepo.isPremium.value) {
+            if (premiumRepo.isPremium.value || !adsEnabled) {  // ✅ Thêm điều kiện này
                 onDismissed?.invoke()
                 return@runOnUiThread
             }
@@ -201,7 +206,7 @@ class AdManager private constructor(private val activity: Activity) {
      * Setup banner cho Dialog - Tối ưu để ẩn ngay khi lên Premium
      */
     fun setupBannerForDialog(container: ViewGroup): AdView? {
-        if (premiumRepo.isPremium.value) {
+        if (premiumRepo.isPremium.value || !adsEnabled) {  // ✅ Thêm điều kiện này
             container.visibility = View.GONE
             return null
         }
