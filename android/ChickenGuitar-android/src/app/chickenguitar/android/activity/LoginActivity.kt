@@ -15,6 +15,7 @@ import app.chickenguitar.android.R
 import app.chickenguitar.android.viewmodel.LoginViewModel
 import app.chickenguitar.android.viewmodel.LoginUiEvent
 import app.chickenguitar.android.manager.ads.AdManager
+import app.chickenguitar.android.manager.billing.RevenueCatManager
 
 class LoginActivity : AppCompatActivity() {
 
@@ -117,6 +118,11 @@ class LoginActivity : AppCompatActivity() {
                                         applicationContext, user.uid, deviceId, deviceName
                                     )
                                 }
+
+                                // Link Firebase UID with RevenueCat so purchases are correctly
+                                // attributed to this user. Without this, RevenueCat runs anonymously
+                                // and rejects purchases with "configuration" errors.
+                                RevenueCatManager.logIn(user.uid)
                             }
                             // Chuyển sang màn hình chính của ứng dụng
                             val intent = Intent(this@LoginActivity, TGActivity::class.java)

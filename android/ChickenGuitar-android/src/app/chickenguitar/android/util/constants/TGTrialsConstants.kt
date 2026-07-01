@@ -1,10 +1,12 @@
 package app.chickenguitar.android.util.constants
 
 object Constants {
-    const val PREMIUM_TRIAL_DAYS = 7L   // Số ngày dùng thử
+    const val PREMIUM_TRIAL_DAYS = 7L   // Số ngày dùng thử (managed by RevenueCat entitlement)
 
+    // RevenueCat Subscription SKUs
+    const val PRODUCT_PREMIUM_3_MONTH = "goithuebao_3_thang"    // 3-month subscription
+    const val PRODUCT_PREMIUM_6_MONTH = "goithuebao_6_thang"    // 6-month subscription
 
-    // Đặt toàn bộ ID sản phẩm Google Play ở đây để dễ quản lý
-    const val PRODUCT_PREMIUM_3_MONTH = "premium_3_month_pack"
-    // const val PRODUCT_PREMIUM_1_MONTH = "premium_1_month_pack" (nếu có sau này)
+    // RevenueCat Entitlement ID (maps to subscriptions)
+    const val ENTITLEMENT_PREMIUM = "premium_entitlement"
 }

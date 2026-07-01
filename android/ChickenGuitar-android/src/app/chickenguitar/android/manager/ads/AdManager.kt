@@ -26,7 +26,7 @@ class AdManager private constructor(private val activity: Activity) {
     private val interstitialAdUnitId = "ca-app-pub-3940256099942544/1033173712"
 
     // ✅ THÊM DÒNG NÀY - Bật/tắt quảng cáo để test
-    private val adsEnabled = false  // false = ẩn quảng cáo, true = hiển thị quảng cáo
+    private val adsEnabled = true  // false = ẩn quảng cáo, true = hiển thị quảng cáo
 
     init {
         // Khởi tạo SDK

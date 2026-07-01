@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:gravity="center"
+    android:background="@android:color/white">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/subscription_dialog_message"
+        android:textSize="14sp"
+        android:textColor="@android:color/darker_gray"
+        android:layout_marginBottom="24dp"
+        android:gravity="center" />
+
+    <!-- 3-Month Plan Card -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp">
+
+        <LinearLayout
+            android:id="@+id/card_3_month"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/subscription_card_bg"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/subscription_3_month_title"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="@android:color/black" />
+
+            <!-- Price per period -->
+            <TextView
+                android:id="@+id/price_3_month"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Loading..."
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="#FF9800"
+                android:layout_marginTop="10dp" />
+
+            <!-- Price per month -->
+            <TextView
+                android:id="@+id/price_per_month_3"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="~Loading / month"
+                android:textSize="12sp"
+                android:textColor="@android:color/darker_gray"
+                android:layout_marginTop="4dp" />
+
+            <Button
+                android:id="@+id/btn_3_month"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/subscription_choose_button"
+                android:textColor="@android:color/white"
+                android:textSize="14sp"
+                android:background="@drawable/button_primary_bg"
+                android:layout_marginTop="14dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- 6-Month Plan Card (Premium Highlight) -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp">
+
+        <!-- Save Badge - positioned absolutely on top right -->
+        <TextView
+            android:id="@+id/badge_save"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/subscription_save_badge"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:textColor="@android:color/white"
+            android:background="@drawable/badge_save"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="-8dp"
+            android:layout_marginEnd="8dp" />
+
+        <LinearLayout
+            android:id="@+id/card_6_month"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/subscription_card_bg_premium"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/subscription_6_month_title"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="@android:color/black" />
+
+            <!-- Price per period -->
+            <TextView
+                android:id="@+id/price_6_month"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Loading..."
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="#FF9800"
+                android:layout_marginTop="10dp" />
+
+            <!-- Price per month -->
+            <TextView
+                android:id="@+id/price_per_month_6"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="~Loading / month"
+                android:textSize="12sp"
+                android:textColor="@android:color/darker_gray"
+                android:layout_marginTop="4dp" />
+
+            <!-- Description -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/subscription_6_month_desc"
+                android:textSize="13sp"
+                android:textColor="#555555"
+                android:layout_marginTop="10dp" />
+
+            <Button
+                android:id="@+id/btn_6_month"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/subscription_choose_button"
+                android:textColor="@android:color/white"
+                android:textSize="14sp"
+                android:background="@drawable/button_primary_bg"
+                android:layout_marginTop="14dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- Cancel Button -->
+    <Button
+        android:id="@+id/btn_cancel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/subscription_cancel_button"
+        android:textColor="@android:color/darker_gray"
+        android:textSize="14sp"
+        android:background="@drawable/button_secondary_bg"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp" />
+</LinearLayout>
+

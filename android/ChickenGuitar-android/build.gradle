@@ -78,8 +78,8 @@ dependencies {
 	// Google Ads
 	implementation 'com.google.android.gms:play-services-ads:23.6.0'
 
-	// Google Play Billing
-	implementation 'com.android.billingclient:billing:6.1.0'
+	// RevenueCat for Subscriptions
+	implementation 'com.revenuecat.purchases:purchases:7.11.1'
 
 	implementation 'androidx.gridlayout:gridlayout:1.0.0'
 

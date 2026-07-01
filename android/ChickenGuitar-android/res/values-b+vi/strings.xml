@@ -609,6 +609,17 @@
 	<!-- Billing Manager -->
 	<string name="billing_error_unknown">Lỗi không xác định</string>
 
+	<!-- Subscription Dialog -->
+	<string name="subscription_dialog_title">Chọn Gói Thuê Bao</string>
+	<string name="subscription_dialog_message">Chọn gói thuê bao của bạn để truy cập tất cả tính năng Premium!</string>
+	<string name="subscription_3_month_title">Gói 3 Tháng</string>
+	<string name="subscription_3_month_desc">Truy cập tất cả tính năng Premium trong 3 tháng</string>
+	<string name="subscription_6_month_title">Gói 6 Tháng</string>
+	<string name="subscription_6_month_desc">Giá tốt nhất! Tiết kiệm hơn với gói 6 tháng</string>
+	<string name="subscription_save_badge">TIẾT KIỆM 20%</string>
+	<string name="subscription_choose_button">Chọn Gói</string>
+	<string name="subscription_cancel_button">Hủy</string>
+
 	<!-- Device Manager -->
 	<string name="device_limit_reached">Bạn đã đạt giới hạn tối đa %d thiết bị.</string>
 	<string name="device_already_registered">Thiết bị này đã được sử dụng để đăng ký dùng thử trước đây.</string>

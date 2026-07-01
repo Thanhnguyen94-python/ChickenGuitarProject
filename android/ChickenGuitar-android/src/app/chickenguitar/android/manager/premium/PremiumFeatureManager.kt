@@ -7,7 +7,8 @@ import androidx.appcompat.app.AlertDialog
 import app.chickenguitar.android.R
 import app.chickenguitar.android.util.constants.Constants
 import app.chickenguitar.android.activity.TGActivity
-import app.chickenguitar.android.manager.billing.BillingManager
+import app.chickenguitar.android.manager.billing.RevenueCatManager
+import app.chickenguitar.android.view.dialog.subscription.SubscriptionDialogController
 import app.chickenguitar.android.view.dialog.TGDialogController
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
@@ -132,32 +133,15 @@ class PremiumFeatureManager(private val activity: Activity) {
     }
 
     fun launchPremiumUpgrade(onSuccessUpdateUI: Runnable? = null) {
-        lateinit var billingManager: BillingManager
-        val callback = object : BillingManager.BillingCallback {
-            override fun onPurchaseSuccess(productId: String) {
-                Toast.makeText(activity, activity.getString(R.string.premium_welcome_toast), Toast.LENGTH_SHORT).show()
-
-                // Cập nhật trạng thái ngay lập tức
-                val premiumRepo = PremiumStatusRepository.getInstance(activity)
-                premiumRepo.forceRefresh()
-
-                // Gọi callback UI cũ nếu có
-                onSuccessUpdateUI?.run()
-
-                // Thông báo cho người dùng (nhẹ nhàng)
-                Toast.makeText(activity, "Hãy đăng nhập lại ứng dụng để trải nghiệm được tốt nhất nhé.",
-                    Toast.LENGTH_LONG).show()
-            }
-
-            override fun onPurchaseError(error: String) {
-                Toast.makeText(activity, activity.getString(R.string.premium_purchase_error, error), Toast.LENGTH_SHORT).show()
-            }
-
-            override fun onBillingSetupFinished() {
-                billingManager.launchBillingFlow(activity, Constants.PRODUCT_PREMIUM_3_MONTH)
-            }
+        // Show subscription plan selection dialog from RevenueCat
+        // User can choose between goithuebao_3_thang or goithuebao_6_thang
+        if (activity is TGActivity) {
+            (activity as TGActivity).openDialog(SubscriptionDialogController())
         }
-        billingManager = BillingManager(activity, callback)
-        billingManager.initialize()
+
+        // Force refresh premium status after subscription attempt
+        val premiumRepo = PremiumStatusRepository.getInstance(activity)
+        premiumRepo.forceRefresh()
+        onSuccessUpdateUI?.run()
     }
 }

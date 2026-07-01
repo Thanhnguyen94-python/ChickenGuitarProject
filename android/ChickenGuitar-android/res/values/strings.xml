@@ -658,6 +658,19 @@
 	<!-- Billing Manager -->
 	<string name="billing_error_unknown">Unknown error</string>
 
+	<!-- Subscription Dialog -->
+	<string name="subscription_dialog_title">Choose Your Plan</string>
+	<string name="subscription_dialog_message">Select a subscription plan to enjoy unlimited access!</string>
+	<string name="subscription_3_month_title">3-Month Plan</string>
+	<string name="subscription_3_month_desc">Access to all Premium features for 3 months</string>
+	<string name="subscription_6_month_title">6-Month Plan</string>
+	<string name="subscription_6_month_desc">Best value! Save more with a 6-month subscription</string>
+	<string name="subscription_save_badge">SAVE 20%</string>
+	<string name="subscription_choose_button">Choose Plan</string>
+	<string name="subscription_cancel_button">Cancel</string>
+	<!-- RevenueCat Configuration -->
+	<string name="revenuecat_api_key">goog_QPodajDKGxqRPYFkOmRRrCcVZEk</string>
+
 	<!-- Device Manager -->
 	<string name="device_limit_reached">You have reached the maximum of %d devices.</string>
 	<string name="device_already_registered">This device has already been used for a trial.</string>
