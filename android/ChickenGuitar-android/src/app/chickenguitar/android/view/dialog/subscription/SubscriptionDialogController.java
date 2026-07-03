@@ -8,7 +8,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
-
+import androidx.appcompat.app.AlertDialog;
 import androidx.annotation.NonNull;
 
 import app.chickenguitar.android.R;
@@ -17,6 +17,8 @@ import app.chickenguitar.android.manager.billing.RevenueCatManager;
 import app.chickenguitar.android.util.constants.Constants;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
+import app.chickenguitar.android.view.util.TGDialogUIUtils;
+
 import com.revenuecat.purchases.Offering;
 import com.revenuecat.purchases.Offerings;
 import com.revenuecat.purchases.Package;
@@ -48,11 +50,11 @@ public class SubscriptionDialogController implements TGDialogController {
         LayoutInflater inflater = LayoutInflater.from(activity);
         View view = inflater.inflate(R.layout.view_subscription_dialog, null);
 
-        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(activity)
+        AlertDialog.Builder builder = new AlertDialog.Builder(activity)
                 .setTitle(activity.getString(R.string.subscription_dialog_title))
                 .setView(view);
 
-        final android.app.AlertDialog dialog = builder.create();
+        final AlertDialog dialog = builder.create();
 
         // Apply custom theme if available
         if (activity.getTheme() != null) {
@@ -94,6 +96,8 @@ public class SubscriptionDialogController implements TGDialogController {
         btnCancel.setOnClickListener(v -> dialog.dismiss());
 
         dialog.show();
+        TGDialogUIUtils.applyStandardSize(activity, dialog);
+
     }
 
     /**

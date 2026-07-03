@@ -661,9 +661,9 @@
 	<!-- Subscription Dialog -->
 	<string name="subscription_dialog_title">Choose Your Plan</string>
 	<string name="subscription_dialog_message">Select a subscription plan to enjoy unlimited access!</string>
-	<string name="subscription_3_month_title">3-Month Plan</string>
+	<string name="subscription_3_month_title">Premium (3 month)</string>
 	<string name="subscription_3_month_desc">Access to all Premium features for 3 months</string>
-	<string name="subscription_6_month_title">6-Month Plan</string>
+	<string name="subscription_6_month_title">Premium (6 month)</string>
 	<string name="subscription_6_month_desc">Best value! Save more with a 6-month subscription</string>
 	<string name="subscription_save_badge">SAVE 20%</string>
 	<string name="subscription_choose_button">Choose Plan</string>
