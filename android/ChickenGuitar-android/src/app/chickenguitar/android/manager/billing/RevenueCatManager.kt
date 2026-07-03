@@ -6,6 +6,10 @@ import android.util.Log
 import app.chickenguitar.android.R
 import app.chickenguitar.android.manager.ads.PremiumStatusRepository
 import app.chickenguitar.android.util.constants.Constants
+import com.google.firebase.Timestamp
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
 import com.revenuecat.purchases.CustomerInfo
 import com.revenuecat.purchases.Offerings
 import com.revenuecat.purchases.Package
@@ -21,6 +25,8 @@ import com.revenuecat.purchases.models.StoreTransaction
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
+import java.util.Date
 
 /**
  * Central manager for RevenueCat subscription lifecycle.
@@ -141,11 +147,14 @@ class RevenueCatManager private constructor(private val context: Context) {
                             Log.d(TAG, "Purchase successful for: $productId")
                             CoroutineScope(Dispatchers.IO).launch {
                                 try {
-                                    kotlinx.coroutines.delay(2000)
-                                    PremiumStatusRepository.getInstance(context).forceRefresh()
+                                    // ✅ FIX CRITICAL: Ghi premiumExpiry vào Firestore sau khi mua thành công
+                                    // RevenueCat cung cấp expiry date chính xác qua CustomerInfo
+                                    syncPremiumExpiryToFirestore(customerInfo, productId)
                                     Log.d(TAG, "Premium status refreshed after purchase")
                                 } catch (e: Exception) {
                                     Log.w(TAG, "Error refreshing premium status", e)
+                                    // Fallback: vẫn cố refresh từ Firestore
+                                    PremiumStatusRepository.getInstance(context).forceRefresh()
                                 }
                             }
                             callback.onPurchaseSuccess(productId)
@@ -172,19 +181,119 @@ class RevenueCatManager private constructor(private val context: Context) {
     }
 
     /**
+     * ✅ FIX: Đồng bộ ngày hết hạn premium từ RevenueCat sang Firestore.
+     * Đây là mắt xích bị thiếu: RevenueCat xử lý billing nhưng app dùng Firestore làm
+     * nguồn sự thật → cần ghi lại sau mỗi lần mua thành công.
+     * 
+     * IMPORTANT: Luôn ưu tiên entitlement.expirationDate từ RevenueCat!
+     */
+    private suspend fun syncPremiumExpiryToFirestore(customerInfo: CustomerInfo, productId: String) {
+        val user = FirebaseAuth.getInstance().currentUser ?: run {
+            Log.w(TAG, "syncPremiumExpiryToFirestore: no current user")
+            return
+        }
+
+        // ✅ CRITICAL: Ưu tiên lấy ngày hết hạn chính xác từ RevenueCat entitlement
+        val entitlement = customerInfo.entitlements.active[Constants.ENTITLEMENT_PREMIUM]
+        val entitlementExpiryDate = entitlement?.expirationDate
+        
+        Log.d(TAG, "🔹 syncPremiumExpiryToFirestore called:")
+        Log.d(TAG, "   - productId: $productId")
+        Log.d(TAG, "   - entitlementActive: ${entitlement != null}")
+        Log.d(TAG, "   - entitlementExpiryDate: $entitlementExpiryDate")
+        
+        val newExpiry: Timestamp
+        val subscriptionType = Constants.SUBSCRIPTION_TYPE_PREMIUM
+        var daysEstimate: Long = 0
+        
+        if (entitlementExpiryDate != null) {
+            // ✅ Best case: RevenueCat provides exact expiry date
+            newExpiry = Timestamp(entitlementExpiryDate)
+            val now = Date()
+            val daysLeft = (entitlementExpiryDate.time - now.time) / (24L * 3600L * 1000L)
+            daysEstimate = daysLeft
+            
+            // Purchase callback da thanh cong => bat buoc PREMIUM.
+            // Sandbox co the cho expiry rat ngan (va chi con 0 ngay), nhung khong duoc gan Trial.
+            
+            Log.d(TAG, "✅ Using RevenueCat expiryDate:")
+            Log.d(TAG, "   - newExpiry: $newExpiry")
+            Log.d(TAG, "   - daysLeft: $daysEstimate")
+            Log.d(TAG, "   - subscriptionType: $subscriptionType")
+        } else {
+            // Fallback: ước tính dựa trên productId (3 hoặc 6 tháng)
+            // Nếu không có entitlement.expirationDate, fallback phải set thời gian xa hơn rất nhiều
+            val daysToAdd = if (productId.contains("6_thang") || productId.contains("6m")) 180L else 90L
+            val db = FirebaseFirestore.getInstance()
+            val userDoc = db.collection("users").document(user.uid).get().await()
+            val currentExpiry = userDoc.getTimestamp("premiumExpiry")
+            val now = Timestamp.now()
+            val baseTimeMs = if (currentExpiry != null && currentExpiry > now) {
+                currentExpiry.toDate().time
+            } else {
+                System.currentTimeMillis()
+            }
+            newExpiry = Timestamp(Date(baseTimeMs + daysToAdd * 24L * 3600L * 1000L))
+            // Fallback van la PREMIUM vi day la luong mua goi thanh cong.
+            daysEstimate = daysToAdd
+            
+            Log.w(TAG, "⚠️ No RevenueCat expiryDate, using fallback:")
+            Log.w(TAG, "   - estimated daysToAdd: $daysToAdd")
+            Log.w(TAG, "   - newExpiry: $newExpiry")
+            Log.w(TAG, "   - subscriptionType: $subscriptionType (assumed PREMIUM)")
+        }
+
+        // Ghi lên Firestore (merge để không xóa các field khác)
+        // ✅ IMPORTANT: Thêm subscriptionType và isPremium để dễ phân biệt
+        val dataToWrite = mapOf(
+            "premiumExpiry" to newExpiry,
+            "subscriptionType" to subscriptionType,
+            "isPremium" to (subscriptionType == Constants.SUBSCRIPTION_TYPE_PREMIUM),
+            "lastSubscriptionSync" to Timestamp.now()
+        )
+        
+        FirebaseFirestore.getInstance()
+            .collection("users").document(user.uid)
+            .set(dataToWrite, SetOptions.merge())
+            .await()
+
+        Log.d(TAG, "✅ SYNC COMPLETE - Firestore fields written:")
+        Log.d(TAG, "   - premiumExpiry: $newExpiry")
+        Log.d(TAG, "   - subscriptionType: $subscriptionType")
+        Log.d(TAG, "   - isPremium: ${subscriptionType == Constants.SUBSCRIPTION_TYPE_PREMIUM}")
+        Log.d(TAG, "   - daysEstimate: $daysEstimate days")
+
+        // Sau khi Firestore cập nhật, refresh local cache
+        PremiumStatusRepository.getInstance(context).forceRefresh()
+    }
+
+    /**
      * Quick check of the local cached RevenueCat entitlement state.
+     * Includes detailed logging for debugging subscription issues.
      */
     fun checkPremiumEntitlement(callback: (Boolean) -> Unit) {
         Purchases.sharedInstance.getCustomerInfo(object : ReceiveCustomerInfoCallback {
             override fun onReceived(customerInfo: CustomerInfo) {
-                val hasEntitlement = customerInfo.entitlements.active
-                    .containsKey(Constants.ENTITLEMENT_PREMIUM)
-                Log.d(TAG, "RevenueCat entitlement active: $hasEntitlement")
+                val activeEntitlements = customerInfo.entitlements.active
+                val hasEntitlement = activeEntitlements.containsKey(Constants.ENTITLEMENT_PREMIUM)
+                
+                if (hasEntitlement) {
+                    val entitlement = activeEntitlements[Constants.ENTITLEMENT_PREMIUM]
+                    val expiryDate = entitlement?.expirationDate
+                    val isActive = entitlement?.isActive ?: false
+                    Log.d(TAG, "✅ RevenueCat entitlement ACTIVE:")
+                    Log.d(TAG, "   - expiryDate: $expiryDate")
+                    Log.d(TAG, "   - isActive: $isActive")
+                } else {
+                    Log.d(TAG, "❌ No active RevenueCat entitlement")
+                    Log.d(TAG, "   - available entitlements: ${activeEntitlements.keys}")
+                }
+                
                 callback(hasEntitlement)
             }
 
             override fun onError(error: PurchasesError) {
-                Log.e(TAG, "Error checking entitlement: ${error.message}")
+                Log.e(TAG, "🚨 Error checking entitlement: ${error.message}")
                 callback(false)
             }
         })

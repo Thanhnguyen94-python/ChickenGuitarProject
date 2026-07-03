@@ -16,6 +16,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import android.provider.Settings
 import app.chickenguitar.android.manager.ads.PremiumStatusRepository
 import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.SetOptions
 import java.util.Date
 
 class PremiumFeatureManager(private val activity: Activity) {
@@ -31,34 +32,69 @@ class PremiumFeatureManager(private val activity: Activity) {
             if (document.exists()) {
                 val expiry = document.getTimestamp("premiumExpiry")
                 val now = Timestamp.now()
-                val isPremium = expiry != null && expiry > now
-                Log.d(TAG, "Premium status: $isPremium, expiry=$expiry")
+                val hasActiveSubscription = expiry != null && expiry > now
+                Log.d(TAG, "Subscription active: $hasActiveSubscription, expiry=$expiry")
+
+                if (expiry == null) {
+                    val deviceId = Settings.Secure.getString(activity.contentResolver, Settings.Secure.ANDROID_ID)
+                    grantTrialIfEligible(deviceId, userRef)
+                }
             } else {
-                // mục đích: trước khi cấp trial mặc định, kiểm tra xem thiết bị này
-                // đã từng nhận trial trước đó hay đã bị vô hiệu hoá hay chưa.
                 val deviceId = Settings.Secure.getString(activity.contentResolver, Settings.Secure.ANDROID_ID)
-                db.collection("device_trials").document(deviceId).get()
-                    .addOnSuccessListener { deviceDoc ->
-                        if (deviceDoc.exists()) {
-                            // Nếu thiết bị đã tồn tại trong device_trials, không cấp trial
-                            Log.d(TAG, "Device $deviceId has device_trials entry; not granting trial")
-                        } else {
-                            val trialExpiry =
-                                Timestamp(Date(System.currentTimeMillis() + Constants.PREMIUM_TRIAL_DAYS * 24 * 3600 * 1000))
-                            userRef.set(mapOf("premiumExpiry" to trialExpiry))
-                                .addOnSuccessListener {
-                                    Log.d(TAG, "Trial created, expiry=$trialExpiry")
-                                }
-                                .addOnFailureListener { e ->
-                                    Log.e(TAG, "Failed to create trial", e)
-                                }
-                        }
-                    }
-                    .addOnFailureListener { e ->
-                        Log.e(TAG, "Failed to check device_trials", e)
-                    }
+                grantTrialIfEligible(deviceId, userRef)
             }
         }
+    }
+
+    private fun grantTrialIfEligible(
+        deviceId: String,
+        userRef: com.google.firebase.firestore.DocumentReference,
+        onGranted: (() -> Unit)? = null,
+        onNotEligible: (() -> Unit)? = null,
+        onError: (() -> Unit)? = null
+    ) {
+        val db = FirebaseFirestore.getInstance()
+        val deviceTrialRef = db.collection("device_trials").document(deviceId)
+
+        deviceTrialRef.get()
+            .addOnSuccessListener { deviceDoc ->
+                val trialGrantedAt = deviceDoc.getTimestamp("trialGrantedAt")
+                if (trialGrantedAt != null) {
+                    Log.d(TAG, "Device $deviceId already used trial at $trialGrantedAt")
+                    onNotEligible?.invoke()
+                    return@addOnSuccessListener
+                }
+
+                val trialExpiry = Timestamp(Date(System.currentTimeMillis() + Constants.PREMIUM_TRIAL_DAYS * 24L * 3600L * 1000L))
+                val trialData = mapOf(
+                    "premiumExpiry" to trialExpiry,
+                    "subscriptionType" to Constants.SUBSCRIPTION_TYPE_TRIAL,
+                    "isPremium" to false,
+                    "lastSubscriptionSync" to Timestamp.now()
+                )
+
+                userRef.set(trialData, SetOptions.merge())
+                    .addOnSuccessListener {
+                        deviceTrialRef.set(
+                            mapOf(
+                                "trialGrantedAt" to FieldValue.serverTimestamp(),
+                                "trialStatus" to "granted"
+                            ),
+                            SetOptions.merge()
+                        )
+                        Log.d(TAG, "Trial granted for device $deviceId, expiry=$trialExpiry")
+                        PremiumStatusRepository.getInstance(activity).forceRefresh()
+                        onGranted?.invoke()
+                    }
+                    .addOnFailureListener { e ->
+                        Log.e(TAG, "Failed to create trial", e)
+                        onError?.invoke()
+                    }
+            }
+            .addOnFailureListener { e ->
+                Log.e(TAG, "Failed to check device_trials", e)
+                onError?.invoke()
+            }
     }
 
     fun requirePremiumFeature(featureName: String, onPremium: () -> Unit) {
@@ -77,28 +113,16 @@ class PremiumFeatureManager(private val activity: Activity) {
                     onPremium()
                 } else {
                     if (expiry == null) {
-                        // mục đích: trước khi cấp trial, kiểm tra device_trials để tránh lạm dụng
                         val deviceId = Settings.Secure.getString(activity.contentResolver, Settings.Secure.ANDROID_ID)
-                        FirebaseFirestore.getInstance().collection("device_trials").document(deviceId).get()
-                            .addOnSuccessListener { deviceDoc ->
-                                if (deviceDoc.exists()) {
-                                    // Thiết bị đã từng có trial/đã bị vô hiệu hoá -> yêu cầu nâng cấp
-                                    showPremiumPromptDialog(featureName)
-                                } else {
-                                    val trialExpiry =
-                                        Timestamp(Date(System.currentTimeMillis() + Constants.PREMIUM_TRIAL_DAYS * 24 * 3600 * 1000))
-                                    document.reference.set(mapOf("premiumExpiry" to trialExpiry))
-                                        .addOnSuccessListener {
-                                            requirePremiumFeature(featureName, onPremium)
-                                        }
-                                        .addOnFailureListener {
-                                            showPremiumPromptDialog(featureName)
-                                        }
-                                }
-                            }
-                            .addOnFailureListener {
+                        grantTrialIfEligible(
+                            deviceId = deviceId,
+                            userRef = document.reference,
+                            onGranted = { onPremium() },
+                            onNotEligible = { showPremiumPromptDialog(featureName) },
+                            onError = {
                                 showPremiumPromptDialog(featureName)
                             }
+                        )
                     } else {
                         showPremiumPromptDialog(featureName)
                     }
@@ -139,9 +163,21 @@ class PremiumFeatureManager(private val activity: Activity) {
             (activity as TGActivity).openDialog(SubscriptionDialogController())
         }
 
-        // Force refresh premium status after subscription attempt
-        val premiumRepo = PremiumStatusRepository.getInstance(activity)
-        premiumRepo.forceRefresh()
-        onSuccessUpdateUI?.run()
+        // ✅ FIX: Không gọi onSuccessUpdateUI ngay tại đây vì purchase chưa hoàn thành.
+        // UI sẽ tự động cập nhật khi PremiumStatusRepository.isPremium thay đổi.
+        // (RevenueCatManager.syncPremiumExpiryToFirestore → forceRefresh → Firestore snapshot listener → updateUserInfo)
+        //
+        // onSuccessUpdateUI chỉ cần gọi nếu có logic UI đặc biệt không phụ thuộc vào Firestore listener.
+        // Đặt lịch gọi sau 3 giây để đảm bảo purchase đã được xử lý.
+        if (onSuccessUpdateUI != null) {
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                val premiumRepo = PremiumStatusRepository.getInstance(activity)
+                premiumRepo.forceRefresh()
+                // Callback sau khi refresh để UI có dữ liệu mới nhất
+                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                    onSuccessUpdateUI.run()
+                }, 1500)
+            }, 3000)
+        }
     }
 }

@@ -26,7 +26,7 @@ public class TGSaveDocumentAsAction extends TGActionBase {
 		PremiumStatusRepository premiumRepo = PremiumStatusRepository.getInstance(activity);
 		SaveLimitManager saveLimit = SaveLimitManager.getInstance(activity);
 
-		if (premiumRepo.isPremium().getValue()) {
+		if (premiumRepo.isPremiumPurchased().getValue()) {
 			TGStorageManager.getInstance(this.getContext()).saveDocumentAs();
 			return;
 		}

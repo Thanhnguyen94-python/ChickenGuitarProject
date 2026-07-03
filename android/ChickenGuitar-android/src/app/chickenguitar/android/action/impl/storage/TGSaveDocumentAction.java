@@ -26,8 +26,8 @@ public class TGSaveDocumentAction extends TGActionBase {
 		PremiumStatusRepository premiumRepo = PremiumStatusRepository.getInstance(activity);
 		SaveLimitManager saveLimit = SaveLimitManager.getInstance(activity);
 
-		// Premium: lưu thẳng, không giới hạn, không quảng cáo
-		if (premiumRepo.isPremium().getValue()) {
+		// Chi goi da mua moi duoc mo khoa gioi han luu file.
+		if (premiumRepo.isPremiumPurchased().getValue()) {
 			TGStorageManager.getInstance(this.getContext()).saveDocument();
 			return;
 		}

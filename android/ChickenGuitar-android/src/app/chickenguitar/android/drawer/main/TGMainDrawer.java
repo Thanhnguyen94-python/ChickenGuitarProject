@@ -103,6 +103,32 @@ public class TGMainDrawer extends RelativeLayout {
 		}
 	}
 
+	/**
+	 * ✅ FIX: Cập nhật hiển thị banner quảng cáo trong drawer theo trạng thái premium mới nhất.
+	 * Được gọi mỗi khi Firestore snapshot listener phát hiện thay đổi premiumExpiry.
+	 */
+	private void refreshDrawerBannerVisibility(boolean isPremium) {
+		FrameLayout bannerContainer = findViewById(R.id.adContainerDrawer);
+		if (bannerContainer == null) return;
+
+		if (isPremium) {
+			// Ẩn và huỷ quảng cáo trong drawer
+			bannerContainer.setVisibility(View.GONE);
+			if (drawerBannerAdView != null) {
+				drawerBannerAdView.destroy();
+				drawerBannerAdView = null;
+			}
+			bannerContainer.removeAllViews();
+		} else {
+			// Chỉ khởi tạo lại banner nếu chưa có
+			if (drawerBannerAdView == null) {
+				AdManager adManager = AdManager.getInstance(findActivity());
+				drawerBannerAdView = adManager.createAndLoadBannerAdView(bannerContainer);
+			}
+			bannerContainer.setVisibility(View.VISIBLE);
+		}
+	}
+
 	private void updateUserInfo() {
 		TextView emailText = findViewById(R.id.user_email_text);
 		TextView accountTypeText = findViewById(R.id.account_type_text);
@@ -139,28 +165,61 @@ public class TGMainDrawer extends RelativeLayout {
 		if (typeTxt == null || deviceTxt == null) return;
 
 		Timestamp expiry = document.getTimestamp("premiumExpiry");
+		String subscriptionType = document.getString("subscriptionType");
+		Boolean isPremium = document.getBoolean("isPremium");
 		Timestamp now = Timestamp.now();
-		boolean isPremium = (expiry != null && expiry.compareTo(now) > 0);
+		boolean hasActiveSubscription = expiry != null && expiry.compareTo(now) > 0;
 
-		if (isPremium) {
+		// ✅ FIX: Dựa vào subscriptionType field thay vì chỉ dùng daysLeft
+		// isPremium được set lúc purchase, không dựa vào tính toán
+		boolean isPremiumBool = isPremium != null && isPremium;
+
+		Log.d("TGMainDrawer", "🔹 displayAccountInfo called:");
+		Log.d("TGMainDrawer", "   - expiry: " + expiry);
+		Log.d("TGMainDrawer", "   - subscriptionType: " + subscriptionType);
+		Log.d("TGMainDrawer", "   - isPremium: " + isPremiumBool);
+		Log.d("TGMainDrawer", "   - now: " + now);
+
+		// ✅ FIX: Cập nhật PremiumStatusRepository local cache để các module khác (AdManager, SaveLimit)
+		// cũng biết trạng thái mới ngay sau khi Firestore snapshot listener bắn
+		PremiumStatusRepository.getInstance(getContext()).forceRefresh();
+
+		// ✅ FIX: Cập nhật hiển thị banner quảng cáo trong drawer theo trạng thái premium
+		refreshDrawerBannerVisibility(hasActiveSubscription);
+
+		if (hasActiveSubscription) {
+			// Subscription chưa hết hạn
 			long daysLeft = (expiry.toDate().getTime() - now.toDate().getTime()) / (24 * 60 * 60 * 1000);
-			if (daysLeft > Constants.PREMIUM_TRIAL_DAYS) { // Premium đã mua
+			Log.d("TGMainDrawer", "✅ Premium detected: daysLeft=" + daysLeft);
+
+			// ✅ PRIMARY CHECK: Sử dụng subscriptionType field thay vì chỉ so sánh daysLeft
+			if (isPremiumBool || (subscriptionType != null && subscriptionType.equals(Constants.SUBSCRIPTION_TYPE_PREMIUM))) {
+				// Premium đã mua (không phải trial)
+				Log.d("TGMainDrawer", "✅ Showing PREMIUM PURCHASED state (subscriptionType=" + subscriptionType + ")");
 				typeTxt.setText(String.format(getContext().getString(R.string.drawer_premium_label), daysLeft));
 				typeTxt.setTextColor(0xFFFF9800);
 				typeTxt.setShadowLayer(3, 2, 2, 0x80000000);
 				// Hiển thị container cảm ơn, thu nhỏ container nâng cấp
-				if (upgradeContainer != null) upgradeContainer.setVisibility(View.VISIBLE);
+				if (upgradeContainer != null) {
+					upgradeContainer.setVisibility(View.VISIBLE);
+					Log.d("TGMainDrawer", "✅ upgradeContainer visible");
+				}
 				if (thanksContainer != null) {
 					thanksContainer.setVisibility(View.VISIBLE);
+					Log.d("TGMainDrawer", "✅ thanksContainer visible");
 				}
 				if (upgradeBtn != null) {
+					// ✅ FIX: Dừng animation khi đã là Premium
+					stopBlinkAnimation();
 					upgradeBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
 					upgradeBtn.setPadding(8, 4, 8, 4);
 					ViewGroup.LayoutParams params = upgradeBtn.getLayoutParams();
 					params.height = ViewGroup.LayoutParams.WRAP_CONTENT;
 					upgradeBtn.setLayoutParams(params);
 				}
-			} else { // Dùng thử
+			} else if (daysLeft <= Constants.PREMIUM_TRIAL_DAYS) {
+				// Trial period (daysLeft ≤ 7 days)
+				Log.d("TGMainDrawer", "⏱️ Showing TRIAL state (daysLeft=" + daysLeft + " <= " + Constants.PREMIUM_TRIAL_DAYS + ")");
 				typeTxt.setText(String.format(getContext().getString(R.string.drawer_trial_label), daysLeft));
 				typeTxt.setTextColor(0xFF2196F3);
 				typeTxt.setShadowLayer(0, 0, 0, 0);
@@ -174,9 +233,27 @@ public class TGMainDrawer extends RelativeLayout {
 					upgradeBtn.setPadding(16, 8, 16, 8);
 					startBlinkAnimation();
 				}
+			} else {
+				// Fallback: daysLeft > PREMIUM_TRIAL_DAYS but subscriptionType is not PREMIUM
+				// This is a safety check in case subscriptionType is not set correctly
+				Log.w("TGMainDrawer", "⚠️ Showing PREMIUM state (fallback daysLeft=" + daysLeft + " > " + Constants.PREMIUM_TRIAL_DAYS + ")");
+				typeTxt.setText(String.format(getContext().getString(R.string.drawer_premium_label), daysLeft));
+				typeTxt.setTextColor(0xFFFF9800);
+				typeTxt.setShadowLayer(3, 2, 2, 0x80000000);
+				if (upgradeContainer != null) upgradeContainer.setVisibility(View.VISIBLE);
+				if (thanksContainer != null) thanksContainer.setVisibility(View.VISIBLE);
+				if (upgradeBtn != null) {
+					stopBlinkAnimation();
+					upgradeBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+					upgradeBtn.setPadding(8, 4, 8, 4);
+					ViewGroup.LayoutParams params = upgradeBtn.getLayoutParams();
+					params.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+					upgradeBtn.setLayoutParams(params);
+				}
 			}
 		} else {
-			// Tài khoản thường
+			// Tài khoản thường (không có subscription)
+			Log.d("TGMainDrawer", "❌ Showing NORMAL ACCOUNT state (no active subscription)");
 			typeTxt.setText(getContext().getString(R.string.drawer_normal_account));
 			typeTxt.setTextColor(0xFFF44336);
 			typeTxt.setShadowLayer(0, 0, 0, 0);
@@ -185,7 +262,9 @@ public class TGMainDrawer extends RelativeLayout {
 			if (upgradeDesc != null) {
 				upgradeDesc.setText(getContext().getString(R.string.drawer_upgrade_desc));
 			}
-			if (upgradeBtn != null) startBlinkAnimation();
+			if (upgradeBtn != null) {
+				startBlinkAnimation();
+			}
 		}
 
 		Object raw = document.get("devices");
