@@ -78,6 +78,8 @@ import app.chickenguitar.util.TGSynchronizer
 import app.chickenguitar.util.error.TGErrorManager
 import app.chickenguitar.util.plugin.TGPluginManager
 import java.util.Locale
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResultCallback {
     private lateinit var premiumManager: PremiumFeatureManager
@@ -159,12 +161,30 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         // 1. Thêm dòng này để kích hoạt tràn viền trước khi vẽ giao diện
-        enableEdgeToEdge()
+//        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         destroyed = false
         attachInstance()
         createModules()
         setContentView(R.layout.activity_tg)
+        val appBarLayout = findViewById<View>(R.id.toolbar).parent as? View  // AppBarLayout
+        val contentFrame = findViewById<View>(R.id.content_frame)
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root_layout)) { _, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+
+            // Chỉ apply top padding cho AppBarLayout (tránh status bar che toolbar)
+            appBarLayout?.setPadding(0, systemBars.top, 0, 0)
+
+            // Chỉ apply bottom padding cho content (tránh navigation bar che nội dung)
+            contentFrame?.setPadding(
+                systemBars.left,
+                0,
+                systemBars.right,
+                systemBars.bottom
+            )
+            insets
+        }
 
         layoutManager = TGLayoutManager(this).apply { initialize() }
         premiumManager = PremiumFeatureManager(this)
