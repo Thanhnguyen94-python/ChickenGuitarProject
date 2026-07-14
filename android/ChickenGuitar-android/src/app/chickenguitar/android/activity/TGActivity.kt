@@ -8,6 +8,7 @@ import android.view.ContextMenu.ContextMenuInfo
 import android.view.KeyEvent
 import android.view.Menu
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.ImageButton
 import android.widget.TextView
@@ -15,7 +16,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.app.ActivityCompat
-import android.view.MenuItem
+import androidx.activity.enableEdgeToEdge
 import app.chickenguitar.action.TGActionManager
 import app.chickenguitar.android.R
 import app.chickenguitar.android.util.addClickEffect
@@ -54,6 +55,7 @@ import app.chickenguitar.android.view.dialog.text.TGTextDialogController
 import app.chickenguitar.android.view.dialog.track.TGTrackManagerDialogController
 import app.chickenguitar.android.view.dialog.transport.TGTransportOptionsDialogController
 import app.chickenguitar.android.view.dialog.viewoptions.TGViewOptionsDialogController
+import app.chickenguitar.android.view.dialog.chord.TGChordDialogController
 import app.chickenguitar.android.view.tablature.TGSongViewController
 import app.chickenguitar.document.TGDocumentManager
 import app.chickenguitar.editor.TGEditorManager
@@ -99,6 +101,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     private var maintainDisplayON = false
     private var isDialogShowing = false
     private lateinit var adManager: AdManager
+    private var chordOverlayPanel: app.chickenguitar.android.view.overlay.TGChordPlaybackOverlayPanel? = null
 
     fun openPremiumDialog(controller: TGDialogController, featureName: String) {
         premiumManager.requirePremiumFeature(featureName) {
@@ -154,6 +157,9 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
 
     override fun onCreate(savedInstanceState: Bundle?) {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+
+        // 1. Thêm dòng này để kích hoạt tràn viền trước khi vẽ giao diện
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         destroyed = false
         attachInstance()
@@ -250,7 +256,11 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             adManager.showInterstitialIfAvailable(this){openDialog(TGTrackManagerDialogController())}
         }
         findViewById<ImageButton>(R.id.add_chord).setOnClickListener {
-            Toast.makeText(this, "Đang phát triển", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Chức năng này đang được phát triển!", Toast.LENGTH_SHORT).show()
+
+//            adManager.showInterstitialIfAvailable(this) {
+//                openAddChordDialog()
+//            }
         }
         findViewById<ImageButton>(R.id.action_menu_about).setOnClickListener {
             openDialog(TGAboutDialogController())
@@ -266,6 +276,16 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         permissionResultManager.initialize()
         navigationManager.initialize()
         drawerManager.initialize()
+
+        // Initialize chord playback overlay panel
+        try {
+            val rootViewGroup = findViewById<ViewGroup>(R.id.root_layout)
+            chordOverlayPanel = app.chickenguitar.android.view.overlay.TGChordPlaybackOverlayPanel(this)
+            chordOverlayPanel?.visibility = View.GONE
+            rootViewGroup?.addView(chordOverlayPanel)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
 
         if (savedInstanceState == null && TGDocumentManager.getInstance(findContext()).song == null) {
             loadDefaultSong()
@@ -303,6 +323,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     }
 
     override fun onBackPressed() {
+        super.onBackPressed()
         callBackAction()
     }
 
@@ -430,6 +451,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             }
             editorManager.redraw(sourceContext)
             updateSongTitle()
+            updateChordOverlay()
         }
     }
 
@@ -509,6 +531,49 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             }
         }
         maintainDisplayON = displayOn
+    }
+
+    private fun openAddChordDialog() {
+        try {
+            openDialog(TGChordDialogController())
+        } catch (e: Exception) {
+            Toast.makeText(this, "Lỗi: không thể mở dialog hợp âm", Toast.LENGTH_SHORT).show()
+            e.printStackTrace()
+        }
+    }
+
+    fun updateChordOverlay() {
+        runOnUiThread {
+            try {
+                val tgContext = findContext()
+                val tgLayout = TGSongViewController.getInstance(tgContext).layout
+                val shouldShow = ((tgLayout.style and app.chickenguitar.graphics.control.TGLayout.DISPLAY_CHORD_NAME) != 0) ||
+                                ((tgLayout.style and app.chickenguitar.graphics.control.TGLayout.DISPLAY_CHORD_DIAGRAM) != 0)
+
+                chordOverlayPanel?.visibility = if (shouldShow) View.VISIBLE else View.GONE
+
+                if (shouldShow) {
+                    val transport = app.chickenguitar.android.transport.TGTransport.getInstance(tgContext)
+                    val cache = transport.cache
+                    val playBeat = cache.playBeat
+
+                    if (playBeat != null) {
+                        val measure = cache.playMeasure
+                        val beatIndex = if (measure != null) {
+                            (0 until measure.countBeats()).indexOfFirst { i -> measure.getBeat(i) == playBeat }
+                        } else -1
+
+                        val nextBeat = if (measure != null && beatIndex >= 0 && beatIndex + 1 < measure.countBeats()) {
+                            measure.getBeat(beatIndex + 1)
+                        } else null
+
+                        chordOverlayPanel?.updateChords(playBeat, nextBeat)
+                    }
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
     }
 
     companion object {

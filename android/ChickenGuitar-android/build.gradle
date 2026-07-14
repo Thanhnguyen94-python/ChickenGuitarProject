@@ -55,6 +55,9 @@ dependencies {
 	implementation fileTree(include: ['*.jar'], dir: 'libs')
 	implementation 'androidx.multidex:multidex:2.0.1'
 	implementation 'androidx.appcompat:appcompat:1.6.1'
+
+	implementation 'androidx.activity:activity-ktx:1.8.0'
+
 	implementation 'androidx.preference:preference:1.2.1'
 	implementation 'com.google.android.material:material:1.9.0'
 	implementation 'org.apache.commons:commons-compress:1.26.0'
@@ -79,7 +82,8 @@ dependencies {
 	implementation 'com.google.android.gms:play-services-ads:23.6.0'
 
 	// RevenueCat for Subscriptions
-	implementation 'com.revenuecat.purchases:purchases:7.11.1'
+//	implementation 'com.revenuecat.purchases:purchases:7.11.1'
+	implementation 'com.revenuecat.purchases:purchases:8.0.0'
 
 	implementation 'androidx.gridlayout:gridlayout:1.0.0'
 
