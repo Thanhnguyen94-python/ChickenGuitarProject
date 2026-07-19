@@ -136,6 +136,10 @@
 				<data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\.tef" />
 				<data android:pathPattern=".*\\..*\\..*\\..*\\..*\\..*\\..*\\.tef" />
 			</intent-filter>
+			<!-- Ads chèn quảng cáo: -->
+			<meta-data
+				android:name="com.google.android.gms.ads.APPLICATION_ID"
+				android:value="ca-app-pub-2982099340663822~2350683358"/>
 		</activity>
 	</application>
 </manifest>
