@@ -16,6 +16,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.app.ActivityCompat
+import app.chickenguitar.graphics.control.TGLayout
 import androidx.activity.enableEdgeToEdge
 import app.chickenguitar.action.TGActionManager
 import app.chickenguitar.android.R
@@ -567,8 +568,10 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             try {
                 val tgContext = findContext()
                 val tgLayout = TGSongViewController.getInstance(tgContext).layout
-                val shouldShow = ((tgLayout.style and app.chickenguitar.graphics.control.TGLayout.DISPLAY_CHORD_NAME) != 0) ||
-                                ((tgLayout.style and app.chickenguitar.graphics.control.TGLayout.DISPLAY_CHORD_DIAGRAM) != 0)
+                val shouldShow = ((tgLayout.style and TGLayout.DISPLAY_CHORD_NAME) != 0) ||
+                        ((tgLayout.style and TGLayout.DISPLAY_CHORD_DIAGRAM) != 0)
+//                val shouldShow = ((tgLayout.style and app.chickenguitar.graphics.control.TGLayout.DISPLAY_CHORD_NAME) != 0) ||
+//                                ((tgLayout.style and app.chickenguitar.graphics.control.TGLayout.DISPLAY_CHORD_DIAGRAM) != 0)
 
                 chordOverlayPanel?.visibility = if (shouldShow) View.VISIBLE else View.GONE
 

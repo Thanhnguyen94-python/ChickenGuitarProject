@@ -41,7 +41,7 @@ def plugins_common = [
 android {
 	//ĐỔI TÊN DỰ ÁN: 1. THAY ĐỔI Ở ĐÂY.
 	namespace = 'com.jay.chickenguitar'
-	compileSdkVersion 35
+	compileSdkVersion 36
 
 	compileOptions {
 		sourceCompatibility JavaVersion.VERSION_17
@@ -53,7 +53,7 @@ android {
 		//ĐỔI TÊN DỰ ÁN: 2. THAY ĐỔI Ở ĐÂY.
 		applicationId "com.jay.chickenguitar"
 		minSdkVersion 24
-		targetSdkVersion 35   //ggplay yêu cầu >35
+		targetSdkVersion 36   //ggplay yêu cầu >35
 		multiDexEnabled true
 		versionCode getAutoVersionCode()
 		versionName getAutoVersionName()
@@ -183,7 +183,7 @@ dependencies {
 	implementation 'com.google.android.gms:play-services-ads:24.8.0'
 	
 	// RevenueCat for Subscriptions
-	implementation 'com.revenuecat.purchases:purchases:7.11.1'
+	implementation 'com.revenuecat.purchases:purchases:8.0.0'
 
 	implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
 	implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3'
