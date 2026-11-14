@@ -18,19 +18,24 @@ trước khi báo lại.
 
 Engine **đã có sẵn** chức năng vẽ sơ đồ hợp âm trên bản nhạc, thừa hưởng từ TuxGuitar:
 
+```
+TGChordImpl.paint()                vẽ sơ đồ + tên hợp âm
+TGChordImpl.paintDiagram()         vẽ khung phím, chấm bấm, ký hiệu ✕ và ◯
+TGChordImpl.calculateFirstFret()   tự tính ngăn bắt đầu
+TGLayout.getDefaultChordSpacing()  tự chừa khoảng trống phía trên khuông
+```
 
+Nó vẽ qua `UIPainter` nên chạy luôn cho cả màn hình, in ấn và xuất PDF.
 
-Nó vẽ qua  nên chạy luôn cho cả màn hình, in ấn và xuất PDF.
-
- trên nhánh WIP là một View Android riêng, tự vẽ lại từ đầu —
+`ChordDiagramView` trên nhánh WIP là một View Android riêng, tự vẽ lại từ đầu —
 **làm lại đúng việc engine đã làm**, nhưng chỉ chạy trên màn hình. Chủ dự án xác
 nhận: trước đây không biết engine có sẵn nên mới viết mới.
 
-**Bước 1 của T1:** bật cờ , build, mở bản nhạc có hợp âm,
+**Bước 1 của T1:** bật cờ `DISPLAY_CHORD_DIAGRAM`, build, mở bản nhạc có hợp âm,
 chụp màn hình. Xem engine vẽ ra gì rồi mới quyết sửa engine hay giữ overlay.
 Mục tiêu là tìm ra **vì sao commit 32 đã tắt chức năng này**.
 
- (bảng hợp âm lớn chạy theo nốt đang phát) là tính
+`TGChordPlaybackOverlayPanel` (bảng hợp âm lớn chạy theo nốt đang phát) là tính
 năng KHÁC, không trùng engine — tách thành việc riêng, giữ lại.
 
 ## Thứ tự đã chốt
