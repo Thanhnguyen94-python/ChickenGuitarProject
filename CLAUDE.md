@@ -117,3 +117,24 @@ Quy trình bắt buộc trước khi xoá bất cứ thứ gì:
 
 Từng có tiền lệ: module `ChickenGuitar-midi` sót tên cũ, plugin không được đăng ký,
 MIDI import/export biến mất âm thầm mà build vẫn thành công.
+
+## Cách làm việc khi chủ dự án không duyệt commit
+
+Chủ dự án đã giao toàn quyền và không kiểm tra từng commit. An toàn phải đến từ
+quy trình, không đến từ người duyệt. Đọc `docs/reports/BAI-HOC-2026-11-14.md`
+để biết vì sao các quy tắc dưới đây tồn tại.
+
+1. Commit nhỏ, mỗi commit một ý, để lùi được từng bước.
+2. Thông điệp commit ghi **vì sao**, không chỉ ghi **cái gì**.
+3. Thay đổi có rủi ro → đặt tag trước khi làm.
+4. **Không bao giờ báo "xong" nếu chưa cài lên máy thật và chạy thử.**
+   "Build thành công" không phải là bằng chứng — xem phần Bẫy đã gặp.
+5. Việc không đảo ngược được hoặc đụng tới tiền/tài khoản thì **dừng lại hỏi**,
+   bất kể đã được giao toàn quyền: `push --force`, xoá dữ liệu, gỡ app khỏi máy,
+   mua hàng thật, upload lên Google Play.
+6. Báo cáo của Agent phụ là **đầu vào để thẩm định**, không phải kết luận. Phải
+   tự kiểm chứng lại trước khi trình bày với chủ dự án.
+
+Mốc phục hồi và bản sao:
+- Tag `clean-verified-2026-11-14` — trạng thái đã kiểm chứng trên máy thật
+- `_backup/*.bundle` — toàn bộ lịch sử trong 1 file, khôi phục bằng `git clone`
