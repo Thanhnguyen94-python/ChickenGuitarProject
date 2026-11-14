@@ -45,18 +45,26 @@ class AdManager private constructor(private val activity: Activity) {
     private val interstitialAdUnitId =
         if (useTestAds) TEST_INTERSTITIAL_AD_UNIT_ID else LIVE_INTERSTITIAL_AD_UNIT_ID
 
-    // Bat/tat quang cao: false = an quang cao, true = hien thi
-    private val adsEnabled = true
+    /**
+     * Bat/tat quang cao.
+     * - Ban release: LUON bat.
+     * - Ban debug  : theo SHOW_ADS_IN_DEBUG, mac dinh TAT de khong bi lam phien
+     *                khi dang xay dung tinh nang.
+     */
+    private val adsEnabled: Boolean =
+        if (isDebuggableBuild) SHOW_ADS_IN_DEBUG else true
 
     init {
-        // Khởi tạo SDK
-        MobileAds.initialize(activity)
-        if (useTestAds) {
-            Log.i(TAG, "AdMob: dang dung TEST ads (debuggable=$isDebuggableBuild, forced=$forceTestAds)")
+        if (!adsEnabled) {
+            Log.i(TAG, "AdMob: quang cao DA TAT (ban debug). Doi SHOW_ADS_IN_DEBUG=true neu can bat lai.")
         } else {
-            Log.w(TAG, "AdMob: dang dung QUANG CAO THAT. Khong tu nhan vao quang cao!")
-        }
-        if (adsEnabled) {  // ✅ Chỉ load nếu adsEnabled = true
+            // Khởi tạo SDK - chi khi thuc su dung quang cao
+            MobileAds.initialize(activity)
+            if (useTestAds) {
+                Log.i(TAG, "AdMob: dang dung TEST ads (debuggable=$isDebuggableBuild, forced=$forceTestAds)")
+            } else {
+                Log.w(TAG, "AdMob: dang dung QUANG CAO THAT. Khong tu nhan vao quang cao!")
+            }
             loadInterstitial()
         }
         startObservingPremiumStatus()
@@ -303,6 +311,14 @@ class AdManager private constructor(private val activity: Activity) {
          * PHAI doi lai false truoc khi build ban len Google Play.
          */
         private const val FORCE_TEST_ADS = false
+
+        /**
+         * Co hien quang cao tren ban DEBUG hay khong.
+         * false = tat han quang cao khi dang phat trien (mac dinh, de khong bi lam phien).
+         * true  = bat quang cao test de kiem tra bo cuc banner / interstitial.
+         * Khong anh huong ban release: ban release luon co quang cao.
+         */
+        private const val SHOW_ADS_IN_DEBUG = false
 
         // Ad Unit ID test chinh thuc cua Google - khong tinh tien, khong vi pham
         private const val TEST_BANNER_AD_UNIT_ID = "ca-app-pub-3940256099942544/6300978111"

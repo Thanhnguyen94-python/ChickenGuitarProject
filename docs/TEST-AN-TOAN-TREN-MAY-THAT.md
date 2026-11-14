@@ -6,7 +6,12 @@
 
 **Luôn cài bản `debug`, không bao giờ cài bản `release` lên máy mình.**
 
-Bản debug giờ **tự động** dùng quảng cáo test của Google. Không cần sửa code gì nữa.
+Bản debug giờ **tự động tắt hẳn quảng cáo** — không nạp SDK, không gọi mạng tới
+AdMob, không bị interstitial làm phiền khi đang xây dựng tính năng.
+
+Nếu cần bật quảng cáo test để kiểm tra bố cục banner: mở `AdManager.kt`, đổi
+`SHOW_ADS_IN_DEBUG = true`. Khi đó bản debug dùng **Ad Unit ID test của Google**,
+không bao giờ dùng ID thật. Bản release không bị ảnh hưởng, luôn có quảng cáo thật.
 
 ## Lệnh build để test
 
@@ -25,9 +30,12 @@ Bản để phát hành (chỉ dùng khi upload lên Play, **không cài lên m�
 
 Sau khi mở app, xem logcat, lọc chữ `AdManager`:
 
+- `quang cao DA TAT (ban debug)` → đang phát triển bình thường, không có quảng cáo.
 - `AdMob: dang dung TEST ads` → **an toàn**, bấm thoải mái.
 - `AdMob: dang dung QUANG CAO THAT` → **thoát app ngay, gỡ ra**. Bản này không
   được chạy trên máy mình.
+
+Lọc thêm tag `TGApplication` sẽ thấy `Ban debug: bo qua MobileAds.initialize()`.
 
 Quảng cáo test luôn có chữ **"Test Ad"** in ở giữa banner. Không thấy chữ đó
 tức là đang chạy quảng cáo thật.
@@ -64,6 +72,7 @@ thử xong **đổi lại `false`** trước khi upload lên Play. Có ghi chú 
 
 ```
 AdManager.kt            FORCE_TEST_ADS = false
+AdManager.kt            SHOW_ADS_IN_DEBUG = false  (khong bat buoc, chi anh huong ban debug)
 AdManager.kt            adsEnabled = true
 PremiumStatusRepository _isPremium khởi tạo = false  (dòng 31, không phải dòng 32)
 ```
