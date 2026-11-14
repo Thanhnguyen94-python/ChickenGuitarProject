@@ -119,3 +119,19 @@ hưởng từ TuxGuitar bản desktop, không mang theo phần hiện thực.
 
 **Bẫy bắt buộc đọc trước khi code T8:** thứ tự dây bị lật giữa lưới giao diện và
 bản nhạc. Xem mục *Bẫy đã gặp* trong `CLAUDE.md`. Chủ dự án đã vấp lỗi này.
+
+## T8 — yêu cầu chi tiết (chủ dự án bổ sung 15/11)
+
+Cửa sổ chèn hợp âm phải theo **nguyên tắc giao diện** trong `CLAUDE.md`:
+
+1. **Chỉ hiện 4–6 ngăn đàn một lúc.** Không hiện hết hơn 20 ngăn: che kín màn
+   hình điện thoại, mỗi ngăn bé tí không bấm trúng.
+2. **Thanh trượt để dời cửa sổ nhìn dọc cần đàn.** Bỏ hẳn ô nhập số "Ngăn đầu"
+   — chủ dự án gọi đây là phương pháp cũ, lỗi thời. Người dùng kéo tới vùng
+   mình cần, thấy ngay ngăn mấy, không phải tự tính con số rồi gõ vào.
+3. Thư viện thế bấm cơ bản có sẵn để chọn nhanh.
+4. Người dùng tự tạo thêm thế bấm, lưu vào thư viện.
+5. Vẽ lại cho ra hình cần đàn thật.
+
+Bẫy bắt buộc đọc trước khi code: **thứ tự dây bị lật** giữa lưới giao diện và bản
+nhạc — xem mục *Bẫy đã gặp* trong `CLAUDE.md`.

@@ -97,6 +97,28 @@ Chi tiết: `docs/TEST-AN-TOAN-TREN-MAY-THAT.md`. Tóm tắt:
   Chủ dự án đã vấp lỗi này một lần. Đã kiểm chứng bằng bản xuất PDF: nhập
   `{0,1,0,2,3,-1}` ra đúng hợp âm Đô trưởng `x32010`, dấu ✕ nằm bên trái.
 
+## Nguyên tắc giao diện — chủ động sửa khi gặp
+
+Đây là app cảm ứng trên điện thoại và máy tính bảng, không phải phần mềm desktop
+thập niên 2000. Khi gặp các kiểu cũ dưới đây **ở bất cứ đâu trong dự án**, được
+phép và nên chủ động thay, không cần hỏi lại:
+
+| Kiểu cũ, cần thay | Thay bằng |
+|---|---|
+| Ô nhập số để chọn vị trí/khoảng (ví dụ "Ngăn đầu: `[3]`") | Thanh trượt hoặc vuốt trực tiếp trên chính đối tượng đó |
+| Bắt người dùng tự tính ra con số | Cho họ kéo, thấy kết quả ngay khi kéo |
+| Nhồi toàn bộ dữ liệu lên một màn hình | Chỉ hiện phần đang cần, cho trượt tới phần còn lại |
+| Vùng chạm nhỏ hơn 48×48dp | Nới ra đủ 48dp |
+| Bắt gõ chữ khi có thể chọn | Danh sách chọn, hoặc gợi ý sẵn |
+
+Lý do chủ dự án nêu rõ: người dùng cầm máy bằng tay, ngón tay không gõ số chính
+xác được, và màn hình điện thoại không đủ chỗ để hiện hết mọi thứ cùng lúc.
+
+**Quy tắc "chỉ hiện phần đang cần".** Cần đàn guitar có hơn 20 ngăn. Hiện hết sẽ
+che kín màn hình điện thoại và mỗi ngăn bé tí không bấm trúng. Đúng cách: hiện
+**4–6 ngăn**, có thanh trượt để dời cửa sổ nhìn dọc theo cần đàn. Áp dụng tương tự
+cho mọi danh sách dài, bàn phím, bảng chọn.
+
 ## Checklist trước khi upload lên Play
 
 ```
