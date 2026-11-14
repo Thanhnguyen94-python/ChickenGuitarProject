@@ -24,6 +24,7 @@ import app.chickenguitar.android.action.impl.layout.TGSetTablatureEnabledAction;
 import app.chickenguitar.android.action.impl.layout.TGSetLyricsEnabledAction;
 import app.chickenguitar.android.action.impl.layout.TGSetTextEnabledAction;
 import app.chickenguitar.android.action.impl.layout.TGSetChordNameEnabledAction;
+import app.chickenguitar.android.action.impl.layout.TGSetContinuousScrollEnabledAction;
 import app.chickenguitar.android.action.impl.layout.TGSetChordDiagramEnabledAction;
 import app.chickenguitar.graphics.control.TGLayout;
 import app.chickenguitar.util.TGContext;
@@ -44,6 +45,7 @@ public class TGViewOptionsDialogController implements TGDialogController {
         CheckBox chkChordDiagram = view.findViewById(R.id.option_show_chord_diagram);
         CheckBox chkLyrics = view.findViewById(R.id.option_show_lyrics);
         CheckBox chkText = view.findViewById(R.id.option_show_text);
+        CheckBox chkContinuousScroll = view.findViewById(R.id.option_continuous_scroll);
 
         // 1. Hiện nốt nhạc: Luôn bật (true) và khóa tương tác (false)
 //        chkScore.setChecked(true);
@@ -59,6 +61,9 @@ public class TGViewOptionsDialogController implements TGDialogController {
         chkTablature.setChecked((style & TGLayout.DISPLAY_TABLATURE) != 0);
         chkLyrics.setChecked((style & TGLayout.DISPLAY_LYRICS) != 0);
         chkText.setChecked((style & TGLayout.DISPLAY_TEXT) != 0);
+
+        // 3b. Cuon lien tuc khi phat - mac dinh TAT, giu nguyen hanh vi cu.
+        chkContinuousScroll.setChecked((style & TGLayout.CONTINUOUS_SCROLL) != 0);
 
         // Xử lý banner quảng cáo
         FrameLayout bannerContainer = view.findViewById(R.id.adContainerDialog);
@@ -118,6 +123,23 @@ public class TGViewOptionsDialogController implements TGDialogController {
                 if (isChecked != isCurrentlyEnabled) {
                     new TGActionProcessor(tgContext, TGSetTextEnabledAction.NAME).process();
                     TGSongViewController.getInstance(tgContext).updateTablature();
+                    TGSongViewController.getInstance(tgContext).redraw();
+                }
+            }
+        });
+
+        chkContinuousScroll.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                int currentStyle = tgLayout.getStyle();
+                boolean isCurrentlyEnabled = (currentStyle & TGLayout.CONTINUOUS_SCROLL) != 0;
+                if (isChecked != isCurrentlyEnabled) {
+                    // Co nay chi doi cach tinh gia tri cuon luc dang phat, KHONG
+                    // doi hinh dang ban nhac. Nen action chi lat bit va o day chi
+                    // can redraw(). KHONG goi updateTablature()/updateSong():
+                    // chay lai bo cuc khi khong can lam TGNoteImpl.update() doc
+                    // phai beatGroup rong -> crash (loi da gap voi o chon hop am).
+                    new TGActionProcessor(tgContext, TGSetContinuousScrollEnabledAction.NAME).process();
                     TGSongViewController.getInstance(tgContext).redraw();
                 }
             }

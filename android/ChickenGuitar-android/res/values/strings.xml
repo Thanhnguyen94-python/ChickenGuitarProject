@@ -62,6 +62,7 @@
 	<string name="action_view_layout_show_chord_name">Show Chord Names</string>
 	<string name="action_view_layout_show_lyric">Show Lyric</string>
 	<string name="action_view_layout_show_text">Show Text</string>
+	<string name="action_view_layout_continuous_scroll">Continuous scrolling while playing</string>
 	<string name="action_view_layout_show_chord_diagram">Show Chord Diagrams</string>
 
 	<string name="action_transport_play">Play/Pause Song</string>
