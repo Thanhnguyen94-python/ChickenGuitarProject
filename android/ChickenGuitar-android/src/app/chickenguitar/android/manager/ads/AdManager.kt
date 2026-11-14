@@ -23,6 +23,13 @@ class AdManager private constructor(private val activity: Activity) {
     private val premiumRepo = PremiumStatusRepository.getInstance(activity)
     private val dialogBannerScopes = mutableListOf<CoroutineScope>()
 
+    /**
+     * Scope theo doi trang thai Premium. PHAI giu lai de huy trong onDestroy:
+     * neu khong, scope nay giu reference toi Activity vinh vien va van chay
+     * findViewById tren Activity da bi huy.
+     */
+    private var premiumScope: CoroutineScope? = null
+
     // ---------------------------------------------------------------------
     // QUANG CAO: ban debug tu dong dung Test Ad, ban release dung quang cao that.
     //
@@ -72,7 +79,9 @@ class AdManager private constructor(private val activity: Activity) {
 
 
     private fun startObservingPremiumStatus() {
-        CoroutineScope(Dispatchers.Main).launch {
+        val scope = CoroutineScope(Dispatchers.Main + Job())
+        premiumScope = scope
+        scope.launch {
             premiumRepo.isPremium.collectLatest { isPremium ->
                 val container = activity.findViewById<ViewGroup>(R.id.adContainer)
                 if (isPremium || !adsEnabled) {  // ✅ Thêm điều kiện này
@@ -293,13 +302,30 @@ class AdManager private constructor(private val activity: Activity) {
     }
 
 
-    fun onDestroy() {
+    /**
+     * Don dep tai nguyen cua instance nay. KHONG dung toi bien [instance] tinh,
+     * de con dung duoc khi thay the instance cu bang instance moi.
+     */
+    private fun releaseResources() {
         bannerAdView?.destroy()
         bannerAdView = null // Giải phóng view quảng cáo
         interstitialAd = null
+        premiumScope?.cancel()
+        premiumScope = null
         dialogBannerScopes.forEach { it.cancel() }
         dialogBannerScopes.clear()
-        instance = null // Xóa luôn instance để xóa tận gốc reference của Activity cũ
+    }
+
+    fun onDestroy() {
+        releaseResources()
+        // CHI xoa instance tinh neu no van la instance NAY.
+        // Khi chuyen Activity, onCreate cua man hinh moi chay TRUOC onDestroy cua
+        // man hinh cu; neu xoa vo dieu kien se xoa nham instance vua tao.
+        synchronized(AdManager) {
+            if (instance === this) {
+                instance = null
+            }
+        }
     }
 
     companion object {
@@ -330,10 +356,28 @@ class AdManager private constructor(private val activity: Activity) {
 
         @Volatile
         private var instance: AdManager? = null
+        /**
+         * Tra ve AdManager gan voi DUNG Activity dang goi.
+         *
+         * Truoc day ham nay tra ve instance cu bat ke Activity nao goi, nen sau khi
+         * dang nhap xong thi man hinh soan nhac van dung Activity cua man hinh dang
+         * nhap da bi huy - banner khong hien, findViewById luon tra ve null.
+         * Nay neu Activity khac thi huy instance cu va tao instance moi.
+         */
         @JvmStatic
         fun getInstance(activity: Activity): AdManager {
-            return instance ?: synchronized(this) {
-                instance ?: AdManager(activity).also { instance = it }
+            val current = instance
+            if (current != null && current.activity === activity) {
+                return current
+            }
+            return synchronized(this) {
+                val existing = instance
+                if (existing != null && existing.activity === activity) {
+                    existing
+                } else {
+                    existing?.releaseResources()
+                    AdManager(activity).also { instance = it }
+                }
             }
         }
     }

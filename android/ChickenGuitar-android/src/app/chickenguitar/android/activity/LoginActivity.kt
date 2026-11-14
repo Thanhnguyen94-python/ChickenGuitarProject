@@ -145,6 +145,15 @@ class LoginActivity : AppCompatActivity() {
         }
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        // Phai goi, neu khong AdManager se giu mai Activity nay va man hinh
+        // soan nhac se dung nham Activity da bi huy.
+        if (::adManager.isInitialized) {
+            adManager.onDestroy()
+        }
+    }
+
     companion object {
         private const val RC_GOOGLE_SIGN_IN = 9001
     }
