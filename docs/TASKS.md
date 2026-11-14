@@ -13,6 +13,9 @@ trước khi báo lại.
 | T3 | **Review code cũ** — code do chủ dự án + Copilot viết, chưa từng chạy lint | Mới | Agent đang khảo sát |
 | T4 | **Viết nốt bằng bút cảm ứng** trên máy tính bảng | Chờ | Chủ dự án chốt: **làm sau khi T1 xong** |
 | T5 | **Xuất PDF**: sửa lỗi chồng đè bản nhạc + cho người dùng chọn thông tin cần xuất thay vì xuất mặc định | Mới | Liên quan trực tiếp tới việc thay thư viện iText (giấy phép AGPL) — nên làm cùng một lần |
+| T6 | **Nhiều kiểu đánh dấu nốt đang phát** — hiện chỉ có khung đỏ. Thêm tuỳ chọn: người que di chuyển qua từng nốt, chấm tròn, đèn rọi… | Mới (15/11) | Engine vẽ qua `TGLayout.paintPlayMode()` + `TGLayoutStyles` |
+| T7 | **Cuộn liên tục khi phát**, nốt đang phát ghim giữa màn hình | Mới (15/11) | `moveScrollTo()` hiện chỉ cuộn khi ô nhịp ra khỏi màn hình → nhảy giật. Cờ `CONTINUOUS_SCROLL` **có khai báo nhưng chưa ai dùng** |
+| T8 | **Thiết kế lại cửa sổ chèn hợp âm** | Mới (15/11) | Bản hiện tại dựng tay bằng View xếp chồng, không giống cần đàn. Engine **KHÔNG** có sẵn bộ sinh hợp âm — khác với T1 |
 
 ## T1 — hướng đã chốt (14/11)
 
