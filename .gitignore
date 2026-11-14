@@ -8,3 +8,22 @@ local.properties
 java_pid*
 *jks
 
+
+# ---- ChickenGuitar: thêm khi clean dự án (2026-11-14) ----
+# Bản build phát hành -> để ở D:\01_PROJECTS\ChickenGuitar\_releases\
+*.aab
+*.keystore
+
+# Log thiết bị
+*.logcat
+
+# Secrets: KHÔNG commit. Để ở D:\01_PROJECTS\ChickenGuitar\_secrets\
+# google-services.json: giu track vi build can, va no duoc nhung san trong apk
+chickenguitar-app-*.json
+*service-account*.json
+
+# IDE / cache
+.kotlin/
+.idea/
+.cxx/
+*.log
