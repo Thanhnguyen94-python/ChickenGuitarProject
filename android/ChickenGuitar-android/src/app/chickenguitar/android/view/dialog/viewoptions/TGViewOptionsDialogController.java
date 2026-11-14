@@ -129,9 +129,11 @@ public class TGViewOptionsDialogController implements TGDialogController {
                 int currentStyle = tgLayout.getStyle();
                 boolean isCurrentlyEnabled = (currentStyle & TGLayout.DISPLAY_CHORD_NAME) != 0;
                 if (isChecked != isCurrentlyEnabled) {
+                    // KHONG goi them updateTablature()/redraw() o day: khac voi
+                    // Tablature/Lyrics/Text, hai action hop am TU chay updateSong()
+                    // + redraw(). Goi lan hai lam TGNoteImpl.update() doc phai
+                    // beatGroup rong -> NullPointerException, app crash.
                     new TGActionProcessor(tgContext, TGSetChordNameEnabledAction.NAME).process();
-                    TGSongViewController.getInstance(tgContext).updateTablature();
-                    TGSongViewController.getInstance(tgContext).redraw();
                 }
             }
         });
@@ -142,9 +144,8 @@ public class TGViewOptionsDialogController implements TGDialogController {
                 int currentStyle = tgLayout.getStyle();
                 boolean isCurrentlyEnabled = (currentStyle & TGLayout.DISPLAY_CHORD_DIAGRAM) != 0;
                 if (isChecked != isCurrentlyEnabled) {
+                    // Xem ghi chu o chkChordName ngay tren.
                     new TGActionProcessor(tgContext, TGSetChordDiagramEnabledAction.NAME).process();
-                    TGSongViewController.getInstance(tgContext).updateTablature();
-                    TGSongViewController.getInstance(tgContext).redraw();
                 }
             }
         });
