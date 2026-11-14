@@ -31,9 +31,27 @@ Nó vẽ qua `UIPainter` nên chạy luôn cho cả màn hình, in ấn và xu�
 **làm lại đúng việc engine đã làm**, nhưng chỉ chạy trên màn hình. Chủ dự án xác
 nhận: trước đây không biết engine có sẵn nên mới viết mới.
 
-**Bước 1 của T1:** bật cờ `DISPLAY_CHORD_DIAGRAM`, build, mở bản nhạc có hợp âm,
-chụp màn hình. Xem engine vẽ ra gì rồi mới quyết sửa engine hay giữ overlay.
-Mục tiêu là tìm ra **vì sao commit 32 đã tắt chức năng này**.
+**Bước 1 — ĐÃ XONG (15/11).** Chạy engine ngoài thiết bị, xuất PDF một bản nhạc
+8 hợp âm: engine vẽ **đầy đủ và đẹp** — khung phím, chấm bấm, ký hiệu ✕/◯, số
+ngăn bắt đầu, tên hợp âm bên dưới. Không cần viết mới.
+
+Cách tái lập (hữu ích cho mọi việc về engine vẽ sau này):
+
+```
+scratchpad/chordgen/Gen.java     tạo file .tg có hợp âm
+scratchpad/chordgen/ToPdf.java   chạy engine → PDF, không cần thiết bị
+javac -sourcepath common/ChickenGuitar-lib/src/main/java;common/ChickenGuitar-pdf/src
+```
+
+**Vì sao chức năng bị tắt:** không phải vì engine hỏng. Commit `8c618ed`
+(16/05/2026) khoá hai ô chọn với ghi chú *"do đang phát triển"*. Nút "Chord"
+trên thanh công cụ cũng chỉ hiện Toast *"Chức năng này đang được phát triển!"*
+(`TGActivity.kt:280`), phần gọi `openAddChordDialog()` bị comment.
+
+**Còn lại của T1:**
+1. Nhìn tận mắt sơ đồ hợp âm **trên màn hình** (mới chỉ kiểm chứng qua PDF)
+2. Mở lại nút "Chord" trên thanh công cụ → `openAddChordDialog()`
+3. Cho `TGChordPlaybackOverlayPanel` một công tắc riêng (hiện đang ẩn hẳn)
 
 `TGChordPlaybackOverlayPanel` (bảng hợp âm lớn chạy theo nốt đang phát) là tính
 năng KHÁC, không trùng engine — tách thành việc riêng, giữ lại.
