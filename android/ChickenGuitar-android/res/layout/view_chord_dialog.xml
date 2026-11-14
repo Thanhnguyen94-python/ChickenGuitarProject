@@ -24,10 +24,14 @@
             android:gravity="center"
             android:layout_marginBottom="24dp"/>
 
-        <!-- Bảng 4 ngăn đàn tối giản -->
+        <!-- Bảng 4 ngăn đàn tối giản.
+             Chieu rong CO DINH va can giua: de match_parent thi tren may tinh bang
+             can dan bi keo dai het man hinh, 6 day cach nhau rat xa, nhin khong
+             con giong can dan nua. -->
         <FrameLayout
-            android:layout_width="match_parent"
+            android:layout_width="340dp"
             android:layout_height="320dp"
+            android:layout_gravity="center_horizontal"
             android:background="#00897B"
             android:padding="0dp">
 

@@ -277,11 +277,9 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             adManager.showInterstitialIfAvailable(this){openDialog(TGTrackManagerDialogController())}
         }
         findViewById<ImageButton>(R.id.add_chord).setOnClickListener {
-            Toast.makeText(this, "Chức năng này đang được phát triển!", Toast.LENGTH_SHORT).show()
-
-//            adManager.showInterstitialIfAvailable(this) {
-//                openAddChordDialog()
-//            }
+            adManager.showInterstitialIfAvailable(this) {
+                openAddChordDialog()
+            }
         }
         findViewById<ImageButton>(R.id.action_menu_about).setOnClickListener {
             openDialog(TGAboutDialogController())
