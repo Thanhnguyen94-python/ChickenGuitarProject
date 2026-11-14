@@ -106,6 +106,7 @@ phép và nên chủ động thay, không cần hỏi lại:
 | Kiểu cũ, cần thay | Thay bằng |
 |---|---|
 | Ô nhập số để chọn vị trí/khoảng (ví dụ "Ngăn đầu: `[3]`") | Thanh trượt hoặc vuốt trực tiếp trên chính đối tượng đó |
+| Ô vuông đánh dấu (checkbox) | Công tắc gạt (toggle / switch) |
 | Bắt người dùng tự tính ra con số | Cho họ kéo, thấy kết quả ngay khi kéo |
 | Nhồi toàn bộ dữ liệu lên một màn hình | Chỉ hiện phần đang cần, cho trượt tới phần còn lại |
 | Vùng chạm nhỏ hơn 48×48dp | Nới ra đủ 48dp |
@@ -113,6 +114,10 @@ phép và nên chủ động thay, không cần hỏi lại:
 
 Lý do chủ dự án nêu rõ: người dùng cầm máy bằng tay, ngón tay không gõ số chính
 xác được, và màn hình điện thoại không đủ chỗ để hiện hết mọi thứ cùng lúc.
+
+**Thẩm mỹ chủ dự án muốn:** hiện đại, có cảm giác chiều sâu — đổ bóng nhẹ, lớp
+nổi, chuyển động có quán tính. Không bắt buộc, nhưng làm được thì nên làm. Không
+đánh đổi bằng độ tương phản chữ hay tốc độ khung hình.
 
 **Quy tắc "chỉ hiện phần đang cần".** Cần đàn guitar có hơn 20 ngăn. Hiện hết sẽ
 che kín màn hình điện thoại và mỗi ngăn bé tí không bấm trúng. Đúng cách: hiện

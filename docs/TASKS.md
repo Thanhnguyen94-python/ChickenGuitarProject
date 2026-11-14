@@ -150,3 +150,45 @@ nhạc — xem mục *Bẫy đã gặp* trong `CLAUDE.md`.
 - Chỉ hiện **ngăn đang cần** (4–6 ngăn), trượt tới đâu hiện tới đó.
 - **Thẩm mỹ: dựa trên cần đàn guitar classic thật.** Tông màu lấy theo thực tế —
   gỗ cần, phím kim loại, dây nylon. Bỏ kiểu 6 dây 6 màu cầu vồng hiện tại.
+
+## Bổ sung 15/11 — đợt 2
+
+| # | Nhiệm vụ | Ghi chú |
+|---|---|---|
+| T10 | **Dấu nối (tie) vẽ cụt, không nối tới nốt kia** | ĐÃ TÌM RA NGUYÊN NHÂN, xem bên dưới |
+| T11 | **Bàn phím chỉnh sửa chiếm quá nhiều màn hình** | Không cần theo lối mòn code cũ. Phải tính chung với T4 (viết nốt bằng bút cảm ứng) |
+
+### T10 — nguyên nhân đã xác định
+
+`TGNoteImpl.getNoteForTie()` (dòng 584) **chỉ tìm trong CÙNG MỘT Ô NHỊP**:
+
+```java
+for (int i = getMeasureImpl().countBeats() - 1; i >= 0; i--) {
+```
+
+Không tìm thấy thì trả về `null`, và chỗ vẽ rơi vào nhánh dự phòng — vẽ một đoạn
+cong cụt dài cố định `20 * layoutScale`:
+
+```java
+float tX = x - (20.0f * layoutScale);   // TGNoteImpl dòng 305, bản vẽ khuông nhạc
+tX = (fromXtab + ... - (stringSpacing * 2));  // dòng 233, bản vẽ tab
+```
+
+Đúng trường hợp ảnh chủ dự án gửi: nốt ở đầu ô nhịp 29, nốt nó nối tới nằm ở ô
+nhịp 28 — **ô nhịp trước**. Hàm không tìm sang ô nhịp trước nên trả `null`.
+
+Còn một trường hợp nữa cũng trả `null` sai: dòng 589, nếu phách liền trước là
+dấu lặng thì thoát luôn, dù nốt cần nối nằm xa hơn về trước.
+
+**Khi sửa phải cẩn thận:** nếu nốt kia nằm ở **dòng khác** (bản nhạc đã xuống
+dòng), KHÔNG được kẻ một đường cong vắt ngang cả trang. Chuẩn ký âm là vẽ nửa
+dấu nối chạy ra mép phải của dòng trên và nửa còn lại từ mép trái của dòng dưới.
+
+### T11 — bàn phím chỉnh sửa + định hướng chung với T4
+
+Bàn phím số hiện chiếm khoảng 1/4 màn hình và luôn nằm đó. Trên điện thoại thì
+phần nhìn được của bản nhạc còn rất ít.
+
+Không bắt buộc giữ cách cũ. Phải tính đường dài cùng **T4 — viết nốt bằng bút cảm
+ứng**: nếu sau này viết nốt bằng bút/tay thì bàn phím số chỉ còn là một trong vài
+cách nhập, không nên chiếm chỗ cố định.
