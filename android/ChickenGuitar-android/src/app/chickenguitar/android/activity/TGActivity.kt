@@ -301,9 +301,19 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         // Initialize chord playback overlay panel
         try {
             val rootViewGroup = findViewById<ViewGroup>(R.id.root_layout)
-            chordOverlayPanel = app.chickenguitar.android.view.overlay.TGChordPlaybackOverlayPanel(this)
-            chordOverlayPanel?.visibility = View.GONE
-            rootViewGroup?.addView(chordOverlayPanel)
+            val panel = app.chickenguitar.android.view.overlay.TGChordPlaybackOverlayPanel(this)
+            panel.visibility = View.GONE
+            chordOverlayPanel = panel
+            // root_layout la mot DrawerLayout. Panel tu dat FrameLayout.LayoutParams cho
+            // chinh no trong constructor; neu them thang vao day thi DrawerLayout.onMeasure
+            // ep kieu that bai va app crash NGAY KHI panel chuyen sang VISIBLE.
+            // DrawerLayout bo qua con dang GONE nen loi nay an minh cho toi khi bat hop am.
+            val src = panel.layoutParams
+            val lp = androidx.drawerlayout.widget.DrawerLayout.LayoutParams(
+                src?.width ?: ViewGroup.LayoutParams.WRAP_CONTENT,
+                src?.height ?: ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            rootViewGroup?.addView(panel, lp)
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -568,8 +578,9 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             try {
                 val tgContext = findContext()
                 val tgLayout = TGSongViewController.getInstance(tgContext).layout
-                val shouldShow = ((tgLayout.style and TGLayout.DISPLAY_CHORD_NAME) != 0) ||
-                        ((tgLayout.style and TGLayout.DISPLAY_CHORD_DIAGRAM) != 0)
+                // TAM THOI: bang hop am chay theo nhip la tinh nang RIENG, khong nen
+                // bat/tat theo co hien so do hop am tren ban nhac. Dang tach ra (T1).
+                val shouldShow = false
 //                val shouldShow = ((tgLayout.style and app.chickenguitar.graphics.control.TGLayout.DISPLAY_CHORD_NAME) != 0) ||
 //                                ((tgLayout.style and app.chickenguitar.graphics.control.TGLayout.DISPLAY_CHORD_DIAGRAM) != 0)
 

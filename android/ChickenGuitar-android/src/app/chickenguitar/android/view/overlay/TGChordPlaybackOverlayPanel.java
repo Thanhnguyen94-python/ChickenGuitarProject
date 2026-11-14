@@ -8,6 +8,7 @@ import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -272,7 +273,7 @@ public class TGChordPlaybackOverlayPanel extends FrameLayout {
                     float deltaY = y - lastY;
                     int newWidth = Math.max(MIN_SIZE, (int)(startWidth + deltaX));
                     int newHeight = Math.max(MIN_SIZE, (int)(startHeight + deltaY));
-                    setLayoutParams(new FrameLayout.LayoutParams(newWidth, newHeight));
+                    applySize(newWidth, newHeight);
                     this.panelWidth = newWidth;
                     this.panelHeight = newHeight;
                 } else if (isDragging) {
@@ -322,9 +323,28 @@ public class TGChordPlaybackOverlayPanel extends FrameLayout {
 
         setX(x);
         setY(y);
-        setLayoutParams(new FrameLayout.LayoutParams(w, h));
+        applySize(w, h);
         panelWidth = w;
         panelHeight = h;
+    }
+
+    /**
+     * Doi kich thuoc panel ma KHONG thay doi kieu LayoutParams.
+     *
+     * Panel nay duoc gan vao root_layout - mot DrawerLayout. Neu gan de
+     * new FrameLayout.LayoutParams() thi DrawerLayout.onMeasure ep kieu that bai
+     * va app crash ngay khi panel hien ra. Loi nay an minh vi DrawerLayout bo qua
+     * con dang GONE: chi no khi so do hop am duoc bat len.
+     */
+    private void applySize(int w, int h) {
+        ViewGroup.LayoutParams lp = getLayoutParams();
+        if (lp != null) {
+            lp.width = w;
+            lp.height = h;
+            setLayoutParams(lp);
+        } else {
+            setLayoutParams(new FrameLayout.LayoutParams(w, h));
+        }
     }
 
     public void toggleVisibility() {
