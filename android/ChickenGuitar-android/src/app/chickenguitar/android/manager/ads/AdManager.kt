@@ -1,6 +1,8 @@
 package app.chickenguitar.android.manager.ads
 
 import android.app.Activity
+import android.content.pm.ApplicationInfo
+import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -21,20 +23,39 @@ class AdManager private constructor(private val activity: Activity) {
     private val premiumRepo = PremiumStatusRepository.getInstance(activity)
     private val dialogBannerScopes = mutableListOf<CoroutineScope>()
 
-    // Test Ad Unit IDs
-//    private val bannerAdUnitId = "ca-app-pub-3940256099942544/6300978111"
-//    private val interstitialAdUnitId = "ca-app-pub-3940256099942544/1033173712"
+    // ---------------------------------------------------------------------
+    // QUANG CAO: ban debug tu dong dung Test Ad, ban release dung quang cao that.
+    //
+    // KHONG BAO GIO chay quang cao that tren may cua minh. Mot cu nhan vao
+    // quang cao that tu may lap trinh vien bi AdMob tinh la "invalid traffic",
+    // co the bi gioi han phan phoi quang cao hoac khoa tai khoan AdMob.
+    //
+    // Muon thu quang cao test tren ban release: doi FORCE_TEST_ADS = true.
+    // ---------------------------------------------------------------------
+    private val forceTestAds = FORCE_TEST_ADS
 
-    // quảng cáo thật
-    private val bannerAdUnitId = "ca-app-pub-2982099340663822/5212530276"
-    private val interstitialAdUnitId = "ca-app-pub-2982099340663822/4756666488"
+    /** true khi apk duoc build o che do debug (android:debuggable). */
+    private val isDebuggableBuild: Boolean =
+        (activity.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
-    // ✅ THÊM DÒNG NÀY - Bật/tắt quảng cáo để test
-    private val adsEnabled = true  // false = ẩn quảng cáo, true = hiển thị quảng cáo
+    private val useTestAds: Boolean = isDebuggableBuild || forceTestAds
+
+    private val bannerAdUnitId =
+        if (useTestAds) TEST_BANNER_AD_UNIT_ID else LIVE_BANNER_AD_UNIT_ID
+    private val interstitialAdUnitId =
+        if (useTestAds) TEST_INTERSTITIAL_AD_UNIT_ID else LIVE_INTERSTITIAL_AD_UNIT_ID
+
+    // Bat/tat quang cao: false = an quang cao, true = hien thi
+    private val adsEnabled = true
 
     init {
         // Khởi tạo SDK
         MobileAds.initialize(activity)
+        if (useTestAds) {
+            Log.i(TAG, "AdMob: dang dung TEST ads (debuggable=$isDebuggableBuild, forced=$forceTestAds)")
+        } else {
+            Log.w(TAG, "AdMob: dang dung QUANG CAO THAT. Khong tu nhan vao quang cao!")
+        }
         if (adsEnabled) {  // ✅ Chỉ load nếu adsEnabled = true
             loadInterstitial()
         }
@@ -274,6 +295,23 @@ class AdManager private constructor(private val activity: Activity) {
     }
 
     companion object {
+        private const val TAG = "AdManager"
+
+        /**
+         * Doi thanh true neu can thu quang cao test tren ban RELEASE
+         * (vi du khi kiem tra bo cuc banner tren ban da minify).
+         * PHAI doi lai false truoc khi build ban len Google Play.
+         */
+        private const val FORCE_TEST_ADS = false
+
+        // Ad Unit ID test chinh thuc cua Google - khong tinh tien, khong vi pham
+        private const val TEST_BANNER_AD_UNIT_ID = "ca-app-pub-3940256099942544/6300978111"
+        private const val TEST_INTERSTITIAL_AD_UNIT_ID = "ca-app-pub-3940256099942544/1033173712"
+
+        // Ad Unit ID that cua ChickenGuitar
+        private const val LIVE_BANNER_AD_UNIT_ID = "ca-app-pub-2982099340663822/5212530276"
+        private const val LIVE_INTERSTITIAL_AD_UNIT_ID = "ca-app-pub-2982099340663822/4756666488"
+
         @Volatile
         private var instance: AdManager? = null
         @JvmStatic
