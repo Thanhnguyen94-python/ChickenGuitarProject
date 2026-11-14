@@ -63,6 +63,7 @@ import app.chickenguitar.android.action.impl.gui.TGStartActivityForResultAction;
 import app.chickenguitar.android.action.impl.intent.TGProcessIntentAction;
 import app.chickenguitar.android.action.impl.layout.TGSetChordDiagramEnabledAction;
 import app.chickenguitar.android.action.impl.layout.TGSetChordNameEnabledAction;
+import app.chickenguitar.android.action.impl.layout.TGSetContinuousScrollEnabledAction;
 import app.chickenguitar.android.action.impl.layout.TGSetLayoutScaleAction;
 import app.chickenguitar.android.action.impl.layout.TGSetLyricsEnabledAction;
 import app.chickenguitar.android.action.impl.layout.TGSetScoreEnabledAction;
@@ -419,6 +420,7 @@ public class TGActionInstaller {
 		installAction(new TGSetChordNameEnabledAction(context));
 		installAction(new TGSetChordDiagramEnabledAction(context));
 		installAction(new TGToggleHighlightPlayedBeatAction(context));
+		installAction(new TGSetContinuousScrollEnabledAction(context));
 		installAction(new TGSetLyricsEnabledAction(context));
 		installAction(new TGSetTextEnabledAction(context));
 
