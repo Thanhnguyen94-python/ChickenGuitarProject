@@ -83,6 +83,19 @@ Chi tiết: `docs/TEST-AN-TOAN-TREN-MAY-THAT.md`. Tóm tắt:
 - **Bản release ký bằng `debug.keystore`** (`~/.android/debug.keystore`). Đó là
   upload key của app trên Play. Mất file = không cập nhật được app nữa. Đã sao lưu
   ở `_secrets/keystore-backup/`.
+- **Thứ tự dây trong hợp âm bị LẬT khi vẽ.** `TGChord` lưu `strings[0]` = **dây 1**
+  = Mi cao. `TGChordImpl.paintDiagram()` vẽ chỉ số 0 ở **CỘT NGOÀI CÙNG BÊN PHẢI**:
+
+  ```java
+  float noteX = x + ((getStringSpacing() * (countStrings() - 1)) - (getStringSpacing() * i));
+  ```
+
+  Đây là chuẩn sách nhạc (Mi trầm bên trái). Nhưng nếu dựng lưới giao diện mà cột
+  trái nhất là chỉ số 0, bản nhạc sẽ vẽ **ngược hoàn toàn**. Quy đổi:
+  `cột thứ k tính từ trái` ↔ `strings[5 - k]`.
+
+  Chủ dự án đã vấp lỗi này một lần. Đã kiểm chứng bằng bản xuất PDF: nhập
+  `{0,1,0,2,3,-1}` ra đúng hợp âm Đô trưởng `x32010`, dấu ✕ nằm bên trái.
 
 ## Checklist trước khi upload lên Play
 

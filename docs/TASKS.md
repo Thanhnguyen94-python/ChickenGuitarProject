@@ -15,7 +15,7 @@ trước khi báo lại.
 | T5 | **Xuất PDF**: sửa lỗi chồng đè bản nhạc + cho người dùng chọn thông tin cần xuất thay vì xuất mặc định | Mới | Liên quan trực tiếp tới việc thay thư viện iText (giấy phép AGPL) — nên làm cùng một lần |
 | T6 | **Nhiều kiểu đánh dấu nốt đang phát** — hiện chỉ có khung đỏ. Thêm tuỳ chọn: người que di chuyển qua từng nốt, chấm tròn, đèn rọi… | Mới (15/11) | Engine vẽ qua `TGLayout.paintPlayMode()` + `TGLayoutStyles` |
 | T7 | **Cuộn liên tục khi phát**, nốt đang phát ghim giữa màn hình | Mới (15/11) | `moveScrollTo()` hiện chỉ cuộn khi ô nhịp ra khỏi màn hình → nhảy giật. Cờ `CONTINUOUS_SCROLL` **có khai báo nhưng chưa ai dùng** |
-| T8 | **Thiết kế lại cửa sổ chèn hợp âm** | Mới (15/11) | Bản hiện tại dựng tay bằng View xếp chồng, không giống cần đàn. Engine **KHÔNG** có sẵn bộ sinh hợp âm — khác với T1 |
+| T8 | **Thiết kế lại cửa sổ chèn hợp âm** + thư viện thế bấm cơ bản + cho người dùng tự thêm | Mới (15/11) | Bản hiện tại dựng tay bằng View xếp chồng, không giống cần đàn. Engine **KHÔNG** có sẵn bộ sinh hợp âm — khác với T1. Nhánh WIP đã có `ChordLibraryRepository` (lưu JSON) |
 
 ## T1 — hướng đã chốt (14/11)
 
@@ -99,3 +99,23 @@ bỏ nền trong suốt — **không làm theo**. Hướng đúng: làm cho hi�
 - Đổi tên thư mục repo `tuxguitar` → `app`, cập nhật mọi đường dẫn tài liệu
 - Tắt minify ở bản debug: build 2 phút → **21 giây**
 - Thêm `CLAUDE.md`
+
+## Chốt hướng T7 — T8 (15/11)
+
+**T7 — cuộn liên tục.** Làm **cả hai kiểu**, người dùng chọn trong menu Hiển thị:
+1. *Một hàng dài, cuộn ngang* — nốt đang phát ghim giữa màn hình, bản nhạc trôi
+   sang trái. Kiểu máy nhắc chữ, hợp khi biểu diễn.
+2. *Dạng trang, cuộn dọc mượt* — giữ dòng đang phát ở khoảng giữa màn hình,
+   cả trang trôi lên đều thay vì nhảy từng trang. Hợp khi luyện tập.
+
+Hiện `moveScrollTo()` chỉ cuộn khi ô nhịp ra khỏi màn hình nên bị nhảy giật.
+Cờ `TGLayout.CONTINUOUS_SCROLL` **có khai báo nhưng chưa dòng nào dùng** — thừa
+hưởng từ TuxGuitar bản desktop, không mang theo phần hiện thực.
+
+**T8 — cửa sổ hợp âm.** Không làm bộ tự sinh hợp âm. Làm:
+- Thư viện thế bấm **cơ bản có sẵn** để chọn nhanh
+- Người dùng **tự tạo thêm** thế bấm và lưu vào thư viện
+- Vẽ lại cần đàn cho ra hình cần đàn thật
+
+**Bẫy bắt buộc đọc trước khi code T8:** thứ tự dây bị lật giữa lưới giao diện và
+bản nhạc. Xem mục *Bẫy đã gặp* trong `CLAUDE.md`. Chủ dự án đã vấp lỗi này.
