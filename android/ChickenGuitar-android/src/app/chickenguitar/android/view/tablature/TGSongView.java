@@ -9,6 +9,7 @@ import app.chickenguitar.ui.resource.UIPainter;
 import app.chickenguitar.ui.resource.UIRectangle;
 import app.chickenguitar.graphics.control.TGBeatImpl;
 import app.chickenguitar.graphics.control.TGMeasureImpl;
+import app.chickenguitar.graphics.control.TGLayout;
 import app.chickenguitar.player.base.MidiPlayer;
 import app.chickenguitar.util.TGContext;
 import app.chickenguitar.util.TGException;
@@ -134,12 +135,76 @@ public class TGSongView extends View {
 		TGMeasureImpl measure = transportCache.getPlayMeasure();
 		TGBeatImpl beat = transportCache.getPlayBeat();
 		if (measure != null && measure.hasTrack(this.controller.getCaret().getTrack().getNumber())) {
-			this.moveScrollTo(measure, area);
+			if ((this.controller.getLayout().getStyle() & TGLayout.CONTINUOUS_SCROLL) != 0) {
+				this.moveScrollToCenter(measure, beat, area);
+			} else {
+				this.moveScrollTo(measure, area);
+			}
 
 			if(!measure.isOutOfBounds() ) {
 				this.controller.getLayout().paintPlayMode(painter, measure, beat);
 			}
 		}
+	}
+
+	/**
+	 * Cuon de GHIM vi tri dang phat o GIUA man hinh, thay vi doi no cham mep
+	 * man hinh roi moi nhay mot trang (xem {@link #moveScrollTo}).
+	 *
+	 * Ap dung cho ca hai kieu bo cuc, va moi kieu lam mot viec khac nhau:
+	 *
+	 *   - Bo cuc NGANG (mot hang dai): ghim theo truc X. Ban nhac troi sang
+	 *     trai lien tuc, not dang phat luon o giua - kieu may nhac chu.
+	 *   - Bo cuc DOC (dang trang): mot dong da vua be ngang man hinh nen ghim
+	 *     theo truc Y. Ca trang troi len deu, dong dang phat nam giua man hinh.
+	 *
+	 * Nguoi dung chon kieu bang nut doi bo cuc san co tren thanh cong cu.
+	 */
+	public boolean moveScrollToCenter(TGMeasureImpl measure, TGBeatImpl beat, UIRectangle area) {
+		boolean success = false;
+		if (measure == null || measure.getTs() == null || area == null) {
+			return false;
+		}
+		TGScrollAxis axisX = this.controller.getScroll().getX();
+		TGScrollAxis axisY = this.controller.getScroll().getY();
+
+		// Truc X: chi ghim khi ban nhac rong hon man hinh, tuc la dang bo cuc ngang.
+		// O bo cuc doc thi mot dong vua khit be ngang, keo ngang se chi lam rung hinh.
+		if (axisX.isEnabled() && axisX.getMaximum() > 0) {
+			float beatX = measure.getPosX() + (beat != null ? beat.getPosX() : 0f);
+			float target = (this.getPaintableScrollX() + beatX) - (area.getWidth() / 2f);
+			if (this.applyScroll(axisX, target)) {
+				success = true;
+			}
+		}
+
+		// Truc Y: ghim giua O NHIP dang phat, khong phai mep tren, de thay duoc
+		// ca phan ban nhac phia truoc lan phia sau.
+		if (axisY.isEnabled() && axisY.getMaximum() > 0) {
+			float measureMiddleY = measure.getPosY() + (measure.getTs().getSize() / 2f);
+			float target = (this.getPaintableScrollY() + measureMiddleY) - (area.getHeight() / 2f);
+			if (this.applyScroll(axisY, target)) {
+				success = true;
+			}
+		}
+
+		if (success) {
+			this.redraw();
+		}
+		return success;
+	}
+
+	/**
+	 * Gan gia tri cuon, cat bot cho khoi vuot ra ngoai ban nhac.
+	 * Tra ve true neu gia tri thuc su doi - de khong ve lai thua.
+	 */
+	private boolean applyScroll(TGScrollAxis axis, float target) {
+		float clamped = Math.max(0f, Math.min(target, axis.getMaximum()));
+		if (Math.abs(clamped - axis.getValue()) < 0.5f) {
+			return false;
+		}
+		axis.setValue(clamped);
+		return true;
 	}
 
 	public boolean moveScrollTo(TGMeasureImpl measure, UIRectangle area) {
