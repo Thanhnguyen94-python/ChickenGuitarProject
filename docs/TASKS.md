@@ -8,11 +8,30 @@ trước khi báo lại.
 
 | # | Nhiệm vụ | Trạng thái | Ghi chú |
 |---|---|---|---|
-| T1 | **Sơ đồ hợp âm trên tab sheet** — hiện hình ảnh thế bấm hợp âm trên bản nhạc | Dở dang | Branch `feature/chord-diagram-library`. Đã có `ChordDiagramView`, `TGChordPlaybackOverlayPanel`, `ChordLibraryRepository`. Nhánh này **bật lại** checkbox chord mà commit 32 đã tắt |
+| T1 | **Sơ đồ hợp âm trên tab sheet** — hiện hình ảnh thế bấm hợp âm trên bản nhạc | **Đã chốt hướng** | Branch `feature/chord-diagram-library`. Đã có `ChordDiagramView`, `TGChordPlaybackOverlayPanel`, `ChordLibraryRepository`. Nhánh này **bật lại** checkbox chord mà commit 32 đã tắt |
 | T2 | **Rà soát UI/UX** — giao diện đã tối ưu chưa, đề xuất hiện đại hoá, bố trí lại | Mới | Agent đang khảo sát |
 | T3 | **Review code cũ** — code do chủ dự án + Copilot viết, chưa từng chạy lint | Mới | Agent đang khảo sát |
 | T4 | **Viết nốt bằng bút cảm ứng** trên máy tính bảng | Chờ | Chủ dự án chốt: **làm sau khi T1 xong** |
 | T5 | **Xuất PDF**: sửa lỗi chồng đè bản nhạc + cho người dùng chọn thông tin cần xuất thay vì xuất mặc định | Mới | Liên quan trực tiếp tới việc thay thư viện iText (giấy phép AGPL) — nên làm cùng một lần |
+
+## T1 — hướng đã chốt (14/11)
+
+Engine **đã có sẵn** chức năng vẽ sơ đồ hợp âm trên bản nhạc, thừa hưởng từ TuxGuitar:
+
+
+
+Nó vẽ qua  nên chạy luôn cho cả màn hình, in ấn và xuất PDF.
+
+ trên nhánh WIP là một View Android riêng, tự vẽ lại từ đầu —
+**làm lại đúng việc engine đã làm**, nhưng chỉ chạy trên màn hình. Chủ dự án xác
+nhận: trước đây không biết engine có sẵn nên mới viết mới.
+
+**Bước 1 của T1:** bật cờ , build, mở bản nhạc có hợp âm,
+chụp màn hình. Xem engine vẽ ra gì rồi mới quyết sửa engine hay giữ overlay.
+Mục tiêu là tìm ra **vì sao commit 32 đã tắt chức năng này**.
+
+ (bảng hợp âm lớn chạy theo nốt đang phát) là tính
+năng KHÁC, không trùng engine — tách thành việc riêng, giữ lại.
 
 ## Thứ tự đã chốt
 
