@@ -119,6 +119,24 @@ che kín màn hình điện thoại và mỗi ngăn bé tí không bấm trúng.
 **4–6 ngăn**, có thanh trượt để dời cửa sổ nhìn dọc theo cần đàn. Áp dụng tương tự
 cho mọi danh sách dài, bàn phím, bảng chọn.
 
+## Mượt là yêu cầu cốt lõi, không phải điểm cộng
+
+Đây là app âm nhạc. Nhạc mượt thì app phải mượt — chủ dự án nêu rõ đây là tính
+chất chủ đạo của sản phẩm.
+
+**Quy tắc thường trực: hễ chỗ nào có thể làm mượt hơn thì phải chủ động đề xuất,
+không chờ được yêu cầu.** Gồm cả những chỗ "vẫn chạy được":
+
+- Thứ gì nhảy theo từng bước rời rạc mà mắt thấy được → nội suy theo thời gian
+  cho nó trôi đều (cuộn khi phát, nốt đang phát, con trỏ, thanh tiến trình).
+- Thứ gì đột ngột hiện/biến mất → cho mờ dần hoặc trượt vào.
+- Thứ gì phải chờ mới thấy → hiện khung tạm trước, đừng để màn hình trắng.
+- Khung hình rơi dưới 60fps khi phát nhạc → coi là lỗi, không phải "chấp nhận được".
+
+Mốc so sánh: mắt người nhận ra giật ở khoảng **trên 16ms một khung hình**. Thứ gì
+chỉ cập nhật mỗi nốt một lần — ở tempo 90 là hơn 600ms — sẽ thấy giật rõ với nốt
+dài, dù nốt ngắn nhìn có vẻ ổn. Đừng lấy nốt ngắn ra làm bằng chứng là đã mượt.
+
 ## Checklist trước khi upload lên Play
 
 ```

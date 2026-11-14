@@ -135,3 +135,18 @@ Cửa sổ chèn hợp âm phải theo **nguyên tắc giao diện** trong `CLAU
 
 Bẫy bắt buộc đọc trước khi code: **thứ tự dây bị lật** giữa lưới giao diện và bản
 nhạc — xem mục *Bẫy đã gặp* trong `CLAUDE.md`.
+
+## Bổ sung 15/11 (sau khi chủ dự án thử T7)
+
+| # | Nhiệm vụ | Ghi chú |
+|---|---|---|
+| T7b | **Làm mượt chuyển động khi phát** | Chủ dự án thử T7 và xác nhận: "note nhạc nhảy chuyển nốt không mượt". Hiện vị trí cuộn chỉ tính lại mỗi khi đổi nốt. Cần nội suy theo đồng hồ MIDI để trôi đều từng khung hình. **Ưu tiên cao** — liên quan trực tiếp nguyên tắc "mượt là cốt lõi" |
+| T9 | **Tự co giãn bản nhạc vừa màn hình khi mở** | Hiện mở ra chữ rất bé, không tự cân theo bề ngang màn hình. Phải vừa mắt ngay khi mở |
+
+### T8 — chốt thêm cách thao tác và thẩm mỹ
+
+- **Thanh trượt DỌC đặt cạnh cần đàn.** Người dùng vuốt thanh trượt, khung nhìn
+  chạy dọc theo cần đàn. Bỏ hẳn ô nhập số ngăn.
+- Chỉ hiện **ngăn đang cần** (4–6 ngăn), trượt tới đâu hiện tới đó.
+- **Thẩm mỹ: dựa trên cần đàn guitar classic thật.** Tông màu lấy theo thực tế —
+  gỗ cần, phím kim loại, dây nylon. Bỏ kiểu 6 dây 6 màu cầu vồng hiện tại.
