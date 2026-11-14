@@ -11,7 +11,20 @@ trước khi báo lại.
 | T1 | **Sơ đồ hợp âm trên tab sheet** — hiện hình ảnh thế bấm hợp âm trên bản nhạc | Dở dang | Branch `feature/chord-diagram-library`. Đã có `ChordDiagramView`, `TGChordPlaybackOverlayPanel`, `ChordLibraryRepository`. Nhánh này **bật lại** checkbox chord mà commit 32 đã tắt |
 | T2 | **Rà soát UI/UX** — giao diện đã tối ưu chưa, đề xuất hiện đại hoá, bố trí lại | Mới | Agent đang khảo sát |
 | T3 | **Review code cũ** — code do chủ dự án + Copilot viết, chưa từng chạy lint | Mới | Agent đang khảo sát |
-| T4 | **Viết nốt bằng bút cảm ứng** trên máy tính bảng | Mới, chưa khởi động | Tính năng lớn: nhận nét bút, bắt điểm vào khuông/dây, cử chỉ xoá |
+| T4 | **Viết nốt bằng bút cảm ứng** trên máy tính bảng | Chờ | Chủ dự án chốt: **làm sau khi T1 xong** |
+| T5 | **Xuất PDF**: sửa lỗi chồng đè bản nhạc + cho người dùng chọn thông tin cần xuất thay vì xuất mặc định | Mới | Liên quan trực tiếp tới việc thay thư viện iText (giấy phép AGPL) — nên làm cùng một lần |
+
+## Thứ tự đã chốt
+
+T1 (chord) → T4 (bút cảm ứng). Hai việc này đụng cùng vùng code vẽ bản nhạc nên
+không chạy song song.
+
+## Bối cảnh thiết kế (chủ dự án nói rõ 14/11)
+
+Giao diện trong suốt kiểu kính **là chủ ý**, không phải lỗi: muốn dựng phong cách
+hiện đại như iOS/iPhone. Báo cáo UI/UX của Agent hiểu nhầm đây là hỏng và đề xuất
+bỏ nền trong suốt — **không làm theo**. Hướng đúng: làm cho hiệu ứng kính đó
+**hoạt động đúng** (nền mờ thật, chữ tương phản đủ ở cả Sáng và Tối), không phải gỡ bỏ.
 
 ## Việc thường trực
 
