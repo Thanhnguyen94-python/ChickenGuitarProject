@@ -16,7 +16,7 @@ không bao giờ dùng ID thật. Bản release không bị ảnh hưởng, luô
 ## Lệnh build để test
 
 ```bash
-cd tuxguitar/android/build-scripts/chickenguitar-android
+cd app/android/build-scripts/chickenguitar-android
 ./gradlew :apk:installDebug        # build + cài thẳng vào máy đang cắm USB
 ```
 

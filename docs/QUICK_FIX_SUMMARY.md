@@ -42,7 +42,7 @@ import com.revenuecat.purchases.VerificationMode
 Sync Gradle and rebuild:
 
 ```bash
-cd D:\ChickenGuitar\tuxguitar\android\build-scripts\chickenguitar-android
+cd D:\01_PROJECTS\ChickenGuitar\app\android\build-scripts\chickenguitar-android
 gradlew clean build
 ```
 

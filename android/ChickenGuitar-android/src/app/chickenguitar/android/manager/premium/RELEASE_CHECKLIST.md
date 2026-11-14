@@ -9,7 +9,7 @@
 
 ### 1. ✅ `manager/billing/RevenueCatManager.kt`
 ```
-File: D:\ChickenGuitar\tuxguitar\android\ChickenGuitar-android\src\app\chickenguitar\android\manager\billing\RevenueCatManager.kt
+File: D:\01_PROJECTS\ChickenGuitar\app\android\ChickenGuitar-android\src\app\chickenguitar\android\manager\billing\RevenueCatManager.kt
 Lines modified: +30 imports, onCompleted callback, +syncPremiumExpiryToFirestore() method
 ```
 **Changes:**
@@ -24,7 +24,7 @@ Lines modified: +30 imports, onCompleted callback, +syncPremiumExpiryToFirestore
 
 ### 2. ✅ `manager/ads/PremiumStatusRepository.kt`
 ```
-File: D:\ChickenGuitar\tuxguitar\android\ChickenGuitar-android\src\app\chickenguitar\android\manager\ads\PremiumStatusRepository.kt
+File: D:\01_PROJECTS\ChickenGuitar\app\android\ChickenGuitar-android\src\app\chickenguitar\android\manager\ads\PremiumStatusRepository.kt
 Lines modified: +18 imports, refreshFromFirestore() logic, +2 new methods
 ```
 **Changes:**
@@ -43,7 +43,7 @@ Lines modified: +18 imports, refreshFromFirestore() logic, +2 new methods
 
 ### 3. ✅ `drawer/main/TGMainDrawer.java`
 ```
-File: D:\ChickenGuitar\tuxguitar\android\ChickenGuitar-android\src\app\chickenguitar\android\drawer\main\TGMainDrawer.java
+File: D:\01_PROJECTS\ChickenGuitar\app\android\ChickenGuitar-android\src\app\chickenguitar\android\drawer\main\TGMainDrawer.java
 Lines modified: +60 log statements, +30 in displayAccountInfo(), +20 in refreshDrawerBannerVisibility()
 ```
 **Changes:**
@@ -61,7 +61,7 @@ Lines modified: +60 log statements, +30 in displayAccountInfo(), +20 in refreshD
 
 ### 4. ✅ `manager/premium/PremiumFeatureManager.kt`
 ```
-File: D:\ChickenGuitar\tuxguitar\android\ChickenGuitar-android\src\app\chickenguitar\android\manager\premium\PremiumFeatureManager.kt
+File: D:\01_PROJECTS\ChickenGuitar\app\android\ChickenGuitar-android\src\app\chickenguitar\android\manager\premium\PremiumFeatureManager.kt
 Lines modified: +15 in launchPremiumUpgrade() method
 ```
 **Changes:**

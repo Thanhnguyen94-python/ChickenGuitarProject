@@ -11,7 +11,7 @@
 The build error was caused by missing RevenueCat dependencies:
 
 ```
-e: file:///D:/ChickenGuitar/tuxguitar/android/ChickenGuitar-android/src/app/chickenguitar/android/manager/billing/RevenueCatManager.kt:9:12 Unresolved reference: revenuecat
+e: file:///D:/01_PROJECTS/ChickenGuitar/app/android/ChickenGuitar-android/src/app/chickenguitar/android/manager/billing/RevenueCatManager.kt:9:12 Unresolved reference: revenuecat
 ```
 
 The issue occurred because:
@@ -121,7 +121,7 @@ gradlew --refresh-dependencies
 
 ### 3. **Rebuild Project**
 ```bash
-cd D:\ChickenGuitar\tuxguitar\android\build-scripts\chickenguitar-android
+cd D:\01_PROJECTS\ChickenGuitar\app\android\build-scripts\chickenguitar-android
 gradlew clean build
 ```
 
@@ -197,7 +197,7 @@ gradlew --refresh-dependencies
 
 ```bash
 # Navigate to build-scripts directory
-cd D:\ChickenGuitar\tuxguitar\android\build-scripts\chickenguitar-android
+cd D:\01_PROJECTS\ChickenGuitar\app\android\build-scripts\chickenguitar-android
 
 # Clean and build
 gradlew clean build

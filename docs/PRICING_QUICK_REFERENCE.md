@@ -114,7 +114,7 @@ D/SubscriptionDialog: 6-Month Plan - Total: $8.00, Monthly: ~$1.33 / month
 
 ```bash
 # Clean build
-cd D:\ChickenGuitar\tuxguitar\android\build-scripts\chickenguitar-android
+cd D:\01_PROJECTS\ChickenGuitar\app\android\build-scripts\chickenguitar-android
 gradlew clean build
 
 # Deploy
