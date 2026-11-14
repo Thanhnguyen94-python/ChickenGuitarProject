@@ -456,8 +456,8 @@ public class TGActionConfigMap extends TGActionMap<TGActionConfig> {
 		//layout actions
 		this.map(TGSetLayoutScaleAction.NAME, LOCKABLE , UPDATE_SONG_CTL);//TODO test thử khi chơi nhạc có thể cho zomm màn hình
 		this.map(TGSetScoreEnabledAction.NAME, LOCKABLE, UPDATE_SONG_CTL);
-		this.map(TGSetChordNameEnabledAction.NAME, LOCKABLE, UPDATE_SONG_CTL);
-		this.map(TGSetChordDiagramEnabledAction.NAME, LOCKABLE, UPDATE_SONG_CTL);
+		this.map(TGSetChordNameEnabledAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_SONG_CTL);
+		this.map(TGSetChordDiagramEnabledAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_SONG_CTL);
 		this.map(TGToggleHighlightPlayedBeatAction.NAME, LOCKABLE, UPDATE_SONG_CTL);
 		this.map(TGSetLyricsEnabledAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_SONG_CTL);
 		this.map(TGSetTextEnabledAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_SONG_CTL);

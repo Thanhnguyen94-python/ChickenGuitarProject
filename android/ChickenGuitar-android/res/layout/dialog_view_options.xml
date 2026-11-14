@@ -79,8 +79,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/action_view_layout_show_chord_name"
                 android:textColor="?attr/colorOnSurface"
-                android:layout_marginBottom="12dp"
-                android:alpha="0.5" />
+                android:layout_marginBottom="12dp" />
 
             <CheckBox
                 android:id="@+id/option_show_chord_diagram"
@@ -88,7 +87,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/action_view_layout_show_chord_diagram"
                 android:textColor="?attr/colorOnSurface"
-                android:alpha="0.5" />
+                android:layout_marginBottom="12dp" />
 
         </LinearLayout>
     </ScrollView>

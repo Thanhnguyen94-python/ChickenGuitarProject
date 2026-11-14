@@ -23,6 +23,8 @@ import app.chickenguitar.editor.action.TGActionProcessor;
 import app.chickenguitar.android.action.impl.layout.TGSetTablatureEnabledAction;
 import app.chickenguitar.android.action.impl.layout.TGSetLyricsEnabledAction;
 import app.chickenguitar.android.action.impl.layout.TGSetTextEnabledAction;
+import app.chickenguitar.android.action.impl.layout.TGSetChordNameEnabledAction;
+import app.chickenguitar.android.action.impl.layout.TGSetChordDiagramEnabledAction;
 import app.chickenguitar.graphics.control.TGLayout;
 import app.chickenguitar.util.TGContext;
 
@@ -47,12 +49,12 @@ public class TGViewOptionsDialogController implements TGDialogController {
 //        chkScore.setChecked(true);
 //        chkScore.setEnabled(false);
 
-        // 2. Hiện hợp âm & Sơ đồ hợp âm: Đọc trạng thái hiện tại nhưng làm mờ và khóa tương tác do đang phát triển
+        // 2. Hiện hợp âm & Sơ đồ hợp âm: Đọc trạng thái hiện tại và cho phép điều chỉnh trực tiếp
         chkChordName.setChecked((style & TGLayout.DISPLAY_CHORD_NAME) != 0);
-        chkChordName.setEnabled(false);
+        chkChordName.setEnabled(true);
 
         chkChordDiagram.setChecked((style & TGLayout.DISPLAY_CHORD_DIAGRAM) != 0);
-        chkChordDiagram.setEnabled(false);
+        chkChordDiagram.setEnabled(true);
 
         // 3. Khởi tạo trạng thái ban đầu cho các cấu hình có thể tương tác (Tablature, Lyrics, Text)
         chkTablature.setChecked((style & TGLayout.DISPLAY_TABLATURE) != 0);
@@ -92,6 +94,30 @@ public class TGViewOptionsDialogController implements TGDialogController {
                     new TGActionProcessor(tgContext, TGSetTablatureEnabledAction.NAME).process();
                     TGSongViewController.getInstance(tgContext).updateTablature();
                     TGSongViewController.getInstance(tgContext).redraw();
+                }
+            }
+        });
+
+        chkChordName.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                int currentStyle = tgLayout.getStyle();
+                boolean isCurrentlyEnabled = (currentStyle & TGLayout.DISPLAY_CHORD_NAME) != 0;
+                if (isChecked != isCurrentlyEnabled) {
+                    // Run via action system (SYNC_THREAD) same as TGSetLyricsEnabledAction
+                    new TGActionProcessor(tgContext, TGSetChordNameEnabledAction.NAME).processOnNewThread();
+                }
+            }
+        });
+
+        chkChordDiagram.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                int currentStyle = tgLayout.getStyle();
+                boolean isCurrentlyEnabled = (currentStyle & TGLayout.DISPLAY_CHORD_DIAGRAM) != 0;
+                if (isChecked != isCurrentlyEnabled) {
+                    // Run via action system (SYNC_THREAD) same as TGSetLyricsEnabledAction
+                    new TGActionProcessor(tgContext, TGSetChordDiagramEnabledAction.NAME).processOnNewThread();
                 }
             }
         });

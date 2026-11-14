@@ -20,8 +20,6 @@ public class TGSetChordDiagramEnabledAction extends TGActionBase{
 	protected void processAction(TGActionContext context) {
 		TGLayout tgLayout = TGSongViewController.getInstance(getContext()).getLayout();
 		tgLayout.setStyle((tgLayout.getStyle() ^ TGLayout.DISPLAY_CHORD_DIAGRAM));
-
-		// Update layout and redraw
 		TGEditorManager.getInstance(getContext()).updateSong();
 		TGEditorManager.getInstance(getContext()).redraw();
 	}

@@ -20,8 +20,6 @@ public class TGSetChordNameEnabledAction extends TGActionBase{
 	protected void processAction(TGActionContext context) {
 		TGLayout tgLayout = TGSongViewController.getInstance(getContext()).getLayout();
 		tgLayout.setStyle((tgLayout.getStyle() ^ TGLayout.DISPLAY_CHORD_NAME));
-
-		// Update layout and redraw
 		TGEditorManager.getInstance(getContext()).updateSong();
 		TGEditorManager.getInstance(getContext()).redraw();
 	}

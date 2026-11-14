@@ -174,7 +174,7 @@
                 android:layout_marginBottom="12dp"/>
 
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
-                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/youtube_image" />
+                <ImageView android:layout_width="50dp" android:layout_height="50dp" android:src="@drawable/_7836784_untitled" />
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_youtube" android:textColor="?attr/colorOnSurface" />
             </LinearLayout>
 
