@@ -85,9 +85,12 @@ android {
 		}
 		debug {
 			debuggable true
-			minifyEnabled true
-			shrinkResources true
-			proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+			// Ban debug KHONG minify: R8 chay moi lan build lam build mat ~2 phut
+			// va lam Apply Changes cua Android Studio khong dung duoc.
+			// Ban release van minify day du (xem buildTypes.release o tren).
+			// Truoc khi phat hanh nho build thu bundleRelease de bat loi do proguard.
+			minifyEnabled false
+			shrinkResources false
 		}
 	}
 

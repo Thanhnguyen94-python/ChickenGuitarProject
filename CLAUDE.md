@@ -1,0 +1,119 @@
+# ChickenGuitar — hướng dẫn cho Claude
+
+Ứng dụng đọc/soạn Tablature & Sheet nhạc cho Android, phát triển từ mã nguồn mở
+**TuxGuitar**. Đã phát hành trên Google Play: `com.jay.chickenguitar`.
+Phần desktop của TuxGuitar đã bị xoá khỏi dự án, chỉ còn nhánh Android.
+
+## Giao tiếp
+
+- Trả lời bằng **tiếng Việt**, giải thích bằng việc cụ thể, tránh thuật ngữ trần.
+- Chủ dự án tự học, đã tự xuất bản app lên CH Play, nhưng không nắm chi tiết kỹ
+  thuật sâu. Khi có nhiều phương án: **tự chọn phương án tốt nhất và nói rõ lý do**,
+  đừng bắt chọn giữa các lựa chọn khó so sánh.
+- Vẫn phải hỏi trước khi làm việc khó đảo ngược hoặc đụng tới tiền/tài khoản:
+  xoá dữ liệu, `push --force`, gỡ app khỏi máy, mua hàng thật, upload lên Play.
+
+## Bố cục
+
+Repo này nằm ở `D:\01_PROJECTS\ChickenGuitar\app\`. Bên cạnh nó, **ngoài git**:
+`docs/` tài liệu, `store/` ảnh & mô tả CH Play, `_releases/` bản build,
+`_secrets/` khoá ký và service account.
+
+| Thư mục trong repo | Nội dung |
+|---|---|
+| `android/ChickenGuitar-android/` | Module chính: Activity, dialog, action, res |
+| `android/ChickenGuitar-android-gervill*/` | Tổng hợp âm thanh + soundbank `.sf2` |
+| `android/ChickenGuitar-android-midi*/` | Cổng MIDI |
+| `android/ChickenGuitar-android-browser-saf*/` | Mở file qua Storage Access Framework |
+| `android/ChickenGuitar-PrivacyManagerment/` | Trang chính sách bảo mật (Firebase Hosting) |
+| `android/build-scripts/chickenguitar-android/` | **Gốc Gradle** — mở thư mục NÀY bằng Android Studio |
+| `common/` | lib, editor-utils, parser gtp/gpx/ptb, xuất pdf/ascii/lilypond |
+| `docs/` | Tài liệu kỹ thuật |
+| `fastlane/` | Metadata Google Play (8 ngôn ngữ) |
+
+## Build
+
+Java hệ thống là **bản 8, quá cũ** cho AGP 8.7. Phải dùng JDK kèm Android Studio:
+
+```bash
+export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"
+cd android/build-scripts/chickenguitar-android
+./gradlew :apk:assembleDebug     # bản để test
+./gradlew :apk:bundleRelease     # bản để upload Play
+```
+
+Bản build rơi vào `apk/build/outputs/`. Chuyển `.aab` sang `_releases/aab/` sau mỗi
+lần build — `.gitignore` đã chặn `*.aab` để `.git` không phình lại (đã từng lên 189 MB).
+
+## Test trên máy thật
+
+Chi tiết: `docs/TEST-AN-TOAN-TREN-MAY-THAT.md`. Tóm tắt:
+
+- **Luôn cài bản `debug`**, không bao giờ cài bản `release` lên máy của chủ dự án.
+- Bản debug **tự tắt hẳn quảng cáo** (không gọi `MobileAds.initialize`). Muốn xem
+  quảng cáo test thì đổi `SHOW_ADS_IN_DEBUG = true` trong `AdManager.kt` — khi đó
+  vẫn dùng Ad Unit ID **test**, không bao giờ dùng ID thật.
+- Không bấm vào quảng cáo thật từ máy lập trình: AdMob tính là invalid traffic,
+  có thể khoá tài khoản AdMob (không làm app bị gỡ khỏi CH Play — hai hệ thống khác nhau).
+- Không thử mua gói Premium bằng tài khoản thật: bị trừ tiền thật. Phải qua
+  License testing của Play Console + cài từ kênh internal testing.
+
+## Những thứ TUYỆT ĐỐI không được "dọn"
+
+Đã có người nhầm đây là dấu vết TuxGuitar sót lại. **Không phải.**
+
+| Chỗ | Vì sao giữ |
+|---|---|
+| `application/x-tuxguitar` trong 2 `AndroidManifest.xml` và `TGStream.java` | MIME type của định dạng file. Đổi là app mất khả năng mở file `.tg` do app khác gửi sang |
+| `TGFileFormat("TuxGuitar 2.0", ...)` trong `TGStream.java` | Tên hiển thị khi mở file TuxGuitar thật. Đổi thành ChickenGuitar là sai sự thật |
+| `src/test/resources/*.tg` | Dữ liệu kiểm thử |
+| Chữ "TuxGuitar" viết hoa trong tài liệu | Tên dự án gốc, phải ghi công |
+
+## Bẫy đã gặp
+
+- **Đăng ký plugin im lặng.** `apk/build.gradle` gộp danh sách plugin bằng
+  `it.exists() ? it.getText() : ""`. Thiếu file là **bỏ qua không báo lỗi**. Module
+  `ChickenGuitar-midi` từng sót tên cũ nên MIDI import/export âm thầm biến mất.
+  Sau khi thêm/đổi tên module, phải kiểm tra file sinh ra:
+  `apk/build/generated/chickenguitar-android-apk-src/share/META-INF/services/app.chickenguitar.util.plugin.TGPlugin`
+- **`main` từng không build được** suốt 3 commit vì `TGActivity.kt` tham chiếu class
+  chưa commit. Luôn build thử trước khi coi là xong.
+- **Không có `BuildConfig`** trong module library (chưa bật `buildFeatures.buildConfig`).
+  Muốn biết đang là bản debug thì dùng `ApplicationInfo.FLAG_DEBUGGABLE` lúc chạy.
+- **Bản release ký bằng `debug.keystore`** (`~/.android/debug.keystore`). Đó là
+  upload key của app trên Play. Mất file = không cập nhật được app nữa. Đã sao lưu
+  ở `_secrets/keystore-backup/`.
+
+## Checklist trước khi upload lên Play
+
+```
+AdManager.kt             FORCE_TEST_ADS = false
+AdManager.kt             adsEnabled -> ban release luon true (khong can sua)
+PremiumStatusRepository  _isPremium khởi tạo = false
+```
+
+Build `bundleRelease`, kiểm tra versionName tăng, rồi upload.
+
+## Dọn code chết — được phép, nhưng cẩn thận
+
+Chủ dự án **cho phép xoá** hàm/file không còn được gọi ở đâu. Dự án clone từ
+TuxGuitar rồi viết lại nên còn nhiều file cũ không dùng.
+
+**Nhưng ở dự án này, "không thấy ai gọi" KHÔNG có nghĩa là chết.** Ba cơ chế gọi
+gián tiếp không xuất hiện trong kết quả tìm kiếm thông thường:
+
+1. **Plugin nạp qua `META-INF/services`** — class được nạp bằng phản chiếu
+   (reflection) theo tên ghi trong file text. Ví dụ `MidiSongReaderPlugin`.
+   Kiểm tra: `common/*/share/META-INF/services/app.chickenguitar.util.plugin.TGPlugin`
+2. **Action đăng ký theo chuỗi tên** trong `TGActionConfigMap`, gọi qua
+   `TGActionProcessor(context, "action.view.xxx")`. Grep tên class sẽ không ra.
+3. **Resource gọi từ XML** — layout, drawable, string tham chiếu lẫn nhau và
+   tham chiếu từ `R.*`.
+
+Quy trình bắt buộc trước khi xoá bất cứ thứ gì:
+- Grep **cả tên class lẫn chuỗi tên action/plugin** trong toàn bộ `src` và `res`.
+- Build lại và **cài lên máy thật chạy thử**, không chỉ dựa vào "build thành công".
+- Xoá theo từng commit nhỏ, mỗi commit một nhóm, để lùi lại được.
+
+Từng có tiền lệ: module `ChickenGuitar-midi` sót tên cũ, plugin không được đăng ký,
+MIDI import/export biến mất âm thầm mà build vẫn thành công.
