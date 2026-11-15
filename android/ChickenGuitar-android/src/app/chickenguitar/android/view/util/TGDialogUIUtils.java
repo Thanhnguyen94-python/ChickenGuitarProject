@@ -42,8 +42,14 @@ public class TGDialogUIUtils {
 
         // 2. Thiết lập mặc định
         params.height = WindowManager.LayoutParams.WRAP_CONTENT;
-        params.dimAmount = 0.55f;
         window.setAttributes(params);
+
+        // 2b. Chat kinh: lam MO THAT cai dang o phia sau hop thoai. Dat o day
+        //     chu khong o tung hop thoai - moi hop thoai cua app deu di qua
+        //     ham nay nen mot cho duy nhat la du. TGGlassWindow tu lo phuong an
+        //     du phong cho may duoi Android 12 va cho luc he thong tat lam mo,
+        //     va tu dat do phu toi (vi vay khong con dat dimAmount o day).
+        TGGlassWindow.apply(activity, dialog);
 
         // 3. Giới hạn Chiều cao tối đa (Max Height)
         final int maxHeightPx = (int) (screenHeight * 0.70);
