@@ -268,3 +268,54 @@ tầng dữ liệu lên:
 | Giao diện | Hộp thoại Lời nhạc thành nhiều ô, thêm/bớt dòng |
 
 Đụng tới định dạng tệp nên **tách riêng**, đừng gộp với việc khác.
+
+## T13 — gợi ý nốt dựa trên những gì đã có trong bản nhạc (15/11)
+
+Chủ dự án đề xuất: app tự gợi ý nốt dựa trên các khuông nhạc đã viết trước đó.
+
+### App ĐÃ nắm sẵn những gì (đã tra, không phải phỏng đoán)
+
+| Dữ liệu | Ở đâu | Trạng thái |
+|---|---|---|
+| Hoá biểu / giọng của bài | `TGMeasure.keySignature` | Có sẵn, đang dùng |
+| Hợp âm từng phách | `TGBeat.getChord()` | Có sẵn, đang dùng |
+| Dây đàn và cách lên dây | `TGTrack.getStrings()` | Có sẵn, đang dùng |
+| Mô hình gam | `TGScale` (key + nốt nào thuộc gam) | **Có lớp nhưng gần như chưa ai dùng** — chỉ `TGFactory` và `TGMusicKeyUtils` nhắc tới. Thừa hưởng từ TuxGuitar desktop |
+
+Nghĩa là **không cần AI, không cần dữ liệu huấn luyện**. Mọi gợi ý dưới đây đều
+tính được bằng thuật toán thuần, giải thích được, và chạy nhanh.
+
+### Ba mức, làm từ rẻ tới đắt
+
+**Mức 1 — Tô sáng nốt thuộc giọng (rẻ nhất, lợi nhất)**
+Khi người dùng đang đặt nốt, tô nhạt các vị trí thuộc giọng của bài. Không hiện
+hộp thoại, không chặn thao tác — chỉ là nền chỉ dẫn. Người mới tập đỡ đoán mò;
+người giỏi bỏ qua không vướng gì. Dùng `keySignature` + `TGScale` có sẵn.
+**Ăn khớp với kéo thả và bút**: đúng chỗ cần chỉ dẫn nhất là lúc thả nốt.
+
+**Mức 2 — Phát hiện ô nhịp lặp lại**
+Rất nhiều bài lặp nguyên đoạn. So ô nhịp đang viết với các ô nhịp đã có; nếu đầu
+ô nhịp trùng khớp thì gợi ý chép nốt phần còn lại. Thuật toán so khớp thuần, kết
+quả đúng tuyệt đối khi trùng. Tiết kiệm nhiều thời gian nhất cho người soạn bài
+có điệp khúc.
+LƯU Ý: `TGMeasure`/`TGBeat` **chưa có hàm so sánh bằng nhau** — phải tự viết, và
+phải quyết rõ "giống nhau" nghĩa là gì (cùng cao độ? cùng trường độ? cùng cả hai?).
+
+**Mức 3 — Tiếp nối tiết tấu theo hợp âm**
+Người dùng viết xong một ô nhịp theo điệu nào đó (bolero, ballad, slow rock);
+app giữ nguyên tiết tấu, đổi nốt theo hợp âm của ô nhịp kế. Cần ô nhịp có hợp âm.
+Đây là phần dễ gợi ý sai nhất, làm sau cùng.
+
+### Quy tắc bắt buộc, không được phá
+
+1. **GỢI Ý, KHÔNG BAO GIỜ TỰ CHÈN.** Hiện dạng nốt mờ (nốt ma). Không chạm vào
+   thì không có gì thay đổi. Người dùng đang soạn bài của họ — tự ý sửa là làm
+   hỏng công sức người ta mà họ không biết.
+2. **Một chạm để nhận, một chạm để bỏ.** Không có hộp thoại xác nhận.
+3. **Tắt được hoàn toàn.** Có người không muốn ai gợi ý gì cả.
+4. **Không làm chậm.** Tính gợi ý không được chạy trên luồng vẽ. Thuộc nguyên
+   tắc "mượt là cốt lõi".
+
+### Thứ tự đề xuất
+Mức 1 trước (làm cùng lúc với kéo thả, vì cùng đụng phần dò toạ độ), rồi mức 2,
+mức 3 để sau cùng và chỉ làm nếu hai mức đầu thật sự có ích khi dùng thật.
