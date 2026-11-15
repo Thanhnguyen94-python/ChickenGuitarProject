@@ -196,3 +196,34 @@ quy trình, không đến từ người duyệt. Đọc `docs/reports/BAI-HOC-20
 Mốc phục hồi và bản sao:
 - Tag `clean-verified-2026-11-14` — trạng thái đã kiểm chứng trên máy thật
 - `_backup/*.bundle` — toàn bộ lịch sử trong 1 file, khôi phục bằng `git clone`
+
+## Thiết kế là việc phải CHỦ ĐỘNG đề xuất, không đợi chủ dự án tả
+
+Đã xảy ra thật (15/11): Agent dựng một **thanh công cụ nốt nhạc** kiểu cũ. Nó
+chạy đúng, có ảnh chụp, không crash — nên lọt qua review. Chủ dự án phải tự nhìn
+ra và bác, rồi tự mô tả phương án hiện đại hơn (bảng chọn nửa hình tròn ở mép).
+Đó là việc đáng ra Claude phải đề xuất trước.
+
+**Nguyên nhân gốc, phải chặn:**
+
+1. Bảng kiểm review chỉ hỏi *"có chạy đúng không"*, **không có ô nào hỏi
+   *"thiết kế này có đáng không"***. Cái cũ mà chạy đúng thì không ai chặn.
+2. Dự án gốc là **TuxGuitar — phần mềm máy tính**. Trong code có sẵn thanh công
+   cụ, hộp thoại, bảng chọn kiểu desktop. Bám theo cái có sẵn thì nhanh và an
+   toàn, và đó chính là cái bẫy.
+
+**Quy định:**
+
+- **"Làm giống code cũ" KHÔNG phải lý do hợp lệ.** Code gốc là giao diện máy
+  tính của 20 năm trước. Giống nó là **dấu hiệu cần xem lại**, không phải bằng
+  chứng là đúng.
+- **Mỗi phần người dùng phải chạm vào: đưa 2 phương án + lựa chọn của Claude +
+  lý do, TRƯỚC khi Agent viết code.** Chủ dự án phủ quyết lúc còn là phương án
+  thì rẻ; dựng xong mới sửa thì đắt.
+- **Thêm vào bảng kiểm review Agent:** ngoài "chạy đúng / đã kiểm chứng", bắt
+  buộc hỏi thêm *"cách này có phải kiểu desktop cũ không? có cách nào hợp cảm
+  ứng hơn không?"*. Nếu có thì **gỡ ra làm lại**, đừng sửa dần.
+- Chủ dự án đã nói rõ: thích **cảm giác 3D hiện đại**, toggle thay checkbox,
+  thanh trượt thay số. Xem thêm mục "Nguyên tắc giao diện — chủ động sửa khi gặp".
+
+Sai lầm cần tránh: **có rule rồi vẫn không tự áp lên việc mình đang duyệt.**
