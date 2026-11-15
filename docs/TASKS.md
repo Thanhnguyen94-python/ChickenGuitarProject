@@ -444,3 +444,29 @@ Agent chưa commit gì, toàn bộ còn là bản nháp → sửa hướng khôn
 4. **T17 — tuỳ chọn phông chữ**: kiểu chữ, cỡ, màu. Engine đã có sẵn ~50 thuộc
    tính hiển thị trong `TGLayoutStyles` (gồm 7 phông) — chủ yếu là dựng giao
    diện nối vào, không phải viết engine.
+
+### T16 — chủ dự án bỏ hẳn phần làm mờ bản nhạc (15/11)
+
+*"tôi thấy phương án làm mờ nhoè sheet nhạc không đạt nên loại bỏ. có thể thử
+sức với góc nhìn bên trái sheet nhạc lớn và bé dần về bên phải màn hình tôi xem."*
+
+| | |
+|---|---|
+| **Bỏ** | Làm mờ/nhoè **bản nhạc** (cả mức A lẫn bản nhoè thật). Bản nhạc về vẽ nét, phẳng, sạch. Gỡ code, đừng để lại code chết |
+| **Giữ** | Làm mờ phía sau **hộp thoại** — việc khác, để tách lớp, đúng chất kính muốn từ đầu |
+| **Làm ngay** | Mức B — phối cảnh lớn trái, bé dần phải |
+
+**Điều kiện để bản phối cảnh không bị bác tiếp:**
+- Nhẹ tay: ~100% trái xuống ~70–75% phải. Mạnh quá là mất đọc được
+- Có **sàn chữ đọc được** ở mép phải; sàn đó thắng, nếu cần thì giảm độ thu nhỏ
+- **Không mờ, không loang sáng, không đổ bóng thêm.** Thuần hình học, giữ sắc nét
+- Bật lọc ảnh khi dán, không thì cuộn sẽ rung lấp lánh — lại "trông như lỗi"
+- Cường độ chỉnh bằng **thanh trượt** nếu không tốn thêm công
+
+**Mặc định TẮT**, bật/tắt được, chủ dự án tự thử rồi quyết giữ hay bỏ. Claude đã
+nêu lại lo ngại (khi phát, nhạc trôi phải→trái nên **nốt sắp chơi nằm bên phải**
+= chỗ nhỏ nhất); chủ dự án vẫn muốn thử. Phải có ảnh **lúc đang phát nhạc** để
+ông ấy thấy rõ mà quyết.
+
+Giữ nguyên: phối cảnh là **chế độ XEM**, bật thì tắt nhập nốt (toạ độ biến dạng
+→ `TGHitTester` sai).
