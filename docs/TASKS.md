@@ -471,6 +471,54 @@ nêu lại lo ngại (khi phát, nhạc trôi phải→trái nên **nốt sắp 
 Giữ nguyên: phối cảnh là **chế độ XEM**, bật thì tắt nhập nốt (toạ độ biến dạng
 → `TGHitTester` sai).
 
+### T16 — đã làm xong, đã đo, đã xem trên máy thật (15/11)
+
+Ba commit: `f890c55` phối cảnh, `5e2e666` chuyển xuống lớp vẽ phần cứng,
+`18e9078` kính mờ hộp thoại.
+
+**Phối cảnh.** `TGDepthRenderer` dùng `Matrix.setPolyToPoly` chứ không dùng
+`Camera.rotateY`: Camera cho *góc quay*, không cho biết **mép phải còn lại bao
+nhiêu phần** — mà đó mới là con số quyết định chữ còn đọc được hay không. Mép
+phải 65–100%, người dùng kéo thanh trượt; mặc định 0.7 → mép phải còn ~75%.
+Công tắc + thanh trượt nằm trong hộp thoại *Tuỳ chọn hiển thị*, nhớ qua
+`TGDepthPrefs` (kho `app_prefs`), **mặc định TẮT**.
+
+**Bẫy tốc độ, đã đo trên máy thật** (bài 18 ô nhịp, bố cục ngang):
+
+| Dán ảnh đệm | ms/khung |
+|---|---|
+| phẳng | 2,0 |
+| phối cảnh, **Canvas phần mềm** (`TGSongViewLayoutPainter`) | **40,5** |
+| phối cảnh, **Canvas phần cứng** (`TGSongView.onDraw`) | 2,0 (không đo được chênh lệch) |
+
+Phép biến đổi phối cảnh **không phải affine** nên Skia phải lấy mẫu từng điểm
+ảnh. Chỗ vẽ bản nhạc vẽ vào một `Bitmap` = Canvas phần mềm = CPU gánh hết. Cùng
+phép đó trên lớp vẽ cuối cùng của `TGSongView` thì GPU làm, gần như miễn phí.
+**Quy tắc rút ra: mọi phép biến đổi cả-màn-hình phải đặt ở lớp vẽ cuối cùng.**
+
+Tiện thể: con trỏ soạn và khung đỏ nốt đang phát nằm trong cùng ảnh đệm đó nên
+biến dạng **cùng** bản nhạc, không lệch.
+
+**Kính mờ hộp thoại.** `TGGlassWindow`, gọi từ `TGDialogUIUtils.applyStandardSize`
+— chỗ 32 hộp thoại đều đã đi qua, nên không phải vá từng cái.
+
+Phát hiện quan trọng: **máy của chủ dự án KHÔNG hỗ trợ làm mờ cửa sổ của hệ
+thống.** `isCrossWindowBlurEnabled()` trả về `false` và
+`ro.surface_flinger.supports_background_blur` không được đặt (Galaxy Tab S10 FE,
+Android 16). Tức `setBlurBehindRadius` sẽ **không bao giờ** chạy trên chính máy
+đó — chỉ kiểm tra `Build.VERSION` rồi coi là xong thì hiệu ứng sẽ im lặng không
+có gì.
+
+Nên đường chạy thật là tự làm lớp nền mờ trong app: chụp màn hình đang có, thu
+nhỏ hai nửa liên tiếp rồi phóng to có lọc song tuyến (phép lọc thông thấp thật),
+đặt làm lớp nền ngay dưới hộp thoại. Chạy từ Android 5. **11–13 ms, một lần duy
+nhất lúc mở hộp thoại**, không làm lại mỗi khung hình.
+
+**Chưa làm được:** chặn *thả nốt từ bảng màu* khi đang phối cảnh. Chạm và giữ
+lâu đã chặn (`TGDepthGuard` trong `TGSongViewGestureDetector`), nhưng đường thả
+nốt đi qua `TGDropNoteAction` — file đang bị khoá sửa. Cần thêm 5 dòng gọi
+`TGDepthGuard.blockEditing(getContext())` ở đầu `processAction`.
+
 ## T18 — thiết kế lại mục cài đặt (chủ dự án yêu cầu 15/11)
 
 *"nó đang phình to và còn mở rộng trong tương lai như kiểu chữ font, size,
