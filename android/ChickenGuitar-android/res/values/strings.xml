@@ -794,4 +794,5 @@
 	<string name="save_limit_upgrade_button">Upgrade</string>
 	<string name="save_limit_later_button">Later</string>
 
+    <string name="action_view_layout_note_suggestions">Gợi ý nốt đúng tông</string>
 </resources>

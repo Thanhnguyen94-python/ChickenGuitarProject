@@ -25,6 +25,9 @@ public final class TGViewOptionsPrefs {
 	public static final String KEY_CONTINUOUS_SCROLL = "view_continuous_scroll";
 	public static final String KEY_TABLATURE = "view_show_tablature";
 
+	/** T13 muc 1: to sang cac vi tri thuoc giong khi dang dat not. */
+	public static final String KEY_NOTE_SUGGESTIONS = "view_note_suggestions";
+
 	private TGViewOptionsPrefs() {
 	}
 
@@ -35,6 +38,31 @@ public final class TGViewOptionsPrefs {
 	/** Ghi lai trang thai mot o ngay khi nguoi dung gat. */
 	public static void save(Context context, String key, boolean enabled) {
 		prefs(context).edit().putBoolean(key, enabled).apply();
+	}
+
+	// ---- Truy cap chung cho cac tuy chon giao dien khac -------------------
+	// Vong chon not hinh nua tron (TGRadialNoteMenuView) nho mep nao, cao bao
+	// nhieu, truong do dang chon. Dung chung kho "app_prefs" o day chu khong de
+	// ra mot kho rieng: mot cho duy nhat cho moi tuy chon hien thi.
+
+	public static void save(Context context, String key, int value) {
+		prefs(context).edit().putInt(key, value).apply();
+	}
+
+	public static void save(Context context, String key, float value) {
+		prefs(context).edit().putFloat(key, value).apply();
+	}
+
+	public static boolean getBoolean(Context context, String key, boolean fallback) {
+		return prefs(context).getBoolean(key, fallback);
+	}
+
+	public static int getInt(Context context, String key, int fallback) {
+		return prefs(context).getInt(key, fallback);
+	}
+
+	public static float getFloat(Context context, String key, float fallback) {
+		return prefs(context).getFloat(key, fallback);
 	}
 
 	/**

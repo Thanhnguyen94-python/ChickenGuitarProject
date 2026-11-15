@@ -16,6 +16,7 @@ import app.chickenguitar.android.manager.ads.AdManager;
 import app.chickenguitar.android.manager.ads.PremiumStatusRepository;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
+import app.chickenguitar.android.view.tablature.TGNoteDragController;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
 import app.chickenguitar.android.view.util.TGDialogUIUtils;
 import app.chickenguitar.editor.action.TGActionProcessor;
@@ -45,6 +46,7 @@ public class TGViewOptionsDialogController implements TGDialogController {
         CompoundButton chkLyrics = view.findViewById(R.id.option_show_lyrics);
         CompoundButton chkText = view.findViewById(R.id.option_show_text);
         CompoundButton chkContinuousScroll = view.findViewById(R.id.option_continuous_scroll);
+        CompoundButton chkNoteSuggestions = view.findViewById(R.id.option_note_suggestions);
 
         // 1. Hiện nốt nhạc: Luôn bật (true) và khóa tương tác (false)
 //        chkScore.setChecked(true);
@@ -60,6 +62,13 @@ public class TGViewOptionsDialogController implements TGDialogController {
         chkTablature.setChecked((style & TGLayout.DISPLAY_TABLATURE) != 0);
         chkLyrics.setChecked((style & TGLayout.DISPLAY_LYRICS) != 0);
         chkText.setChecked((style & TGLayout.DISPLAY_TEXT) != 0);
+
+        // 3c. T13 muc 1 - goi y vi tri dung tong khi dang dat not. Mac dinh BAT.
+        //     Day khong phai mot bit cua layout style ma la co cua tang hien thi,
+        //     nen doc thang tu controller chu khong tu style.
+        final TGNoteDragController dragController =
+                TGSongViewController.getInstance(tgContext).getNoteDragController();
+        chkNoteSuggestions.setChecked(dragController.isSuggestionsEnabled());
 
         // 3b. Cuon lien tuc khi phat - mac dinh TAT, giu nguyen hanh vi cu.
         chkContinuousScroll.setChecked((style & TGLayout.CONTINUOUS_SCROLL) != 0);
@@ -192,6 +201,20 @@ public class TGViewOptionsDialogController implements TGDialogController {
                     // co the chua kip doi.
                     TGViewOptionsPrefs.save(activity, TGViewOptionsPrefs.KEY_CHORD_DIAGRAM, isChecked);
                 }
+            }
+        });
+
+        chkNoteSuggestions.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                // KHONG di qua TGActionProcessor: goi y chi la co cua tang ve, no
+                // khong dong vao mo hinh ban nhac nen khong can hoan tac, khong
+                // can tinh lai bo cuc. Va vi khong co action nao chay nen o day
+                // cung KHONG duoc goi updateTablature() - chay lai bo cuc khi
+                // khong can lam TGNoteImpl.update() doc phai beatGroup rong.
+                dragController.setSuggestionsEnabled(isChecked);
+                TGViewOptionsPrefs.save(activity, TGViewOptionsPrefs.KEY_NOTE_SUGGESTIONS, isChecked);
+                TGSongViewController.getInstance(tgContext).redraw();
             }
         });
 
