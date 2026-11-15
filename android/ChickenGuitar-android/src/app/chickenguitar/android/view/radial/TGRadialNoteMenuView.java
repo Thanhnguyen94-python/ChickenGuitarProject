@@ -90,6 +90,18 @@ public class TGRadialNoteMenuView extends View {
 
 	/** Ban kinh mau nua tron luc dong. */
 	private static final float HANDLE_DP = 30f;
+	/**
+	 * Noi them bao nhieu quanh mau cho de cham.
+	 *
+	 * 30 + 26 = 56dp ban kinh, tuc o cham 112dp - vuot xa muc toi thieu 48dp.
+	 * Khong phai lam to cho chac an: mau nam SAT MEP, ma Android 10 tro len
+	 * danh rieng khoang 24dp sat mep cho cu vuot "quay lai", nen phan thuc su
+	 * con lai cho minh bi an mot dai. Truoc day vung cham chi 40dp, tru 24dp
+	 * con 16dp - duoi xa muc 48dp, va do la ly do "bam hoai khong mo duoc".
+	 * Dai xin he thong khong cuop cu vuot cung dung DUNG con so nay (truoc day
+	 * no 42dp, LECH voi vung cham 40dp nen con mot vanh bi he thong an).
+	 */
+	private static final float HANDLE_REACH_EXTRA_DP = 26f;
 	/** Ban kinh tu tam toi GIUA cac mon cua vong 1. */
 	private static final float RING_DP = 128f;
 	/** Ban kinh mot mon cua vong 1. 25dp -> duong kinh 50dp, tren muc 48dp. */
@@ -150,6 +162,18 @@ public class TGRadialNoteMenuView extends View {
 	/** Cu cham dang do co phai cu cham de chon not noi khong. */
 	private boolean tieTapPending;
 
+	/**
+	 * Vong da mo va O YEN - khong tu dong dong khi nha tay.
+	 *
+	 * Truoc day {@link #onUp} LUON goi {@code setOpen(false)} o dong cuoi, khong
+	 * co ngoai le, nen cham-roi-nha thi vong no ra roi cup lai ngay. Thiet ke cu
+	 * la "giu roi truot" (nhan giu -> truot toi mon -> nha) nhung khong co gi
+	 * tren man hinh goi y dieu do, nen khong ai doan ra. Gio co HAI loi: cham
+	 * roi tha de chot mo, va giu roi truot cho nguoi da quen.
+	 */
+	private boolean openLatched;
+	/** Luc nhan xuong vong da dang chot mo chua - de cham lan hai thi dong. */
+	private boolean openLatchedOnDown;
 	/** 0 = dong han, 1 = no het. Do {@link ValueAnimator} keo. */
 	private float openProgress;
 	/** 0 = chua hien vong 2, 1 = hien het. */
@@ -355,7 +379,7 @@ public class TGRadialNoteMenuView extends View {
 		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
 			return;
 		}
-		float reach = (this.dp(HANDLE_DP) + this.dp(12f));
+		float reach = this.handleReach();
 		float cy = this.centerY();
 		int left = (this.sideLeft ? 0 : Math.round(this.getWidth() - reach));
 		int right = (this.sideLeft ? Math.round(reach) : this.getWidth());
@@ -492,6 +516,13 @@ public class TGRadialNoteMenuView extends View {
 		switch (event.getActionMasked()) {
 		case MotionEvent.ACTION_DOWN:
 			if (!this.isInsideReach(x, y)) {
+				if (this.openProgress > 0.5f || this.openLatched) {
+					// Dang chot mo ma cham ra NGOAI vong -> dong lai. Van tra
+					// false de cu cham di tiep xuong ban nhac: nguoi dung cham
+					// vao ban nhac la de lam viec voi ban nhac, nuot cu cham do
+					// se bat ho cham hai lan.
+					this.closeMenu();
+				}
 				if (this.tieMode) {
 					// Dang gai che do dau noi: giu cu cham nay lai de lay diem,
 					// khong tha xuong TGSongView.
@@ -509,10 +540,15 @@ public class TGRadialNoteMenuView extends View {
 			this.movingHandle = false;
 			this.draggingNote = false;
 			this.tieTapPending = false;
+			this.openLatchedOnDown = this.openLatched;
 			this.downX = x;
 			this.downY = y;
 			this.downAnchorFraction = this.anchorFraction;
 			this.setOpen(true);
+			// Cham THANG vao mot mon dang nhin thay cung phai chon duoc: tinh
+			// ngay mon duoi ngon tay o lan nhan xuong, khong cho ACTION_MOVE.
+			// Thieu dong nay thi cham dut khoat (khong di chuyen) khong chon gi.
+			this.updateHighlight(x, y, (float) Math.hypot(x - this.centerX(), y - this.centerY()));
 			this.handler.postDelayed(this.longPressRunnable, LONG_PRESS_MS);
 			return true;
 
@@ -553,12 +589,19 @@ public class TGRadialNoteMenuView extends View {
 			}
 			this.gestureOwned = false;
 			this.draggingNote = false;
-			this.setOpen(false);
+			if (!this.openLatched) {
+				this.setOpen(false);
+			}
 			return true;
 
 		default:
 			return this.gestureOwned;
 		}
+	}
+
+	/** Ban kinh vung cham cua mau nua tron. */
+	private float handleReach() {
+		return this.dp(HANDLE_DP + HANDLE_REACH_EXTRA_DP);
 	}
 
 	/** Cu cham nay co phai cho cua vong khong. */
@@ -570,7 +613,21 @@ public class TGRadialNoteMenuView extends View {
 			return (distance <= (this.dp(RING_DP) + (this.dp(ITEM_DP) * 2f)));
 		}
 		// Luc dong: chi mau nua tron, noi them mot chut cho de cham.
-		return (distance <= (this.dp(HANDLE_DP) + this.dp(10f)));
+		return (distance <= this.handleReach());
+	}
+
+	/** Dong han: bo chot mo, thu vong lai, bo mon dang tro toi. */
+	private void closeMenu() {
+		this.openLatched = false;
+		this.highlightRing = -1;
+		this.highlightIndex = -1;
+		this.setOpen(false);
+	}
+
+	/** Mo va O YEN. */
+	private void latchOpen() {
+		this.openLatched = true;
+		this.setOpen(true);
 	}
 
 	private void onMove(MotionEvent event, float x, float y) {
@@ -653,7 +710,7 @@ public class TGRadialNoteMenuView extends View {
 			this.forwardToDrag(event, x, y);
 			this.getDragController().endDrag();
 			this.draggingNote = false;
-			this.setOpen(false);
+			this.closeMenu();
 			return;
 		}
 		if (this.movingHandle) {
@@ -666,15 +723,38 @@ public class TGRadialNoteMenuView extends View {
 			}
 			this.movingHandle = false;
 			this.saveState();
-			this.setOpen(false);
+			// Chi dat lai cho mau thi KHONG dong neu dang chot mo - nguoi dung
+			// vua don cho cho vong, dong lai la bat ho mo lan nua.
+			if (!this.openLatched) {
+				this.setOpen(false);
+			} else {
+				this.invalidate();
+			}
 			return;
 		}
 		if (this.highlightIndex >= 0) {
-			this.activate(this.highlightRing == 2 ? RING2[this.highlightIndex] : RING1[this.highlightIndex]);
+			int kind = (this.highlightRing == 2 ? RING2[this.highlightIndex] : RING1[this.highlightIndex]);
+			this.activate(kind);
+			this.highlightRing = -1;
+			this.highlightIndex = -1;
+			if (kind == TGNoteGlyph.KIND_REST || kind == TGNoteGlyph.KIND_DOTTED) {
+				// Dau lang / dau cham doi la CONG TAC: giu vong mo de nguoi dung
+				// ket hop nhieu thu trong mot lan mo, thay vi mo lai tung lan.
+				this.latchOpen();
+			} else {
+				this.closeMenu();
+			}
+			return;
 		}
+		// Cham roi tha ma khong trung mon nao: day la cham vao chinh mau (hoac
+		// cham vao cho trong trong long vong) -> bat/tat trang thai chot mo.
 		this.highlightRing = -1;
 		this.highlightIndex = -1;
-		this.setOpen(false);
+		if (this.openLatchedOnDown) {
+			this.closeMenu();
+		} else {
+			this.latchOpen();
+		}
 	}
 
 	/** Chon mot mon: doi truong do, hoac bat/tat mot cong tac. */
@@ -725,9 +805,7 @@ public class TGRadialNoteMenuView extends View {
 		}
 		controller.startDrag(duration, dragDotted, dragRest);
 		this.draggingNote = true;
-		this.highlightRing = -1;
-		this.highlightIndex = -1;
-		this.setOpen(false);
+		this.closeMenu();
 		return true;
 	}
 
