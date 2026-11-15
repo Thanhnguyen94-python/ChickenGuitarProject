@@ -52,6 +52,8 @@ public class TGSongView extends View {
 	private TGSongViewGestureDetector gestureDetector;
 
 	private Bitmap bufferedBitmap;
+	/** T16 muc B - phoi canh luc dan anh len man hinh. */
+	private TGDepthRenderer depthRenderer;
 	private boolean painting;
 	/** Moc dong ho cua khung hinh truoc, dung cho {@link #easeTowards}. */
 	private long lastEaseTime;
@@ -552,7 +554,14 @@ public class TGSongView extends View {
 			}
 
 			if (this.bufferedBitmap != null) {
-				canvas.drawBitmap(this.bufferedBitmap, 0, 0, null);
+				// T16 muc B - phoi canh: ap phep bien doi DUNG O DAY, tren lop
+				// ve cuoi cung, vi lop nay duoc tang toc phan cung. Da do tren
+				// may that: lam cung phep do bang Canvas phan mem (cho ve ban
+				// nhac) ton 40ms moi khung hinh; o day GPU lam, gan nhu khong
+				// ton gi cua CPU.
+				if (!this.paintPerspective(canvas)) {
+					canvas.drawBitmap(this.bufferedBitmap, 0, 0, null);
+				}
 			}
 
 			// Vong ve lai LIEN TUC trong luc phat. Khong cho su kien "doi not" nua:
@@ -568,6 +577,23 @@ public class TGSongView extends View {
 		} catch (Throwable throwable) {
 			this.handleError(throwable);
 		}
+	}
+
+	/**
+	 * Dan anh dem da ve xong len man hinh theo phoi canh (T16 muc B).
+	 *
+	 * @return true neu da dan; false neu che do dang tat -> ben goi dan phang.
+	 */
+	private boolean paintPerspective(Canvas canvas) {
+		TGSongViewLayoutPainter layoutPainter = this.controller.getLayoutPainter();
+		float rightScale = layoutPainter.getPerspectiveRightScale();
+		if (rightScale >= 0.999f) {
+			return false;
+		}
+		if (this.depthRenderer == null) {
+			this.depthRenderer = new TGDepthRenderer(this.controller);
+		}
+		return this.depthRenderer.compose(canvas, this.bufferedBitmap, -this.getPaintableScrollY(), rightScale);
 	}
 
 	public boolean onTouchEvent(MotionEvent event) {

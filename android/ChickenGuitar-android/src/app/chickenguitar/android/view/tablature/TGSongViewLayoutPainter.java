@@ -26,8 +26,11 @@ public class TGSongViewLayoutPainter {
 	private UIPosition point;
 	private boolean refreshBuffer;
 
-	/** T16 muc B - phoi canh luc dan anh dem. Xem TGDepthRenderer. */
-	private TGDepthRenderer depthRenderer;
+	/**
+	 * T16 muc B - phoi canh. Chi doc/giu TUY CHON o day; phep bien doi thuc su
+	 * duoc ap dung o {@link TGSongView#onDraw} tren lop ve phan cung, vi lam o
+	 * day (Canvas phan mem) ton 40ms moi khung hinh - da do tren may that.
+	 */
 	private boolean perspectiveLoaded;
 	private boolean perspective;
 	private float rightScale = 1f;
@@ -72,6 +75,12 @@ public class TGSongViewLayoutPainter {
 		return this.perspective;
 	}
 
+	/** Mep phai con lai bao nhieu phan so voi mep trai. 1 = khong bien dang. */
+	public float getPerspectiveRightScale() {
+		this.loadDepthPrefs();
+		return (this.perspective ? this.rightScale : 1f);
+	}
+
 	private void loadDepthPrefs() {
 		if( this.perspectiveLoaded ) {
 			return;
@@ -108,13 +117,7 @@ public class TGSongViewLayoutPainter {
 		}
 
 		long beforeCompose = (PROFILE ? System.nanoTime() : 0L);
-		boolean composed = false;
-		if( this.perspective ) {
-			composed = this.getDepthRenderer().compose(target, this.buffer, this.point, this.rightScale);
-		}
-		if( !composed ) {
-			target.drawImage(this.buffer, 0, 0);
-		}
+		target.drawImage(this.buffer, 0, 0);
 
 		if( PROFILE ) {
 			long now = System.nanoTime();
@@ -141,13 +144,6 @@ public class TGSongViewLayoutPainter {
 				this.profileLastEntry = 0L;
 			}
 		}
-	}
-
-	private TGDepthRenderer getDepthRenderer() {
-		if( this.depthRenderer == null ) {
-			this.depthRenderer = new TGDepthRenderer(this.controller);
-		}
-		return this.depthRenderer;
 	}
 
 	private void paintLayout(UIPainter painter, UIRectangle area) {

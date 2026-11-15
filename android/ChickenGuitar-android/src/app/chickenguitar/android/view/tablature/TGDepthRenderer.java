@@ -5,13 +5,7 @@ import android.graphics.Canvas;
 import android.graphics.Matrix;
 import android.graphics.Paint;
 
-import app.chickenguitar.android.graphics.TGImageImpl;
-import app.chickenguitar.android.graphics.TGPainterImpl;
 import app.chickenguitar.graphics.control.TGLayout;
-import app.chickenguitar.ui.resource.UIImage;
-import app.chickenguitar.ui.resource.UIPainter;
-import app.chickenguitar.ui.resource.UIPosition;
-import app.chickenguitar.ui.resource.UIRectangle;
 
 /**
  * T16 muc B - phoi canh: ban nhac lon o mep trai, nho dan ve mep phai nhu nhin
@@ -63,15 +57,19 @@ public class TGDepthRenderer {
 	/**
 	 * Dan anh dem len man hinh theo phoi canh.
 	 *
+	 * PHAI goi tren lop ve CUOI CUNG cua TGSongView - lop do duoc tang toc
+	 * phan cung. Da do tren may that: dan cung mot anh do bang Canvas PHAN MEM
+	 * (tuc o TGSongViewLayoutPainter, noi ban nhac duoc ve vao Bitmap) ton
+	 * 40ms moi khung hinh, vi phep bien doi phoi canh khong phai affine nen
+	 * Skia phai lay mau tung diem anh. Cung phep do tren Canvas phan cung thi
+	 * GPU lam, CPU gan nhu khong ton gi. Day la ly do duy nhat ham nay nam o
+	 * TGSongView chu khong nam cung cho voi phan ve ban nhac.
+	 *
+	 * @param pointY goc Y cua ban nhac tren man hinh (= -gia tri cuon doc).
 	 * @return true neu da dan xong; false neu khong lam gi (ben goi tu dan theo
 	 *         cach phang).
 	 */
-	public boolean compose(UIPainter target, UIImage buffer, UIPosition point, float rightScale) {
-		if( !(target instanceof TGPainterImpl) || !(buffer instanceof TGImageImpl) ) {
-			return false;
-		}
-		Canvas canvas = ((TGPainterImpl) target).getCanvas();
-		Bitmap bitmap = ((TGImageImpl) buffer).getHandle();
+	public boolean compose(Canvas canvas, Bitmap bitmap, float pointY, float rightScale) {
 		if( canvas == null || bitmap == null || bitmap.isRecycled() ) {
 			return false;
 		}
@@ -84,7 +82,7 @@ public class TGDepthRenderer {
 		// Tam thu nho: giua KHUONG NHAC, khong phai giua khung nhin. Lay giua
 		// khung nhin thi o bo cuc ngang (khuong nhac nam o nua tren, nua duoi
 		// de trong) ban nhac se nhu bi keo xuong duoi khi bat che do.
-		float pivotY = this.findContentCenterY(point, height);
+		float pivotY = this.findContentCenterY(pointY, height);
 
 		this.source[0] = 0f;        this.source[1] = 0f;
 		this.source[2] = width;     this.source[3] = 0f;
@@ -105,13 +103,13 @@ public class TGDepthRenderer {
 	}
 
 	/** Giua phan co noi dung cua ban nhac, tinh theo toa do man hinh. */
-	private float findContentCenterY(UIPosition point, float height) {
+	private float findContentCenterY(float pointY, float height) {
 		TGLayout layout = this.controller.getLayout();
-		if( layout == null || layout.getHeight() <= 0f || point == null ) {
+		if( layout == null || layout.getHeight() <= 0f ) {
 			return (height / 2f);
 		}
-		float top = point.getY();
-		float bottom = (point.getY() + layout.getHeight());
+		float top = pointY;
+		float bottom = (pointY + layout.getHeight());
 		// Bo cuc doc (dang trang) cao hon man hinh -> lay giua man hinh.
 		if( (bottom - top) >= height ) {
 			return (height / 2f);
