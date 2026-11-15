@@ -637,8 +637,50 @@ public class TGRadialNoteMenuView extends View {
 		return (ring == 3 ? ITEM3_DP : (ring == 2 ? ITEM2_DP : ITEM_DP));
 	}
 
+	/**
+	 * Mon vua dung thu {@code index} nam o NAC thu may tinh tu dinh cung.
+	 *
+	 * 0 -> dinh cung, 1 -> duoi mot nac, 2 -> tren mot nac, 3 -> duoi hai nac...
+	 * Tuc la MOI NHAT nam ngay dinh cung - cho de voi toi nhat - roi cu the toa
+	 * dan ra hai ben. Xep theo kieu danh sach tu tren xuong thi mon moi nhat lai
+	 * roi vao mot DAU cung, la cho xa tay nhat va cung la cho bi cat truoc khi
+	 * man hinh thap.
+	 */
+	private static int recentSlot(int index) {
+		int step = ((index + 1) / 2);
+		return (((index % 2) == 1) ? step : -step);
+	}
+
+	/**
+	 * Bao nhieu mon cua vong 3 ve vua chieu CAO con lai.
+	 *
+	 * Day la cho bi sot o ban truoc: enabledRingCount() chi do BE RONG. Do that
+	 * tren may: cua so DeX cao 790px, vong 3 voi 5 mon can 414px tinh tu tam
+	 * trong khi chi co 395px - mon tren cung bi cat mat ngoai khung nhin. Be
+	 * rong du khong co nghia la chieu cao du.
+	 *
+	 * Cat bot tu DUOI danh sach, tuc bo mon CU nhat truoc - dung thu tu uu tien.
+	 */
+	private int visibleRecentCount() {
+		int count = this.recentKinds.length;
+		float half = (this.getHeight() / 2f);
+		if (half <= 0f) {
+			return count;
+		}
+		float radius = this.dp(RING3_DP);
+		float room = (half - this.dp(ITEM3_DP + 6f));
+		while (count > 1) {
+			float maxOffset = (Math.abs(recentSlot(count - 1)) * STEP3_DEGREES);
+			if ((radius * (float) Math.sin(Math.toRadians(maxOffset))) <= room) {
+				break;
+			}
+			count--;
+		}
+		return count;
+	}
+
 	private float angleOfRing3(int index) {
-		float offset = ((index - ((this.recentKinds.length - 1) / 2f)) * STEP3_DEGREES);
+		float offset = (recentSlot(index) * STEP3_DEGREES);
 		return (this.apexDegrees() + (this.sideLeft ? offset : -offset));
 	}
 
@@ -778,7 +820,8 @@ public class TGRadialNoteMenuView extends View {
 
 		if (this.ring2Progress > 0.001f && this.isRing3Enabled()) {
 			float ring3 = (this.dp(RING3_DP) * progress);
-			for (int i = 0; i < this.recentKinds.length; i++) {
+			int shown = this.visibleRecentCount();
+			for (int i = 0; i < shown; i++) {
 				this.drawItem(canvas, this.angleOfRing3(i), ring3,
 						this.dp(ITEM3_DP) * this.ring2Progress, this.recentKinds[i],
 						(this.highlightRing == 3 && this.highlightIndex == i),
@@ -1257,7 +1300,8 @@ public class TGRadialNoteMenuView extends View {
 		float best = Float.MAX_VALUE;
 
 		if (this.ring2Progress > 0.5f && this.isRing3Enabled()) {
-			for (int i = 0; i < this.recentKinds.length; i++) {
+			int shown = this.visibleRecentCount();
+			for (int i = 0; i < shown; i++) {
 				float d = (float) Math.hypot(x - this.xAt(this.angleOfRing3(i), this.dp(RING3_DP)),
 						y - this.yAt(this.angleOfRing3(i), this.dp(RING3_DP)));
 				if (d < best && d < (this.dp(ITEM3_DP) * 2f)) {
