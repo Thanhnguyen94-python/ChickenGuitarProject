@@ -1,0 +1,72 @@
+package app.chickenguitar.android.view.dialog.viewoptions;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import app.chickenguitar.graphics.control.TGLayout;
+
+/**
+ * Nho trang thai cac o trong hop thoai "Tuy chon hien thi".
+ *
+ * Truoc day ca 5 o deu quen sau khi tat app: moi lan mo lai, kieu hien thi
+ * tro ve gia tri mac dinh trong TGSongViewController.
+ *
+ * Dung dung kho "app_prefs" ma TGLayoutManager da dung cho khoa
+ * "layout_horizontal" - mot cho duy nhat cho moi tuy chon hien thi.
+ */
+public final class TGViewOptionsPrefs {
+
+	private static final String PREFS_NAME = "app_prefs";
+
+	public static final String KEY_LYRICS = "view_show_lyrics";
+	public static final String KEY_TEXT = "view_show_text";
+	public static final String KEY_CHORD_NAME = "view_show_chord_name";
+	public static final String KEY_CHORD_DIAGRAM = "view_show_chord_diagram";
+	public static final String KEY_CONTINUOUS_SCROLL = "view_continuous_scroll";
+	public static final String KEY_TABLATURE = "view_show_tablature";
+
+	private TGViewOptionsPrefs() {
+	}
+
+	private static SharedPreferences prefs(Context context) {
+		return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+	}
+
+	/** Ghi lai trang thai mot o ngay khi nguoi dung gat. */
+	public static void save(Context context, String key, boolean enabled) {
+		prefs(context).edit().putBoolean(key, enabled).apply();
+	}
+
+	/**
+	 * Khoi phuc toan bo tuy chon da luu vao style cua layout.
+	 * Goi luc MO APP (TGLayoutManager.initialize), khong phai luc mo hop thoai.
+	 *
+	 * Gia tri mac dinh cua moi khoa = dung bit dang co trong style, nen lan
+	 * chay dau tien (chua co gi trong SharedPreferences) hanh vi khong doi.
+	 */
+	public static void restore(Context context, TGLayout layout) {
+		if( context == null || layout == null ){
+			return;
+		}
+		SharedPreferences p = prefs(context);
+		int style = layout.getStyle();
+		style = apply(style, TGLayout.DISPLAY_TABLATURE, p, KEY_TABLATURE);
+		style = apply(style, TGLayout.DISPLAY_LYRICS, p, KEY_LYRICS);
+		style = apply(style, TGLayout.DISPLAY_TEXT, p, KEY_TEXT);
+		style = apply(style, TGLayout.DISPLAY_CHORD_NAME, p, KEY_CHORD_NAME);
+		style = apply(style, TGLayout.DISPLAY_CHORD_DIAGRAM, p, KEY_CHORD_DIAGRAM);
+		style = apply(style, TGLayout.CONTINUOUS_SCROLL, p, KEY_CONTINUOUS_SCROLL);
+
+		// Chot chan: khong de ca khuong nhac lan tab cung bi tat - khi do man
+		// hinh trong tron, nguoi dung khong hieu vi sao.
+		if( (style & TGLayout.DISPLAY_TABLATURE) == 0 && (style & TGLayout.DISPLAY_SCORE) == 0 ){
+			style |= TGLayout.DISPLAY_SCORE;
+		}
+		layout.setStyle(style);
+	}
+
+	private static int apply(int style, int flag, SharedPreferences p, String key) {
+		boolean enabled = p.getBoolean(key, (style & flag) != 0);
+		return (enabled ? (style | flag) : (style & ~flag));
+	}
+}

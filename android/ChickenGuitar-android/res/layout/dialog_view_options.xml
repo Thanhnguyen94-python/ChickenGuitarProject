@@ -49,50 +49,62 @@
 <!--                android:layout_marginBottom="12dp"-->
 <!--                android:buttonTint="@color/dark_orange" />-->
 
-            <CheckBox
+            <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/option_show_tablature"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:gravity="center_vertical"
                 android:text="@string/action_view_layout_show_tablature"
                 android:textColor="@color/text_color_white"
                 android:layout_marginBottom="12dp" />
 
-            <CheckBox
+            <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/option_show_lyrics"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:gravity="center_vertical"
                 android:text="@string/action_view_layout_show_lyric"
                 android:textColor="@color/text_color_white"
                 android:layout_marginBottom="12dp" />
 
-            <CheckBox
+            <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/option_show_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:gravity="center_vertical"
                 android:text="@string/action_view_layout_show_text"
                 android:textColor="@color/text_color_white"
                 android:layout_marginBottom="12dp" />
 
-            <CheckBox
+            <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/option_continuous_scroll"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:gravity="center_vertical"
                 android:text="@string/action_view_layout_continuous_scroll"
                 android:textColor="@color/text_color_white"
                 android:layout_marginBottom="12dp" />
 
-            <CheckBox
+            <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/option_show_chord_name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:gravity="center_vertical"
                 android:text="@string/action_view_layout_show_chord_name"
                 android:textColor="@color/text_color_white"
                 android:layout_marginBottom="12dp" />
 
-            <CheckBox
+            <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/option_show_chord_diagram"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:gravity="center_vertical"
                 android:text="@string/action_view_layout_show_chord_diagram"
                 android:textColor="@color/text_color_white" />
 

@@ -7,6 +7,7 @@ import android.view.View
 import android.widget.ImageButton
 import app.chickenguitar.android.R
 import app.chickenguitar.android.activity.TGActivity
+import app.chickenguitar.android.view.dialog.viewoptions.TGViewOptionsPrefs
 import app.chickenguitar.android.view.tablature.TGSongViewController
 import app.chickenguitar.graphics.control.TGLayoutHorizontal
 import app.chickenguitar.graphics.control.TGLayoutVertical
@@ -33,6 +34,13 @@ class TGLayoutManager(private val activity: TGActivity) {
     private fun applyInitialLayout() {
         val context = activity.findContext()
         val controller = TGSongViewController.getInstance(context)
+
+        // Khoi phuc cac o trong "Tuy chon hien thi" (loi nhac, ghi chu, ten hop
+        // am, so do hop am, cuon lien tuc). Phai lam o day - truoc khi dung
+        // layout moi - de style dung ngay tu khung hinh dau tien, chu khong
+        // phai doi den luc nguoi dung mo hop thoai.
+        TGViewOptionsPrefs.restore(activity, controller.layout)
+
         val currentStyle = controller.layout.style
 
         val initialLayout = if (isHorizontal) {

@@ -6,7 +6,6 @@ import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.CompoundButton;
-import android.widget.CheckBox;
 import android.widget.FrameLayout;
 
 import com.google.android.gms.ads.AdView;
@@ -40,12 +39,12 @@ public class TGViewOptionsDialogController implements TGDialogController {
         View view = LayoutInflater.from(activity).inflate(R.layout.dialog_view_options, null);
 
 //        CheckBox chkScore = view.findViewById(R.id.option_show_score);
-        CheckBox chkTablature = view.findViewById(R.id.option_show_tablature);
-        CheckBox chkChordName = view.findViewById(R.id.option_show_chord_name);
-        CheckBox chkChordDiagram = view.findViewById(R.id.option_show_chord_diagram);
-        CheckBox chkLyrics = view.findViewById(R.id.option_show_lyrics);
-        CheckBox chkText = view.findViewById(R.id.option_show_text);
-        CheckBox chkContinuousScroll = view.findViewById(R.id.option_continuous_scroll);
+        CompoundButton chkTablature = view.findViewById(R.id.option_show_tablature);
+        CompoundButton chkChordName = view.findViewById(R.id.option_show_chord_name);
+        CompoundButton chkChordDiagram = view.findViewById(R.id.option_show_chord_diagram);
+        CompoundButton chkLyrics = view.findViewById(R.id.option_show_lyrics);
+        CompoundButton chkText = view.findViewById(R.id.option_show_text);
+        CompoundButton chkContinuousScroll = view.findViewById(R.id.option_continuous_scroll);
 
         // 1. Hiện nốt nhạc: Luôn bật (true) và khóa tương tác (false)
 //        chkScore.setChecked(true);
@@ -96,6 +95,10 @@ public class TGViewOptionsDialogController implements TGDialogController {
                 boolean isCurrentlyEnabled = (currentStyle & TGLayout.DISPLAY_TABLATURE) != 0;
                 if (isChecked != isCurrentlyEnabled) {
                     new TGActionProcessor(tgContext, TGSetTablatureEnabledAction.NAME).process();
+                    // Luu ngay gia tri nguoi dung chon. KHONG doc lai style sau
+                    // process(): TGActionProcessor chay bat dong bo nen style
+                    // co the chua kip doi.
+                    TGViewOptionsPrefs.save(activity, TGViewOptionsPrefs.KEY_TABLATURE, isChecked);
                     TGSongViewController.getInstance(tgContext).updateTablature();
                     TGSongViewController.getInstance(tgContext).redraw();
                 }
@@ -109,6 +112,10 @@ public class TGViewOptionsDialogController implements TGDialogController {
                 boolean isCurrentlyEnabled = (currentStyle & TGLayout.DISPLAY_LYRICS) != 0;
                 if (isChecked != isCurrentlyEnabled) {
                     new TGActionProcessor(tgContext, TGSetLyricsEnabledAction.NAME).process();
+                    // Luu ngay gia tri nguoi dung chon. KHONG doc lai style sau
+                    // process(): TGActionProcessor chay bat dong bo nen style
+                    // co the chua kip doi.
+                    TGViewOptionsPrefs.save(activity, TGViewOptionsPrefs.KEY_LYRICS, isChecked);
                     TGSongViewController.getInstance(tgContext).updateTablature();
                     TGSongViewController.getInstance(tgContext).redraw();
                 }
@@ -122,6 +129,10 @@ public class TGViewOptionsDialogController implements TGDialogController {
                 boolean isCurrentlyEnabled = (currentStyle & TGLayout.DISPLAY_TEXT) != 0;
                 if (isChecked != isCurrentlyEnabled) {
                     new TGActionProcessor(tgContext, TGSetTextEnabledAction.NAME).process();
+                    // Luu ngay gia tri nguoi dung chon. KHONG doc lai style sau
+                    // process(): TGActionProcessor chay bat dong bo nen style
+                    // co the chua kip doi.
+                    TGViewOptionsPrefs.save(activity, TGViewOptionsPrefs.KEY_TEXT, isChecked);
                     TGSongViewController.getInstance(tgContext).updateTablature();
                     TGSongViewController.getInstance(tgContext).redraw();
                 }
@@ -140,6 +151,10 @@ public class TGViewOptionsDialogController implements TGDialogController {
                     // chay lai bo cuc khi khong can lam TGNoteImpl.update() doc
                     // phai beatGroup rong -> crash (loi da gap voi o chon hop am).
                     new TGActionProcessor(tgContext, TGSetContinuousScrollEnabledAction.NAME).process();
+                    // Luu ngay gia tri nguoi dung chon. KHONG doc lai style sau
+                    // process(): TGActionProcessor chay bat dong bo nen style
+                    // co the chua kip doi.
+                    TGViewOptionsPrefs.save(activity, TGViewOptionsPrefs.KEY_CONTINUOUS_SCROLL, isChecked);
                     TGSongViewController.getInstance(tgContext).redraw();
                 }
             }
@@ -156,6 +171,10 @@ public class TGViewOptionsDialogController implements TGDialogController {
                     // + redraw(). Goi lan hai lam TGNoteImpl.update() doc phai
                     // beatGroup rong -> NullPointerException, app crash.
                     new TGActionProcessor(tgContext, TGSetChordNameEnabledAction.NAME).process();
+                    // Luu ngay gia tri nguoi dung chon. KHONG doc lai style sau
+                    // process(): TGActionProcessor chay bat dong bo nen style
+                    // co the chua kip doi.
+                    TGViewOptionsPrefs.save(activity, TGViewOptionsPrefs.KEY_CHORD_NAME, isChecked);
                 }
             }
         });
@@ -168,6 +187,10 @@ public class TGViewOptionsDialogController implements TGDialogController {
                 if (isChecked != isCurrentlyEnabled) {
                     // Xem ghi chu o chkChordName ngay tren.
                     new TGActionProcessor(tgContext, TGSetChordDiagramEnabledAction.NAME).process();
+                    // Luu ngay gia tri nguoi dung chon. KHONG doc lai style sau
+                    // process(): TGActionProcessor chay bat dong bo nen style
+                    // co the chua kip doi.
+                    TGViewOptionsPrefs.save(activity, TGViewOptionsPrefs.KEY_CHORD_DIAGRAM, isChecked);
                 }
             }
         });
