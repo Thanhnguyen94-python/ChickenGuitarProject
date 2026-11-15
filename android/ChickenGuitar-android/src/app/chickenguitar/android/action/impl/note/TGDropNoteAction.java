@@ -3,6 +3,7 @@ package app.chickenguitar.android.action.impl.note;
 import app.chickenguitar.action.TGActionContext;
 import app.chickenguitar.action.TGActionManager;
 import app.chickenguitar.android.action.TGActionBase;
+import app.chickenguitar.android.view.tablature.TGDepthGuard;
 import app.chickenguitar.document.TGDocumentContextAttributes;
 import app.chickenguitar.editor.action.note.TGChangeNoteAction;
 import app.chickenguitar.editor.action.note.TGInsertRestBeatAction;
@@ -43,6 +44,12 @@ public class TGDropNoteAction extends TGActionBase {
 	}
 
 	protected void processAction(TGActionContext context) {
+		// Dang bat che do phoi canh: ban nhac bi thu nho dan ve ben phai nen toa
+		// do cham KHONG khop vi tri not that -> not se roi sai cho ma khong bao
+		// gi. Chan o day, giong nhu TGDepthGuard da chan cham thuong va giu lau.
+		if( TGDepthGuard.blockEditing(getContext()) ){
+			return;
+		}
 		TGTrack track = (TGTrack) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_TRACK);
 		TGMeasure measure = (TGMeasure) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_MEASURE);
 		TGString string = (TGString) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_STRING);
