@@ -2,18 +2,26 @@ package app.chickenguitar.android.view.dialog.chord;
 
 import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
+import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+
 import androidx.appcompat.app.AlertDialog;
-import androidx.gridlayout.widget.GridLayout;
+
+import java.util.ArrayList;
+import java.util.List;
+
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
+import app.chickenguitar.android.chord.ChordShape;
+import app.chickenguitar.android.chord.repository.ChordLibraryRepository;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
@@ -27,9 +35,23 @@ import app.chickenguitar.song.models.TGMeasure;
 import app.chickenguitar.song.models.TGTrack;
 import app.chickenguitar.song.models.TGVoice;
 
+/**
+ * Hop thoai chen hop am (T8).
+ *
+ * Toan bo phan ve can dan nam o FretboardView, phan doi cua so nhin nam o
+ * FretSliderView, lop nay chi noi hai thu do voi nhau va voi engine.
+ *
+ * BAY: thu tu day bi lat giua luoi giao dien va TGChord. Viec lat chi lam duy
+ * nhat trong ChordShape.toChordStrings() - khong lat them lan nua o day.
+ */
 public class TGChordDialogController implements TGDialogController {
 
-    private int[] currentFrets = new int[]{-1, -1, -1, -1, -1, -1};
+    private FretboardView fretboard;
+    private FretSliderView slider;
+    private TextView hint;
+    private EditText nameEdit;
+    private LinearLayout libraryRow;
+    private ChordLibraryRepository repository;
 
     @Override
     public void showDialog(TGActivity activity, TGDialogContext context) {
@@ -39,53 +61,76 @@ public class TGChordDialogController implements TGDialogController {
         TGVoice voice = (TGVoice) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_VOICE);
         if (measure == null || beat == null || track == null || voice == null) return;
 
-        int stringCount = track.stringCount();
-        TGChord existingChord = beat.getChord();
-        
+        final int stringCount = track.stringCount();
+
         LayoutInflater inflater = LayoutInflater.from(activity);
         View view = inflater.inflate(R.layout.view_chord_dialog, null);
 
-        EditText nameEdit = view.findViewById(R.id.chord_name_edit);
-        EditText firstFretEdit = view.findViewById(R.id.first_fret_edit);
-        GridLayout chordGrid = view.findViewById(R.id.chord_grid);
+        this.repository = new ChordLibraryRepository(activity);
+        this.nameEdit = view.findViewById(R.id.chord_name_edit);
+        this.fretboard = view.findViewById(R.id.fretboard);
+        this.slider = view.findViewById(R.id.fret_slider);
+        this.hint = view.findViewById(R.id.chord_hint);
+        this.libraryRow = view.findViewById(R.id.chord_library_row);
         View btnSaveLibrary = view.findViewById(R.id.btn_save_to_library);
 
-        // Reset frets
-        for(int i = 0; i < 6; i++) currentFrets[i] = -1;
-
+        // Doc hop am dang co san tren phach nay, neu co.
+        ChordShape shape;
+        TGChord existingChord = beat.getChord();
         if (existingChord != null) {
+            shape = ChordShape.fromChordStrings(existingChord.getName(), existingChord.getStrings());
             nameEdit.setText(existingChord.getName());
-            firstFretEdit.setText(String.valueOf(existingChord.getFirstFret()));
-            for (int i = 0; i < 6 && i < stringCount; i++) {
-                currentFrets[i] = existingChord.getFretValue(stringCount - 1 - i);
-            }
+        } else {
+            shape = new ChordShape("");
         }
 
-        refreshFretboard(activity, chordGrid, stringCount);
+        fretboard.setShape(shape);
+        fretboard.scrollToShape();
+        slider.setTopFret(fretboard.getTopFret());
+        updateHint(fretboard.getTopFret());
 
-        // Xử lý lưu thư viện (Placeholder cho tính năng xịn sắp tới)
-        btnSaveLibrary.setOnClickListener(v -> {
-            String name = nameEdit.getText().toString();
-            if(!name.isEmpty()) {
-                Toast.makeText(activity, "Đã lưu hợp âm " + name + " vào thư viện cá nhân!", Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(activity, "Vui lòng nhập tên hợp âm để lưu", Toast.LENGTH_SHORT).show();
+        fretboard.setListener(new FretboardView.Listener() {
+            @Override
+            public void onShapeChanged(ChordShape s) {
+                updateHint(fretboard.getTopFret());
+            }
+
+            @Override
+            public void onWindowChanged(float topFret) {
+                slider.setTopFret(topFret);
+                updateHint(topFret);
+            }
+
+            @Override
+            public void onRejected(String reason) {
+                Toast.makeText(activity, reason, Toast.LENGTH_SHORT).show();
             }
         });
+
+        slider.setListener(topFret -> {
+            fretboard.setTopFret(topFret);
+            updateHint(topFret);
+        });
+
+        buildLibraryRow(activity);
+
+        btnSaveLibrary.setOnClickListener(v -> saveCurrentToLibrary(activity));
 
         AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme_3);
         builder.setView(view);
         builder.setPositiveButton("ÁP DỤNG", (dialog, which) -> {
-            String chordName = nameEdit.getText().toString().trim();
-            int firstFret = 1;
-            try { firstFret = Integer.parseInt(firstFretEdit.getText().toString()); } catch (NumberFormatException e) {}
-            
-            TGChord newChord = TGSongViewController.getInstance(activity.findContext()).getSongManager().getFactory().newChord(stringCount);
-            newChord.setName(chordName);
-            newChord.setFirstFret(firstFret);
-            
-            for (int i = 0; i < 6 && i < stringCount; i++) {
-                newChord.addFretValue(stringCount - 1 - i, currentFrets[i]);
+            ChordShape current = fretboard.getShape();
+            current.name = nameEdit.getText().toString().trim();
+
+            TGChord newChord = TGSongViewController.getInstance(activity.findContext())
+                    .getSongManager().getFactory().newChord(stringCount);
+            newChord.setName(current.name);
+            newChord.setFirstFret(current.computeFirstFret());
+
+            // Cho DUY NHAT lat thu tu day. Xem ChordShape de biet vi sao.
+            int[] strings = current.toChordStrings(stringCount);
+            for (int i = 0; i < stringCount; i++) {
+                newChord.addFretValue(i, strings[i]);
             }
 
             TGActionProcessor processor = new TGActionProcessor(activity.findContext(), TGInsertChordAction.NAME);
@@ -94,95 +139,172 @@ public class TGChordDialogController implements TGDialogController {
             processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_BEAT, beat);
             processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_VOICE, voice);
             processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_CHORD, newChord);
-            processor.processOnNewThread();
-
-            TGSongViewController.getInstance(activity.findContext()).updateTablature();
-            TGSongViewController.getInstance(activity.findContext()).redraw();
+            // TGInsertChordAction doc thuoc tinh nay de dat do manh cho cac not no them
+            // vao tablature. Khong dat thi no nhan gia tri null.
+            processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_VELOCITY,
+                    Integer.valueOf(app.chickenguitar.song.models.TGVelocities.FORTE));
+            // BAY: ca process() LAN processOnNewThread() deu chay o luong khac
+            // (xem TGActionProcessor: process() goi thang processOnNewThread()).
+            // Goi updateTablature() ngay sau do thi bo cuc duoc tinh TRUOC khi hop am
+            // kip them vao: so do khong hien, va TGBeatImpl.paintExtraLines() con nem
+            // NullPointerException vi beat da het la dau lang nhung chua co minNote.
+            // Phai doi action xong roi moi tinh lai bo cuc.
+            // BAY: ca process() LAN processOnNewThread() deu chay o LUONG KHAC
+            // (TGActionProcessor.process() goi thang processOnNewThread()). Goi
+            // updateTablature() ngay sau do thi bo cuc duoc tinh TRUOC khi hop am kip
+            // them vao: so do khong hien ra, va TGBeatImpl.paintExtraLines() con nem
+            // NullPointerException vi beat da het la dau lang nhung chua co minNote.
+            // Phai doi action xong roi moi tinh lai bo cuc.
+            processor.setOnFinish(() -> activity.runOnUiThread(() -> refreshScore(activity)));
+            processor.process();
             activity.resetDialogState();
         });
-        
+
         builder.setNeutralButton("XÓA", (dialog, which) -> {
             TGActionProcessor processor = new TGActionProcessor(activity.findContext(), TGRemoveChordAction.NAME);
             processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_MEASURE, measure);
             processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_BEAT, beat);
-            processor.processOnNewThread();
-            TGSongViewController.getInstance(activity.findContext()).updateTablature();
-            TGSongViewController.getInstance(activity.findContext()).redraw();
+            processor.setOnFinish(() -> activity.runOnUiThread(() -> refreshScore(activity)));
+            processor.process();
             activity.resetDialogState();
         });
-        
+
         builder.setNegativeButton("ĐÓNG", (dialog, which) -> activity.resetDialogState());
         builder.setOnDismissListener(dialog -> activity.resetDialogState());
         builder.show();
     }
 
-    private void refreshFretboard(TGActivity activity, GridLayout grid, int stringCount) {
-        grid.removeAllViews();
-        grid.setColumnCount(stringCount);
-        grid.setRowCount(5); // 1 hàng X/O + 4 hàng ngăn đàn
+    /**
+     * Tinh lai bo cuc va ve lai ban nhac sau khi hop am da duoc them/xoa xong.
+     *
+     * BAY QUAN TRONG: redraw() mot minh KHONG DU. TGSongViewLayoutPainter giu mot
+     * anh dem cua ca ban nhac va chi ve lai khi co refreshBuffer(); redraw() chi
+     * bao View ve lai, ma View thi dan nguyen anh dem cu len. Ket qua: hop am da
+     * vao model that nhung man hinh van y nguyen, phai cham vao ban nhac (lam doi
+     * vi tri cuon) moi thay no hien ra - dung kieu loi "chay roi ma nhin khong thay".
+     */
+    private void refreshScore(TGActivity activity) {
+        TGSongViewController controller = TGSongViewController.getInstance(activity.findContext());
+        controller.updateTablature();
+        controller.refreshLayoutPainter();
+        controller.redraw();
+    }
 
-        for (int row = 0; row < 5; row++) {
-            for (int col = 0; col < stringCount; col++) {
-                final int stringIdx = col;
-                final int fretPos = row; 
+    private void updateHint(float topFret) {
+        int first = Math.round(topFret);
+        hint.setText("Ngăn " + first + "–" + (first + ChordShape.WINDOW_FRETS - 1)
+                + "   •   vuốt thanh bên phải để đi dọc cần đàn");
+    }
 
-                TextView cell = new TextView(activity);
-                GridLayout.LayoutParams params = new GridLayout.LayoutParams();
-                params.width = 0;
-                params.height = 0;
-                params.columnSpec = GridLayout.spec(col, 1f);
-                params.rowSpec = GridLayout.spec(row, 1f);
-                params.setGravity(Gravity.FILL);
-                cell.setLayoutParams(params);
-                cell.setGravity(Gravity.CENTER);
+    // ------------------------------------------------------------ thu vien
 
-                if (row == 0) {
-                    // X/O Indicator
-                    if (currentFrets[stringIdx] == -1) {
-                        cell.setText("✕");
-                        cell.setTextColor(Color.parseColor("#FFAB91")); // Màu cam nhạt nổi trên Teal
-                        cell.setTypeface(null, Typeface.BOLD);
-                    } else if (currentFrets[stringIdx] == 0) {
-                        cell.setText("◯");
-                        cell.setTextColor(Color.parseColor("#FFFFFF"));
-                        cell.setTypeface(null, Typeface.BOLD);
-                    }
-                    cell.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
-                } else {
-                    // Chấm nốt nhạc (Finger dot)
-                    if (currentFrets[stringIdx] == fretPos) {
-                        cell.setBackground(createFingerDrawable());
-                        cell.setText(String.valueOf(fretPos));
-                        cell.setTextColor(Color.parseColor("#00796B"));
-                        cell.setTypeface(null, Typeface.BOLD);
-                        cell.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-                    }
-                }
-
-                cell.setOnClickListener(v -> {
-                    if (fretPos == 0) {
-                        if (currentFrets[stringIdx] == -1) currentFrets[stringIdx] = 0;
-                        else currentFrets[stringIdx] = -1;
-                    } else {
-                        if (currentFrets[stringIdx] == fretPos) currentFrets[stringIdx] = 0;
-                        else currentFrets[stringIdx] = fretPos;
-                    }
-                    refreshFretboard(activity, grid, stringCount);
-                });
-
-                grid.addView(cell);
+    /** Thu vien = the bam co san + the bam nguoi dung da tu luu. */
+    private List<ChordShape> allShapes() {
+        List<ChordShape> list = new ArrayList<>(ChordShape.builtInLibrary());
+        try {
+            for (ChordLibraryRepository.ChordEntry e : repository.loadChords()) {
+                list.add(ChordLibraryRepository.toShape(e));
             }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+        return list;
+    }
+
+    private void buildLibraryRow(TGActivity activity) {
+        libraryRow.removeAllViews();
+        for (ChordShape s : allShapes()) {
+            libraryRow.addView(createChip(activity, s));
         }
     }
 
-    private GradientDrawable createFingerDrawable() {
-        GradientDrawable shape = new GradientDrawable();
-        shape.setShape(GradientDrawable.OVAL);
-        shape.setColor(Color.WHITE); // Nốt bấm màu trắng nổi trên nền xanh ngọc
-        shape.setStroke(2, Color.parseColor("#B2DFDB"));
-        
-        int size = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 36, null);
-        shape.setSize(size, size);
-        return shape;
+    private View createChip(TGActivity activity, ChordShape s) {
+        LinearLayout chip = new LinearLayout(activity);
+        chip.setOrientation(LinearLayout.VERTICAL);
+        chip.setGravity(Gravity.CENTER);
+        chip.setBackgroundResource(s.userDefined ? R.drawable.chord_chip_bg_user : R.drawable.chord_chip_bg);
+        int padH = dp(activity, 12);
+        int padV = dp(activity, 4);
+        chip.setPadding(padH, padV, padH, padV);
+
+        // Vung cham cao 48dp theo nguyen tac giao dien trong CLAUDE.md.
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(activity, 48));
+        lp.setMarginEnd(dp(activity, 8));
+        chip.setLayoutParams(lp);
+        chip.setMinimumWidth(dp(activity, 48));
+
+        TextView title = new TextView(activity);
+        title.setText(s.name);
+        title.setTextColor(Color.parseColor("#FFF6E7"));
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        title.setGravity(Gravity.CENTER);
+        title.setTypeface(null, Typeface.BOLD);
+        chip.addView(title);
+
+        TextView sub = new TextView(activity);
+        sub.setText(s.toCompactString());
+        sub.setTextColor(Color.parseColor("#BFAE8C"));
+        sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9);
+        sub.setGravity(Gravity.CENTER);
+        chip.addView(sub);
+
+        chip.setOnClickListener(v -> applyShape(s));
+        chip.setOnLongClickListener(v -> {
+            if (!s.userDefined) {
+                Toast.makeText(activity, "Thế bấm có sẵn, không xoá được", Toast.LENGTH_SHORT).show();
+                return true;
+            }
+            confirmDelete(activity, s);
+            return true;
+        });
+        return chip;
+    }
+
+    private void applyShape(ChordShape s) {
+        fretboard.setShape(s.copy());
+        fretboard.scrollToShape();
+        slider.setTopFret(fretboard.getTopFret());
+        updateHint(fretboard.getTopFret());
+        nameEdit.setText(s.name);
+    }
+
+    private void confirmDelete(TGActivity activity, ChordShape s) {
+        new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme_3)
+                .setTitle("Xoá khỏi thư viện?")
+                .setMessage("Xoá thế bấm \"" + s.name + "\" khỏi thư viện cá nhân.")
+                .setNegativeButton("Thôi", null)
+                .setPositiveButton("Xoá", (d, w) -> {
+                    repository.removeChord(s.name);
+                    repository.clearCache();
+                    buildLibraryRow(activity);
+                    Toast.makeText(activity, "Đã xoá " + s.name, Toast.LENGTH_SHORT).show();
+                })
+                .show();
+    }
+
+    private void saveCurrentToLibrary(TGActivity activity) {
+        String name = nameEdit.getText().toString().trim();
+        ChordShape current = fretboard.getShape();
+        if (TextUtils.isEmpty(name)) {
+            Toast.makeText(activity, "Đặt tên cho thế bấm trước khi lưu", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (current.isEmpty()) {
+            Toast.makeText(activity, "Chưa chọn thế bấm nào trên cần đàn", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        current.name = name;
+        // Trung ten thi ghi de, khong de thu vien day nhung ban trung nhau.
+        repository.removeChord(name);
+        repository.addChord(ChordLibraryRepository.toEntry(current));
+        repository.clearCache();
+        buildLibraryRow(activity);
+        Toast.makeText(activity, "Đã lưu " + name + " vào thư viện", Toast.LENGTH_SHORT).show();
+    }
+
+    private int dp(TGActivity activity, float v) {
+        return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v,
+                activity.getResources().getDisplayMetrics());
     }
 }
