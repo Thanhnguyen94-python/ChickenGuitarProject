@@ -43,6 +43,16 @@
         android:layout_toRightOf="@+id/main_left">
 
         <include layout="@layout/view_tablature" />
+
+        <!--
+          Vong chon not nam DE LEN tren ban nhac, khong chiem cho rieng. Khi dong
+          no chi la mot mau nho o mep; cu cham ngoai mau duoc chuyen thang xuong
+          TGSongView ben duoi (xem TGRadialNoteMenuView.onTouchEvent).
+        -->
+        <app.chickenguitar.android.view.radial.TGRadialNoteMenuView
+            android:id="@+id/tgRadialNoteMenu"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
     </FrameLayout>
 
 </RelativeLayout>
