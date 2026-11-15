@@ -1,7 +1,9 @@
 package app.chickenguitar.android.view.tablature;
 
+import app.chickenguitar.android.action.impl.layout.TGSetLayoutScaleAction;
 import app.chickenguitar.android.application.TGApplicationUtil;
 import app.chickenguitar.android.graphics.TGPainterImpl;
+import app.chickenguitar.editor.action.TGActionProcessor;
 import app.chickenguitar.android.transport.TGTransport;
 import app.chickenguitar.android.transport.TGTransportCache;
 import app.chickenguitar.editor.TGEditorManager;
@@ -11,6 +13,8 @@ import app.chickenguitar.graphics.control.TGBeatImpl;
 import app.chickenguitar.graphics.control.TGMeasureImpl;
 import app.chickenguitar.graphics.control.TGLayout;
 import app.chickenguitar.player.base.MidiPlayer;
+import app.chickenguitar.song.models.TGBeat;
+import app.chickenguitar.song.models.TGTrack;
 import app.chickenguitar.util.TGContext;
 import app.chickenguitar.util.TGException;
 import app.chickenguitar.util.error.TGErrorManager;
@@ -26,12 +30,35 @@ import android.view.View;
 
 public class TGSongView extends View {
 
+	/**
+	 * Hang so thoi gian cua chuyen dong truot doc (mili giay). Sau khoang 3 lan
+	 * con so nay thi coi nhu da toi noi, tuc la doi dong mat khoang nua giay.
+	 *
+	 * De 80ms thi doan dau truot qua nhanh: do tren may tinh bang thay khung hinh
+	 * dau da di 277px chi trong mot nhip ve - mat van thay giat. De 160ms thi buoc
+	 * dau chi con khoang mot nua, nhin ra la truot chu khong phai nhay.
+	 */
+	private static final float EASE_TAU_MS = 160f;
+
+	/** Bo cuc ngang: khuong nhac chiem bao nhieu phan chieu cao khung nhin. */
+	private static final float HORIZONTAL_FILL = 0.75f;
+	/** Bo cuc doc: moi be ngang bao nhieu dp thi them duoc mot o nhip tren mot dong. */
+	private static final float DP_PER_MEASURE = 300f;
+	/** So lan tinh lai muc phong, vi be rong o nhip khong ty le tuyet doi voi muc phong. */
+	private static final int AUTO_FIT_PASSES = 2;
+
 	private TGContext context;
 	private TGSongViewController controller;
 	private TGSongViewGestureDetector gestureDetector;
 
 	private Bitmap bufferedBitmap;
 	private boolean painting;
+	/** Moc dong ho cua khung hinh truoc, dung cho {@link #easeTowards}. */
+	private long lastEaseTime;
+	/** Con bao nhieu lan can tu chinh muc phong cho vua man hinh. */
+	private int autoFitPasses;
+	/** Nguoi dung da tu chum tay chinh muc phong -> khong duoc tu dong de len nua. */
+	private boolean userScaled;
 
 	public TGSongView(Context context) {
 		super(context);
@@ -55,6 +82,11 @@ public class TGSongView extends View {
 		this.controller.getLayout().loadStyles(this.getDefaultScale());
 		this.controller.updateTablature();
 		this.gestureDetector = new TGSongViewGestureDetector(getContext(), this);
+
+		// loadStyles(getDefaultScale()) chi biet mat do diem anh cua man hinh, no
+		// khong biet man hinh RONG bao nhieu. Tren may tinh bang chu se be ti va
+		// thua cho hai ben. Day la luc xin tu can lai cho vua mat nhin.
+		this.requestAutoFitScale(true);
 	}
 
 	public float getDefaultScale() {
@@ -114,6 +146,12 @@ public class TGSongView extends View {
 
 			this.controller.updateScroll(area);
 
+			// Phai lam o day chu khong phai luc mo file: chi den luc ve moi biet
+			// khung nhin that su rong/cao bao nhieu va o nhip dang rong bao nhieu.
+			if (this.autoFitPasses > 0) {
+				this.applyAutoFitScale(area);
+			}
+
 			if (MidiPlayer.getInstance(this.context).isRunning()) {
 				this.paintTablaturePlayMode(painter, area);
 			}
@@ -171,7 +209,7 @@ public class TGSongView extends View {
 		// Truc X: chi ghim khi ban nhac rong hon man hinh, tuc la dang bo cuc ngang.
 		// O bo cuc doc thi mot dong vua khit be ngang, keo ngang se chi lam rung hinh.
 		if (axisX.isEnabled() && axisX.getMaximum() > 0) {
-			float beatX = measure.getPosX() + (beat != null ? beat.getPosX() : 0f);
+			float beatX = this.getSmoothBeatX(measure, beat);
 			float target = (this.getPaintableScrollX() + beatX) - (area.getWidth() / 2f);
 			if (this.applyScroll(axisX, target)) {
 				success = true;
@@ -180,10 +218,17 @@ public class TGSongView extends View {
 
 		// Truc Y: ghim giua O NHIP dang phat, khong phai mep tren, de thay duoc
 		// ca phan ban nhac phia truoc lan phia sau.
+		//
+		// O bo cuc doc, moi dong chua nhieu o nhip nen MUC DICH cua truc Y dung
+		// yen suot ca dong roi nhay mot phat khi sang dong moi. Noi suy theo thoi
+		// gian nhu truc X se lam dong dang phat troi khoi giua man hinh, nen o day
+		// dung cach khac: moi khung hinh keo gia tri cuon tien them mot phan ve
+		// phia muc dich. Mat thay la ca trang truot muot sang dong moi trong
+		// khoang nua giay, thay vi giat mot cai.
 		if (axisY.isEnabled() && axisY.getMaximum() > 0) {
 			float measureMiddleY = measure.getPosY() + (measure.getTs().getSize() / 2f);
 			float target = (this.getPaintableScrollY() + measureMiddleY) - (area.getHeight() / 2f);
-			if (this.applyScroll(axisY, target)) {
+			if (this.applyScroll(axisY, this.easeTowards(axisY.getValue(), target))) {
 				success = true;
 			}
 		}
@@ -195,16 +240,255 @@ public class TGSongView extends View {
 	}
 
 	/**
+	 * Vi tri X cua not dang phat, NOI SUY THEO DONG HO giua not hien tai va not
+	 * ke tiep.
+	 *
+	 * Truoc day cho nay lay thang {@code measure.getPosX() + beat.getPosX()}, ma
+	 * hai gia tri do chi doi moi khi engine bao sang not khac. O tempo 90 mot not
+	 * den keo dai hon 600ms, nghia la man hinh dung im hon 600ms roi nhay mot
+	 * buoc - dung thu chu du an bao la "not nhac nhay chuyen not khong muot".
+	 */
+	private float getSmoothBeatX(TGMeasureImpl measure, TGBeatImpl beat) {
+		float fromX = measure.getPosX() + (beat != null ? beat.getPosX() : 0f);
+		if (beat == null) {
+			return fromX;
+		}
+		long fromStart = beat.getStart();
+
+		// Diem den: not ke tiep. Thu trong o nhip truoc, het thi lay not dau cua
+		// o nhip sau - nho vay doan noi giua hai o nhip van troi deu, khong giat
+		// mot cai o moi vach nhip.
+		long toStart;
+		float toX;
+		TGBeatImpl next = this.findNextBeat(measure, beat);
+		if (next != null) {
+			toStart = next.getStart();
+			toX = measure.getPosX() + next.getPosX();
+		} else {
+			toStart = measure.getStart() + measure.getLength();
+			toX = measure.getPosX() + measure.getWidth(this.controller.getLayout());
+
+			TGMeasureImpl following = this.findNextMeasure(measure);
+			if (following != null) {
+				TGBeatImpl first = this.findFirstBeat(following);
+				if (first != null) {
+					toStart = following.getStart();
+					toX = following.getPosX() + first.getPosX();
+				}
+			}
+		}
+		if (toStart <= fromStart || toX <= fromX) {
+			return fromX;
+		}
+
+		long now = TGTransport.getInstance(this.context).getCache().getSmoothStart();
+		float ratio = ((now - fromStart) / (float) (toStart - fromStart));
+		if (ratio <= 0f) {
+			return fromX;
+		}
+		if (ratio >= 1f) {
+			return toX;
+		}
+		return (fromX + ((toX - fromX) * ratio));
+	}
+
+	/** Not dau tien trong o nhip bat dau SAU not dang cho, hoac null neu da het. */
+	private TGBeatImpl findNextBeat(TGMeasureImpl measure, TGBeatImpl beat) {
+		TGBeatImpl next = null;
+		for (TGBeat current : measure.getBeats()) {
+			if (current.getStart() > beat.getStart()) {
+				if (next == null || current.getStart() < next.getStart()) {
+					next = (TGBeatImpl) current;
+				}
+			}
+		}
+		return next;
+	}
+
+	/**
+	 * O nhip ngay sau, CHI khi no nam cung mot dong. Khac dong thi toa do X nhay
+	 * ve dau dong nen khong noi suy theo X duoc.
+	 */
+	private TGMeasureImpl findNextMeasure(TGMeasureImpl measure) {
+		TGTrack track = measure.getTrack();
+		if (track == null || measure.getNumber() >= track.countMeasures()) {
+			return null;
+		}
+		// So hieu o nhip dem tu 1, chi so trong danh sach dem tu 0 -> phan tu thu
+		// getNumber() chinh la o nhip ke tiep.
+		TGMeasureImpl following = (TGMeasureImpl) track.getMeasure(measure.getNumber());
+		if (following == null || following.getTs() == null || following.getPosY() != measure.getPosY()) {
+			return null;
+		}
+		return following;
+	}
+
+	/** Not dau tien cua o nhip. */
+	private TGBeatImpl findFirstBeat(TGMeasureImpl measure) {
+		TGBeatImpl first = null;
+		for (TGBeat current : measure.getBeats()) {
+			if (first == null || current.getStart() < first.getStart()) {
+				first = (TGBeatImpl) current;
+			}
+		}
+		return first;
+	}
+
+	/**
+	 * Keo {@code value} tien ve {@code target} mot phan, tinh theo thoi gian that
+	 * giua hai khung hinh - may ve nhanh hay cham thi toc do truot van nhu nhau.
+	 */
+	private float easeTowards(float value, float target) {
+		long now = System.nanoTime();
+		long previous = this.lastEaseTime;
+		this.lastEaseTime = now;
+
+		float distance = (target - value);
+		if (previous == 0 || Math.abs(distance) < 1f) {
+			return target;
+		}
+		float millis = ((now - previous) / 1000000f);
+		if (millis <= 0f) {
+			return value;
+		}
+		if (millis > 250f) {
+			// Lau khong ve (vua mo bai, vua xoay man hinh) - nhay thang, dung truot
+			return target;
+		}
+		return (value + (distance * (float) (1d - Math.exp(-millis / EASE_TAU_MS))));
+	}
+
+	/**
 	 * Gan gia tri cuon, cat bot cho khoi vuot ra ngoai ban nhac.
 	 * Tra ve true neu gia tri thuc su doi - de khong ve lai thua.
 	 */
 	private boolean applyScroll(TGScrollAxis axis, float target) {
 		float clamped = Math.max(0f, Math.min(target, axis.getMaximum()));
-		if (Math.abs(clamped - axis.getValue()) < 0.5f) {
+		if (Math.abs(clamped - axis.getValue()) < 0.2f) {
 			return false;
 		}
 		axis.setValue(clamped);
 		return true;
+	}
+
+	/**
+	 * Xin tu can lai muc phong cho ban nhac vua man hinh.
+	 *
+	 * @param forgetUserScale true khi mo ban nhac khac hoac doi kieu bo cuc - luc
+	 *        do muc phong cu khong con y nghia nen quen di. Khi chi xoay man hinh
+	 *        thi truyen false: muc phong nguoi dung tu chum tay chinh phai duoc giu.
+	 */
+	public void requestAutoFitScale(boolean forgetUserScale) {
+		if (forgetUserScale) {
+			this.userScaled = false;
+		}
+		this.autoFitPasses = AUTO_FIT_PASSES;
+	}
+
+	/** Nguoi dung vua chum tay chinh muc phong - tu day khong tu chinh de len nua. */
+	public void setUserScaled(boolean userScaled) {
+		this.userScaled = userScaled;
+		if (userScaled) {
+			this.autoFitPasses = 0;
+		}
+	}
+
+	/**
+	 * Chon muc phong sao cho ban nhac vua mat nhin ngay khi mo.
+	 *
+	 *   - Bo cuc DOC: ban nhac tu xuong dong nen be rong tong luon bang be rong
+	 *     man hinh; can theo be rong o day nghia la chon muc phong sao cho mot
+	 *     dong chua duoc dung so o nhip hop ly (2-4 o tuy man hinh to nho).
+	 *   - Bo cuc NGANG: ban nhac la mot hang dai vo tan, khong can theo rong duoc,
+	 *     nen can theo CHIEU CAO cho khuong nhac vua khung nhin.
+	 */
+	private void applyAutoFitScale(UIRectangle area) {
+		this.autoFitPasses--;
+
+		if (this.userScaled || area == null || this.controller.getSong() == null) {
+			return;
+		}
+		if (area.getWidth() < 1f || area.getHeight() < 1f) {
+			return;
+		}
+		// Ban nhac trong (vua tao moi, mot o nhip rong): can theo no se phong het
+		// co ma chang de lam gi. Giu nguyen muc mac dinh.
+		TGTrack caretTrack = this.controller.getCaret().getTrack();
+		if (caretTrack == null || caretTrack.countMeasures() < 2) {
+			return;
+		}
+		TGLayout layout = this.controller.getLayout();
+		float scale = layout.getScale();
+		if (scale <= 0f) {
+			return;
+		}
+
+		float target;
+		if (layout.getMode() == TGLayout.MODE_HORIZONTAL) {
+			float height = layout.getHeight();
+			if (height < 1f) {
+				return;
+			}
+			target = (scale * ((area.getHeight() * HORIZONTAL_FILL) / height));
+		} else {
+			float measureWidth = this.getAverageMeasureWidth(layout);
+			if (measureWidth < 1f) {
+				return;
+			}
+			// Giong cach TGLayoutVertical chua le: le trai + 10 diem le phai
+			float available = (area.getWidth() - layout.getFirstMeasureSpacing() - 10f);
+			if (available < 1f) {
+				return;
+			}
+			target = (scale * ((available / this.getMeasuresPerLine(area)) / measureWidth));
+		}
+
+		target = Math.max(this.getMinimumScale(), Math.min(target, this.getMaximumScale()));
+		if (Math.abs(target - scale) < (scale * 0.02f)) {
+			this.autoFitPasses = 0;
+			return;
+		}
+
+		// Di qua action chu khong goi thang controller.scale(): action da duoc dang
+		// ky UPDATE_SONG_CTL nen se tu dung lai bo cuc va ve lai. Goi thang se doi
+		// kieu chu ma khong tinh lai be rong o nhip.
+		TGActionProcessor tgActionProcessor = new TGActionProcessor(this.context, TGSetLayoutScaleAction.NAME);
+		tgActionProcessor.setAttribute(TGSetLayoutScaleAction.ATTRIBUTE_SCALE, Float.valueOf(target));
+		tgActionProcessor.processOnNewThread();
+	}
+
+	/** Be rong trung binh cua vai o nhip dau, lam moc de uoc luong muc phong. */
+	private float getAverageMeasureWidth(TGLayout layout) {
+		TGTrack track = this.controller.getCaret().getTrack();
+		// Ban nhac trong (vua tao moi, chi co mot o nhip rong) thi o nhip hep ti,
+		// can theo no se phong to het co. Truong hop do giu nguyen muc mac dinh.
+		if (track == null || track.countMeasures() < 2) {
+			return 0f;
+		}
+		int count = Math.min(track.countMeasures(), 8);
+		float total = 0f;
+		for (int i = 0; i < count; i++) {
+			total += ((TGMeasureImpl) track.getMeasure(i)).getWidth(layout);
+		}
+		return (total / count);
+	}
+
+	/** Man hinh cang rong cang chua duoc nhieu o nhip tren mot dong. */
+	private int getMeasuresPerLine(UIRectangle area) {
+		float density = Math.max(this.getDefaultScale(), 0.1f);
+		int count = Math.round((area.getWidth() / density) / DP_PER_MEASURE);
+		return Math.max(2, Math.min(count, 4));
+	}
+
+	/** Dang phat VA nguoi dung da bat "Cuon lien tuc khi phat". */
+	private boolean isContinuousScrollPlaying() {
+		if (this.controller == null || this.controller.isDisposed()) {
+			return false;
+		}
+		if ((this.controller.getLayout().getStyle() & TGLayout.CONTINUOUS_SCROLL) == 0) {
+			return false;
+		}
+		return MidiPlayer.getInstance(this.context).isRunning();
 	}
 
 	public boolean moveScrollTo(TGMeasureImpl measure, UIRectangle area) {
@@ -266,6 +550,17 @@ public class TGSongView extends View {
 			if (this.bufferedBitmap != null) {
 				canvas.drawBitmap(this.bufferedBitmap, 0, 0, null);
 			}
+
+			// Vong ve lai LIEN TUC trong luc phat. Khong cho su kien "doi not" nua:
+			// su kien do chi den moi not mot lan (hon 600ms o tempo 90) nen ban nhac
+			// dung im roi giat. postInvalidateOnAnimation bam theo nhip quet man hinh
+			// nen moi khung hinh tinh lai mot vi tri cuon moi. Vong nay tu tat khi
+			// ngung phat hoac tat o "Cuon lien tuc khi phat".
+			if (this.isContinuousScrollPlaying()) {
+				this.postInvalidateOnAnimation();
+			} else {
+				this.lastEaseTime = 0;
+			}
 		} catch (Throwable throwable) {
 			this.handleError(throwable);
 		}
@@ -294,6 +589,9 @@ public class TGSongView extends View {
 		this.controller.getCaret().setChanges(true);
 		this.controller.resetCaret();
 		this.controller.resetScroll();
+		// Xoay may / doi kich thuoc cua so -> can lai cho vua be ngang moi. Giu
+		// nguyen muc phong neu nguoi dung da tu chum tay chinh.
+		this.requestAutoFitScale(false);
 		// Yêu cầu vẽ lại toàn bộ
 		this.redraw();
 	}

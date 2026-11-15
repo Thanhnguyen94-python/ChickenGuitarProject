@@ -16,6 +16,12 @@ import app.chickenguitar.util.TGContext;
 
 public class TGTransportCache {
 
+	/** Khong suy doan qua xa khi vong lap transport bi nghen. */
+	private static final double MAX_EXTRAPOLATE_MS = 120d;
+	/** Chan tren/duoi toc do tick, de mot lan nhay vi tri khong lam hong uoc luong. */
+	private static final double MIN_TICKS_PER_MS = 0.05d;
+	private static final double MAX_TICKS_PER_MS = 30d;
+
 	private TGContext context;
 
 	private int playTrack;
@@ -26,6 +32,11 @@ public class TGTransportCache {
 	private boolean playUpdate;
 	private TGBeatImpl playBeat;
 	private TGMeasureImpl playMeasure;
+
+	/** Moc dong ho (nanoTime) cua lan cuoi {@link #playStart} duoc cap nhat. */
+	private long playStartTime;
+	/** Toc do troi cua ban nhac: tick tren mot mili giay, tu do bang chinh so lieu that. */
+	private double ticksPerMilli;
 
 	public TGTransportCache(TGContext context){
 		this.context = context;
@@ -41,6 +52,8 @@ public class TGTransportCache {
 		this.playTick = 0;
 		this.playStart = 0;
 		this.playBeatEnd = 0;
+		this.playStartTime = 0;
+		this.ticksPerMilli = 0d;
 	}
 
 	public void updatePlayMode(){
@@ -86,6 +99,8 @@ public class TGTransportCache {
 						}
 					}
 				}
+				this.updateTickRate(start);
+
 				this.playTrack = track.getNumber();
 				this.playTick = tick;
 				this.playStart = start;
@@ -93,6 +108,49 @@ public class TGTransportCache {
 			this.playUpdate = false;
 		}
 		return this.playBeat;
+	}
+
+	/**
+	 * Uoc luong toc do troi cua ban nhac (tick / mili giay) tu chinh hai lan
+	 * cap nhat lien tiep. Tu do bang so lieu that nen dung cho moi tempo, ke ca
+	 * khi bai co doi tempo giua chung, va khong phai hoi MidiPlayer (hoi se
+	 * phai cho khoa cua luong phat).
+	 */
+	private void updateTickRate(long start){
+		long now = System.nanoTime();
+		if( this.playStartTime != 0 && start > this.playStart ){
+			double millis = (now - this.playStartTime) / 1000000d;
+			if( millis >= 5d ){
+				double rate = (start - this.playStart) / millis;
+				if( rate >= MIN_TICKS_PER_MS && rate <= MAX_TICKS_PER_MS ){
+					// Lam min de mot lan nhay vi tri (tua bai, lap lai) khong lam lech han
+					this.ticksPerMilli = (this.ticksPerMilli <= 0d ? rate : (this.ticksPerMilli * 0.7d + rate * 0.3d));
+				}
+			}
+		}
+		this.playStartTime = now;
+	}
+
+	/**
+	 * Vi tri dang phat tinh THEO DONG HO, khong phai theo "not dang phat".
+	 *
+	 * {@link #playStart} chi nhich moi khi vong lap transport chay (25ms mot lan),
+	 * con man hinh ve 60 khung/giay. Ham nay cong them phan thoi gian da troi qua
+	 * ke tu lan cap nhat cuoi, nho vay moi khung hinh co mot vi tri khac nhau va
+	 * ban nhac troi deu thay vi dung im roi giat theo tung not.
+	 */
+	public long getSmoothStart(){
+		if( this.playStartTime == 0 || this.ticksPerMilli <= 0d || !this.isPlaying() ){
+			return this.playStart;
+		}
+		double millis = (System.nanoTime() - this.playStartTime) / 1000000d;
+		if( millis <= 0d ){
+			return this.playStart;
+		}
+		if( millis > MAX_EXTRAPOLATE_MS ){
+			millis = MAX_EXTRAPOLATE_MS;
+		}
+		return this.playStart + (long)(this.ticksPerMilli * millis);
 	}
 
 	public long getPlayTick(){
