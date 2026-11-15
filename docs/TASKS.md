@@ -192,3 +192,79 @@ phần nhìn được của bản nhạc còn rất ít.
 Không bắt buộc giữ cách cũ. Phải tính đường dài cùng **T4 — viết nốt bằng bút cảm
 ứng**: nếu sau này viết nốt bằng bút/tay thì bàn phím số chỉ còn là một trong vài
 cách nhập, không nên chiếm chỗ cố định.
+
+## Chốt hướng nhập nốt (15/11) — thay cho phương án "viết số" ban đầu
+
+**Hoãn kho nhạc + cộng đồng.** Chủ dự án: đang giai đoạn hoàn thiện tính năng,
+chưa làm. Rào cản chính đã nêu rõ là **bản quyền** chứ không phải kỹ thuật —
+đóng gói sheet bài có bản quyền vào app có thể bị gỡ khỏi Play. Khi nào làm thì
+đọc lại phần phân tích đó trước.
+
+**Hai cách nhập được chọn, chia theo thiết bị:**
+
+| Thiết bị | Cách nhập | Vì sao |
+|---|---|---|
+| Máy tính bảng có bút | **Vẽ nốt bằng bút** | Chủ dự án có tablet + bút, muốn thử thật |
+| Điện thoại | **Kéo thả nốt từ bảng mẫu** | Không cần bút, không cần biết nhạc |
+
+**Bỏ phương án "viết số ngăn".** Lý do: số trên tab là ký hiệu chứ không phải
+hình ảnh — nhìn số 7 không biết nốt cao hay thấp, dài hay ngắn. Và viết số chỉ
+dùng được cho tab, vô dụng với người soạn trên khuông nhạc. Vẽ nốt dùng được cả
+hai. Chủ dự án nói đúng hơn đề xuất ban đầu của Claude.
+
+**Thứ tự làm — kéo thả TRƯỚC, bút SAU.** Không phải vì kéo thả quan trọng hơn,
+mà vì hai cách này dùng CHUNG khoảng 80% hạ tầng:
+
+```
+chạm/thả tại (x,y)  →  dò ra (ô nhịp, phách, dây/cao độ)  →  xem trước  →  chèn nốt
+```
+
+Phần dò toạ độ và chèn nốt là phần dễ sai nhất và phải có cho cả hai. Làm kéo thả
+trước thì dựng xong hạ tầng đó với rủi ro thấp nhất (không nhận dạng nét, không
+lo lòng bàn tay tì màn hình). Xong bút chỉ còn phải thêm phần bắt nét vẽ và nhận
+dạng hình nốt, chạy trên nền đã chắc.
+
+**Quy tắc vẽ nốt** (vị trí = cao độ, hình dáng = trường độ):
+
+| Vẽ | Thành |
+|---|---|
+| Chấm tròn rỗng | nốt trắng |
+| Chấm tròn đặc | nốt đen |
+| Chấm + gạch đuôi | móc đơn |
+| Chấm + hai gạch | móc kép |
+| Chấm nhỏ bên phải | nốt chấm dôi |
+
+**Nguyên tắc chung:** làm từng cách một, cài lên máy cho chủ dự án dùng thử thật,
+rồi mới làm cách tiếp theo. Cách nào dùng thấy không tự nhiên thì BỎ, đừng giữ
+cho đủ bộ — càng nhiều cách nhập càng nhiều thứ phải bảo trì.
+
+## T12 — lời 2 trở đi (phát hiện 15/11)
+
+Mô hình dữ liệu **chỉ chứa được MỘT dòng lời cho mỗi bè**: `TGTrack` có đúng một
+`TGLyric` (một chuỗi + số ô nhịp bắt đầu).
+
+**Và app đang âm thầm xoá lời 2–5 khi nhập file .gp5.** `GP5InputStream.readLyrics()`:
+
+```java
+lyric.setLyrics(readStringInteger());   // lay loi 1
+for (int i = 0; i < 4; i++) {
+    readInt();  readStringInteger();    // doc roi BO DI loi 2, 3, 4, 5
+}
+```
+
+Định dạng .gp5 chứa được 5 dòng lời. Người dùng mở file có lời 2, lưu lại là mất
+vĩnh viễn. Không báo gì — lại đúng kiểu lỗi câm.
+
+Việc thật không phải "hiện lời 2" mà là **chứa được nhiều dòng lời**, phải sửa từ
+tầng dữ liệu lên:
+
+| Tầng | Việc |
+|---|---|
+| Dữ liệu | `TGTrack` chứa **danh sách** `TGLyric` |
+| Đọc/ghi .cg | Thêm nhiều thẻ lời, **phải đọc được file cũ một dòng** |
+| Đọc .gp5 | Lấy đủ 5 dòng thay vì vứt 4 |
+| Tính chỗ | `POSITION_LYRIC` hiện chừa chỗ một dòng — nhân theo số dòng |
+| Vẽ | Xếp chồng, đánh số 1. 2. ở đầu dòng |
+| Giao diện | Hộp thoại Lời nhạc thành nhiều ô, thêm/bớt dòng |
+
+Đụng tới định dạng tệp nên **tách riêng**, đừng gộp với việc khác.
