@@ -17,6 +17,12 @@ public class ChordLibraryRepository {
     public static class ChordEntry {
         public String name;
         public int firstFret;
+        /**
+         * CHU Y: mang nay theo quy uoc CUA GIAO DIEN, giong ChordShape.columns:
+         * phan tu 0 = day 6 (Mi tram, cot ngoai cung BEN TRAI tren so do).
+         * KHONG phai thu tu cua TGChord.strings[] (nguoc lai). Viec lat thu tu
+         * chi lam duy nhat o ChordShape.toChordStrings().
+         */
         public int[] strings;  // 6 strings
 
         public ChordEntry(String name, int firstFret, int[] strings) {
@@ -93,11 +99,54 @@ public class ChordLibraryRepository {
         return libraryUri;
     }
 
-    public void addChord(ChordEntry chord) {
-        if (libraryUri == null) {
-            cachedChords.add(chord);
-            return;
+    /**
+     * File mac dinh nam trong bo nho rieng cua app. Nho no ma thu vien chay duoc
+     * ngay tu lan mo dau tien, nguoi dung khong phai di chon file JSON o dau ca.
+     * Van giu libraryUri de ai muon de thu vien ra file ngoai thi van dung duoc.
+     */
+    private java.io.File defaultFile() {
+        return new java.io.File(context.getFilesDir(), "chord-library.json");
+    }
+
+    private java.io.InputStream openIn() throws IOException {
+        if (libraryUri != null) {
+            return context.getContentResolver().openInputStream(libraryUri);
         }
+        java.io.File f = defaultFile();
+        return f.exists() ? new java.io.FileInputStream(f) : null;
+    }
+
+    private java.io.OutputStream openOut() throws IOException {
+        if (libraryUri != null) {
+            return context.getContentResolver().openOutputStream(libraryUri);
+        }
+        return new java.io.FileOutputStream(defaultFile());
+    }
+
+    /** Xoa mot the bam khoi thu vien theo ten. Tra ve true neu co xoa duoc. */
+    public boolean removeChord(String name) {
+        try {
+            List<ChordEntry> chords = loadChords();
+            List<ChordEntry> kept = new ArrayList<>();
+            boolean removed = false;
+            for (ChordEntry c : chords) {
+                if (!removed && c.name.equalsIgnoreCase(name)) {
+                    removed = true;
+                } else {
+                    kept.add(c);
+                }
+            }
+            if (removed) {
+                saveChords(kept);
+            }
+            return removed;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    public void addChord(ChordEntry chord) {
         try {
             List<ChordEntry> chords = loadChords();
             chords.add(chord);
@@ -114,14 +163,12 @@ public class ChordLibraryRepository {
             return cachedChords;
         }
 
-        if (libraryUri == null) {
-            return new ArrayList<>();
-        }
-
         try {
-            BufferedReader reader = new BufferedReader(
-                new InputStreamReader(context.getContentResolver().openInputStream(libraryUri))
-            );
+            java.io.InputStream in = openIn();
+            if (in == null) {
+                return new ArrayList<>();
+            }
+            BufferedReader reader = new BufferedReader(new InputStreamReader(in));
             StringBuilder sb = new StringBuilder();
             String line;
             while ((line = reader.readLine()) != null) {
@@ -144,18 +191,12 @@ public class ChordLibraryRepository {
     }
 
     public void saveChords(List<ChordEntry> chords) throws Exception {
-        if (libraryUri == null) {
-            return;
-        }
-
         JSONArray arr = new JSONArray();
         for (ChordEntry chord : chords) {
             arr.put(chord.toJson());
         }
 
-        BufferedWriter writer = new BufferedWriter(
-            new OutputStreamWriter(context.getContentResolver().openOutputStream(libraryUri))
-        );
+        BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(openOut()));
         writer.write(arr.toString());
         writer.close();
 
@@ -170,6 +211,19 @@ public class ChordLibraryRepository {
             }
         }
         return null;
+    }
+
+    /** Doi tu the bam tren giao dien sang ban ghi de luu xuong JSON. */
+    public static ChordEntry toEntry(app.chickenguitar.android.chord.ChordShape shape) {
+        return new ChordEntry(shape.name, shape.computeFirstFret(), shape.columns);
+    }
+
+    /** Doi nguoc tu ban ghi JSON ve the bam tren giao dien. */
+    public static app.chickenguitar.android.chord.ChordShape toShape(ChordEntry entry) {
+        app.chickenguitar.android.chord.ChordShape shape =
+                new app.chickenguitar.android.chord.ChordShape(entry.name, entry.strings);
+        shape.userDefined = true;
+        return shape;
     }
 
     public void clearCache() {
