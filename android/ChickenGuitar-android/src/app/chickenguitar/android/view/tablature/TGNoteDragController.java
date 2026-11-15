@@ -423,6 +423,11 @@ public class TGNoteDragController {
 			String label = (name != null ? name : "");
 			if (this.dropString >= 1 && this.dropFret >= 0) {
 				label = (label + " (" + this.dropString + "/" + this.dropFret + ")");
+			} else {
+				// Cao do nay khong day nao voi duoc. Phai noi ra: tha xuong se khong
+				// co gi xay ra, va "khong bao gi" chinh la kieu loi im lang ma du an
+				// da dinh nhieu lan.
+				label = (label + " - ngoai tam can dan");
 			}
 			painter.drawString(label, x + (lineSpacing * 1.2f), y + (lineSpacing * 1.6f));
 		}
