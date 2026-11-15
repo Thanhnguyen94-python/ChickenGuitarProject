@@ -185,6 +185,7 @@ import app.chickenguitar.editor.action.note.TGCleanBeatAction;
 import app.chickenguitar.editor.action.note.TGDecrementNoteSemitoneAction;
 import app.chickenguitar.editor.action.note.TGDeleteNoteOrRestAction;
 import app.chickenguitar.editor.action.note.TGIncrementNoteSemitoneAction;
+import app.chickenguitar.android.action.impl.note.TGDropNoteAction;
 import app.chickenguitar.editor.action.note.TGInsertRestBeatAction;
 import app.chickenguitar.editor.action.note.TGInsertTextAction;
 import app.chickenguitar.editor.action.note.TGMoveBeatsAction;
@@ -364,6 +365,10 @@ public class TGActionConfigMap extends TGActionMap<TGActionConfig> {
 		this.map(TGDeleteNoteOrRestAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_MEASURE_CTL, UNDOABLE_MEASURE_GENERIC);
 		this.map(TGIncrementNoteSemitoneAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_MEASURE_CTL, UNDOABLE_MEASURE_GENERIC);
 		this.map(TGInsertRestBeatAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_MEASURE_CTL, UNDOABLE_MEASURE_GENERIC);
+		// T11 - keo tha. Khong gan bo cap nhat/hoan tac: action nay uy quyen cho
+		// TGChangeNoteAction (hoac TGInsertRestBeatAction) va action duoc uy quyen
+		// da mang san ca hai. Gan them o day se chay hai lan.
+		this.map(TGDropNoteAction.NAME, LOCKABLE | DISABLE_ON_PLAY, null);
 		this.map(TGMoveBeatsAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_SONG_CTL, UNDOABLE_TRACK_GENERIC);
 		this.map(TGMoveBeatsLeftAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_ITEMS_CTL);
 		this.map(TGMoveBeatsRightAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_ITEMS_CTL);

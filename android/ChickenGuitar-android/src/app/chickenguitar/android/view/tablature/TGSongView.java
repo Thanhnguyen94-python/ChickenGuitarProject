@@ -143,6 +143,10 @@ public class TGSongView extends View {
 		if (this.controller.getSong() != null) {
 			this.controller.getLayoutPainter().paint(painter, area, -this.getPaintableScrollX(), -this.getPaintableScrollY());
 			this.controller.getCaret().paintCaret(this.controller.getLayout(), painter);
+			// Not mo cua thao tac keo tha (T11) ve SAU cung, tren cung mot lan dan
+			// anh dem. Khong goi refreshLayoutPainter() o day: anh dem ca ban nhac
+			// khong doi trong luc keo, lam lai no moi khung se mat 20-25ms va giat.
+			this.controller.getNoteDragController().paint(this.controller.getLayout(), painter);
 
 			this.controller.updateScroll(area);
 

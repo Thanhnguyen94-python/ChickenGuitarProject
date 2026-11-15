@@ -39,6 +39,7 @@ public class TGSongViewController implements TGController {
 	private TGSongViewLayoutPainter layoutPainter;
 	private TGSongViewAxisSelector axisSelector;
 	private TGSongViewSmartMenu smartMenu;
+	private TGNoteDragController noteDragController;
 	private TGCaret caret;
 	private TGScroll scroll;
 	private TGSongView songView;
@@ -61,6 +62,7 @@ public class TGSongViewController implements TGController {
 		this.scroll = new TGScroll();
 		this.smartMenu = new TGSongViewSmartMenu(this);
 		this.axisSelector = new TGSongViewAxisSelector(this);
+		this.noteDragController = new TGNoteDragController(this);
 
 		this.resetCaret();
 		this.resetScroll();
@@ -189,6 +191,11 @@ public class TGSongViewController implements TGController {
 		return axisSelector;
 	}
 
+	/** Keo tha not tu bang mau (T11) + goi y dung tong (T13 muc 1). */
+	public TGNoteDragController getNoteDragController() {
+		return noteDragController;
+	}
+
 	public TGSongViewSmartMenu getSmartMenu() {
 		return smartMenu;
 	}
@@ -251,6 +258,7 @@ public class TGSongViewController implements TGController {
 	}
 
 	public void dispose() {
+		this.getNoteDragController().dispose();
 		this.getCaret().dispose();
 		this.getLayout().disposeLayout();
 		this.getResourceBuffer().disposeAllResources();

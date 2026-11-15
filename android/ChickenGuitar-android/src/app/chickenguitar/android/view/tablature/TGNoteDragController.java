@@ -1,0 +1,463 @@
+package app.chickenguitar.android.view.tablature;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import app.chickenguitar.android.action.impl.note.TGDropNoteAction;
+import app.chickenguitar.document.TGDocumentContextAttributes;
+import app.chickenguitar.editor.action.TGActionProcessor;
+import app.chickenguitar.graphics.control.TGBeatImpl;
+import app.chickenguitar.graphics.control.TGHitPoint;
+import app.chickenguitar.graphics.control.TGHitTester;
+import app.chickenguitar.graphics.control.TGLayout;
+import app.chickenguitar.graphics.control.TGMeasureImpl;
+import app.chickenguitar.graphics.control.TGTrackSpacing;
+import app.chickenguitar.graphics.control.painters.TGNotePainter;
+import app.chickenguitar.graphics.control.TGTrackImpl;
+import app.chickenguitar.song.models.TGBeat;
+import app.chickenguitar.song.models.TGDuration;
+import app.chickenguitar.song.models.TGNote;
+import app.chickenguitar.song.models.TGString;
+import app.chickenguitar.song.models.TGVoice;
+import app.chickenguitar.ui.resource.UIColor;
+import app.chickenguitar.ui.resource.UIPainter;
+import app.chickenguitar.util.TGKeyScaleUtil;
+import app.chickenguitar.util.TGMusicKeyUtils;
+
+/**
+ * Keo mot not tu bang mau tha vao ban nhac (T11), kem goi y vi tri dung tong
+ * (T13 muc 1).
+ *
+ * <p>Chia viec ro rang:
+ * <ul>
+ * <li>{@link TGHitTester} (thuan logic, o lib) do ra vi tri - khong co gi o day.
+ * <li>Lop nay giu TRANG THAI keo va VE not mo. Khong sua mo hinh.
+ * <li>{@link TGDropNoteAction} chen not that, qua action co san cua engine.
+ * </ul>
+ *
+ * <h3>Muot</h3>
+ * Khi keo, moi khung hinh chi goi {@code songView.redraw()}. KHONG goi
+ * {@code refreshLayoutPainter()}: anh dem ca ban nhac khong he doi trong luc keo,
+ * nen moi khung chi dan lai anh dem cu (do ~2.3ms) roi ve not mo len tren. Neu
+ * lam lai anh dem thi moi khung mat 20-25ms va se giat thay ro.
+ *
+ * <h3>Goi y khong chay tren luong ve</h3>
+ * Goi y duoc tinh trong {@link #updateDrag} (luc ngon tay di chuyen) roi nho
+ * vao {@link #suggestedFrets}. Luc ve chi DOC mang da nho, khong tinh gi.
+ */
+public class TGNoteDragController {
+
+	/** Khong ke qua mot ngan nay thi khong coi la mot vi tri de goi y. */
+	private static final int SUGGESTION_SEARCH_RANGE = 24;
+
+	/** Do mo cua not dang keo. */
+	private static final int ALPHA_GHOST = 170;
+	/** Do mo cua cac vi tri goi y khac. */
+	private static final int ALPHA_SUGGESTION = 70;
+
+	private TGSongViewController controller;
+
+	private boolean dragging;
+	/** Truong do dang keo, theo {@code TGDuration.QUARTER} v.v. */
+	private int durationValue = TGDuration.QUARTER;
+	private boolean dotted;
+	private boolean rest;
+
+	private float fingerX;
+	private float fingerY;
+	private TGHitPoint hitPoint;
+
+	/**
+	 * Ngan goi y cho tung day, chi so 0 = day so 1. -1 = khong co ngan nao thuoc
+	 * giong. Tinh san luc keo, chi doc luc ve.
+	 */
+	private int[] suggestedFrets;
+	/** Ngan se chen khi tha, da tinh san. -1 = khong chen duoc. */
+	private int dropFret = -1;
+	/** So hieu day se chen khi tha (quan trong khi tha tren khuong nhac). */
+	private int dropString = -1;
+
+	private boolean suggestionsEnabled = true;
+
+	private UIColor ghostColor;
+	private UIColor suggestionColor;
+
+	public TGNoteDragController(TGSongViewController controller) {
+		this.controller = controller;
+	}
+
+	/** Bat dau keo. {@code durationValue} theo cac hang so cua {@code TGDuration}. */
+	public void startDrag(int durationValue, boolean dotted, boolean rest) {
+		this.dragging = true;
+		this.durationValue = durationValue;
+		this.dotted = dotted;
+		this.rest = rest;
+		this.hitPoint = null;
+		this.suggestedFrets = null;
+		this.dropFret = -1;
+		this.dropString = -1;
+	}
+
+	/**
+	 * Ngon tay vua di chuyen toi (x,y) TRONG HE TOA DO cua {@code TGSongView}.
+	 * Nguoi goi phai tu quy doi neu su kien den tu view khac.
+	 */
+	public void updateDrag(float x, float y) {
+		if (!this.dragging) {
+			return;
+		}
+		this.fingerX = x;
+		this.fingerY = y;
+
+		TGLayout layout = this.controller.getLayout();
+		int voice = this.controller.getCaret().getVoice();
+		this.hitPoint = new TGHitTester(layout).findHitPoint(x, y, voice);
+		this.updateSuggestions();
+
+		this.controller.redraw();
+	}
+
+	/** Bo keo, khong chen gi. */
+	public void cancelDrag() {
+		this.dragging = false;
+		this.hitPoint = null;
+		this.suggestedFrets = null;
+		this.controller.redraw();
+	}
+
+	/**
+	 * Tha ngon tay ra. Chen not that neu diem tha hop le.
+	 *
+	 * @return true neu da gui yeu cau chen
+	 */
+	public boolean endDrag() {
+		boolean dropped = false;
+		if (this.dragging && this.hitPoint != null && this.hitPoint.isValid()) {
+			dropped = this.callDropNote(this.hitPoint);
+		}
+		this.dragging = false;
+		this.hitPoint = null;
+		this.suggestedFrets = null;
+		this.controller.redraw();
+		return dropped;
+	}
+
+	public boolean isDragging() {
+		return this.dragging;
+	}
+
+	public boolean isSuggestionsEnabled() {
+		return this.suggestionsEnabled;
+	}
+
+	/** T13 quy tac 3: tat duoc hoan toan. */
+	public void setSuggestionsEnabled(boolean suggestionsEnabled) {
+		this.suggestionsEnabled = suggestionsEnabled;
+	}
+
+	// ---------------------------------------------------------------- goi y
+
+	/**
+	 * Tinh san cac vi tri thuoc giong cho diem dang hover.
+	 *
+	 * <p>Tren khuong TABLATURE thi viec nay co nghia that: ngan dan la nua cung,
+	 * phan lon ngan KHONG thuoc giong. Moi day duoc goi y mot ngan.
+	 *
+	 * <p>Tren khuong nhac 5 dong thi KHONG goi y gi, va day khong phai bo sot:
+	 * moi dong/khe tren khuong la mot bac nhac, bac do cong dau hoa bieu cua no
+	 * LUON thuoc giong. Noi cach khac khuong nhac tu no da la bang goi y.
+	 * {@code TGHitTesterCheck} co kiem thu dieu nay (1767 bac).
+	 */
+	private void updateSuggestions() {
+		this.suggestedFrets = null;
+		this.dropFret = -1;
+		this.dropString = -1;
+
+		if (this.rest || this.hitPoint == null || !this.hitPoint.isValid()) {
+			return;
+		}
+		TGTrackImpl track = this.hitPoint.getTrack();
+		TGMeasureImpl measure = this.hitPoint.getMeasure();
+
+		if (this.hitPoint.getRegion() == TGHitPoint.REGION_SCORE) {
+			// Cao do da ro tu bac tren khuong - chi con tim the bam.
+			int[] stringAndFret = new TGHitTester(this.controller.getLayout())
+					.findStringAndFret(track, this.hitPoint.getMidiValue());
+			if (stringAndFret != null) {
+				this.dropString = stringAndFret[0];
+				this.dropFret = stringAndFret[1];
+			}
+			return;
+		}
+		if (this.hitPoint.getRegion() != TGHitPoint.REGION_TABLATURE || track.isPercussion()) {
+			return;
+		}
+
+		int keySignature = measure.getKeySignature();
+		int homeFret = this.findHomeFret(measure);
+		int maxFret = Math.min(track.getMaxFret(), SUGGESTION_SEARCH_RANGE);
+		int count = track.stringCount();
+
+		int[] frets = new int[count];
+		for (int number = 1; number <= count; number++) {
+			TGString string = track.getString(number);
+			frets[number - 1] = (string != null
+					? TGKeyScaleUtil.suggestFret(string.getValue(), keySignature, homeFret, maxFret)
+					: -1);
+		}
+		this.suggestedFrets = frets;
+
+		this.dropString = this.hitPoint.getStringNumber();
+		int hovered = frets[Math.max(0, Math.min(this.dropString - 1, count - 1))];
+		// Tat goi y thi tha ra day buong - khong tu chon cao do thay nguoi dung.
+		this.dropFret = (this.suggestionsEnabled ? hovered : 0);
+		if (this.dropFret < 0) {
+			this.dropFret = 0;
+		}
+	}
+
+	/**
+	 * Vung tay dang o, uoc theo cac not DA CO trong o nhip. Lay trung vi de mot
+	 * not le o ngan 12 khong keo lech ca o nhip.
+	 */
+	private int findHomeFret(TGMeasureImpl measure) {
+		List<Integer> frets = new ArrayList<Integer>();
+		for (TGBeat beat : measure.getBeats()) {
+			for (int v = 0; v < beat.countVoices(); v++) {
+				TGVoice voice = beat.getVoice(v);
+				if (voice == null) {
+					continue;
+				}
+				for (TGNote note : voice.getNotes()) {
+					frets.add(Integer.valueOf(note.getValue()));
+				}
+			}
+		}
+		if (frets.isEmpty()) {
+			return 0;
+		}
+		Collections.sort(frets);
+		return frets.get(frets.size() / 2).intValue();
+	}
+
+	// ----------------------------------------------------------------- chen
+
+	private boolean callDropNote(TGHitPoint hit) {
+		TGMeasureImpl measure = hit.getMeasure();
+		TGBeatImpl beat = hit.getBeat();
+		int voiceIndex = this.controller.getCaret().getVoice();
+		if (!this.rest && (this.dropFret < 0 || this.dropString < 1)) {
+			return false;
+		}
+		TGString string = hit.getTrack().getString(Math.max(this.dropString, 1));
+		if (string == null) {
+			return false;
+		}
+		TGDuration duration = this.controller.getSongManager().getFactory().newDuration();
+		duration.setValue(this.durationValue);
+		duration.setDotted(this.dotted);
+
+		TGActionProcessor processor = new TGActionProcessor(this.controller.getContext(), TGDropNoteAction.NAME);
+		processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_TRACK, hit.getTrack());
+		processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_MEASURE, measure);
+		processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_HEADER, measure.getHeader());
+		processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_BEAT, beat);
+		processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_POSITION, Long.valueOf(hit.getStart()));
+		processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_STRING, string);
+		processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_DURATION, duration);
+		processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_FRET, Integer.valueOf(Math.max(this.dropFret, 0)));
+		if (beat != null) {
+			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_VOICE, beat.getVoice(voiceIndex));
+		}
+		processor.setAttribute(TGDropNoteAction.ATTRIBUTE_REST, Boolean.valueOf(this.rest));
+		processor.process();
+
+		return true;
+	}
+
+	// ------------------------------------------------------------------- ve
+
+	/**
+	 * Ve not mo va cac vi tri goi y. Goi SAU khi da dan anh dem ban nhac, giong
+	 * cho {@code TGCaret.paintCaret} duoc goi.
+	 */
+	public void paint(TGLayout layout, UIPainter painter) {
+		if (!this.dragging) {
+			return;
+		}
+		this.loadColors();
+
+		TGHitPoint hit = this.hitPoint;
+		if (hit == null || !hit.isValid()) {
+			// Chua vao vung ban nhac - van ve not bam theo ngon tay de nguoi dung
+			// thay minh dang keo cai gi.
+			this.paintFloatingGhost(layout, painter);
+			return;
+		}
+		if (hit.getRegion() == TGHitPoint.REGION_TABLATURE) {
+			this.paintTabSuggestions(layout, painter, hit);
+			this.paintTabGhost(layout, painter, hit);
+		} else {
+			this.paintScoreGhost(layout, painter, hit);
+		}
+	}
+
+	private void loadColors() {
+		if (this.ghostColor == null || this.ghostColor.isDisposed()) {
+			this.ghostColor = this.controller.getResourceFactory().createColor(10, 90, 200);
+		}
+		if (this.suggestionColor == null || this.suggestionColor.isDisposed()) {
+			this.suggestionColor = this.controller.getResourceFactory().createColor(0, 140, 90);
+		}
+	}
+
+	/** Not mo bam theo ngon tay khi chua tro vao cho hop le nao. */
+	private void paintFloatingGhost(TGLayout layout, UIPainter painter) {
+		float size = (layout.getStringSpacing() * 0.9f);
+		painter.setAlpha(ALPHA_SUGGESTION);
+		painter.setForeground(this.ghostColor);
+		painter.initPath(UIPainter.PATH_FILL);
+		painter.addCircle(this.fingerX - (size / 2f), this.fingerY - (size / 2f), size);
+		painter.closePath();
+		painter.setAlpha(255);
+	}
+
+	/**
+	 * T13 muc 1: cac ngan thuoc giong tren TUNG day, tai dung cot se tha vao.
+	 * Chi la nen chi dan - khong chan, khong ep.
+	 */
+	private void paintTabSuggestions(TGLayout layout, UIPainter painter, TGHitPoint hit) {
+		if (!this.suggestionsEnabled || this.suggestedFrets == null || this.rest) {
+			return;
+		}
+		TGMeasureImpl measure = hit.getMeasure();
+		float spacing = layout.getStringSpacing();
+		float tabTop = (measure.getPosY() + measure.getTs().getPosition(TGTrackSpacing.POSITION_TABLATURE));
+
+		painter.setFont(layout.getResources().getNoteFont());
+		painter.setForeground(this.suggestionColor);
+		painter.setAlpha(ALPHA_SUGGESTION);
+		for (int index = 0; index < this.suggestedFrets.length; index++) {
+			int fret = this.suggestedFrets[index];
+			if (fret < 0 || (index + 1) == hit.getStringNumber()) {
+				continue;
+			}
+			// DIEM LAT nam trong TGHitTester; o day chi dung lai dung cong thuc
+			// ve cua engine: day so n o dong thu (n-1) tinh tu tren.
+			float y = (tabTop + (((index + 1) * spacing) - spacing));
+			this.drawCenteredText(painter, String.valueOf(fret), hit.getSnapX(), y);
+		}
+		painter.setAlpha(255);
+	}
+
+	/** Not mo tren khuong tablature: con so ngan dan se chen. */
+	private void paintTabGhost(TGLayout layout, UIPainter painter, TGHitPoint hit) {
+		painter.setFont(layout.getResources().getNoteFont());
+		painter.setForeground(this.ghostColor);
+		painter.setAlpha(ALPHA_GHOST);
+
+		String text = (this.rest ? "-" : String.valueOf(Math.max(this.dropFret, 0)));
+		float size = (layout.getStringSpacing() * 1.1f);
+		painter.initPath(UIPainter.PATH_DRAW);
+		painter.addRoundedRectangle(hit.getSnapX() - (size / 2f), hit.getSnapY() - (size / 2f),
+				size, size, (size / 4f));
+		painter.closePath();
+		this.drawCenteredText(painter, text, hit.getSnapX(), hit.getSnapY());
+
+		painter.setAlpha(255);
+	}
+
+	/** Not mo tren khuong nhac 5 dong: dau not + duoi + mui, dung hinh truong do. */
+	private void paintScoreGhost(TGLayout layout, UIPainter painter, TGHitPoint hit) {
+		float lineSpacing = layout.getScoreLineSpacing();
+		float scale = layout.getScale();
+		float x = hit.getSnapX();
+		float y = hit.getSnapY();
+
+		painter.setForeground(this.ghostColor);
+		painter.setAlpha(ALPHA_GHOST);
+
+		if (this.rest) {
+			// Dau lang: mot thanh ngang don gian, du de biet se tha vao dau.
+			painter.initPath(UIPainter.PATH_FILL);
+			painter.addRectangle(x - lineSpacing, y - (lineSpacing / 4f), (lineSpacing * 2f), (lineSpacing / 2f));
+			painter.closePath();
+			painter.setAlpha(255);
+			return;
+		}
+
+		boolean hollow = (this.durationValue <= TGDuration.HALF);
+		painter.initPath(hollow ? UIPainter.PATH_DRAW : UIPainter.PATH_FILL);
+		TGNotePainter.paintNote(painter, x, y - (lineSpacing / 2f), lineSpacing);
+		painter.closePath();
+
+		// Duoi not: not tron khong co duoi.
+		if (this.durationValue > TGDuration.WHOLE) {
+			float stemX = (x + layout.getScoreNoteWidth());
+			float stemTop = (y - (lineSpacing * 3.5f));
+			painter.initPath(UIPainter.PATH_DRAW);
+			painter.moveTo(stemX, y - (lineSpacing / 2f));
+			painter.lineTo(stemX, stemTop);
+			// Moc: mot gach cho moc don, hai gach cho moc kep tro len.
+			int flags = this.countFlags();
+			for (int i = 0; i < flags; i++) {
+				float flagY = (stemTop + (i * (lineSpacing * 0.7f)));
+				painter.moveTo(stemX, flagY);
+				painter.lineTo(stemX + (lineSpacing * 0.9f), flagY + (lineSpacing * 0.8f));
+			}
+			painter.closePath();
+		}
+
+		if (this.dotted) {
+			float dot = (2.5f * scale);
+			painter.initPath(UIPainter.PATH_FILL);
+			painter.addCircle(x + layout.getScoreNoteWidth() + dot, y - (lineSpacing / 2f) - (dot / 2f), dot);
+			painter.closePath();
+		}
+
+		// Ten not va the bam, de nguoi dung biet minh sap tha ra cai gi.
+		if (hit.getMidiValue() >= 0) {
+			painter.setFont(layout.getResources().getNoteFont());
+			String name = TGMusicKeyUtils.noteName(hit.getMidiValue(), hit.getMeasure().getKeySignature());
+			String label = (name != null ? name : "");
+			if (this.dropString >= 1 && this.dropFret >= 0) {
+				label = (label + " (" + this.dropString + "/" + this.dropFret + ")");
+			}
+			painter.drawString(label, x + (lineSpacing * 1.2f), y + (lineSpacing * 1.6f));
+		}
+		painter.setAlpha(255);
+	}
+
+	private int countFlags() {
+		switch (this.durationValue) {
+		case TGDuration.EIGHTH:
+			return 1;
+		case TGDuration.SIXTEENTH:
+			return 2;
+		case TGDuration.THIRTY_SECOND:
+			return 3;
+		case TGDuration.SIXTY_FOURTH:
+			return 4;
+		default:
+			return 0;
+		}
+	}
+
+	private void drawCenteredText(UIPainter painter, String text, float centerX, float centerY) {
+		float width = painter.getFMWidth(text);
+		float middle = painter.getFMMiddleLine();
+		painter.drawString(text, centerX - (width / 2f), centerY - middle);
+	}
+
+	public void dispose() {
+		if (this.ghostColor != null && !this.ghostColor.isDisposed()) {
+			this.ghostColor.dispose();
+		}
+		if (this.suggestionColor != null && !this.suggestionColor.isDisposed()) {
+			this.suggestionColor.dispose();
+		}
+		this.ghostColor = null;
+		this.suggestionColor = null;
+	}
+}
