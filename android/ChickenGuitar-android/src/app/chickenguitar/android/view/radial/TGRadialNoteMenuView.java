@@ -233,6 +233,9 @@ public class TGRadialNoteMenuView extends View {
 	private boolean rotating;
 	/** Goc cua ngon tay o khung truoc, do tu dinh cung. */
 	private float lastDragOffset;
+	/** Goc va ban kinh tai luc NHAN XUONG, de biet cu cham di doc cung hay di ra. */
+	private float downOffsetDegrees;
+	private float downDistance;
 	private long lastDragTime;
 	/** do/giay, do khi keo, dung cho quan tinh luc nha tay. */
 	private float rotationVelocity;
@@ -698,7 +701,9 @@ public class TGRadialNoteMenuView extends View {
 			this.rotateCandidate = (this.openProgress > 0.5f
 					&& Math.hypot(x - this.centerX(), y - this.centerY()) > this.handleReach());
 			this.rotationVelocity = 0f;
-			this.lastDragOffset = this.offsetDegreesAt(x, y);
+			this.downOffsetDegrees = this.offsetDegreesAt(x, y);
+			this.downDistance = (float) Math.hypot(x - this.centerX(), y - this.centerY());
+			this.lastDragOffset = this.downOffsetDegrees;
 			this.lastDragTime = System.nanoTime();
 			this.cancel(this.rotateAnimator);
 			this.downX = x;
@@ -927,7 +932,16 @@ public class TGRadialNoteMenuView extends View {
 			this.dragRotate(x, y);
 			return;
 		}
-		if (this.rotateCandidate && Math.hypot(dx, dy) > slop) {
+		// Keo RA NGOAI (theo ban kinh) tu mot mon dang chot mo = van la keo not
+		// ra ban nhac, khong phai xoay. Phan biet bang huong: di doc theo cung
+		// (tiep tuyen) nhieu hon di ra/vao (ban kinh) thi moi la xoay. Thieu
+		// phep so nay thi hai cu chi cung bat dau bang "ngon tay roi khoi mon"
+		// va cu xoay se nuot mat cu keo not.
+		float tangential = Math.abs(normalizeDegrees(
+				this.offsetDegreesAt(x, y) - this.downOffsetDegrees))
+				* (float) Math.toRadians(1d) * this.dp(RING_DP);
+		float radial = Math.abs(distance - this.downDistance);
+		if (this.rotateCandidate && Math.hypot(dx, dy) > slop && tangential >= radial) {
 			this.rotating = true;
 			this.handler.removeCallbacks(this.longPressRunnable);
 			this.highlightRing = -1;
