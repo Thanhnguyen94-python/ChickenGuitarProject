@@ -597,3 +597,45 @@ vặn. Khác hẳn "giữ rồi trượt" hiện tại, không có gì gợi ý 
 món. Hiện là "giữ rồi trượt" — chủ dự án thử và không đoán ra cách dùng.
 
 **Xếp hàng sau T16** (cần máy thật — xem rule "một thiết bị, một Agent").
+
+## T20 — nền bản nhạc: màu, ảnh, xuyên thấu (chủ dự án 15/11)
+
+*"sheet nhạc chạy được như một cuốn film... hoặc cài đặt xuyên thấu để thấy
+background của app dưới nữa thì lúc này chúng ta sẽ có các dòng kẻ, note
+nhạc,... như đang lơ lửng"*
+
+### Đã tra — rẻ hơn tưởng
+
+- **Màu nền ĐÃ là thuộc tính sẵn có** của engine: `TGLayoutStyles.getBackgroundColor()`
+  và `getBackgroundColorPlaying()`. Chỉ thiếu giao diện nối vào.
+- **Ảnh đệm vốn đã có kênh alpha** (`Bitmap.Config.ARGB_8888` trong `TGImageImpl`).
+  Nên "xuyên thấu để nốt lơ lửng" **không phải viết lại từ đầu** — chỉ là thôi tô
+  nền trắng trong `paintArea()`.
+
+Ý "chạy như cuốn phim" đúng hướng: bản nhạc trôi ngang trên nền đứng yên sinh ra
+chiều sâu **bằng chuyển động**, không phải bằng hiệu ứng đắp lên chữ. Đây là loại
+chiều sâu **không làm hỏng khả năng đọc** — khác hẳn hai lần trước đã bị bác.
+
+### Chỗ sẽ giết tính năng này nếu không chặn trước
+
+**Màu nốt đang cố định và chọn cho nền trắng**: nốt xanh dương, số ngăn xanh lá,
+dòng kẻ đen. Đặt lên ảnh là mất đọc ngay — ảnh sáng thì số xanh lá biến mất, ảnh
+tối thì dòng kẻ đen biến mất.
+
+**Bắt buộc**: giữa ảnh nền và bản nhạc luôn có **lớp màn che chỉnh được độ đậm**
+(thanh trượt). Không có lớp đó thì chắc chắn bị bác như hai lần trước.
+
+**Bắt buộc**: ảnh nền **KHÔNG đi vào bản in / PDF** — tốn mực, xấu, che nốt. Chỉ
+trên màn hình.
+
+### Thứ tự
+
+1. **Màu nền + bộ màu dựng sẵn** (gồm nền TỐI — nhiều người tập đàn buổi tối).
+   Rẻ nhất, và nó **buộc phải tách màu nốt ra khỏi màu nền** — việc bắt buộc phải
+   làm trước khi tới ảnh.
+2. **Xuyên thấu / lơ lửng.** Cũng rẻ, và đẹp nhất trong ba theo đánh giá của Claude.
+3. **Ảnh nền** sau cùng — chỗ chữ chết; chỉ an toàn khi đã có lớp màn che + bộ màu
+   tách bạch.
+
+**Gộp một đợt với T17 (phông/cỡ/màu) và T18 (màn cài đặt có xem trước)** — cùng một
+màn hình, cùng cần xem trước mới chọn được. Làm riêng lẻ thì phải mở ra sửa 3 lần.
