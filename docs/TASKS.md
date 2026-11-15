@@ -425,3 +425,22 @@ dùng chạm mà không hiểu sao nốt rơi sai chỗ.
 
 Mức (a) — nhấn nhá theo nốt đang phát — **không đổi hình học**, nên soạn nhạc
 vẫn chạy bình thường. Đó là lý do làm (a) trước.
+
+## T16 — chủ dự án bác bản nháp (15/11, có ảnh)
+
+Agent chưa commit gì, toàn bộ còn là bản nháp → sửa hướng không mất gì.
+
+1. **Hiệu ứng mờ ra LOANG TRẮNG như chói sáng, không phải nhoè ống kính.** Chủ
+   dự án: *"vô tình làm hiểu lầm cho người dùng, họ nghĩ màn hình bị lỗi"*. Lỗi
+   chỉ thị của Claude (cấm làm nhoè thật vì sợ tốn). Cách đúng đã ghi trong
+   `CLAUDE.md` mục "Chiều sâu: NHOÈ như ống kính".
+2. **Áp hiệu ứng cho tất cả mà không chọn lọc thì tệ hơn thiết kế phẳng.** Bằng
+   chứng: dải nền xám sau dòng lời bài hát, khung chữ nhật quanh số toạ độ.
+3. **Vòng chọn nốt: không ai đoán ra cách dùng.** Đang là "giữ rồi trượt" (nhấn
+   giữ mẩu → vòng mở → vẫn giữ ngón, trượt tới nốt → nhả). Chạm-rồi-nhả thì mở
+   ra đóng lại ngay. **Không có gì trên màn hình gợi ý phải giữ và trượt** → coi
+   như không dùng được. Phải thêm lối **chạm để vòng mở và Ở YÊN**, rồi chạm
+   thẳng vào nốt; giữ-trượt vẫn giữ cho người quen.
+4. **T17 — tuỳ chọn phông chữ**: kiểu chữ, cỡ, màu. Engine đã có sẵn ~50 thuộc
+   tính hiển thị trong `TGLayoutStyles` (gồm 7 phông) — chủ yếu là dựng giao
+   diện nối vào, không phải viết engine.

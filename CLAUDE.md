@@ -254,3 +254,39 @@ Sai lầm cần tránh: **có rule rồi vẫn không tự áp lên việc mình
 
 Đây là **lỗi điều phối của Claude**, không phải lỗi Agent. Cả hai Agent đều phát
 hiện và báo đúng.
+
+## Chiều sâu: NHOÈ như ống kính, không phải CHÓI sáng. Và phải chọn lọc.
+
+Chủ dự án thử bản nháp T16 và bác (15/11). Hai lỗi, cả hai đều **do chỉ thị của
+Claude**, không phải Agent làm sai:
+
+**Lỗi 1 — dán chồng ảnh với alpha khác nhau cho ra LOANG TRẮNG, không phải nhoè.**
+Claude đã dặn "tuyệt đối không làm nhoè thật, quá đắt, hãy dán ảnh nhiều lần với
+alpha khác nhau". Kết quả: bản nhạc **trông như bị chói/lỗi màn hình**, chủ dự án
+nói người dùng sẽ tưởng app hỏng.
+
+Cách đúng: **làm nhoè THẬT bằng `RenderEffect.createBlurEffect`, nhưng trên một
+lớp ĐÃ LƯU SẴN.** Nhoè ảnh đệm của bản nhạc **một lần** mỗi khi nội dung đổi, giữ
+hai bản (nét + nhoè), rồi mỗi khung hình chỉ **dán 2 ảnh** — nét ở vùng đang tập
+trung, nhoè ở ngoài. Vừa ra đúng chất ống kính, vừa rẻ. Đừng nhoè lại từng khung.
+
+Máy dưới Android 12 không có `RenderEffect` → **quay lại phẳng hoàn toàn**, đừng
+thay bằng loang sáng. Chủ dự án nói rõ: *"nếu không được thì quay lại như cũ sẽ
+tốt hơn"*.
+
+**Lỗi 2 — áp hiệu ứng cho TẤT CẢ mà không chọn lọc thì tệ hơn thiết kế phẳng.**
+Chủ dự án chỉ ra: dải nền xám nổi lên sau dòng lời bài hát, khung chữ nhật quanh
+các con số toạ độ cũng nổi — thừa và mất thẩm mỹ.
+
+**Nguyên tắc (chủ dự án phát biểu, áp cho TOÀN APP):**
+
+| Vai trò | Cách vẽ |
+|---|---|
+| Đang nổi bật / đang được chú ý | **nét, to, rõ**, có hiệu ứng |
+| Làm nền cho thứ nổi bật | **giảm nét, nhoè, mờ** — kiểu ống kính lấy nét |
+
+- Độ nổi/đổ bóng **chỉ dành cho mặt phẳng nổi thật sự**: hộp thoại, bảng chọn
+  vòng tròn, vùng nốt đang phát. **KHÔNG** áp cho thành phần nội dung: lời bài
+  hát, con số ngăn đàn, dòng kẻ khuông nhạc, số thứ tự ô nhịp.
+- Trước khi thêm hiệu ứng ở đâu, hỏi: *"thứ này có đang được chú ý không?"*
+  Không thì để yên.
