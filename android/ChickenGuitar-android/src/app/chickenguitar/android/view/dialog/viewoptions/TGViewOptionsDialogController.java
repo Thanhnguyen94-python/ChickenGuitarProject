@@ -7,8 +7,10 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.CompoundButton;
 import android.widget.FrameLayout;
+import android.widget.TextView;
 
 import com.google.android.gms.ads.AdView;
+import com.google.android.material.slider.Slider;
 
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
@@ -47,6 +49,11 @@ public class TGViewOptionsDialogController implements TGDialogController {
         CompoundButton chkText = view.findViewById(R.id.option_show_text);
         CompoundButton chkContinuousScroll = view.findViewById(R.id.option_continuous_scroll);
         CompoundButton chkNoteSuggestions = view.findViewById(R.id.option_note_suggestions);
+        // T16 muc B - phoi canh. Mac dinh TAT; day la che do XEM nen bat len
+        // se tat nhap not (xem TGDepthGuard).
+        final CompoundButton chkPerspective = view.findViewById(R.id.option_perspective);
+        final Slider sldPerspective = view.findViewById(R.id.option_perspective_strength);
+        final TextView lblPerspective = view.findViewById(R.id.option_perspective_strength_label);
 
         // 1. Hiện nốt nhạc: Luôn bật (true) và khóa tương tác (false)
 //        chkScore.setChecked(true);
@@ -69,6 +76,15 @@ public class TGViewOptionsDialogController implements TGDialogController {
         final TGNoteDragController dragController =
                 TGSongViewController.getInstance(tgContext).getNoteDragController();
         chkNoteSuggestions.setChecked(dragController.isSuggestionsEnabled());
+
+        // 3d. Phoi canh: doc thang tu kho prefs rieng cua T16, khong phai mot
+        //     bit cua layout style - phoi canh khong doi bo cuc, chi doi cach
+        //     DAN anh dem len man hinh.
+        boolean perspectiveOn = TGDepthPrefs.isPerspectiveEnabled(activity);
+        chkPerspective.setChecked(perspectiveOn);
+        sldPerspective.setValue(TGDepthPrefs.getStrength(activity));
+        sldPerspective.setVisibility(perspectiveOn ? View.VISIBLE : View.GONE);
+        lblPerspective.setVisibility(perspectiveOn ? View.VISIBLE : View.GONE);
 
         // 3b. Cuon lien tuc khi phat - mac dinh TAT, giu nguyen hanh vi cu.
         chkContinuousScroll.setChecked((style & TGLayout.CONTINUOUS_SCROLL) != 0);
@@ -214,6 +230,33 @@ public class TGViewOptionsDialogController implements TGDialogController {
                 // khong can lam TGNoteImpl.update() doc phai beatGroup rong.
                 dragController.setSuggestionsEnabled(isChecked);
                 TGViewOptionsPrefs.save(activity, TGViewOptionsPrefs.KEY_NOTE_SUGGESTIONS, isChecked);
+                TGSongViewController.getInstance(tgContext).redraw();
+            }
+        });
+
+        chkPerspective.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                TGDepthPrefs.setPerspectiveEnabled(activity, isChecked);
+                sldPerspective.setVisibility(isChecked ? View.VISIBLE : View.GONE);
+                lblPerspective.setVisibility(isChecked ? View.VISIBLE : View.GONE);
+                // KHONG di qua TGActionProcessor va KHONG goi updateTablature():
+                // phoi canh khong dong vao mo hinh ban nhac va khong doi bo cuc.
+                // Chay lai bo cuc khi khong can lam TGNoteImpl.update() doc phai
+                // beatGroup rong -> crash (loi da gap voi o chon hop am).
+                TGSongViewController.getInstance(tgContext).getLayoutPainter().refreshDepthMode();
+                TGSongViewController.getInstance(tgContext).redraw();
+            }
+        });
+
+        sldPerspective.addOnChangeListener(new Slider.OnChangeListener() {
+            @Override
+            public void onValueChange(Slider slider, float value, boolean fromUser) {
+                if (!fromUser) {
+                    return;
+                }
+                TGDepthPrefs.setStrength(activity, value);
+                TGSongViewController.getInstance(tgContext).getLayoutPainter().refreshDepthMode();
                 TGSongViewController.getInstance(tgContext).redraw();
             }
         });

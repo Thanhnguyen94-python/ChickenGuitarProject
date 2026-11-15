@@ -743,4 +743,8 @@
 
 
 
+	<!-- T16: che do xem phoi canh -->
+	<string name="action_view_layout_perspective">Phối cảnh (chỉ xem)</string>
+	<string name="view_perspective_strength">Độ nghiêng phối cảnh</string>
+	<string name="view_perspective_view_only">Phối cảnh là chế độ chỉ xem: bản nhạc bị thu nhỏ dần về bên phải nên chạm sẽ không khớp vị trí nốt thật. Tắt phối cảnh để soạn nhạc.</string>
 </resources>

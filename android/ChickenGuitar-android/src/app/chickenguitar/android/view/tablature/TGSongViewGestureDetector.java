@@ -37,12 +37,20 @@ public class TGSongViewGestureDetector extends GestureDetector.SimpleOnGestureLi
 //	}
 	@Override
 	public void onLongPress(MotionEvent e) {
+		// Che do phoi canh: ban nhac bi bop meo nen toa do cham khong con khop
+		// vi tri not that. Tu choi va noi ro ly do - xem TGDepthGuard.
+		if( TGDepthGuard.blockEditing(TGApplicationUtil.findContext(this.songView)) ) {
+			return;
+		}
 		TGActivity activity = (TGActivity) this.songView.getContext();
 		new TGContextGridDialogController().showDialog(activity, null);
 	}
 
 	@Override
 	public boolean onSingleTapUp(MotionEvent e) {
+		if( TGDepthGuard.blockEditing(TGApplicationUtil.findContext(this.songView)) ) {
+			return true;
+		}
 		this.moveToAxisPosition(e.getX(), e.getY(), false);
 
 		return true;
