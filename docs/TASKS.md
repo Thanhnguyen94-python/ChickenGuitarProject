@@ -357,3 +357,29 @@ không tỉ lệ với thời gian NHẠC ở chỗ vạch nhịp (có thêm v�
 Muốn đều tuyệt đối thì phải ánh xạ thời gian → X theo cả ô nhịp, nhưng khi đó
 **khung đỏ nốt đang phát sẽ lệch khỏi giữa màn hình** — trái với chính yêu cầu
 T7. Đã chọn giữ nốt đúng giữa. Đây là đánh đổi có ý thức, không phải bỏ sót.
+
+## T11 — chốt lại giao diện chọn nốt (15/11, chủ dự án bác phương án đầu)
+
+Agent làm **thanh công cụ nốt nhạc** (sub toolbar). Chủ dự án xem và **bác bỏ**:
+chiếm dụng màn hình, trông cũ. Đúng với mục "Nguyên tắc giao diện" trong
+`CLAUDE.md` — thanh công cụ thứ hai là kiểu desktop.
+
+**Chốt: bảng chọn nửa hình tròn ở mép màn hình.**
+
+| | |
+|---|---|
+| Lúc đóng | một mẩu nửa tròn nhỏ ở mép, gần như không chiếm chỗ; thu nhỏ/mờ thêm khi không ở chế độ chỉnh sửa |
+| Mở | chạm hoặc vuốt vào mẩu đó → nở thành nửa vòng |
+| Món đang dùng | **nổi bật ở vị trí 9 giờ** = đỉnh cung, xa mép nhất, dễ với tới nhất (yêu cầu nguyên văn) |
+| Số món | **tối đa ~8 một vòng**. Nhiều hơn là dính nhau, chạm sai. Món ít dùng → vòng 2, hiện khi giữ lâu |
+| Đổi bên | **bắt buộc đổi được sang mép trái** — cầm bút tay phải thì bàn tay che đúng chỗ đặt vòng bên phải |
+| Di chuyển | kéo mẩu đó lên/xuống dọc mép cho hợp tầm tay |
+| Nhớ trạng thái | bên nào, cao thấp, món đang chọn — lưu vào kho `app_prefs`, dùng `TGViewOptionsPrefs` làm mẫu |
+| Mượt | nở/thu phải có nội suy, mốc 16ms/khung |
+
+**Phương án "cửa sổ nổi kéo đi khắp màn hình"** cũng do chủ dự án nêu, đã bàn và
+**KHÔNG làm**: vẫn là cửa sổ che bản nhạc và vẫn bắt người dùng tự dọn chỗ cho nó.
+Kéo dọc mép + đổi bên đã đủ linh hoạt mà không che gì.
+
+**Không đụng tới**: lớp dò toạ độ (`TGHitTester`/`TGHitPoint`), phần chèn nốt,
+T13 mức 1. Chỉ đổi lớp ngoài — đây cũng là lý do đổi hướng gần như không mất gì.
