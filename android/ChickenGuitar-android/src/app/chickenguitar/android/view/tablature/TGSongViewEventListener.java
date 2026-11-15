@@ -39,6 +39,8 @@ public class TGSongViewEventListener implements TGEventListener {
 			this.songView.updateTablature();
 			this.songView.resetScroll();
 			this.songView.resetCaret();
+			// Ban nhac moi -> tu can lai muc phong cho vua man hinh ngay khi mo
+			this.songView.requestAutoFitScale(true);
 		}
 	}
 

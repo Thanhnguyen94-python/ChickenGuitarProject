@@ -123,6 +123,13 @@ public class TGSongViewController implements TGController {
 		this.setScalePreview(EMPTY_SCALE);
 	}
 
+	/** Xin tu can lai muc phong cho ban nhac vua man hinh - xem TGSongView. */
+	public void requestAutoFitScale(boolean forgetUserScale) {
+		if( this.getSongView() != null ) {
+			this.getSongView().requestAutoFitScale(forgetUserScale);
+		}
+	}
+
 	public void redraw() {
 		if( this.getSongView() != null ) {
 			this.getSongView().redraw();

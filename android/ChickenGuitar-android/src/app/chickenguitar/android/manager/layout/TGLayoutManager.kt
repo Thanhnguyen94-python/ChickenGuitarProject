@@ -52,6 +52,9 @@ class TGLayoutManager(private val activity: TGActivity) {
         controller.getCaret().setChanges(true)
         controller.updateTablature()
         controller.layoutPainter.refreshBuffer()  // ⭐ Xóa cache vẽ cũ
+        // Doi kieu bo cuc -> can lai muc phong cho vua man hinh (doc can theo be
+        // rong, ngang can theo chieu cao). Xem TGSongView.applyAutoFitScale.
+        controller.requestAutoFitScale(true)
 
         forceRedraw(controller, songView)
     }
@@ -82,6 +85,7 @@ class TGLayoutManager(private val activity: TGActivity) {
 
         controller.updateTablature()
         controller.layoutPainter.refreshBuffer()  // ⭐ Xóa cache
+        controller.requestAutoFitScale(true)
 
         forceRedraw(controller, songView)
 

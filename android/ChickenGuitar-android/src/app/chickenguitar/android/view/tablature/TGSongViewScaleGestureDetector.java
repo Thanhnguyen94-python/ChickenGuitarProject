@@ -56,6 +56,10 @@ public class TGSongViewScaleGestureDetector implements ScaleGestureDetector.OnSc
 	}
 
 	public void applyScale() {
+		// Tu day ban nhac KHONG duoc tu can lai muc phong nua: nguoi dung da tu
+		// chon, tu dong de len la cuop quyen dieu khien.
+		this.songView.setUserScaled(true);
+
 		TGActionProcessor tgActionProcessor = new TGActionProcessor(TGApplicationUtil.findContext(this.songView), TGSetLayoutScaleAction.NAME);
 		tgActionProcessor.setAttribute(TGSetLayoutScaleAction.ATTRIBUTE_SCALE, this.scaleFactor);
 		tgActionProcessor.processOnNewThread();
