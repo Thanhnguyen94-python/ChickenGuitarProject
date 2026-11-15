@@ -671,3 +671,29 @@ tới → **gộp T21 vào cùng đợt với T17/T18/T20**, đừng làm riêng
 
 Việc kỹ thuật: `TGGlassWindow` hiện chụp cả màn hình rồi phủ. Sửa thành **cắt
 theo khung cửa sổ** và dùng làm nền của chính hộp thoại.
+
+## T22 — chế độ phối cảnh phải HIỆN DIỆN, không được im lặng (phát hiện 15/11)
+
+Chủ dự án hỏi: *"ủa chức năng nhấn giữ vào sheet nhạc 2 giây sẽ mở một cửa sổ
+Grid chứa các công cụ edit nhạc đâu rồi?"*
+
+**Chức năng còn nguyên**, không ai xoá: `TGSongViewGestureDetector.onLongPress()`
+→ `TGContextGridDialogController().showDialog()`. Nhưng ngay trên nó là
+`TGDepthGuard.blockEditing()` — **bật phối cảnh thì nhấn giữ bị từ chối**. Máy
+của chủ dự án đang bật phối cảnh (Agent T16 để lại).
+
+### Lỗi thiết kế, không chỉ là hiểu nhầm
+
+App có hiện toast giải thích, nhưng chủ dự án **vẫn tưởng mất chức năng**. Toast
+hiện SAU khi đã thao tác, trôi qua vài giây, không ở lại để nối nguyên nhân với
+kết quả.
+
+**Quy định: một chế độ TẮT BỚT CHỨC NĂNG của app thì không được im lặng.** Phải
+có **dấu hiệu thường trực trên màn hình** — ví dụ một chip nhỏ "Chế độ xem —
+chạm để tắt" — nhìn là biết ngay vì sao app không phản ứng, và **tắt được ngay
+tại đó** không phải đi tìm trong cài đặt.
+
+Đây đúng loại **lỗi câm** dự án đã dính 6 lần: không có gì hỏng, build xanh,
+không crash — chỉ là người dùng mất một chức năng mà không hiểu vì sao.
+
+Áp cho mọi chế độ tương tự sau này, không riêng phối cảnh.
