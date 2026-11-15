@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The bam do nguoi dung tu them: vien vang de phan biet voi ban co san. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="12dp" />
+    <solid android:color="#40C9962E" />
+    <stroke android:width="1.5dp" android:color="#C9962E" />
+</shape>
