@@ -383,3 +383,45 @@ Kéo dọc mép + đổi bên đã đủ linh hoạt mà không che gì.
 
 **Không đụng tới**: lớp dò toạ độ (`TGHitTester`/`TGHitPoint`), phần chèn nốt,
 T13 mức 1. Chỉ đổi lớp ngoài — đây cũng là lý do đổi hướng gần như không mất gì.
+
+## T16 — chiều sâu khi hiển thị (chủ dự án yêu cầu 15/11)
+
+Chủ dự án: app đang render kiểu cũ, **2D phẳng, không nhấn nhá, không đổ bóng,
+không làm mờ**. Muốn có chiều sâu. Ý ban đầu: bản nhạc **lớn bên trái, bé dần
+sang phải** để tạo phối cảnh.
+
+### Đã tra — cơ sở kỹ thuật
+
+- Lớp vẽ `UIPainter` **chỉ có** `setAlpha()` và `setAntiAlias()`. Không có đổ
+  bóng, không làm nhoè, không lớp nổi. Đúng là đang vẽ phẳng.
+- **Tin tốt**: `TGSongViewLayoutPainter` đã vẽ cả bản nhạc vào **một ảnh đệm**
+  rồi mới dán lên màn hình. Can thiệp lúc dán thì thêm được chiều sâu mà **không
+  sửa engine vẽ nhạc** — rẻ và an toàn hơn nhiều so với đổi hình học.
+
+### Cảnh báo đã nêu với chủ dự án
+
+**Hướng "nhỏ dần về phải" ngược chiều đọc nhạc.** T7 làm bản nhạc trôi từ phải
+sang trái, nốt đang chơi ghim giữa màn hình → **nốt sắp phải chơi nằm bên phải**.
+Làm bên phải nhỏ và mờ thì chỗ cần đọc trước nhất lại khó đọc nhất. Người chơi
+phải đọc trước nửa ô nhịp mới kịp đặt tay.
+
+### Chủ dự án đã quyết
+
+| Câu hỏi | Quyết định |
+|---|---|
+| Chiều sâu tính theo gì | **Cả hai, cho người dùng chọn**: (a) theo nốt đang phát, (b) phối cảnh to-trái-nhỏ-phải |
+| Thứ tự so với T7c (60fps) | **Làm chiều sâu TRƯỚC**, T7c sau |
+
+Claude đã nêu rõ chi phí: hiện 20–25ms/khung (~30–40fps), đã thiếu so với mốc
+16ms. Thêm hiệu ứng trước khi sửa T7c thì **mượt sẽ tệ hơn**. Chủ dự án chấp
+nhận có ý thức.
+
+### Claude tự chốt (hệ quả kỹ thuật, không phải thẩm mỹ)
+
+**Chế độ phối cảnh = chế độ XEM, không soạn nhạc.** Khi bản nhạc bị thu nhỏ/
+nghiêng, toạ độ chạm không còn khớp vị trí nốt thật — mà `TGHitTester` dựa vào
+đúng chỗ đó. Bật phối cảnh thì **tắt nhập nốt và nói rõ lý do**, đừng để người
+dùng chạm mà không hiểu sao nốt rơi sai chỗ.
+
+Mức (a) — nhấn nhá theo nốt đang phát — **không đổi hình học**, nên soạn nhạc
+vẫn chạy bình thường. Đó là lý do làm (a) trước.
