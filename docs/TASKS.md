@@ -470,3 +470,36 @@ nêu lại lo ngại (khi phát, nhạc trôi phải→trái nên **nốt sắp 
 
 Giữ nguyên: phối cảnh là **chế độ XEM**, bật thì tắt nhập nốt (toạ độ biến dạng
 → `TGHitTester` sai).
+
+## T18 — thiết kế lại mục cài đặt (chủ dự án yêu cầu 15/11)
+
+*"nó đang phình to và còn mở rộng trong tương lai như kiểu chữ font, size,
+màu,... nếu dư thừa thì bỏ qua."*
+
+**Hiện trạng**: `dialog_view_options.xml` có **9 công tắc xếp phẳng** + thanh
+trượt góc nhìn. Không nhóm. Thêm phông/cỡ/màu nữa là thành cuộn dài vô vọng.
+
+**Chủ dự án chọn: màn cài đặt có XEM TRƯỚC.**
+
+| | |
+|---|---|
+| Bố cục rộng (tablet) | chia đôi: danh sách nhóm bên trái, **bản nhạc thu nhỏ đổi ngay** bên phải |
+| Bố cục hẹp (điện thoại) | **xếp dọc**: xem trước ghim trên, danh sách cuộn dưới. KHÔNG ép chia đôi |
+| Nhóm | Nội dung · Chữ và màu · Khi phát · Nâng cao |
+| Xem trước | dùng **engine thật** để đúng y bản nhạc; không có bài đang mở thì dùng đoạn mẫu dựng sẵn |
+
+**Lý do chọn**: chọn phông và màu mà không thấy ngay trên bản nhạc thì chỉ là
+đoán mò — gạt xong phải thoát ra xem rồi quay vào sửa, lặp mãi.
+
+### Dọn bớt — áp đúng ý "dư thừa thì bỏ qua"
+
+**"Hiện khuông nhạc" + "hiện tablature" đang là MỘT lựa chọn bị tách làm hai
+công tắc.** Người dùng thực chất chọn một trong ba: khuông / tab / cả hai. Tách
+đôi thì gạt tắt cả hai ra **màn hình trắng trơn** — đã phải viết thêm chốt chặn
+để ngăn. Gộp thành **một lựa chọn ba trạng thái** thì chốt chặn đó **biến mất**,
+vì tình huống sai không còn tồn tại nữa.
+
+Rà tiếp khi làm: tên hợp âm + sơ đồ hợp âm có nên gộp thành một nhóm không.
+
+**Xếp hàng sau T16** — cùng đụng `dialog_view_options.xml` và cùng cần máy thật
+(xem rule "một thiết bị, một Agent").
