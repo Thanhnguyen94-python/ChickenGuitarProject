@@ -221,30 +221,54 @@ public class TGNoteImpl extends TGNote {
 			boolean running = (layout.isPlayModeEnabled() && getBeatImpl().isPlaying(layout));
 
 			//-------------ligadura--------------------------------------
+			float tHeight1 = (stringSpacing / 3f);
+			float tHeight2 = (tHeight1 + (scale * 2f));
 			if (isTiedNote() && (style & TGLayout.DISPLAY_SCORE) == 0) {
-				float tX = 0;
 				float tY = (fromYtab + getTabPosY() + (stringSpacing / 2f));
 				// tY = in tab, just under fret digit, the top-right point of "tied to preceding note" drawing
 
 				TGNoteImpl noteForTie = getNoteForTie();
-				if (noteForTie != null) {
-					tX = (fromXtab + noteForTie.getPosX() + noteForTie.getBeatImpl().getSpacing(layout) + (5.0f * scale));
+				float tX;
+				if (noteForTie != null && isOnSameLineAs(noteForTie)
+						&& (getAbsoluteX(layout, noteForTie) + (2.0f * scale)) < x) {
+					// cung dong: ve tron tu not nguon den not nay, ke ca khi
+					// phai vat qua vach nhip
+					tX = getAbsoluteX(layout, noteForTie) + (7.0f * scale);
 				}else{
-					tX = (fromXtab + this.getPosX() + this.getBeatImpl().getSpacing(layout) - (stringSpacing * 2));
+					// not nguon o dong tren, hoac khong tim duoc: ve NUA dau noi
+					tX = x - (stringSpacing * 2);
+					tX = Math.max(tX, getMeasureImpl().getPosX());
 				}
-				// tX = left point of the "tied to preceding note" drawing, aligned on the right of the tied note (note n-1 or n-2... n-x) if any
-				// if no tied note, fixed distance from current
 
 				float tWidth = (x - tX);
-				float tHeight1 = (stringSpacing / 3f);
-				float tHeight2 = (tHeight1 + (scale * 2f));
+				if( tWidth > 0 ){
+					layout.setTabTiedStyle(painter, running);
+					painter.initPath(UIPainter.PATH_FILL);
+					painter.moveTo(tX, tY);
+					painter.cubicTo(tX, tY + tHeight1, tX + tWidth, tY + tHeight1, tX + tWidth, tY);
+					painter.cubicTo(tX + tWidth, tY + tHeight2, tX, tY + tHeight2, tX, tY);
+					painter.closePath();
+				}
 
-				layout.setTabTiedStyle(painter, running);
-				painter.initPath(UIPainter.PATH_FILL);
-				painter.moveTo(tX, tY);
-				painter.cubicTo(tX, tY + tHeight1, tX + tWidth, tY + tHeight1, tX + tWidth, tY);
-				painter.cubicTo(tX + tWidth, tY + tHeight2, tX, tY + tHeight2, tX, tY);
-				painter.closePath();
+				// nua dau noi con lai, chay tu not nguon ra mep phai cua DONG TREN
+				if( noteForTie != null && !isOnSameLineAs(noteForTie) ){
+					TGMeasureImpl srcMeasure = noteForTie.getMeasureImpl();
+					if( srcMeasure.getTs() != null ){
+						float sY = srcMeasure.getPosY()
+								+ srcMeasure.getTs().getPosition(TGTrackSpacing.POSITION_TABLATURE)
+								+ noteForTie.getTabPosY() + (stringSpacing / 2f);
+						float sX = getAbsoluteX(layout, noteForTie) + (7.0f * scale);
+						float sWidth = (getMeasureRightEdge(layout, srcMeasure) - sX);
+						if( sWidth > 0 ){
+							layout.setTabTiedStyle(painter, running);
+							painter.initPath(UIPainter.PATH_FILL);
+							painter.moveTo(sX, sY);
+							painter.cubicTo(sX, sY + tHeight1, sX + sWidth, sY + tHeight1, sX + sWidth, sY);
+							painter.cubicTo(sX + sWidth, sY + tHeight2, sX, sY + tHeight2, sX, sY);
+							painter.closePath();
+						}
+					}
+				}
 
 			//-------------nota--------------------------------------
 			} else if(!isTiedNote()) {
@@ -299,27 +323,57 @@ public class TGNoteImpl extends TGNote {
 			boolean playing = (layout.isPlayModeEnabled() && getBeatImpl().isPlaying(layout));
 
 			//----------ligadura---------------------------------------
+			float yDirection = ((direction == TGBeatGroup.DIRECTION_UP ? 1.0f : -1.0f));
+			float tHeight1 = (layout.getScoreLineSpacing() / 2f);
+			float tHeight2 = (tHeight1 - (layoutScale * 2f));
 			if (isTiedNote()) {
 				TGNoteImpl noteForTie = getNoteForTie();
-				float yDirection = ((direction == TGBeatGroup.DIRECTION_UP ? 1.0f : -1.0f));
-				float tX = x - (20.0f * layoutScale);
 				float tY = (y1 + (layout.getScoreLineSpacing() / 2f));
-				if (noteForTie != null) {
-					float tNoteX = (fromX + noteForTie.getPosX() + noteForTie.getBeatImpl().getSpacing(layout));
-					float tNoteY = (fromY + getScorePosY());
-					tX = tNoteX + (10.0f * layoutScale);
-					tY = (tNoteY + (layout.getScoreLineSpacing() / 2f));
+				float tXEnd = x - (3.0f * layoutScale);
+				float tX;
+				if (noteForTie != null && isOnSameLineAs(noteForTie)
+						&& getAbsoluteX(layout, noteForTie) < x) {
+					// Ca hai not cung mot dong: ve tron dau noi tu not nguon
+					// den not nay, ke ca khi phai vat qua vach nhip.
+					tX = getAbsoluteX(layout, noteForTie) + (10.0f * layoutScale);
+				} else {
+					// Not nguon o DONG TREN (hoac khong tim duoc): chi ve NUA
+					// dau noi chay vao not nay tu ben trai. Dung chuan ky am,
+					// va khong ke mot duong cong vat ngang ca trang.
+					tX = x - (18.0f * layoutScale);
+					tX = Math.max(tX, getMeasureImpl().getPosX());
 				}
-				float tWidth = (x - tX) - (3.0f * layoutScale);
-				float tHeight1 = (layout.getScoreLineSpacing() / 2f);
-				float tHeight2 = (tHeight1 - (layoutScale * 2f));
+				float tWidth = (tXEnd - tX);
+				if( tWidth > 0 ){
+					layout.setTiedStyle(painter, playing);
+					painter.initPath(UIPainter.PATH_FILL);
+					painter.moveTo(tX, tY);
+					painter.cubicTo(tX, tY + yDirection*tHeight1, tX + tWidth, tY + yDirection*tHeight1, tX + tWidth, tY);
+					painter.cubicTo(tX + tWidth, tY + yDirection*tHeight2, tX, tY + yDirection*tHeight2, tX, tY);
+					painter.closePath();
+				}
 
-				layout.setTiedStyle(painter, playing);
-				painter.initPath(UIPainter.PATH_FILL);
-				painter.moveTo(tX, tY);
-				painter.cubicTo(tX, tY + yDirection*tHeight1, tX + tWidth, tY + yDirection*tHeight1, tX + tWidth, tY);
-				painter.cubicTo(tX + tWidth, tY + yDirection*tHeight2, tX, tY + yDirection*tHeight2, tX, tY);
-				painter.closePath();
+				// Nua dau noi con lai, chay tu not nguon ra mep phai cua DONG TREN.
+				// Phai ve o day chu khong phai khi ve not nguon: luc ve dong tren
+				// thi dong duoi chua duoc dat toa do.
+				if( noteForTie != null && !isOnSameLineAs(noteForTie) ){
+					TGMeasureImpl srcMeasure = noteForTie.getMeasureImpl();
+					if( srcMeasure.getTs() != null ){
+						float sY = srcMeasure.getPosY()
+								+ srcMeasure.getTs().getPosition(TGTrackSpacing.POSITION_SCORE_MIDDLE_LINES)
+								+ noteForTie.getScorePosY() + (layout.getScoreLineSpacing() / 2f);
+						float sX = getAbsoluteX(layout, noteForTie) + (10.0f * layoutScale);
+						float sWidth = (getMeasureRightEdge(layout, srcMeasure) - sX);
+						if( sWidth > 0 ){
+							layout.setTiedStyle(painter, playing);
+							painter.initPath(UIPainter.PATH_FILL);
+							painter.moveTo(sX, sY);
+							painter.cubicTo(sX, sY + yDirection*tHeight1, sX + sWidth, sY + yDirection*tHeight1, sX + sWidth, sY);
+							painter.cubicTo(sX + sWidth, sY + yDirection*tHeight2, sX, sY + yDirection*tHeight2, sX, sY);
+							painter.closePath();
+						}
+					}
+				}
 			}
 
 			layout.setScoreNoteStyle(painter,playing);
@@ -581,24 +635,74 @@ public class TGNoteImpl extends TGNote {
 		return false;
 	}
 
+	// Not nguon cua dau noi. Tim trong o nhip nay truoc; neu khong co thi tim
+	// sang o nhip TRUOC - truong hop rat thuong gap (not dau o nhip noi voi not
+	// cuoi o nhip truoc). Truoc day chi tim trong cung mot o nhip nen tra null
+	// va dau noi bi ve cut.
 	private TGNoteImpl getNoteForTie() {
-		for (int i = getMeasureImpl().countBeats() - 1; i >= 0; i--) {
-			TGBeat beat = getMeasureImpl().getBeat(i);
+		TGNoteImpl note = findNoteForTie(getMeasureImpl(), getBeatImpl().getStart());
+		if( note == null ){
+			TGMeasureImpl previous = getPreviousMeasureImpl();
+			if( previous != null && previous.getTs() != null ){
+				note = findNoteForTie(previous, Long.MAX_VALUE);
+			}
+		}
+		return note;
+	}
+
+	// Not cuoi cung tren cung day, trong o nhip da cho, bat dau truoc beforeStart
+	private TGNoteImpl findNoteForTie(TGMeasureImpl measure, long beforeStart) {
+		for (int i = measure.countBeats() - 1; i >= 0; i--) {
+			TGBeat beat = measure.getBeat(i);
 			TGVoice voice = beat.getVoice( getVoice().getIndex() );
-			if (beat.getStart() < getBeatImpl().getStart()) {
+			if (voice != null && beat.getStart() < beforeStart) {
 				if (voice.isRestVoice()) {
+					// co dau lang chen vao: khong con gi de noi toi
 					return null;
 				}
 				Iterator<TGNote> it = voice.getNotes().iterator();
 				while(it.hasNext()){
-					TGNoteImpl note = (TGNoteImpl)it.next();
-					if (note.getString() == getString()) {
-						return note;
+					TGNote note = it.next();
+					if (note.getString() == getString() && note instanceof TGNoteImpl) {
+						return (TGNoteImpl)note;
 					}
 				}
 			}
 		}
 		return null;
+	}
+
+	private TGMeasureImpl getMeasureImplAt(int index) {
+		TGMeasureImpl measure = getMeasureImpl();
+		if( measure.getTrack() == null || index < 0 || index >= measure.getTrack().countMeasures() ){
+			return null;
+		}
+		TGMeasure other = measure.getTrack().getMeasure(index);
+		return (other instanceof TGMeasureImpl ? (TGMeasureImpl)other : null);
+	}
+
+	private TGMeasureImpl getPreviousMeasureImpl() {
+		// getNumber() dem tu 1, getMeasure() dem tu 0
+		return getMeasureImplAt(getMeasureImpl().getNumber() - 2);
+	}
+
+	// Toa do X tuyet doi (theo ca trang) cua mot not, du no thuoc o nhip nao.
+	// Can cho dau noi vat qua vach nhip: fromX cua ham ve chi dung cho o nhip
+	// dang ve, khong dung cho not o o nhip khac.
+	private static float getAbsoluteX(TGLayout layout, TGNoteImpl note) {
+		TGMeasureImpl measure = note.getMeasureImpl();
+		return measure.getPosX() + measure.getHeaderImpl().getLeftSpacing(layout)
+				+ note.getPosX() + note.getBeatImpl().getSpacing(layout);
+	}
+
+	// Hai not co nam cung mot dong nhac khong? Moi dong co posY rieng.
+	private boolean isOnSameLineAs(TGNoteImpl other) {
+		return (other.getMeasureImpl().getPosY() == getMeasureImpl().getPosY());
+	}
+
+	// Mep phai cua o nhip da cho = cho dong nhac do ket thuc
+	private static float getMeasureRightEdge(TGLayout layout, TGMeasureImpl measure) {
+		return measure.getPosX() + measure.getWidth(layout) + measure.getSpacing();
 	}
 
 	// >=2 bent notes on same beat?
