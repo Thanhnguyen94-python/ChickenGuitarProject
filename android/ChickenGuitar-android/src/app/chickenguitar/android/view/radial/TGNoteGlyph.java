@@ -26,6 +26,12 @@ public final class TGNoteGlyph {
 	public static final int KIND_DOTTED = -2;
 	/** Dau noi hai not. */
 	public static final int KIND_TIE = -3;
+	/** Xoa not da co. */
+	public static final int KIND_DELETE = -4;
+	/** Nang not len nua cung. */
+	public static final int KIND_SEMI_UP = -5;
+	/** Ha not xuong nua cung. */
+	public static final int KIND_SEMI_DOWN = -6;
 
 	private static final RectF RECT = new RectF();
 	private static final Path PATH = new Path();
@@ -47,6 +53,10 @@ public final class TGNoteGlyph {
 			drawTie(canvas, cx, cy, unit, fill, stroke);
 		} else if (kind == KIND_DOTTED) {
 			drawNote(canvas, cx, cy, unit, TGDuration.QUARTER, true, fill, stroke);
+		} else if (kind == KIND_DELETE) {
+			drawDelete(canvas, cx, cy, unit, stroke);
+		} else if (kind == KIND_SEMI_UP || kind == KIND_SEMI_DOWN) {
+			drawSemitone(canvas, cx, cy, unit, (kind == KIND_SEMI_UP), fill, stroke);
 		} else {
 			drawNote(canvas, cx, cy, unit, kind, false, fill, stroke);
 		}
@@ -112,6 +122,52 @@ public final class TGNoteGlyph {
 		float width = stroke.getStrokeWidth();
 		stroke.setStrokeWidth(2.4f * unit);
 		canvas.drawPath(PATH, stroke);
+		stroke.setStrokeWidth(width);
+	}
+
+	/**
+	 * Xoa not: dau cheo DAY.
+	 *
+	 * Khong ve "dau not co gach cheo" - o co 25dp hai hinh long nhau thanh mot
+	 * dom. Mot dau cheo tron tron la hinh de doc nhat o co nho.
+	 */
+	private static void drawDelete(Canvas canvas, float cx, float cy, float unit, Paint stroke) {
+		float arm = (11f * unit);
+		float width = stroke.getStrokeWidth();
+		stroke.setStrokeWidth(3.6f * unit);
+		canvas.drawLine(cx - arm, cy - arm, cx + arm, cy + arm, stroke);
+		canvas.drawLine(cx + arm, cy - arm, cx - arm, cy + arm, stroke);
+		stroke.setStrokeWidth(width);
+	}
+
+	/**
+	 * Nang / ha nua cung: mot dau not nho o duoi va mot mui ten chi len/xuong.
+	 *
+	 * Khong dung dau thang (#) hay dau giang (b): nang nua cung KHONG phai dat
+	 * dau hoa, no doi cao do that cua not. Dung dau nhac se noi sai viec.
+	 */
+	private static void drawSemitone(Canvas canvas, float cx, float cy, float unit,
+			boolean up, Paint fill, Paint stroke) {
+		float headSize = (6.2f * unit);
+		float headX = (cx - (7f * unit));
+		float headY = (cy + (8f * unit));
+		RECT.set(headX - headSize, headY - (headSize * 0.72f),
+				headX + headSize, headY + (headSize * 0.72f));
+		canvas.save();
+		canvas.rotate(-20f, headX, headY);
+		canvas.drawOval(RECT, fill);
+		canvas.restore();
+
+		float shaftX = (cx + (6f * unit));
+		float top = (cy - (13f * unit));
+		float bottom = (cy + (13f * unit));
+		float width = stroke.getStrokeWidth();
+		stroke.setStrokeWidth(3f * unit);
+		canvas.drawLine(shaftX, top, shaftX, bottom, stroke);
+		float tipY = (up ? top : bottom);
+		float dir = (up ? 1f : -1f);
+		canvas.drawLine(shaftX, tipY, shaftX - (5f * unit), tipY + (dir * 6f * unit), stroke);
+		canvas.drawLine(shaftX, tipY, shaftX + (5f * unit), tipY + (dir * 6f * unit), stroke);
 		stroke.setStrokeWidth(width);
 	}
 
