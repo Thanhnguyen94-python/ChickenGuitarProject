@@ -227,3 +227,30 @@ ra và bác, rồi tự mô tả phương án hiện đại hơn (bảng chọn 
   thanh trượt thay số. Xem thêm mục "Nguyên tắc giao diện — chủ động sửa khi gặp".
 
 Sai lầm cần tránh: **có rule rồi vẫn không tự áp lên việc mình đang duyệt.**
+
+## Một thiết bị = một Agent. Không chia sẻ.
+
+Đã xảy ra thật **hai lần** (15/11), gây mất công đo được:
+
+- Lần 1: hai Agent cùng thao tác trên Galaxy Tab. Một bên thấy app tự mở menu,
+  tự nạp file nhạc. Nó tra git mới biết bên kia đang dùng chung máy, và **tự
+  tuyên bố mọi quan sát "chạm rồi thấy đổi" của mình là không đáng tin** — báo
+  lại là không kiểm chứng được phần quan trọng nhất.
+- Lần 2: app bị gỡ/cài lại giữa phép thử 2 lần, hộp thoại lỗi của Agent khác
+  hiện lên trong phiên của mình, bản nhạc tự đổi bài 2 lần, Gemini tự mở đè lên.
+  Một phép thử phải bỏ dở.
+
+**Quy định:**
+
+- **Chỉ MỘT Agent được dùng thiết bị thật tại một thời điểm.** Khi giao việc cho
+  2 Agent song song, chỉ một bên được quyền cài APK và chạm máy; bên kia làm
+  phần thuần logic, hoặc dùng **bộ thử ngoại tuyến** (biên dịch lib+pdf bằng
+  javac, chạy engine dàn trang trên JVM, xuất PDF, rasterise rồi xem).
+- Nếu cả hai đều cần máy: **xếp hàng, đừng chạy song song.** Chậm hơn một lượt
+  rẻ hơn một báo cáo không đáng tin.
+- Trong lời giao việc, phải nói rõ: *"máy này của bạn một mình"* hoặc *"có Agent
+  khác đang dùng máy — nếu thấy app tự đổi trạng thái thì báo lại, đừng kết luận
+  về hành vi app"*.
+
+Đây là **lỗi điều phối của Claude**, không phải lỗi Agent. Cả hai Agent đều phát
+hiện và báo đúng.
