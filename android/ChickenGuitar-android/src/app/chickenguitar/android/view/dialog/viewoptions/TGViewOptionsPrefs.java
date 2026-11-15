@@ -65,6 +65,14 @@ public final class TGViewOptionsPrefs {
 		return prefs(context).getFloat(key, fallback);
 	}
 
+	public static void save(Context context, String key, String value) {
+		prefs(context).edit().putString(key, value).apply();
+	}
+
+	public static String getString(Context context, String key, String fallback) {
+		return prefs(context).getString(key, fallback);
+	}
+
 	/**
 	 * Khoi phuc toan bo tuy chon da luu vao style cua layout.
 	 * Goi luc MO APP (TGLayoutManager.initialize), khong phai luc mo hop thoai.
