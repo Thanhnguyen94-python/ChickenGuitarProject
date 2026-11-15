@@ -551,3 +551,49 @@ Rà tiếp khi làm: tên hợp âm + sơ đồ hợp âm có nên gộp thành 
 
 **Xếp hàng sau T16** — cùng đụng `dialog_view_options.xml` và cùng cần máy thật
 (xem rule "một thiết bị, một Agent").
+
+## T19 — vòng chọn nốt: xoay được + thẩm mỹ (chủ dự án 15/11)
+
+Chủ dự án: *"tôi thấy nó còn thiết kế đơn giản quá"*. Đúng — hiện mới là vòng
+tròn **chạy được**, chưa đẹp.
+
+**Đã có**: vòng 1 (7 món) + vòng 2 (3 món, giữ lâu), kéo nốt xuống chèn được,
+đổi mép trái/phải, nhớ vị trí, món dấu nối đã nối vào `TGChangeTiedNoteAction`.
+
+**Chủ dự án yêu cầu thêm:**
+- **2–3 vòng** chứa các đối tượng
+- **Xoay được hai chiều**; đưa món tới **9 giờ là chọn**
+- **Khung nhìn vẫn CHỈ là nửa hình tròn** dù xoay
+- **Thẩm mỹ: cơ khí hiện đại kiểu game, hoặc dễ thương cho trẻ nhỏ**, có icon,
+  đổi được bộ giao diện từ thư viện trong cài đặt app
+
+### Ý xoay vòng GỠ BỎ giới hạn 8 món mà Claude tự đặt ra
+
+Trước đó Claude ràng buộc "tối đa ~8 món/vòng vì nhiều hơn là dính nhau". Nhưng
+nếu vòng **xoay được** và khung nhìn chỉ nửa hình tròn, món ngoài cung **ẩn chứ
+không mất** — đó là một **băng chuyền**, chứa bao nhiêu cũng được. Ràng buộc
+"chỉ nửa hình tròn" không phải hạn chế, nó chính là thứ làm việc xoay có nghĩa.
+
+Thêm: **xoay tới 9 giờ là chọn** khiến cách dùng **tự lộ ra** — nó thành một núm
+vặn. Khác hẳn "giữ rồi trượt" hiện tại, không có gì gợi ý nên không ai đoán ra.
+
+### Ba điều chỉnh của Claude
+
+1. **Xoay để tìm, nhưng CHẠM THẲNG cũng phải được.** Vặn núm trực quan nhưng
+   chậm; nốt đen dùng cả trăm lần một bài. Món đang nhìn thấy → chạm là chọn;
+   món ở xa → vặn tới.
+2. **Ba vòng thì điện thoại không chứa nổi.** Vòng 1 ở 128dp, vòng 2 ở 190dp,
+   vòng 3 sẽ ~250dp. Tablet 823dp ngang thì thoải mái; điện thoại 360dp thì vòng
+   3 **tràn khỏi màn hình**. → tự co: tablet 3 vòng, điện thoại 2 vòng.
+3. **Giao diện dễ thương dễ MẤT RÕ khi thu nhỏ.** Món trên vòng chỉ 25dp; nét
+   mập nhiều màu bo tròn ở cỡ đó thành một đốm không đọc ra nốt gì. Ràng buộc:
+   **bộ nào cũng phải nhìn ra được nốt gì ở cỡ thật trên máy** — không đạt thì
+   chỉnh nét, không phóng to vòng.
+   Làm **2–3 bộ dựng sẵn** (cơ khí / dễ thương / tối giản) điều khiển từ MỘT
+   chỗ; **không** mở cho nạp ảnh tuỳ ý — mở ra thì mỗi lần thêm món mới phải vẽ
+   lại cho mọi bộ.
+
+**Vẫn còn nợ từ trước**: lối **chạm để vòng mở và Ở YÊN** rồi chạm thẳng vào
+món. Hiện là "giữ rồi trượt" — chủ dự án thử và không đoán ra cách dùng.
+
+**Xếp hàng sau T16** (cần máy thật — xem rule "một thiết bị, một Agent").
