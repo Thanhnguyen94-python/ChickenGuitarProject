@@ -301,10 +301,19 @@ có điệp khúc.
 LƯU Ý: `TGMeasure`/`TGBeat` **chưa có hàm so sánh bằng nhau** — phải tự viết, và
 phải quyết rõ "giống nhau" nghĩa là gì (cùng cao độ? cùng trường độ? cùng cả hai?).
 
-**Mức 3 — Tiếp nối tiết tấu theo hợp âm**
-Người dùng viết xong một ô nhịp theo điệu nào đó (bolero, ballad, slow rock);
-app giữ nguyên tiết tấu, đổi nốt theo hợp âm của ô nhịp kế. Cần ô nhịp có hợp âm.
-Đây là phần dễ gợi ý sai nhất, làm sau cùng.
+**Mức 3 — Tiếp nối tiết tấu theo hợp âm — KHÔNG LÀM BÂY GIỜ**
+Ý tưởng: người dùng viết xong một ô nhịp theo điệu nào đó (bolero, ballad, slow
+rock); app giữ nguyên tiết tấu, đổi nốt theo hợp âm của ô nhịp kế.
+
+Chủ dự án chốt **gác lại**: để dành cho giai đoạn sau khi cắm AI vào app. Lý do
+đúng — làm bằng luật cứng thì gợi ý sẽ cứng và sai nhiều, trong khi đây lại là
+đúng loại việc mô hình ngôn ngữ/âm nhạc làm tốt. Làm nửa vời bây giờ thì sau này
+vứt đi, lại còn để lại code chết phải dọn.
+
+**Ghi nhớ định hướng:** chủ dự án có kế hoạch cắm AI vào app sau này. Khi thiết
+kế T13 mức 1-2, nên để chỗ cho một nguồn gợi ý thứ hai cắm vào sau (tách phần
+"ai sinh ra gợi ý" khỏi phần "hiện nốt mờ và nhận/bỏ"), nhưng **đừng dựng sẵn hạ
+tầng AI khi chưa dùng tới**.
 
 ### Quy tắc bắt buộc, không được phá
 
@@ -316,6 +325,6 @@ app giữ nguyên tiết tấu, đổi nốt theo hợp âm của ô nhịp kế
 4. **Không làm chậm.** Tính gợi ý không được chạy trên luồng vẽ. Thuộc nguyên
    tắc "mượt là cốt lõi".
 
-### Thứ tự đề xuất
-Mức 1 trước (làm cùng lúc với kéo thả, vì cùng đụng phần dò toạ độ), rồi mức 2,
-mức 3 để sau cùng và chỉ làm nếu hai mức đầu thật sự có ích khi dùng thật.
+### Thứ tự đã chốt
+Mức 1 trước (làm cùng lúc với kéo thả, vì cùng đụng phần dò toạ độ), rồi mức 2.
+**Mức 3 gác lại chờ AI.**
