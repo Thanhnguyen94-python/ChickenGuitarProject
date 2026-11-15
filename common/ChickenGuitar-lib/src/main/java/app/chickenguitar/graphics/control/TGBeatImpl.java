@@ -370,6 +370,13 @@ public class TGBeatImpl extends TGBeat{
 	}
 
 	private void paintExtraLines(UIPainter painter,TGLayout layout,TGNoteImpl note,float fromX,float fromY){
+		// Chot chan: isRestBeat() co the tra false trong khi min/maxNote van null
+		// (phach co giong khong rong nhung chua tinh duoc vi tri not nao).
+		// Truoc day cho nay nem NullPointerException ngay giua vong ve, lam ca
+		// ban nhac khong ve duoc gi. Bo qua not loi thi chi mat vai vach phu.
+		if( note == null ){
+			return;
+		}
 		float scale = layout.getScale();
 		float scoreLineSpacing = layout.getScoreLineSpacing();
 		float spacing = (layout.getScoreLineSpacing() / 2f);
