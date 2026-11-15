@@ -18,7 +18,7 @@ public class TGSongViewLayoutPainter {
 	 * cam nhan; may thu dang o che do cua so kieu DeX nen gfxinfo khong dung
 	 * duoc, day la cach do con lai.
 	 */
-	private static final boolean PROFILE = true;
+	private static final boolean PROFILE = false;
 	private static final int PROFILE_EVERY = 20;
 
 	private TGSongViewController controller;
