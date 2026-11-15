@@ -328,3 +328,32 @@ tầng AI khi chưa dùng tới**.
 ### Thứ tự đã chốt
 Mức 1 trước (làm cùng lúc với kéo thả, vì cùng đụng phần dò toạ độ), rồi mức 2.
 **Mức 3 gác lại chờ AI.**
+
+## Việc nảy sinh sau T7b/T8 (15/11) — chưa làm
+
+| # | Việc | Ghi chú |
+|---|---|---|
+| T7c | **Đạt 60fps khi phát** | Đã ĐO: mỗi khung hình tốn **20–25ms**, tức ~30–40fps, trong khi mốc mượt là 16ms. Thủ phạm xác định rõ: `TGSongViewLayoutPainter.paint()` vẽ lại toàn bộ phần nhìn thấy **mỗi khi giá trị cuộn đổi** — mà từ T7b nó đổi mỗi khung. Phần dán ảnh đệm chỉ tốn 2.3ms, không đáng kể |
+| T14 | **Nhớ trạng thái các ô trong Tuỳ chọn hiển thị** | Cả 5 ô (lời nhạc, ghi chú, tên hợp âm, sơ đồ hợp âm, cuộn liên tục) đều quên sau khi tắt app. Làm một thể, lưu vào `SharedPreferences` như `layout_horizontal` |
+| T15 | **Chốt chặn null ở `TGBeatImpl.paintExtraLines()`** | Hiện chỉ cần `note == null` là **cả bản nhạc không vẽ được gì**. Quá giòn. Agent T8 đã viết rồi gỡ ra vì file thuộc Agent khác |
+
+### T7c — cách sửa đã nghĩ ra, CHƯA làm
+
+Vẽ vào một ảnh đệm **rộng/cao hơn màn hình** (dư ~25% mỗi bên), mỗi khung chỉ
+**dịch** ảnh đó, chỉ vẽ lại khi cuộn ra khỏi vùng đã vẽ. Ước tính: mỗi khung còn
+~2–3ms, và chỉ một lần vẽ lại 21ms mỗi khoảng 3 giây.
+
+**Vì sao chưa làm ngay** (lý do của Agent, tôi đồng ý):
+- Tốn thêm 12–18MB bitmap, cần cân nhắc máy yếu
+- Sai toạ độ một chút là **mất trắng cả bản nhạc** — đúng loại lỗi câm mà dự án đã dính 6 lần
+- Nên là commit riêng để lùi lại được độc lập
+
+### Hạn chế còn lại của T7b (đã đo, chấp nhận có ý thức)
+
+Tốc độ trôi **không đều tuyệt đối ở vạch nhịp**: giữa ô nhịp đi 5–8px/khung, qua
+vạch nhịp vọt 15–35px/khung trong ~0.2 giây. Lý do: khoảng cách VẼ của engine
+không tỉ lệ với thời gian NHẠC ở chỗ vạch nhịp (có thêm vạch + lề đầu ô nhịp).
+
+Muốn đều tuyệt đối thì phải ánh xạ thời gian → X theo cả ô nhịp, nhưng khi đó
+**khung đỏ nốt đang phát sẽ lệch khỏi giữa màn hình** — trái với chính yêu cầu
+T7. Đã chọn giữ nốt đúng giữa. Đây là đánh đổi có ý thức, không phải bỏ sót.
