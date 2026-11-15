@@ -639,3 +639,35 @@ trên màn hình.
 
 **Gộp một đợt với T17 (phông/cỡ/màu) và T18 (màn cài đặt có xem trước)** — cùng một
 màn hình, cùng cần xem trước mới chọn được. Làm riêng lẻ thì phải mở ra sửa 3 lần.
+
+## T21 — kính mờ chỉ dưới khung cửa sổ, và chia loại hộp thoại (chủ dự án 15/11)
+
+*"nếu làm mờ toàn bộ như vậy thì nhiều cửa sổ edit và sheet nhạc apply để kiểm
+tra trực tiếp sẽ làm người dùng không nhìn thấy điều đó. cho nên tôi đề nghị chỉ
+làm mờ khu vực phía sau cửa sổ đo thôi"*
+
+Chủ dự án đúng, và còn đúng hơn thế: **làm mờ cả màn hình vốn đã không phải là
+kính.** Kính thật chỉ nhoè đúng phần nằm DƯỚI tấm kính. Bản hiện tại
+(`TGGlassWindow`, commit `18e9078`) phủ lớp nhoè toàn màn hình — một lớp màn
+mượn danh kính.
+
+### Nhưng thu hẹp vùng mờ CHƯA giải hết vấn đề
+
+Hộp thoại đổi cách hiển thị **thay đổi chính cái người dùng đang muốn nhìn**. Kể
+cả không mờ gì, cửa sổ vẫn **nằm đè giữa bản nhạc** — gạt công tắc xong vẫn phải
+đoán, vì phần bị che chính là phần cần xem.
+
+### Chia hộp thoại làm HAI LOẠI, đối xử khác nhau
+
+| Loại | Ví dụ | Cách làm |
+|---|---|---|
+| **Áp dụng tại chỗ** | tuỳ chọn hiển thị, phông, màu, nền, phối cảnh | **Không mờ, không màn che.** Đẩy ra **mép** màn hình (bảng bên / bảng dưới), chừa bản nhạc nhìn thấy được |
+| **Chặn thao tác** | xác nhận xoá, mở/lưu file, nhập liệu | Cố ý đòi người dùng dừng lại → **xứng đáng có kính mờ + màn che**, vì mục đích là kéo chú ý ra khỏi nền |
+
+**Cả hai loại**: vùng nhoè **chỉ nằm dưới khung cửa sổ**, không tràn toàn màn hình.
+
+Loại "áp dụng tại chỗ" chính là hướng **T18** (màn cài đặt có xem trước) đang đi
+tới → **gộp T21 vào cùng đợt với T17/T18/T20**, đừng làm riêng.
+
+Việc kỹ thuật: `TGGlassWindow` hiện chụp cả màn hình rồi phủ. Sửa thành **cắt
+theo khung cửa sổ** và dùng làm nền của chính hộp thoại.
