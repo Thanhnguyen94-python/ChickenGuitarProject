@@ -88,6 +88,14 @@ public class TGRadialNoteMenuView extends View {
 
 	// ----- hinh hoc, tinh theo dp ------------------------------------------
 
+	/**
+	 * Bat len thi ghi ra logcat thoi gian ve mot khung va khoang cach giua hai
+	 * khung, moi {@value #PROFILE_EVERY} khung, the {@code TGRadialPerf}. Dung
+	 * de DO chu khong de doan. Phai TAT truoc khi giao.
+	 */
+	private static final boolean PROFILE = false;
+	private static final int PROFILE_EVERY = 30;
+
 	/** Ban kinh mau nua tron luc dong. */
 	private static final float HANDLE_DP = 30f;
 	/**
@@ -118,6 +126,16 @@ public class TGRadialNoteMenuView extends View {
 	private static final int ROTATE_MS = 240;
 	private static final long LONG_PRESS_MS = 450;
 
+	/**
+	 * Ngoai goc nay so voi dinh cung thi mon bi an han - khung nhin CHI la nua
+	 * hinh tron du vong xoay bao nhieu.
+	 */
+	private static final float WINDOW_DEG = 82f;
+	/** Tu goc nay tro ra thi mon bat dau mo dan, de khong bien mat dot ngot. */
+	private static final float FADE_FROM_DEG = 64f;
+	/** Nha tay roi vong con troi tiep bao nhieu giay theo van toc hien tai. */
+	private static final float FLING_COAST_SECONDS = 0.16f;
+
 	/** Keo ngang qua bao nhieu phan be rong man hinh thi doi mep. */
 	private static final float SIDE_SWITCH_FRACTION = 0.25f;
 
@@ -128,20 +146,33 @@ public class TGRadialNoteMenuView extends View {
 	 * la cac mon dinh nhau, ngon tay cham sai.
 	 */
 	private static final int[] RING1 = new int[]{
+			TGDuration.WHOLE,
 			TGDuration.HALF,
 			TGDuration.QUARTER,
 			TGDuration.EIGHTH,
 			TGDuration.SIXTEENTH,
+			TGDuration.THIRTY_SECOND,
+			TGDuration.SIXTY_FOURTH,
+	};
+
+	/**
+	 * Vong 2 - thuoc tinh di kem, khong phai truong do.
+	 *
+	 * Truoc day vong 1 tron ca truong do lan cong tac (dau lang, dau cham doi,
+	 * dau noi), con vong 2 chua not tron va cac truong do ngan. Khi vong XOAY
+	 * duoc thi cach xep do SAI: quy uoc "mon o dinh cung la mon dang chon" chi
+	 * co nghia neu moi mon tren vong deu la mot lua chon cua CUNG MOT thu. Van
+	 * dau lang toi dinh cung thi khong the noi "dang chon dau lang" - no la mot
+	 * cong tac bat/tat, khong thay the truong do.
+	 *
+	 * Nen vong 1 gio la TOAN BO truong do (num van chon truong do), vong 2 la
+	 * cac cong tac. Gioi han "toi da 7-8 mon mot vong" cung het hieu luc: mon
+	 * xoay ra ngoai cung chi an chu khong mat.
+	 */
+	private static final int[] RING2 = new int[]{
 			TGNoteGlyph.KIND_REST,
 			TGNoteGlyph.KIND_DOTTED,
 			TGNoteGlyph.KIND_TIE,
-	};
-
-	/** Vong 2 - truong do it dung, chi hien khi GIU LAU. */
-	private static final int[] RING2 = new int[]{
-			TGDuration.WHOLE,
-			TGDuration.THIRTY_SECOND,
-			TGDuration.SIXTY_FOURTH,
 	};
 
 	// ----- trang thai -------------------------------------------------------
@@ -191,6 +222,20 @@ public class TGRadialNoteMenuView extends View {
 	private boolean gestureOwned;
 	private boolean movingHandle;
 	private boolean draggingNote;
+	/**
+	 * Cu cham nay BAT DAU tren vong dang chot mo (khong phai tren mau), nen neu
+	 * no di chuyen thi y dinh la VAN VONG, khong phai "giu roi truot".
+	 *
+	 * Hai y dinh phai tach bang diem bat dau chu khong bang huong di: tu mau
+	 * truot ra la chon mon (loi cu), tu chinh vong keo doc theo cung la xoay.
+	 */
+	private boolean rotateCandidate;
+	private boolean rotating;
+	/** Goc cua ngon tay o khung truoc, do tu dinh cung. */
+	private float lastDragOffset;
+	private long lastDragTime;
+	/** do/giay, do khi keo, dung cho quan tinh luc nha tay. */
+	private float rotationVelocity;
 	private float downX;
 	private float downY;
 	private float downAnchorFraction;
@@ -308,21 +353,61 @@ public class TGRadialNoteMenuView extends View {
 		return (this.sideLeft ? 0f : 180f);
 	}
 
+	/** Chi so nam dung dinh cung khi {@code ringRotation == 0}. */
+	private static float ringCenter() {
+		return ((RING1.length - 1) / 2f);
+	}
+
 	/**
-	 * Goc xoay can thiet de truong do dang chon ve dung dinh cung.
-	 * Chon gia tri gan {@link #ringRotation} hien tai nhat de duong xoay ngan.
+	 * Goc xoay toi da ve mot phia: xoay den khi mon DAU hoac mon CUOI toi dinh
+	 * cung thi het.
+	 *
+	 * KHONG cho xoay vong tron vo han. Bang chuyen 7 mon x 25 do = 175 do, ngan
+	 * hon mot vong tron, nen cho "noi lai" la mot khoang trong; mon nhay tu dau
+	 * nay sang dau kia qua khoang trong do nhin nhu loi hien thi. Co gioi han
+	 * ro rang va co luc bi can lai thi nguoi dung biet minh da den cuoi danh
+	 * sach - dung nhu mot num van that.
 	 */
+	private static float rotationLimit() {
+		return (ringCenter() * STEP_DEGREES);
+	}
+
+	/** Goc xoay can thiet de truong do dang chon ve dung dinh cung. */
 	private float targetRotation() {
-		int index = this.indexOfSelected();
-		float span = (RING1.length * STEP_DEGREES);
-		float target = (-(index - (RING1.length / 2)) * STEP_DEGREES);
-		while ((target - this.ringRotation) > (span / 2f)) {
-			target -= span;
+		return this.rotationForIndex(this.indexOfSelected());
+	}
+
+	private float rotationForIndex(int index) {
+		return ((ringCenter() - index) * STEP_DEGREES);
+	}
+
+	/** Mon dang nam o dinh cung - theo quy uoc, do la mon dang chon. */
+	private int apexIndex() {
+		int index = Math.round(ringCenter() - (this.ringRotation / STEP_DEGREES));
+		return Math.max(0, Math.min(index, RING1.length - 1));
+	}
+
+	/** Goc cua mon thu {@code index} so voi dinh cung. */
+	private float itemOffset(int index) {
+		return (((index - ringCenter()) * STEP_DEGREES) + this.ringRotation);
+	}
+
+	/**
+	 * 1 = giua cung, 0 = da ra ngoai khung nhin nua hinh tron.
+	 *
+	 * Day la cho thuc hien rang buoc "khung nhin VAN CHI la nua hinh tron":
+	 * mon bi xoay ra ngoai cung khong duoc ve, khong duoc cham. No chi AN chu
+	 * khong mat - van con do, van xoay nguoc lai lay duoc.
+	 */
+	private static float visibility(float offset) {
+		float a = Math.abs(offset);
+		if (a >= WINDOW_DEG) {
+			return 0f;
 		}
-		while ((target - this.ringRotation) < (-span / 2f)) {
-			target += span;
+		if (a <= FADE_FROM_DEG) {
+			return 1f;
 		}
-		return target;
+		return ((WINDOW_DEG - a) / (WINDOW_DEG - FADE_FROM_DEG));
 	}
 
 	private int indexOfSelected() {
@@ -339,16 +424,7 @@ public class TGRadialNoteMenuView extends View {
 	 * man hinh (x = cx + r*cos, y = cy + r*sin).
 	 */
 	private float angleOf(int index) {
-		float span = (RING1.length * STEP_DEGREES);
-		float offset = (((index - (RING1.length / 2)) * STEP_DEGREES) + this.ringRotation);
-		// Cuon vao nua vong tron: mon bi xoay qua mep se vong sang dau ben kia
-		// cua cung, thay vi chay ra sau mep man hinh.
-		while (offset > (span / 2f)) {
-			offset -= span;
-		}
-		while (offset < (-span / 2f)) {
-			offset += span;
-		}
+		float offset = this.itemOffset(index);
 		return (this.apexDegrees() + (this.sideLeft ? offset : -offset));
 	}
 
@@ -404,8 +480,47 @@ public class TGRadialNoteMenuView extends View {
 		this.updateGestureExclusion();
 	}
 
+	private long profileFrames;
+	private long profileDrawNanos;
+	private long profileWorstNanos;
+	private long profileLastFrameNanos;
+	private long profileIntervalNanos;
+	private long profileIntervalFrames;
+
 	@Override
 	protected void onDraw(Canvas canvas) {
+		long profileEntry = (PROFILE ? System.nanoTime() : 0L);
+		this.drawMenu(canvas);
+		if (PROFILE) {
+			long now = System.nanoTime();
+			long draw = (now - profileEntry);
+			this.profileDrawNanos += draw;
+			this.profileWorstNanos = Math.max(this.profileWorstNanos, draw);
+			// Bo qua khoang NGHI giua hai dot ve: view nay chi ve khi co viec,
+			// cong ca luc nam yen vao thi con so khong noi gi ve do muot.
+			long gap = (now - this.profileLastFrameNanos);
+			if (this.profileLastFrameNanos != 0L && gap < 100_000_000L) {
+				this.profileIntervalNanos += gap;
+				this.profileIntervalFrames++;
+			}
+			this.profileLastFrameNanos = now;
+			this.profileFrames++;
+			if (this.profileFrames >= PROFILE_EVERY) {
+				android.util.Log.d("TGRadialPerf", "ve TB "
+						+ (this.profileDrawNanos / this.profileFrames / 1000L) + "us, xau nhat "
+						+ (this.profileWorstNanos / 1000L) + "us, khoang cach khung TB "
+						+ (this.profileIntervalNanos / Math.max(this.profileIntervalFrames, 1) / 1000L)
+						+ "us");
+				this.profileFrames = 0;
+				this.profileDrawNanos = 0L;
+				this.profileWorstNanos = 0L;
+				this.profileIntervalNanos = 0L;
+				this.profileIntervalFrames = 0L;
+			}
+		}
+	}
+
+	private void drawMenu(Canvas canvas) {
 		this.updateGestureExclusion();
 		float handle = this.dp(HANDLE_DP);
 		float cx = this.centerX();
@@ -416,6 +531,8 @@ public class TGRadialNoteMenuView extends View {
 		int plateAlpha = Math.round((idle ? 150 : 240) + ((255 - (idle ? 150 : 240)) * progress));
 
 		// Mau nua tron: luc dong thi be, luc no thi phinh ra lam tam vong.
+		// Dat lai mau bong: drawItem co doi no de lam mo dan theo tung mon.
+		this.shadowPaint.setColor(Color.argb(46, 0, 0, 0));
 		float handleRadius = (handle * (1f + (0.25f * progress)));
 		this.platePaint.setColor(Color.argb(plateAlpha, 255, 255, 255));
 		canvas.drawCircle(cx, cy + this.dp(2f), handleRadius, this.shadowPaint);
@@ -447,16 +564,49 @@ public class TGRadialNoteMenuView extends View {
 				this.drawItem(canvas, this.angleOfRing2(i), ring2,
 						this.dp(ITEM2_DP) * this.ring2Progress, RING2[i],
 						(this.highlightRing == 2 && this.highlightIndex == i),
-						false, (progress * this.ring2Progress));
+						this.isActive(RING2[i]), (progress * this.ring2Progress), 1f);
 			}
 		}
 
+		int apex = this.apexIndex();
 		for (int i = 0; i < RING1.length; i++) {
+			float vis = visibility(this.itemOffset(i));
+			if (vis <= 0.01f) {
+				// Da xoay ra ngoai nua hinh tron -> khong ve. Day la cho giu
+				// rang buoc "khung nhin van chi la nua hinh tron".
+				continue;
+			}
 			int kind = RING1[i];
 			boolean active = this.isActive(kind);
-			this.drawItem(canvas, this.angleOf(i), ring, this.dp(ITEM_DP), kind,
-					(this.highlightRing == 1 && this.highlightIndex == i), active, progress);
+			// Mon cang ra xa dinh cung cang nho lai: mat doc ra do sau cua mot
+			// bang chuyen dang xoay, thay vi mot day nut phang.
+			float scale = (0.84f + (0.16f * vis)) + ((i == apex) ? 0.10f : 0f);
+			this.drawItem(canvas, this.angleOf(i), ring, this.dp(ITEM_DP) * scale, kind,
+					(this.highlightRing == 1 && this.highlightIndex == i), active,
+					progress, vis);
 		}
+		this.drawApexMarker(canvas, progress);
+	}
+
+	/**
+	 * Dau chi vao dinh cung.
+	 *
+	 * Khong co no thi "van vong de chon" khong co nghia: khong gi noi cho nguoi
+	 * dung biet o nao la o dang chon, va num van tro lai thanh mot day nut.
+	 */
+	private void drawApexMarker(Canvas canvas, float progress) {
+		float radius = ((this.dp(RING_DP) * progress) - (this.dp(ITEM_DP) * 1.75f));
+		if (radius <= this.dp(HANDLE_DP)) {
+			return;
+		}
+		float x = this.xAt(this.apexDegrees(), radius);
+		float y = this.yAt(this.apexDegrees(), radius);
+		float size = (this.dp(7f) * progress);
+		float dir = (this.sideLeft ? 1f : -1f);
+		this.arcPaint.setColor(Color.argb(Math.round(230 * progress), 28, 94, 180));
+		this.arcPaint.setStrokeWidth(this.dp(2.6f));
+		canvas.drawLine(x, y - size, x + (dir * size), y, this.arcPaint);
+		canvas.drawLine(x + (dir * size), y, x, y + size, this.arcPaint);
 	}
 
 	private boolean isActive(int kind) {
@@ -473,13 +623,14 @@ public class TGRadialNoteMenuView extends View {
 	}
 
 	private void drawItem(Canvas canvas, float degrees, float radius, float itemRadius,
-			int kind, boolean highlighted, boolean active, float progress) {
+			int kind, boolean highlighted, boolean active, float progress, float visAlpha) {
 		float x = this.xAt(degrees, radius);
 		float y = this.yAt(degrees, radius);
 		float scale = (highlighted ? 1.18f : 1f);
 		float r = (itemRadius * scale * progress);
-		int alpha = Math.round(255 * progress);
+		int alpha = Math.round(255 * progress * visAlpha);
 
+		this.shadowPaint.setColor(Color.argb(Math.round(46 * progress * visAlpha), 0, 0, 0));
 		canvas.drawCircle(x, y + this.dp(1.5f), r, this.shadowPaint);
 		this.platePaint.setColor(active
 				? Color.argb(alpha, 28, 94, 180)
@@ -492,7 +643,7 @@ public class TGRadialNoteMenuView extends View {
 			canvas.drawCircle(x, y, r + this.dp(3f), this.arcPaint);
 		}
 
-		int ink = (active ? Color.WHITE : Color.argb(alpha, 26, 30, 38));
+		int ink = (active ? Color.argb(alpha, 255, 255, 255) : Color.argb(alpha, 26, 30, 38));
 		this.inkFill.setColor(ink);
 		this.inkFill.setStyle(Paint.Style.FILL);
 		this.inkStroke.setColor(ink);
@@ -540,7 +691,16 @@ public class TGRadialNoteMenuView extends View {
 			this.movingHandle = false;
 			this.draggingNote = false;
 			this.tieTapPending = false;
+			this.rotating = false;
 			this.openLatchedOnDown = this.openLatched;
+			// Nhan xuong tren chinh VONG (khong phai tren mau) thi cu cham nay
+			// co the la mot cu van vong.
+			this.rotateCandidate = (this.openProgress > 0.5f
+					&& Math.hypot(x - this.centerX(), y - this.centerY()) > this.handleReach());
+			this.rotationVelocity = 0f;
+			this.lastDragOffset = this.offsetDegreesAt(x, y);
+			this.lastDragTime = System.nanoTime();
+			this.cancel(this.rotateAnimator);
 			this.downX = x;
 			this.downY = y;
 			this.downAnchorFraction = this.anchorFraction;
@@ -587,8 +747,13 @@ public class TGRadialNoteMenuView extends View {
 			if (this.tieTapPending) {
 				this.cancelTieMode(false);
 			}
+			if (this.rotating) {
+				this.settleRotation();
+			}
 			this.gestureOwned = false;
 			this.draggingNote = false;
+			this.rotating = false;
+			this.rotateCandidate = false;
 			if (!this.openLatched) {
 				this.setOpen(false);
 			}
@@ -624,10 +789,100 @@ public class TGRadialNoteMenuView extends View {
 		this.setOpen(false);
 	}
 
-	/** Mo va O YEN. */
+	/**
+	 * Mo va O YEN.
+	 *
+	 * Hien luon ca vong 2: khi da chot mo thi nguoi dung dang o trong bang
+	 * chon, giau mot vong sau cu GIU LAU la giau mot nua chuc nang sau mot cu
+	 * chi khong co gi goi y - dung cai bay da lam ho khong tim ra cach dung.
+	 * Loi "giu roi truot" van hien vong 2 bang cu giu lau nhu cu.
+	 */
 	private void latchOpen() {
 		this.openLatched = true;
 		this.setOpen(true);
+		this.setRing2Shown(true);
+	}
+
+	// ------------------------------------------------------------- van vong
+
+	private static float normalizeDegrees(float value) {
+		float v = value;
+		while (v > 180f) {
+			v -= 360f;
+		}
+		while (v <= -180f) {
+			v += 360f;
+		}
+		return v;
+	}
+
+	/**
+	 * Goc cua diem cham, do TU DINH CUNG, dau duong cung chieu voi ringRotation.
+	 * Doi dau theo mep de keo len/xuong luon cho ra cung mot chieu quay o ca hai
+	 * ben - khong bat nguoi dung hoc lai khi doi mep.
+	 */
+	private float offsetDegreesAt(float x, float y) {
+		float angle = (float) Math.toDegrees(Math.atan2(y - this.centerY(), x - this.centerX()));
+		float offset = (this.sideLeft ? (angle - this.apexDegrees()) : (this.apexDegrees() - angle));
+		return normalizeDegrees(offset);
+	}
+
+	/** Keo ngon tay doc theo cung -> vong xoay theo, HAI CHIEU. */
+	private void dragRotate(float x, float y) {
+		float offset = this.offsetDegreesAt(x, y);
+		float delta = normalizeDegrees(offset - this.lastDragOffset);
+		long now = System.nanoTime();
+		float seconds = Math.max((now - this.lastDragTime) / 1_000_000_000f, 0.001f);
+		// Van toc lam tron nhe: mot khung hinh le co the cho ra con so vo ly, va
+		// quan tinh tinh tu con so do thi vong bay vut di.
+		this.rotationVelocity = ((this.rotationVelocity * 0.4f) + ((delta / seconds) * 0.6f));
+		this.lastDragOffset = offset;
+		this.lastDragTime = now;
+
+		this.ringRotation = this.rubberBand(this.ringRotation + delta);
+		this.commitApex();
+		this.invalidate();
+	}
+
+	/**
+	 * Keo qua gioi han thi can lai 0.35 lan roi bat ve - de nguoi dung CAM THAY
+	 * da het danh sach, thay vi tuong may dung.
+	 */
+	private float rubberBand(float rotation) {
+		float limit = rotationLimit();
+		float maxOver = (STEP_DEGREES * 0.8f);
+		if (rotation > limit) {
+			return (limit + Math.min((rotation - limit) * 0.35f, maxOver));
+		}
+		if (rotation < -limit) {
+			return (-limit - Math.min((-limit - rotation) * 0.35f, maxOver));
+		}
+		return rotation;
+	}
+
+	/**
+	 * Nha tay: vong troi tiep theo quan tinh roi BAM NAC - dung dung vao mot
+	 * mon, khong dung lung chung giua hai mon.
+	 *
+	 * Cach tinh: lay van toc nhan {@link #FLING_COAST_SECONDS} de doan cho ngon
+	 * tay "muon" dua vong toi, roi lam tron ve nac gan nhat. Mot animator duy
+	 * nhat chay het doan do - re hon mo phong ma sat tung khung hinh, va vi van
+	 * la noi suy theo thoi gian nen van muot.
+	 */
+	private void settleRotation() {
+		float predicted = (this.ringRotation + (this.rotationVelocity * FLING_COAST_SECONDS));
+		int index = Math.round(ringCenter() - (predicted / STEP_DEGREES));
+		index = Math.max(0, Math.min(index, RING1.length - 1));
+		this.rotationVelocity = 0f;
+		this.animateRotationTo(this.rotationForIndex(index));
+	}
+
+	/** Mon dang o dinh cung TRO THANH mon dang chon. */
+	private void commitApex() {
+		int kind = RING1[this.apexIndex()];
+		if (kind > 0 && kind != this.selectedDuration) {
+			this.selectedDuration = kind;
+		}
 	}
 
 	private void onMove(MotionEvent event, float x, float y) {
@@ -657,11 +912,30 @@ public class TGRadialNoteMenuView extends View {
 
 		// Ra khoi vong 1 mot khoang -> chuyen sang KEO NOT vao ban nhac.
 		float outer = (this.dp(RING_DP) + (this.dp(ITEM_DP) * 1.9f));
-		if (this.highlightRing == 1 && this.highlightIndex >= 0 && distance > outer) {
+		if (!this.rotating && this.highlightRing == 1 && this.highlightIndex >= 0
+				&& distance > outer) {
 			if (this.beginNoteDrag(RING1[this.highlightIndex])) {
 				this.forwardToDrag(event, x, y);
 				return;
 			}
+		}
+
+		// Nhan xuong tren chinh vong roi keo -> VAN VONG. Phan biet voi loi
+		// "giu roi truot" bang DIEM BAT DAU cua cu cham, khong phai bang huong
+		// di: tu mau truot ra la chon mon, tu vong keo di la xoay.
+		if (this.rotating) {
+			this.dragRotate(x, y);
+			return;
+		}
+		if (this.rotateCandidate && Math.hypot(dx, dy) > slop) {
+			this.rotating = true;
+			this.handler.removeCallbacks(this.longPressRunnable);
+			this.highlightRing = -1;
+			this.highlightIndex = -1;
+			this.lastDragOffset = this.offsetDegreesAt(x, y);
+			this.lastDragTime = System.nanoTime();
+			this.dragRotate(x, y);
+			return;
 		}
 
 		this.updateHighlight(x, y, distance);
@@ -684,6 +958,11 @@ public class TGRadialNoteMenuView extends View {
 			}
 		}
 		for (int i = 0; i < RING1.length; i++) {
+			if (visibility(this.itemOffset(i)) <= 0.35f) {
+				// Mon dang mo gan nhu an thi KHONG duoc chon: nguoi dung khong
+				// thay ro no, cham trung la mot tai nan.
+				continue;
+			}
 			float d = (float) Math.hypot(x - this.xAt(this.angleOf(i), this.dp(RING_DP)),
 					y - this.yAt(this.angleOf(i), this.dp(RING_DP)));
 			if (d < best && d < (this.dp(ITEM_DP) * 2f)) {
@@ -705,7 +984,16 @@ public class TGRadialNoteMenuView extends View {
 	private void onUp(MotionEvent event, float x, float y) {
 		this.handler.removeCallbacks(this.longPressRunnable);
 		this.gestureOwned = false;
+		this.rotateCandidate = false;
 
+		if (this.rotating) {
+			// Van vong xong: troi tiep theo quan tinh roi bam nac. KHONG dong
+			// vong - van vong la de TIM, nguoi dung chua chon xong.
+			this.rotating = false;
+			this.settleRotation();
+			this.openLatched = true;
+			return;
+		}
 		if (this.draggingNote) {
 			this.forwardToDrag(event, x, y);
 			this.getDragController().endDrag();
@@ -870,18 +1158,42 @@ public class TGRadialNoteMenuView extends View {
 
 	/** Quay vong de truong do vua chon ve dung dinh cung, thay vi nhay mot cai. */
 	private void animateRotation() {
-		float target = this.targetRotation();
-		if (Math.abs(this.ringRotation - target) < 0.01f) {
+		this.animateRotationTo(this.targetRotation());
+	}
+
+	/**
+	 * Xoay toi mot goc cu the, co noi suy theo thoi gian.
+	 *
+	 * Thoi luong tinh theo quang duong chu khong cung {@link #ROTATE_MS}: bam
+	 * nac mot nac thi phai nhanh, con troi theo quan tinh qua nhieu mon thi phai
+	 * du cham de mat theo kip, neu khong no chi la mot cu nhay.
+	 */
+	private void animateRotationTo(float target) {
+		float delta = Math.abs(target - this.ringRotation);
+		this.cancel(this.rotateAnimator);
+		if (delta < 0.05f) {
+			this.ringRotation = target;
+			this.commitApex();
+			this.saveState();
+			this.invalidate();
 			return;
 		}
-		this.cancel(this.rotateAnimator);
+		int duration = (int) Math.max(150f, Math.min((140f + (delta * 4.5f)), 520f));
 		this.rotateAnimator = ValueAnimator.ofFloat(this.ringRotation, target);
-		this.rotateAnimator.setDuration(ROTATE_MS);
-		this.rotateAnimator.setInterpolator(new DecelerateInterpolator(1.4f));
+		this.rotateAnimator.setDuration(duration);
+		this.rotateAnimator.setInterpolator(new DecelerateInterpolator(1.7f));
 		this.rotateAnimator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
 			public void onAnimationUpdate(ValueAnimator animation) {
 				ringRotation = ((Float) animation.getAnimatedValue()).floatValue();
+				commitApex();
 				invalidate();
+			}
+		});
+		this.rotateAnimator.addListener(new android.animation.AnimatorListenerAdapter() {
+			@Override
+			public void onAnimationEnd(android.animation.Animator animation) {
+				commitApex();
+				saveState();
 			}
 		});
 		this.rotateAnimator.start();
