@@ -774,3 +774,49 @@ rồi mới gõ.
 **Thứ tự: T24 trước T23.** Thêm cử chỉ trước khi có chế độ là tự chuốc lỗi.
 
 Thiết kế trên canvas, bảng 7: https://claude.ai/artifact/WCoNY3pdPxZYkFVa8b3fYQ
+
+## T25 — soạn trên khuông nhạc (score-first) — chủ dự án hỏi 16/11
+
+*"nếu chúng ta edit trực tiếp trên score thì tab nhạc có sinh ra số đúng ý không
+hay phải bắt buộc edit trên tab?... tôi mong muốn hiển thị và edit ưu tiên trên
+score"*
+
+### Sự thật mô hình dữ liệu: TAB LÀ BẢN GỐC
+
+`TGNote` lưu đúng hai thứ: `value` (**số ngăn**) và `string` (**dây**).
+**KHÔNG có trường cao độ.** Cao độ được TÍNH RA từ dây + ngăn mỗi lần vẽ
+(`dây.getValue() + ngăn`, nên tự đúng với mọi kiểu lên dây).
+
+Hệ quả dứt khoát:
+- **Sửa trên tab → khuông nhạc luôn đúng theo.** Cùng một dữ liệu, hai cách nhìn.
+- **Sửa trên khuông nhạc → app BUỘC phải tự chọn** dây nào, ngăn nào.
+
+### Chỗ có vấn đề
+
+Cùng một cao độ đánh được ở nhiều dây (Mi giữa: ngăn 5 dây 2, ngăn 9 dây 3,
+ngăn 14 dây 4 — cùng cao độ, **khác âm sắc và khác thế tay**).
+
+`TGHitTester.findStringAndFret()` hiện chọn **ngăn thấp nhất**. Nghe hợp lý
+nhưng sai thực tế: cả bài dồn về mấy ngăn đầu, nốt mới **chửi nhau với thế tay**
+của các nốt xung quanh.
+
+**Cách chọn đúng ĐÃ CÓ trong dự án**: phần gợi ý nốt (T13) chọn ngăn **gần vùng
+tay hiện tại nhất** (trung vị ngăn của các nốt trong ô nhịp). Chỉ là chưa dùng
+cho việc này.
+
+### Ý kiến Claude: đồng ý ưu tiên khuông nhạc, kèm BA điều kiện
+
+1. **Sửa cách chọn dây TRƯỚC khi mở việc này.** Dùng cách theo thế tay, bỏ
+   "ngăn thấp nhất". Không thì càng dễ soạn càng ra nhiều bản **không đánh được**.
+2. **Phải có cử chỉ đổi dây sau khi đặt**: vuốt dọc số ngăn trên tab → chuyển
+   nốt sang dây khác, **giữ nguyên cao độ**, ngăn tự tính lại. Một cử chỉ, không
+   hộp thoại. Máy đoán giỏi mấy cũng có lúc sai; sai thì phải sửa dễ.
+3. **Đừng giấu hẳn tab.** Đây là app guitar — bản nhạc không nói **bấm ở đâu**
+   thì mất một nửa giá trị. Khuông nhạc to và rõ là phần chính, tab là dải mỏng
+   bên dưới để liếc thấy máy chọn gì. Ai không cần thì tắt trong cài đặt.
+
+Tóm: **cho soạn trên khuông nhạc, nhưng đừng để người dùng quên bên dưới vẫn là
+thế bấm.**
+
+Ghi chú: `TGNote.altEnharmonic` đã có sẵn (A# ↔ Bb) — cần tới khi soạn trên
+khuông nhạc.
