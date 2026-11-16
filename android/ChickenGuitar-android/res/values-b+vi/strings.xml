@@ -762,6 +762,9 @@
 	<string name="play_deck_playing_at">Ô nhịp %1$d</string>
 	<string name="play_deck_loop_range">Lặp ô %1$d–%2$d</string>
 	<string name="play_deck_loop_open">Lặp từ ô %1$d…</string>
+	<!-- T31b: thanh truot hai dau chon doan lap -->
+	<string name="play_deck_loop_range_total">Lặp ô %1$d–%2$d · bài %3$d ô</string>
+	<string name="play_deck_loop_none">Cả bài · %1$d ô</string>
 	<string name="action_view_layout_play_spotlight">Làm tối bản nhạc quanh chỗ đang phát</string>
 
 	<!-- T30: vao app khong can tai khoan + man hinh rong phai noi duoc viec -->

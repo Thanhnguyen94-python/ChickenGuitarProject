@@ -16,6 +16,7 @@ import android.view.ViewOutlineProvider;
 import android.view.animation.DecelerateInterpolator;
 
 import app.chickenguitar.android.R;
+import app.chickenguitar.android.action.impl.transport.TGTransportLoopUtil;
 import app.chickenguitar.android.action.impl.transport.TGTransportPlayAction;
 import app.chickenguitar.android.action.impl.transport.TGTransportSetLoopEHeaderAction;
 import app.chickenguitar.android.action.impl.transport.TGTransportSetLoopSHeaderAction;
@@ -75,6 +76,17 @@ public class TGPlayDeckView extends View implements TGModeListener {
 	private static final int SPEED_MAX = 200;
 	private static final int SPEED_STEP = 5;
 
+	/** Dang keo dau nao cua thanh truot doan lap. */
+	private static final int HANDLE_NONE = 0;
+	private static final int HANDLE_A = 1;
+	private static final int HANDLE_B = 2;
+
+	/**
+	 * Nhich bang nut − / + lam doi chuoi MIDI, ma doi chuoi la tam dung roi phat
+	 * lai. Bam lien 5 cai thi gom thanh MOT lan ap, khong phai 5 lan dut quang.
+	 */
+	private static final long NUDGE_COMMIT_MS = 350L;
+
 	private Paint backgroundPaint;
 	private Paint buttonPaint;
 	private Paint glyphPaint;
@@ -97,6 +109,24 @@ public class TGPlayDeckView extends View implements TGModeListener {
 	private int focusMeasure = 1;
 	private int loopStart = -1;
 	private int loopEnd = -1;
+
+	/** T31b: hang thanh truot hai dau tren truc o nhip cua ca bai. */
+	private int measureCount = 1;
+	private int dragHandle = HANDLE_NONE;
+	/** Dau dang duoc chu y - hai nut − / + nhich chinh dau nay. */
+	private int activeHandle = HANDLE_A;
+	private int pressedNudge = 0;
+	/** Da nhich nhung chua ap vao trinh phat (dang gom cac cu bam lien tiep). */
+	private boolean loopCommitPending;
+
+	/** Co the bi thu nho de vua man hinh hep (xem onMeasure). */
+	private float metricScale = 1f;
+
+	private final Runnable commitLoopTask = new Runnable() {
+		public void run() {
+			TGPlayDeckView.this.commitLoop();
+		}
+	};
 
 	private final Handler handler = new Handler(Looper.getMainLooper());
 	private final Runnable poll = new Runnable() {
@@ -159,13 +189,30 @@ public class TGPlayDeckView extends View implements TGModeListener {
 			manager.removeListener(this);
 		}
 		this.handler.removeCallbacks(this.poll);
+		this.handler.removeCallbacks(this.commitLoopTask);
 		this.stop(this.pulseAnimator);
 		this.stop(this.slideAnimator);
 		super.onDetachedFromWindow();
 	}
 
+	/**
+	 * T31b: ban dieu khien TU THU NHO cho vua man hinh.
+	 *
+	 * <p>Be rong mong muon la ~388dp (nam nut + hai khoang le). Dien thoai hep
+	 * nhat con ban la 360dp, nen ban day du se bi CAT MAT nut ngoai cung - va cat
+	 * im lang, khong log gi. Thay vi viet hai bo kich thuoc cho hai co man hinh,
+	 * tat ca kich thuoc deu di qua {@link #dp(float)} va {@code dp} nhan them mot
+	 * he so thu nho. Han 48dp cua vung cham van giu duoc: nut be nhat 56dp co thu
+	 * con ~50dp thi vung cham (cong 6dp moi ben) van vuot 48dp.
+	 */
 	@Override
 	protected void onMeasure(int widthSpec, int heightSpec) {
+		this.metricScale = 1f;
+		float available = (MeasureSpec.getSize(widthSpec) - this.dp(16f));
+		float wanted = this.deckWidth();
+		if( available > 0f && wanted > available ) {
+			this.metricScale = (available / wanted);
+		}
 		this.setMeasuredDimension(Math.round(this.deckWidth()), Math.round(this.deckHeight()));
 	}
 
@@ -175,6 +222,7 @@ public class TGPlayDeckView extends View implements TGModeListener {
 	 * ban dau tien, tieng Viet dai hon tieng Anh).
 	 */
 	private float deckWidth() {
+		this.syncTextSize();
 		float buttons = (this.pad() * 2f) + this.mainButton() + (this.sideButton() * 4f) + (this.gap() * 4f);
 		float text = (this.pad() * 2f) + this.lockRowWidth() + this.dp(120f);
 		return Math.max(buttons, text);
@@ -186,7 +234,13 @@ public class TGPlayDeckView extends View implements TGModeListener {
 	}
 
 	private float deckHeight() {
-		return this.pad() + this.lockRowHeight() + this.dp(6f) + this.speedRowHeight() + this.dp(6f) + this.mainButton() + this.pad();
+		return this.pad() + this.lockRowHeight() + this.dp(6f) + this.speedRowHeight()
+				+ this.dp(6f) + this.loopRowHeight() + this.dp(6f) + this.mainButton() + this.pad();
+	}
+
+	/** Chu cung phai thu nho theo, neu khong no tran ra ngoai ban da thu nho. */
+	private void syncTextSize() {
+		this.textPaint.setTextSize(this.dp(12.5f));
 	}
 
 	/** Hang thanh truot toc do. */
@@ -209,6 +263,46 @@ public class TGPlayDeckView extends View implements TGModeListener {
 
 	private float speedTrackY() {
 		return (this.speedRowTop() + (this.speedRowHeight() / 2f));
+	}
+
+	/** Hang doan lap: mot dong chu doc duoc + truc o nhip co hai dau keo. */
+	private float loopRowTop() {
+		return (this.speedRowTop() + this.speedRowHeight() + this.dp(6f));
+	}
+
+	private float loopRowHeight() {
+		return (this.loopTextHeight() + this.loopTrackHeight());
+	}
+
+	private float loopTextHeight() {
+		return this.dp(18f);
+	}
+
+	private float loopTrackHeight() {
+		return this.dp(40f);
+	}
+
+	private float loopTrackCy() {
+		return (this.loopRowTop() + this.loopTextHeight() + (this.loopTrackHeight() / 2f));
+	}
+
+	/** Ban kinh ve cua hai nut nhich − / +. Vung cham rong hon, xem findNudge. */
+	private float nudgeRadius() {
+		return this.dp(16f);
+	}
+
+	private float nudgeCx(int direction) {
+		return (direction < 0
+				? (this.pad() + this.nudgeRadius())
+				: (this.getWidth() - this.pad() - this.nudgeRadius()));
+	}
+
+	private float loopTrackLeft() {
+		return (this.nudgeCx(-1) + this.nudgeRadius() + this.dp(14f));
+	}
+
+	private float loopTrackRight() {
+		return (this.nudgeCx(1) - this.nudgeRadius() - this.dp(14f));
 	}
 
 	private float pad() {
@@ -252,7 +346,7 @@ public class TGPlayDeckView extends View implements TGModeListener {
 	}
 
 	private float buttonCenterY() {
-		return (this.speedRowTop() + this.speedRowHeight() + this.dp(6f) + (this.mainButton() / 2f));
+		return (this.loopRowTop() + this.loopRowHeight() + this.dp(6f) + (this.mainButton() / 2f));
 	}
 
 	@Override
@@ -260,11 +354,13 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		float w = this.getWidth();
 		float h = this.getHeight();
 
+		this.syncTextSize();
 		this.rect.set(0f, 0f, w, h);
 		canvas.drawRoundRect(this.rect, this.dp(26f), this.dp(26f), this.backgroundPaint);
 
 		this.drawLockRow(canvas, w);
 		this.drawSpeedRow(canvas);
+		this.drawLoopRow(canvas);
 
 		float cy = this.buttonCenterY();
 		for(int i = 0; i < BTN_COUNT; i++) {
@@ -312,17 +408,152 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		return this.getContext().getString(R.string.play_deck_speed, this.speedPercent, bpm);
 	}
 
-	/** Dang lap doan nao, hoac se bat dau phat tu dau. */
+	// ---------------------------------------------------------------- doan lap
+	//
+	// T31b. Chu du an bac cach dat doan lap chi bang hai nut A/B: "khong le toi
+	// phai doi nhac phat den doan can lap toi moi bam A, B thi hoi lau va bat
+	// tien". Dung - va lap luan cu cua T31 sai o cho KHI NAO: dat doan lap la
+	// viec lam TRUOC khi phat, luc do nguoi dung chua om dan, mat con ranh nen
+	// nham trung thoai mai. Lap luan "mat nhin ban nhac nen nham la hong" chi
+	// dung trong luc DANG DANH - va do la luc A/B phuc vu.
+	//
+	// Nen GIU CA HAI, nhung chi mot trang thai: MidiPlayerMode.loopSHeader /
+	// loopEHeader la nguon su that duy nhat. Thanh truot ghi vao do qua dung
+	// TGTransportLoopUtil.armAndReapply ma hai action A/B dung. Keo thanh truot
+	// thi A/B sang len theo; bam A/B thi dau keo nhay theo (vong hoi 200ms cua
+	// refreshState doc lai tu mode). Khong co ban sao thu hai nao.
+
+	/** Dau doan lap dang hien - chua dat thi coi la o nhip 1. */
+	private int rangeStart() {
+		int start = (this.loopStart > 0 ? this.loopStart : 1);
+		return Math.max(1, Math.min(start, this.measureCount));
+	}
+
+	/** Cuoi doan lap dang hien - chua dat thi coi la o nhip cuoi bai. */
+	private int rangeEnd() {
+		int end = (this.loopEnd > 0 ? this.loopEnd : this.measureCount);
+		return Math.max(this.rangeStart(), Math.min(end, this.measureCount));
+	}
+
+	private float measureX(int measure) {
+		float left = this.loopTrackLeft();
+		float right = this.loopTrackRight();
+		if( this.measureCount <= 1 || right <= left ) {
+			return left;
+		}
+		float ratio = ((measure - 1f) / (this.measureCount - 1f));
+		return (left + ((right - left) * Math.max(0f, Math.min(1f, ratio))));
+	}
+
+	/**
+	 * Toa do -> o nhip NGUYEN. Khong bao gio tra ve "giua hai o nhip": ranh gioi
+	 * doan lap nam giua o nhip thi khong co nghia gi ca.
+	 */
+	private int measureAtX(float x) {
+		float left = this.loopTrackLeft();
+		float right = this.loopTrackRight();
+		if( this.measureCount <= 1 || right <= left ) {
+			return 1;
+		}
+		float ratio = Math.max(0f, Math.min(1f, ((x - left) / (right - left))));
+		return (1 + Math.round(ratio * (this.measureCount - 1)));
+	}
+
+	/**
+	 * Hang doan lap: dong chu doc duoc + truc o nhip hai dau + hai nut nhich.
+	 *
+	 * <p>Vi sao co hai nut − / +: bai 150 o nhip tren truc rong ~240dp la 1,6dp
+	 * moi o - khong ngon tay nao bam trung mot o cu the. Chum ve o nhip nguyen
+	 * va dong chu doc duoc giai quyet phan lon, nhung muon dung o nhip 73 thi
+	 * van phai co duong nhich tung o mot. Hai nut do nhich DAU DANG DUOC CHU Y
+	 * (dau vua cham vao gan nhat), nen khong can them bo chon dau nao.
+	 */
+	private void drawLoopRow(Canvas canvas) {
+		float left = this.loopTrackLeft();
+		float right = this.loopTrackRight();
+		float cy = this.loopTrackCy();
+		boolean on = this.isLoopOn();
+
+		this.textPaint.setColor(on ? COLOR_ACCENT : COLOR_LOCK);
+		this.textPaint.setTextAlign(Paint.Align.LEFT);
+		canvas.drawText(this.loopText(), this.pad(),
+				(this.loopRowTop() + this.loopTextHeight() - this.dp(4f)), this.textPaint);
+
+		if( right <= left ) {
+			return;
+		}
+		float ax = this.measureX(this.rangeStart());
+		float bx = this.measureX(this.rangeEnd());
+
+		this.buttonPaint.setStyle(Paint.Style.FILL);
+		this.buttonPaint.setColor(0x552F3A42);
+		this.rect.set(left, (cy - this.dp(3f)), right, (cy + this.dp(3f)));
+		canvas.drawRoundRect(this.rect, this.dp(3f), this.dp(3f), this.buttonPaint);
+
+		this.buttonPaint.setColor(on ? COLOR_ACCENT : 0x66FFFFFF);
+		this.rect.set(Math.min(ax, bx), (cy - this.dp(3f)), Math.max(ax, bx), (cy + this.dp(3f)));
+		canvas.drawRoundRect(this.rect, this.dp(3f), this.dp(3f), this.buttonPaint);
+
+		this.drawLoopHandle(canvas, ax, cy, "A", (this.activeHandle == HANDLE_A), on);
+		this.drawLoopHandle(canvas, bx, cy, "B", (this.activeHandle == HANDLE_B), on);
+
+		this.drawNudge(canvas, -1, cy);
+		this.drawNudge(canvas, 1, cy);
+	}
+
+	private void drawLoopHandle(Canvas canvas, float cx, float cy, String label, boolean active, boolean on) {
+		float r = this.dp(active ? 15f : 13f);
+		this.buttonPaint.setStyle(Paint.Style.FILL);
+		this.buttonPaint.setColor(on ? COLOR_ACCENT : 0xFFB9C4CC);
+		canvas.drawCircle(cx, cy, r, this.buttonPaint);
+		if( active ) {
+			this.buttonPaint.setStyle(Paint.Style.STROKE);
+			this.buttonPaint.setStrokeWidth(this.dp(2f));
+			this.buttonPaint.setColor(0xFFFFFFFF);
+			canvas.drawCircle(cx, cy, (r + this.dp(3f)), this.buttonPaint);
+		}
+		// Chu A / B tren dau keo: noi thang no voi hai nut A/B o hang duoi, de
+		// khong ai phai doan hai thu do co phai mot khong.
+		this.textPaint.setColor(COLOR_GLYPH);
+		this.textPaint.setTextAlign(Paint.Align.CENTER);
+		this.textPaint.setTextSize(r * 1.05f);
+		canvas.drawText(label, cx, (cy + (r * 0.37f)), this.textPaint);
+		this.syncTextSize();
+		this.textPaint.setTextAlign(Paint.Align.LEFT);
+	}
+
+	private void drawNudge(Canvas canvas, int direction, float cy) {
+		float cx = this.nudgeCx(direction);
+		float r = this.nudgeRadius();
+		boolean pressed = (this.pressedNudge == direction);
+		this.buttonPaint.setStyle(Paint.Style.FILL);
+		this.buttonPaint.setColor(pressed ? 0x66FFFFFF : 0x4D2F3A42);
+		canvas.drawCircle(cx, cy, r, this.buttonPaint);
+		this.buttonPaint.setStyle(Paint.Style.STROKE);
+		this.buttonPaint.setStrokeWidth(this.dp(1.4f));
+		this.buttonPaint.setColor(0x55FFFFFF);
+		canvas.drawCircle(cx, cy, r, this.buttonPaint);
+
+		this.glyphPaint.setColor(COLOR_GLYPH_SECONDARY);
+		this.glyphPaint.setStyle(Paint.Style.STROKE);
+		this.glyphPaint.setStrokeWidth(this.dp(2f));
+		float g = (r * 0.45f);
+		canvas.drawLine((cx - g), cy, (cx + g), cy, this.glyphPaint);
+		if( direction > 0 ) {
+			canvas.drawLine(cx, (cy - g), cx, (cy + g), this.glyphPaint);
+		}
+	}
+
+	private String loopText() {
+		if( this.isLoopOn() ) {
+			return this.getContext().getString(R.string.play_deck_loop_range_total,
+					this.rangeStart(), this.rangeEnd(), this.measureCount);
+		}
+		return this.getContext().getString(R.string.play_deck_loop_none, this.measureCount);
+	}
+
+	/** Dang phat o dau, hoac se bat dau phat tu dau. */
 	private String statusText() {
-		if( this.loopStart > 0 && this.loopEnd > 0 ) {
-			return this.getContext().getString(R.string.play_deck_loop_range, this.loopStart, this.loopEnd);
-		}
-		if( this.loopStart > 0 ) {
-			return this.getContext().getString(R.string.play_deck_loop_open, this.loopStart);
-		}
-		if( this.loopEnd > 0 ) {
-			return this.getContext().getString(R.string.play_deck_loop_range, 1, this.loopEnd);
-		}
 		if( this.playing ) {
 			return this.getContext().getString(R.string.play_deck_playing_at, this.focusMeasure);
 		}
@@ -352,7 +583,7 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		// Ben phai cung hang: dang lap o nhip nao, hoac bam phat se bat dau tu
 		// dau. Truoc T31 khong cho nao noi dieu nay nen chu du an tuong app
 		// khong biet phat tu cho con tro - thuc ra engine lam dung tu dau.
-		this.textPaint.setColor(this.isLoopOn() ? COLOR_ACCENT : COLOR_LOCK);
+		this.textPaint.setColor(COLOR_LOCK);
 		this.textPaint.setTextAlign(Paint.Align.RIGHT);
 		canvas.drawText(this.statusText(), (w - this.pad()), (cy + this.dp(4.5f)), this.textPaint);
 		this.textPaint.setTextAlign(Paint.Align.LEFT);
@@ -470,6 +701,18 @@ public class TGPlayDeckView extends View implements TGModeListener {
 				this.updateSpeedFromTouch(event.getX());
 				return true;
 			}
+			int nudge = this.findNudge(event.getX(), event.getY());
+			if( nudge != 0 ) {
+				this.pressedNudge = nudge;
+				this.nudgeActiveHandle(nudge);
+				return true;
+			}
+			if( this.isInLoopTrack(event.getY()) ) {
+				this.dragHandle = this.pickHandle(event.getX());
+				this.activeHandle = this.dragHandle;
+				this.updateLoopFromTouch(event.getX());
+				return true;
+			}
 			this.pressedButton = this.findButton(event.getX(), event.getY());
 			this.invalidate();
 			return true;
@@ -477,10 +720,27 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		if( action == MotionEvent.ACTION_MOVE ) {
 			if( this.speedDragging ) {
 				this.updateSpeedFromTouch(event.getX());
+			} else if( this.dragHandle != HANDLE_NONE ) {
+				this.updateLoopFromTouch(event.getX());
 			}
 			return true;
 		}
 		if( action == MotionEvent.ACTION_UP ) {
+			if( this.pressedNudge != 0 ) {
+				this.pressedNudge = 0;
+				this.invalidate();
+				return true;
+			}
+			if( this.dragHandle != HANDLE_NONE ) {
+				this.updateLoopFromTouch(event.getX());
+				this.dragHandle = HANDLE_NONE;
+				// Ap luc NHA TAY, giong hang toc do: moi lan ap la mot lan dung
+				// lai chuoi MIDI (BAY 18), lam 30 lan trong mot cu keo la nhac
+				// dut quang lien tuc.
+				this.commitLoop();
+				this.invalidate();
+				return true;
+			}
 			if( this.speedDragging ) {
 				this.speedDragging = false;
 				this.updateSpeedFromTouch(event.getX());
@@ -501,6 +761,8 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		if( action == MotionEvent.ACTION_CANCEL ) {
 			this.speedDragging = false;
 			this.pressedButton = -1;
+			this.pressedNudge = 0;
+			this.dragHandle = HANDLE_NONE;
 			this.invalidate();
 		}
 		return true;
@@ -508,6 +770,98 @@ public class TGPlayDeckView extends View implements TGModeListener {
 
 	private boolean isInSpeedRow(float y) {
 		return (y >= this.speedRowTop() && y <= (this.speedRowTop() + this.speedRowHeight()));
+	}
+
+	/** Ca chieu cao cua truc (40dp) deu bat duoc cu keo, khong phai nham dau keo. */
+	private boolean isInLoopTrack(float y) {
+		float top = (this.loopRowTop() + this.loopTextHeight());
+		return (y >= top && y <= (top + this.loopTrackHeight()));
+	}
+
+	/** Dau nao gan ngon tay hon thi keo dau do. Trung nhau thi uu tien keo B. */
+	private int pickHandle(float x) {
+		float da = Math.abs(x - this.measureX(this.rangeStart()));
+		float db = Math.abs(x - this.measureX(this.rangeEnd()));
+		return (da < db ? HANDLE_A : HANDLE_B);
+	}
+
+	/** Vung cham cua nut nhich: 24dp ban kinh, vuot 48dp duong kinh. */
+	private int findNudge(float x, float y) {
+		if(!this.isInLoopTrack(y) ) {
+			return 0;
+		}
+		float r = (this.nudgeRadius() + this.dp(8f));
+		float cy = this.loopTrackCy();
+		for(int direction = -1; direction <= 1; direction += 2) {
+			float dx = (x - this.nudgeCx(direction));
+			float dy = (y - cy);
+			if(((dx * dx) + (dy * dy)) <= (r * r) ) {
+				return direction;
+			}
+		}
+		return 0;
+	}
+
+	private void updateLoopFromTouch(float x) {
+		int measure = this.measureAtX(x);
+		this.setHandle(this.dragHandle, measure);
+	}
+
+	private void nudgeActiveHandle(int direction) {
+		int current = (this.activeHandle == HANDLE_A ? this.rangeStart() : this.rangeEnd());
+		this.setHandle(this.activeHandle, (current + direction));
+		// Gom nhieu cu bam lien tiep thanh mot lan dung lai chuoi MIDI.
+		this.loopCommitPending = true;
+		this.handler.removeCallbacks(this.commitLoopTask);
+		this.handler.postDelayed(this.commitLoopTask, NUDGE_COMMIT_MS);
+	}
+
+	/** Dat mot dau, day dau kia ra neu bi vuot qua. Luon la o nhip nguyen. */
+	private void setHandle(int handle, int measure) {
+		measure = Math.max(1, Math.min(measure, this.measureCount));
+		int start = this.rangeStart();
+		int end = this.rangeEnd();
+		if( handle == HANDLE_B ) {
+			end = measure;
+			start = Math.min(start, end);
+		} else {
+			start = measure;
+			end = Math.max(end, start);
+		}
+		this.loopStart = start;
+		this.loopEnd = end;
+		this.invalidate();
+	}
+
+	/**
+	 * Ghi doan lap vao {@code MidiPlayerMode} - CUNG mot duong ma hai nut A/B di
+	 * (xem {@link TGTransportLoopUtil#armAndReapply}), nen dat doan lap la tu bat
+	 * vong lap, khong con canh "dat xong ma khong lap gi".
+	 *
+	 * <p>Keo phu CA BAI (o nhip 1 den o nhip cuoi) = khong lap: xoa ca hai dau
+	 * nen vong lap tu tat. Do la duong xoa, khong can them mot nut ✕ nua.
+	 */
+	private void commitLoop() {
+		this.loopCommitPending = false;
+		this.handler.removeCallbacks(this.commitLoopTask);
+		TGContext context = this.findContext();
+		if( context == null ) {
+			return;
+		}
+		MidiPlayerMode mode = MidiPlayer.getInstance(context).getMode();
+		int start = this.rangeStart();
+		int end = this.rangeEnd();
+		if( start <= 1 && end >= this.measureCount ) {
+			mode.setLoopSHeader(-1);
+			mode.setLoopEHeader(-1);
+		} else {
+			mode.setLoopSHeader(start);
+			mode.setLoopEHeader(end);
+		}
+		TGTransportLoopUtil.armAndReapply(context, mode);
+		this.loopStart = mode.getLoopSHeader();
+		this.loopEnd = mode.getLoopEHeader();
+		this.invalidate();
 	}
 
 	private void updateSpeedFromTouch(float x) {
@@ -684,9 +1038,11 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		int end = mode.getLoopEHeader();
 		int measure = this.focusMeasure;
 		int tempo = this.songTempo;
+		int count = this.measureCount;
 		try {
 			TGTransport transport = TGTransport.getInstance(context);
 			measure = transport.getFocusMeasureNumber();
+			count = Math.max(1, transport.getSong().countMeasureHeaders());
 			TGMeasureHeader header = transport.getSong().getMeasureHeader(measure - 1);
 			if( header != null && header.getTempo() != null ) {
 				tempo = header.getTempo().getQuarterValue();
@@ -695,15 +1051,23 @@ public class TGPlayDeckView extends View implements TGModeListener {
 			// Ban nhac co the dang bi thay giua chung - khong duoc de mot dong
 			// chu hong lam chet ban dieu khien.
 		}
+		// Dang keo dau lap (hoac vua bam nut nhich, chua kip ap) thi KHONG doc
+		// nguoc tu mode: doc nguoc luc do la giat dau keo ve cho cu ngay duoi
+		// ngon tay. Mode van la nguon su that - chi hoan lai toi luc nha tay.
+		boolean editingLoop = (this.dragHandle != HANDLE_NONE || this.loopCommitPending);
 		if( running != this.playing || metronomeOn != this.metronome || measure != this.focusMeasure
-				|| tempo != this.songTempo || start != this.loopStart || end != this.loopEnd
+				|| tempo != this.songTempo || count != this.measureCount
+				|| (!editingLoop && (start != this.loopStart || end != this.loopEnd))
 				|| (!this.speedDragging && percent != this.speedPercent) ) {
 			this.playing = running;
 			this.metronome = metronomeOn;
 			this.focusMeasure = measure;
 			this.songTempo = tempo;
-			this.loopStart = start;
-			this.loopEnd = end;
+			this.measureCount = count;
+			if(!editingLoop ) {
+				this.loopStart = start;
+				this.loopEnd = end;
+			}
 			if(!this.speedDragging ) {
 				this.speedPercent = percent;
 			}
