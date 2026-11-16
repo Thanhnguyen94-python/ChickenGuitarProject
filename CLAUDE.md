@@ -340,3 +340,35 @@ của mình.
   cơ sở để chọn. Hỏi mọi thứ cũng sai như không hỏi gì.
 - Lý do chuyện này quan trọng ở đây: **chủ dự án không xem commit.** Lời Claude
   nói ra trước khi làm chính là điểm duy nhất để ông ấy chặn một hướng sai.
+
+## Danh sách thứ hai là nguồn lỗi câm. Hãy SUY RA từ thuộc tính đã có.
+
+Dự án có 207 lệnh. Khi cần biết "lệnh nào thuộc loại X" (bị chặn ở chế độ chỉ
+đọc, bị khoá khi đang phát, cần chạy trên luồng giao diện...), **đừng viết một
+danh sách liệt kê**. Hãy suy ra từ một thuộc tính đã có sẵn trong
+`TGActionConfigMap`.
+
+Ví dụ thật (T24, cổng chặn sửa theo chế độ): danh sách lệnh bị chặn không liệt
+kê lệnh nào cả, nó sinh ra từ câu hỏi **"lệnh này có bộ hoàn tác không"**. Lệnh
+nào sửa được bản nhạc thì phải hoàn tác được — hai danh sách đó vốn là một.
+
+Vì sao bắt buộc: hai danh sách song song **chắc chắn** lệch nhau sau vài tháng,
+và lệch ở đây nghĩa là có lệnh sửa được bản nhạc trong chế độ chỉ đọc mà không
+ai biết. Đúng loại lỗi câm dự án đã dính nhiều lần.
+
+**Khi suy ra như vậy, phải kiểm cả chuỗi uỷ quyền.** Rất nhiều lệnh trong dự án
+không tự sửa mô hình mà gọi tiếp lệnh khác (`TGSetQuarterDurationAction` →
+`TGSetDurationAction`, `TGCleanMeasureListAction` → `TGCleanMeasureAction`,
+`TGSetTrackNameAction` → `TGSetTrackInfoAction`). Lệnh ngoài thường KHÔNG mang
+cờ; lệnh trong mới mang. Nên đừng kết luận "lệnh này lọt cổng" khi mới xem lớp
+ngoài — phải lần xuống tới lệnh thật sự chạm vào mô hình.
+
+## Chế độ hiển thị đụng chế độ thao tác: TẮT cái hiển thị, đừng chặn thao tác
+
+Phối cảnh làm toạ độ chạm lệch, nên từng có `TGDepthGuard` chặn thao tác sửa và
+báo bằng toast — chủ dự án tưởng mất hẳn chức năng. Cách đúng là đảo chiều: phối
+cảnh **chỉ được vẽ ở chế độ Xem**, sang Soạn thì bản nhạc tự phẳng lại nên không
+còn gì phải chặn.
+
+Chặn thì phải giải thích cho người dùng, mà giải thích kiểu gì cũng có người
+không đọc. Tắt thì không có gì để giải thích.
