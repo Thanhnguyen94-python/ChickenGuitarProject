@@ -24,6 +24,18 @@ import app.chickenguitar.android.view.tablature.TGNoteDragController;
 import app.chickenguitar.android.view.tablature.TGSongView;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
 import app.chickenguitar.editor.action.TGActionProcessor;
+import app.chickenguitar.android.action.impl.dialog.TGOpenBendDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenDivisionTypeDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenGraceDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenHarmonicDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTremoloPickingDialogAction;
+import app.chickenguitar.editor.action.effect.TGChangeAccentuatedNoteAction;
+import app.chickenguitar.editor.action.effect.TGChangeDeadNoteAction;
+import app.chickenguitar.editor.action.effect.TGChangeGhostNoteAction;
+import app.chickenguitar.editor.action.effect.TGChangeHammerNoteAction;
+import app.chickenguitar.editor.action.effect.TGChangePalmMuteAction;
+import app.chickenguitar.editor.action.effect.TGChangeSlideNoteAction;
+import app.chickenguitar.editor.action.effect.TGChangeVibratoNoteAction;
 import app.chickenguitar.editor.action.note.TGChangeTiedNoteAction;
 import app.chickenguitar.graphics.control.TGHitPoint;
 import app.chickenguitar.graphics.control.TGHitTester;
@@ -203,9 +215,21 @@ public class TGRadialNoteMenuView extends View {
 	 * xoay ra ngoai cung chi an chu khong mat.
 	 */
 	private static final int[] RING2 = new int[]{
+			TGNoteGlyph.KIND_GRACE,
+			TGNoteGlyph.KIND_ACCENT,
+			TGNoteGlyph.KIND_VIBRATO,
+			TGNoteGlyph.KIND_BEND,
+			TGNoteGlyph.KIND_SLIDE,
+			TGNoteGlyph.KIND_DIVISION,
 			TGNoteGlyph.KIND_REST,
 			TGNoteGlyph.KIND_DOTTED,
 			TGNoteGlyph.KIND_TIE,
+			TGNoteGlyph.KIND_HAMMER,
+			TGNoteGlyph.KIND_PALM_MUTE,
+			TGNoteGlyph.KIND_DEAD,
+			TGNoteGlyph.KIND_GHOST,
+			TGNoteGlyph.KIND_HARMONIC,
+			TGNoteGlyph.KIND_TREMOLO,
 	};
 
 	// ----- trang thai -------------------------------------------------------
@@ -222,9 +246,9 @@ public class TGRadialNoteMenuView extends View {
 	 * dung mot not roi tu tat - khong phai mot cong tac giu mai, vi khi gai
 	 * thi view nay nuot cu cham de lay diem, ban nhac khong cuon duoc.
 	 */
-	private boolean tieMode;
+	private int armedKind;
 	/** Cu cham dang do co phai cu cham de chon not noi khong. */
-	private boolean tieTapPending;
+	private boolean armedTapPending;
 
 	/**
 	 * Vong da mo va O YEN - khong tu dong dong khi nha tay.
@@ -768,8 +792,10 @@ public class TGRadialNoteMenuView extends View {
 		if (kind == TGNoteGlyph.KIND_DOTTED) {
 			return this.dotted;
 		}
-		if (kind == TGNoteGlyph.KIND_TIE) {
-			return this.tieMode;
+		if (kind < 0) {
+			// Moi mon "gai san roi cham vao not" deu dung chung mot o trang
+			// thai, vi chi gai duoc MOT mon mot luc.
+			return (this.armedKind == kind);
 		}
 		return (kind == this.selectedDuration);
 	}
@@ -842,11 +868,11 @@ public class TGRadialNoteMenuView extends View {
 					// se bat ho cham hai lan.
 					this.closeMenu();
 				}
-				if (this.tieMode) {
+				if (this.armedKind != 0) {
 					// Dang gai che do dau noi: giu cu cham nay lai de lay diem,
 					// khong tha xuong TGSongView.
 					this.gestureOwned = true;
-					this.tieTapPending = true;
+					this.armedTapPending = true;
 					this.downX = x;
 					this.downY = y;
 					return true;
@@ -858,7 +884,7 @@ public class TGRadialNoteMenuView extends View {
 			this.gestureOwned = true;
 			this.movingHandle = false;
 			this.draggingNote = false;
-			this.tieTapPending = false;
+			this.armedTapPending = false;
 			this.rotating = false;
 			this.rotatingRing = -1;
 			this.carriedKind = 0;
@@ -887,12 +913,12 @@ public class TGRadialNoteMenuView extends View {
 			return true;
 
 		case MotionEvent.ACTION_MOVE:
-			if (this.tieTapPending) {
+			if (this.armedTapPending) {
 				// Vuot chu khong cham -> nguoi dung muon cuon ban nhac. Bo che do
 				// dau noi de cu cham sau tra lai cho TGSongView.
 				int slop = ViewConfiguration.get(this.getContext()).getScaledTouchSlop();
 				if (Math.hypot(x - this.downX, y - this.downY) > slop) {
-					this.cancelTieMode(true);
+					this.disarm(true);
 				}
 				return true;
 			}
@@ -903,10 +929,10 @@ public class TGRadialNoteMenuView extends View {
 
 		case MotionEvent.ACTION_UP:
 			this.scheduleIdleDim();
-			if (this.tieTapPending) {
-				this.tieTapPending = false;
+			if (this.armedTapPending) {
+				this.armedTapPending = false;
 				this.gestureOwned = false;
-				this.applyTieAt(x, y);
+				this.applyArmedAt(x, y);
 				return true;
 			}
 			if (this.gestureOwned) {
@@ -919,8 +945,8 @@ public class TGRadialNoteMenuView extends View {
 			if (this.draggingNote) {
 				this.getDragController().cancelDrag();
 			}
-			if (this.tieTapPending) {
-				this.cancelTieMode(false);
+			if (this.armedTapPending) {
+				this.disarm(false);
 			}
 			if (this.rotating) {
 				this.settleRotation(Math.max(this.rotatingRing, 1));
@@ -1334,14 +1360,14 @@ public class TGRadialNoteMenuView extends View {
 			this.restMode = !this.restMode;
 		} else if (kind == TGNoteGlyph.KIND_DOTTED) {
 			this.dotted = !this.dotted;
-		} else if (kind == TGNoteGlyph.KIND_TIE) {
-			this.tieMode = !this.tieMode;
-			this.tieTapPending = false;
+		} else if (kind < 0) {
+			this.armedKind = ((this.armedKind == kind) ? 0 : kind);
+			this.armedTapPending = false;
 			// Khong co dau hieu nao khac cho biet dang gai, va gai thi ban nhac
 			// tam thoi khong cuon duoc - phai noi ro.
-			this.toast(this.tieMode
-					? "Dau noi: cham vao not can noi voi not truoc no"
-					: "Da tat che do dau noi");
+			this.toast((this.armedKind != 0)
+					? this.armedLabel(kind)
+					: ("Da tat: " + this.kindLabel(kind)));
 		} else {
 			this.selectedDuration = kind;
 			this.animateRotation();
@@ -1361,8 +1387,8 @@ public class TGRadialNoteMenuView extends View {
 			dragDotted = true;
 		} else if (kind == TGNoteGlyph.KIND_REST) {
 			dragRest = true;
-		} else if (kind == TGNoteGlyph.KIND_TIE) {
-			// Dau noi khong phai mot not de keo ra - no sua not DA CO. Khong keo.
+		} else if (kind < 0) {
+			// Cac mon nay khong phai not de keo ra - chung sua not DA CO.
 			return false;
 		} else {
 			duration = kind;
@@ -1495,9 +1521,125 @@ public class TGRadialNoteMenuView extends View {
 
 	// ------------------------------------------------------------- dau noi
 
-	private void cancelTieMode(boolean notify) {
-		this.tieMode = false;
-		this.tieTapPending = false;
+	/**
+	 * Action cua engine ung voi tung mon.
+	 *
+	 * Tat ca deu la action CO SAN, da dang ky tu truoc trong CA HAI
+	 * {@code TGActionInstaller} va {@code TGActionConfigMap} - thieu mot trong
+	 * hai cho la im lang khong lam gi. Chung chay duoc tu lau nhung KHONG CO
+	 * DUONG NAO tren man hinh dan toi; cho nay chinh la duong do.
+	 */
+	private String actionNameFor(int kind) {
+		if (kind == TGNoteGlyph.KIND_TIE) {
+			return TGChangeTiedNoteAction.NAME;
+		}
+		if (kind == TGNoteGlyph.KIND_HAMMER) {
+			return TGChangeHammerNoteAction.NAME;
+		}
+		if (kind == TGNoteGlyph.KIND_SLIDE) {
+			return TGChangeSlideNoteAction.NAME;
+		}
+		if (kind == TGNoteGlyph.KIND_VIBRATO) {
+			return TGChangeVibratoNoteAction.NAME;
+		}
+		if (kind == TGNoteGlyph.KIND_PALM_MUTE) {
+			return TGChangePalmMuteAction.NAME;
+		}
+		if (kind == TGNoteGlyph.KIND_DEAD) {
+			return TGChangeDeadNoteAction.NAME;
+		}
+		if (kind == TGNoteGlyph.KIND_GHOST) {
+			return TGChangeGhostNoteAction.NAME;
+		}
+		if (kind == TGNoteGlyph.KIND_ACCENT) {
+			return TGChangeAccentuatedNoteAction.NAME;
+		}
+		// Bon mon duoi day KHONG tu dat gia tri mac dinh ma mo hop thoai cua
+		// engine: do cong keo day, bac boi am, huong not hoa my, toc do ve
+		// tremolo va kieu chia nhip deu la thu nguoi dung phai chon - doan thay
+		// ho la doan sai.
+		if (kind == TGNoteGlyph.KIND_BEND) {
+			return TGOpenBendDialogAction.NAME;
+		}
+		if (kind == TGNoteGlyph.KIND_HARMONIC) {
+			return TGOpenHarmonicDialogAction.NAME;
+		}
+		if (kind == TGNoteGlyph.KIND_GRACE) {
+			return TGOpenGraceDialogAction.NAME;
+		}
+		if (kind == TGNoteGlyph.KIND_TREMOLO) {
+			return TGOpenTremoloPickingDialogAction.NAME;
+		}
+		if (kind == TGNoteGlyph.KIND_DIVISION) {
+			return TGOpenDivisionTypeDialogAction.NAME;
+		}
+		return null;
+	}
+
+	/** Mon nay mo mot hop thoai de nguoi dung chon gia tri, khong tu dat. */
+	private boolean opensDialog(int kind) {
+		return (kind == TGNoteGlyph.KIND_BEND || kind == TGNoteGlyph.KIND_HARMONIC
+				|| kind == TGNoteGlyph.KIND_GRACE || kind == TGNoteGlyph.KIND_TREMOLO
+				|| kind == TGNoteGlyph.KIND_DIVISION);
+	}
+
+	private String armedLabel(int kind) {
+		if (kind == TGNoteGlyph.KIND_TIE) {
+			return "Dau noi: cham vao not can noi voi not truoc no";
+		}
+		if (kind == TGNoteGlyph.KIND_DIVISION) {
+			return "Lien ba / chia nhip: cham vao phach can doi";
+		}
+		return (this.kindLabel(kind) + ": cham vao not can ap dung");
+	}
+
+	/** Ten tieng Viet cua mon, dung cho loi nhac. */
+	private String kindLabel(int kind) {
+		if (kind == TGNoteGlyph.KIND_TIE) {
+			return "Dau noi";
+		}
+		if (kind == TGNoteGlyph.KIND_DIVISION) {
+			return "Lien ba / chia nhip";
+		}
+		if (kind == TGNoteGlyph.KIND_HAMMER) {
+			return "Hammer-on / pull-off";
+		}
+		if (kind == TGNoteGlyph.KIND_SLIDE) {
+			return "Vuot day";
+		}
+		if (kind == TGNoteGlyph.KIND_BEND) {
+			return "Keo day";
+		}
+		if (kind == TGNoteGlyph.KIND_VIBRATO) {
+			return "Rung day";
+		}
+		if (kind == TGNoteGlyph.KIND_PALM_MUTE) {
+			return "Chan tieng bang ban tay";
+		}
+		if (kind == TGNoteGlyph.KIND_DEAD) {
+			return "Not cam";
+		}
+		if (kind == TGNoteGlyph.KIND_GHOST) {
+			return "Not mo";
+		}
+		if (kind == TGNoteGlyph.KIND_HARMONIC) {
+			return "Boi am";
+		}
+		if (kind == TGNoteGlyph.KIND_TREMOLO) {
+			return "Ve tremolo";
+		}
+		if (kind == TGNoteGlyph.KIND_GRACE) {
+			return "Not hoa my";
+		}
+		if (kind == TGNoteGlyph.KIND_ACCENT) {
+			return "Nhan manh";
+		}
+		return "Sua not";
+	}
+
+	private void disarm(boolean notify) {
+		this.armedKind = 0;
+		this.armedTapPending = false;
 		this.gestureOwned = false;
 		if (notify) {
 			this.toast("Da bo che do dau noi");
@@ -1506,15 +1648,17 @@ public class TGRadialNoteMenuView extends View {
 	}
 
 	/**
-	 * Cham vao (x,y) khi dang gai che do dau noi: tim not that o do roi goi
-	 * {@link TGChangeTiedNoteAction}.
+	 * Cham vao (x,y) khi dang gai mot mon cua vong 2: tim not that o do, dua con
+	 * tro toi no roi chay action tuong ung.
 	 *
-	 * <p>Dau noi la THUOC TINH cua mot not da co, khong phai mot not moi. Cham
+	 * <p>Moi mon o day sua THUOC TINH cua mot not DA CO, khong tao not moi. Cham
 	 * vao cho trong thi bao va khong lam gi - tu tao not se sua bai cua nguoi
 	 * dung theo cach ho khong yeu cau.
 	 */
-	private void applyTieAt(float x, float y) {
-		this.tieMode = false;
+	private void applyArmedAt(float x, float y) {
+		int kind = this.armedKind;
+		String actionName = this.actionNameFor(kind);
+		this.armedKind = 0;
 		this.invalidate();
 
 		TGContext context = this.findTgContext();
@@ -1538,26 +1682,46 @@ public class TGRadialNoteMenuView extends View {
 		float songY = ((from[1] + y) - to[1]);
 
 		TGHitPoint hit = new TGHitTester(layout).findHitPoint(songX, songY, caret.getVoice());
+		if (actionName == null) {
+			return;
+		}
 		if (!hit.isValid() || hit.getBeat() == null) {
-			this.toast("Cho nay khong co not nao de noi");
+			this.toast("Cho nay khong co gi de sua");
 			return;
 		}
 		TGNote target = this.findNoteAt(hit, caret.getVoice());
 		if (target == null) {
-			this.toast("Cho nay chua co not - dau noi chi sua not da co");
+			if (kind != TGNoteGlyph.KIND_DIVISION) {
+				this.toast("Cho nay chua co not - " + this.kindLabel(kind).toLowerCase()
+						+ " chi sua not da co");
+				return;
+			}
+			// Lien ba la thuoc tinh cua PHACH chu khong cua not, nen no van ap
+			// duoc cho mot phach toan dau lang. Cac mon con lai thi khong.
+			caret.moveTo(hit.getTrack(), hit.getMeasure(), hit.getBeat(),
+					caret.getSelectedString().getNumber());
+		} else {
+			// Dua con tro toi dung not do roi chay action. Di duong nay de dung
+			// CHUNG mot loi voi menu chuot phai: TGActionContextFactoryImpl lay
+			// moi thuoc tinh (not, phach, giong, o nhip) tu con tro, khong phai
+			// tu tay minh dat.
+			caret.moveTo(hit.getTrack(), hit.getMeasure(), target.getVoice().getBeat(),
+					target.getString());
+			if (caret.getSelectedNote() != target) {
+				this.toast("Khong chon duoc not nay");
+				return;
+			}
+		}
+
+		if (this.opensDialog(kind)) {
+			// Hop thoai cua engine tu lo phan ve lai sau khi nguoi dung bam dong
+			// y. Goi refreshBuffer ngay o day thi no chay TRUOC luc do, ve lai
+			// dung ban cu, con thay doi that thi khong hien.
+			new TGActionProcessor(context, actionName).process();
 			return;
 		}
 
-		// Dua con tro toi dung not do roi chay action. Di duong nay de dung CHUNG
-		// mot loi voi menu chuot phai: TGActionContextFactoryImpl lay moi thuoc
-		// tinh (not, phach, giong, o nhip) tu con tro, khong phai tu tay minh dat.
-		caret.moveTo(hit.getTrack(), hit.getMeasure(), target.getVoice().getBeat(), target.getString());
-		if (caret.getSelectedNote() != target) {
-			this.toast("Khong chon duoc not nay");
-			return;
-		}
-
-		TGActionProcessor processor = new TGActionProcessor(context, TGChangeTiedNoteAction.NAME);
+		TGActionProcessor processor = new TGActionProcessor(context, actionName);
 		// process() chay BAT DONG BO - phan ve lai phai di qua setOnFinish,
 		// khong duoc doc/ve ngay sau loi goi.
 		processor.setOnFinish(new Runnable() {

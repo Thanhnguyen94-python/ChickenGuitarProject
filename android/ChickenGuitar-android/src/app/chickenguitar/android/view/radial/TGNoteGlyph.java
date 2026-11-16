@@ -33,6 +33,42 @@ public final class TGNoteGlyph {
 	/** Ha not xuong nua cung. */
 	public static final int KIND_SEMI_DOWN = -6;
 
+	// ---- vong 2: lien ba + 11 ky thuat dan ---------------------------------
+	//
+	// Nguyen tac ve o day, vi 25dp la rat nho: KY HIEU NHAC truoc, neu ky hieu
+	// do khong doc duoc o co nho thi dung CHU VIET TAT, tuyet doi khong dung
+	// mot hinh ta thuc bi thu nho thanh dom. "H" cho hammer-on va "PM" cho palm
+	// mute chinh la ky hieu that trong ban tablature, khong phai giai phap tam.
+	//
+	// Ca bo hinh nay chi ve bang hai Paint do nguoi goi dua vao, khong he co mot
+	// mau nao viet cung trong file. Nho the mot bo hinh dung chung duoc cho moi
+	// bo giao dien - bo giao dien chi doi mau/nen/vien, khong phai ve lai hinh.
+
+	/** Lien ba / chia nhip. */
+	public static final int KIND_DIVISION = -7;
+	/** Hammer-on / pull-off. */
+	public static final int KIND_HAMMER = -8;
+	/** Vuot (slide). */
+	public static final int KIND_SLIDE = -9;
+	/** Keo day (bend). */
+	public static final int KIND_BEND = -10;
+	/** Rung day (vibrato). */
+	public static final int KIND_VIBRATO = -11;
+	/** Chan tieng bang ban tay (palm mute). */
+	public static final int KIND_PALM_MUTE = -12;
+	/** Not cam (dead note). */
+	public static final int KIND_DEAD = -13;
+	/** Not mo (ghost note). */
+	public static final int KIND_GHOST = -14;
+	/** Boi am (harmonic). */
+	public static final int KIND_HARMONIC = -15;
+	/** Ve tremolo. */
+	public static final int KIND_TREMOLO = -16;
+	/** Not hoa my (grace note). */
+	public static final int KIND_GRACE = -17;
+	/** Nhan manh (accent). */
+	public static final int KIND_ACCENT = -18;
+
 	private static final RectF RECT = new RectF();
 	private static final Path PATH = new Path();
 
@@ -57,6 +93,30 @@ public final class TGNoteGlyph {
 			drawDelete(canvas, cx, cy, unit, stroke);
 		} else if (kind == KIND_SEMI_UP || kind == KIND_SEMI_DOWN) {
 			drawSemitone(canvas, cx, cy, unit, (kind == KIND_SEMI_UP), fill, stroke);
+		} else if (kind == KIND_DIVISION) {
+			drawDivision(canvas, cx, cy, unit, fill, stroke);
+		} else if (kind == KIND_HAMMER) {
+			drawLabel(canvas, cx, cy, unit, "H", 30f, fill);
+		} else if (kind == KIND_PALM_MUTE) {
+			drawLabel(canvas, cx, cy, unit, "PM", 20f, fill);
+		} else if (kind == KIND_SLIDE) {
+			drawSlide(canvas, cx, cy, unit, stroke);
+		} else if (kind == KIND_BEND) {
+			drawBend(canvas, cx, cy, unit, stroke);
+		} else if (kind == KIND_VIBRATO) {
+			drawVibrato(canvas, cx, cy, unit, stroke);
+		} else if (kind == KIND_DEAD) {
+			drawDead(canvas, cx, cy, unit, stroke);
+		} else if (kind == KIND_GHOST) {
+			drawGhost(canvas, cx, cy, unit, fill, stroke);
+		} else if (kind == KIND_HARMONIC) {
+			drawHarmonic(canvas, cx, cy, unit, stroke);
+		} else if (kind == KIND_TREMOLO) {
+			drawTremolo(canvas, cx, cy, unit, stroke);
+		} else if (kind == KIND_GRACE) {
+			drawGrace(canvas, cx, cy, unit, fill, stroke);
+		} else if (kind == KIND_ACCENT) {
+			drawAccent(canvas, cx, cy, unit, stroke);
 		} else {
 			drawNote(canvas, cx, cy, unit, kind, false, fill, stroke);
 		}
@@ -168,6 +228,201 @@ public final class TGNoteGlyph {
 		float dir = (up ? 1f : -1f);
 		canvas.drawLine(shaftX, tipY, shaftX - (5f * unit), tipY + (dir * 6f * unit), stroke);
 		canvas.drawLine(shaftX, tipY, shaftX + (5f * unit), tipY + (dir * 6f * unit), stroke);
+		stroke.setStrokeWidth(width);
+	}
+
+	/**
+	 * Chu viet tat, can giua o.
+	 *
+	 * Paint o day do NGUOI GOI dua vao (de bo giao dien quyet dinh mau) nen phai
+	 * muon tam roi TRA LAI NGUYEN TRANG - view ve lai moi khung hinh, de sot mot
+	 * thuoc tinh la khung sau ve sai.
+	 */
+	private static void drawLabel(Canvas canvas, float cx, float cy, float unit,
+			String text, float sizeUnits, Paint fill) {
+		Paint.Style style = fill.getStyle();
+		Paint.Align align = fill.getTextAlign();
+		float size = fill.getTextSize();
+		boolean fake = fill.isFakeBoldText();
+
+		fill.setStyle(Paint.Style.FILL);
+		fill.setTextAlign(Paint.Align.CENTER);
+		fill.setTextSize(sizeUnits * unit);
+		fill.setFakeBoldText(true);
+		Paint.FontMetrics metrics = fill.getFontMetrics();
+		// Can giua theo PHAN THAN CHU chu khong theo duong co so: chu in hoa
+		// khong co phan thong xuong, can theo duong co so se bi lech len tren.
+		float baseline = (cy - ((metrics.ascent + metrics.descent) / 2f));
+		canvas.drawText(text, cx, baseline, fill);
+
+		fill.setStyle(style);
+		fill.setTextAlign(align);
+		fill.setTextSize(size);
+		fill.setFakeBoldText(fake);
+	}
+
+	/** Lien ba: so 3 voi dau moc om duoi, dung ky hieu cua ban nhac. */
+	private static void drawDivision(Canvas canvas, float cx, float cy, float unit,
+			Paint fill, Paint stroke) {
+		drawLabel(canvas, cx, cy - (4f * unit), unit, "3", 26f, fill);
+		float width = stroke.getStrokeWidth();
+		stroke.setStrokeWidth(2.2f * unit);
+		float arm = (10f * unit);
+		float y = (cy + (12f * unit));
+		canvas.drawLine(cx - arm, y - (4f * unit), cx - arm, y, stroke);
+		canvas.drawLine(cx - arm, y, cx + arm, y, stroke);
+		canvas.drawLine(cx + arm, y, cx + arm, y - (4f * unit), stroke);
+		stroke.setStrokeWidth(width);
+	}
+
+	/** Vuot: mot vach cheo day - ky hieu slide trong tablature. */
+	private static void drawSlide(Canvas canvas, float cx, float cy, float unit, Paint stroke) {
+		float arm = (12f * unit);
+		float width = stroke.getStrokeWidth();
+		stroke.setStrokeWidth(4.2f * unit);
+		canvas.drawLine(cx - arm, cy + arm, cx + arm, cy - arm, stroke);
+		stroke.setStrokeWidth(width);
+	}
+
+	/** Keo day: mui ten di len roi be sang phai - ky hieu bend. */
+	private static void drawBend(Canvas canvas, float cx, float cy, float unit, Paint stroke) {
+		float width = stroke.getStrokeWidth();
+		stroke.setStrokeWidth(2.8f * unit);
+		float left = (cx - (8f * unit));
+		float bottom = (cy + (13f * unit));
+		float top = (cy - (9f * unit));
+		PATH.reset();
+		PATH.moveTo(left, bottom);
+		PATH.quadTo(left, top, cx + (7f * unit), top);
+		canvas.drawPath(PATH, stroke);
+		canvas.drawLine(cx + (7f * unit), top, cx + (1f * unit), top - (5f * unit), stroke);
+		canvas.drawLine(cx + (7f * unit), top, cx + (1f * unit), top + (5f * unit), stroke);
+		stroke.setStrokeWidth(width);
+	}
+
+	/** Rung day: duong luon song - ky hieu vibrato. */
+	private static void drawVibrato(Canvas canvas, float cx, float cy, float unit, Paint stroke) {
+		float width = stroke.getStrokeWidth();
+		stroke.setStrokeWidth(3f * unit);
+		float step = (5f * unit);
+		float amp = (5f * unit);
+		float x0 = (cx - (10f * unit));
+		PATH.reset();
+		PATH.moveTo(x0, cy);
+		for (int i = 0; i < 2; i++) {
+			float b = (x0 + (i * 2f * step));
+			PATH.quadTo(b + (step / 2f), cy - amp, b + step, cy);
+			PATH.quadTo(b + step + (step / 2f), cy + amp, b + (2f * step), cy);
+		}
+		canvas.drawPath(PATH, stroke);
+		stroke.setStrokeWidth(width);
+	}
+
+	/** Not cam: dau not hinh chu thap tren mot duoi - ky hieu dead note. */
+	private static void drawDead(Canvas canvas, float cx, float cy, float unit, Paint stroke) {
+		float arm = (8f * unit);
+		float headY = (cy + (6f * unit));
+		float width = stroke.getStrokeWidth();
+		stroke.setStrokeWidth(3.4f * unit);
+		canvas.drawLine(cx - arm, headY - arm, cx + arm, headY + arm, stroke);
+		canvas.drawLine(cx + arm, headY - arm, cx - arm, headY + arm, stroke);
+		stroke.setStrokeWidth(2.2f * unit);
+		canvas.drawLine(cx + arm, headY - arm, cx + arm, cy - (15f * unit), stroke);
+		stroke.setStrokeWidth(width);
+	}
+
+	/** Not mo: dau not dac nam giua hai dau ngoac - ky hieu ghost note. */
+	private static void drawGhost(Canvas canvas, float cx, float cy, float unit,
+			Paint fill, Paint stroke) {
+		RECT.set(cx - (6f * unit), cy - (4.5f * unit), cx + (6f * unit), cy + (4.5f * unit));
+		canvas.save();
+		canvas.rotate(-20f, cx, cy);
+		canvas.drawOval(RECT, fill);
+		canvas.restore();
+
+		float width = stroke.getStrokeWidth();
+		stroke.setStrokeWidth(2.4f * unit);
+		float gap = (12f * unit);
+		float h = (9f * unit);
+		PATH.reset();
+		PATH.moveTo(cx - gap + (3f * unit), cy - h);
+		PATH.quadTo(cx - gap - (3f * unit), cy, cx - gap + (3f * unit), cy + h);
+		canvas.drawPath(PATH, stroke);
+		PATH.reset();
+		PATH.moveTo(cx + gap - (3f * unit), cy - h);
+		PATH.quadTo(cx + gap + (3f * unit), cy, cx + gap - (3f * unit), cy + h);
+		canvas.drawPath(PATH, stroke);
+		stroke.setStrokeWidth(width);
+	}
+
+	/** Boi am: dau not hinh thoi rong - ky hieu harmonic. */
+	private static void drawHarmonic(Canvas canvas, float cx, float cy, float unit, Paint stroke) {
+		float w = (11f * unit);
+		float h = (8f * unit);
+		float width = stroke.getStrokeWidth();
+		stroke.setStrokeWidth(2.8f * unit);
+		PATH.reset();
+		PATH.moveTo(cx, cy - h);
+		PATH.lineTo(cx + w, cy);
+		PATH.lineTo(cx, cy + h);
+		PATH.lineTo(cx - w, cy);
+		PATH.close();
+		canvas.drawPath(PATH, stroke);
+		stroke.setStrokeWidth(width);
+	}
+
+	/** Ve tremolo: mot duoi voi ba vach cheo cat ngang. */
+	private static void drawTremolo(Canvas canvas, float cx, float cy, float unit, Paint stroke) {
+		float width = stroke.getStrokeWidth();
+		stroke.setStrokeWidth(2.4f * unit);
+		canvas.drawLine(cx, cy - (14f * unit), cx, cy + (14f * unit), stroke);
+		stroke.setStrokeWidth(3.2f * unit);
+		for (int i = -1; i <= 1; i++) {
+			float y = (cy + (i * 7f * unit));
+			canvas.drawLine(cx - (8f * unit), y + (3f * unit),
+					cx + (8f * unit), y - (3f * unit), stroke);
+		}
+		stroke.setStrokeWidth(width);
+	}
+
+	/** Not hoa my: not nho co vach cheo gach qua duoi - ky hieu grace note. */
+	private static void drawGrace(Canvas canvas, float cx, float cy, float unit,
+			Paint fill, Paint stroke) {
+		float headX = (cx - (4f * unit));
+		float headY = (cy + (9f * unit));
+		RECT.set(headX - (6f * unit), headY - (4.4f * unit),
+				headX + (6f * unit), headY + (4.4f * unit));
+		canvas.save();
+		canvas.rotate(-20f, headX, headY);
+		canvas.drawOval(RECT, fill);
+		canvas.restore();
+
+		float stemX = (headX + (5.4f * unit));
+		float top = (cy - (14f * unit));
+		float width = stroke.getStrokeWidth();
+		stroke.setStrokeWidth(2.2f * unit);
+		canvas.drawLine(stemX, headY - unit, stemX, top, stroke);
+		PATH.reset();
+		PATH.moveTo(stemX, top);
+		PATH.quadTo(stemX + (7f * unit), top + (3f * unit),
+				stemX + (5f * unit), top + (9f * unit));
+		canvas.drawPath(PATH, stroke);
+		// Vach cheo gach qua duoi - thu DUY NHAT phan biet not hoa my voi not
+		// thuong o co nho, nen no phai day hon net duoi.
+		stroke.setStrokeWidth(2.8f * unit);
+		canvas.drawLine(stemX - (7f * unit), top + (12f * unit),
+				stemX + (6f * unit), top + (1f * unit), stroke);
+		stroke.setStrokeWidth(width);
+	}
+
+	/** Nhan manh: dau > cua ban nhac. */
+	private static void drawAccent(Canvas canvas, float cx, float cy, float unit, Paint stroke) {
+		float width = stroke.getStrokeWidth();
+		stroke.setStrokeWidth(3.6f * unit);
+		float w = (10f * unit);
+		float h = (9f * unit);
+		canvas.drawLine(cx - w, cy - h, cx + w, cy, stroke);
+		canvas.drawLine(cx + w, cy, cx - w, cy + h, stroke);
 		stroke.setStrokeWidth(width);
 	}
 
