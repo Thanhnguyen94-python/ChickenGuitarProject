@@ -1784,7 +1784,7 @@ public class TGRadialNoteMenuView extends View implements TGModeListener {
 			this.toast("Cho nay khong co gi de sua");
 			return;
 		}
-		TGNote target = this.findNoteAt(hit, caret.getVoice());
+		final TGNote target = this.findNoteAt(hit, caret.getVoice());
 		if (target == null) {
 			if (kind != TGNoteGlyph.KIND_DIVISION) {
 				this.toast("Cho nay chua co not - " + this.kindLabel(kind).toLowerCase()
@@ -1816,6 +1816,16 @@ public class TGRadialNoteMenuView extends View implements TGModeListener {
 			return;
 		}
 
+		// Dau noi CO THE bi engine tu choi: no doi not truoc phai o cung day VA
+		// cung ngan (TGTrackManager.getPreviousNoteForTie so ca getValue). Dung
+		// nhac ly - mot dau noi chi noi hai not CUNG CAO DO. Nhung luc bi tu choi
+		// thi khong co gi xay ra tren man hinh, nguoi dung tuong vong hong.
+		//
+		// KHONG viet lai dieu kien do o day: do la mot danh sach thu hai, chac
+		// chan lech voi engine sau vai thang. Thay vao do HOI LAI MO HINH sau
+		// khi lenh chay xong - no dung mot nguon su that.
+		final boolean wasTied = (target != null && target.isTiedNote());
+		final int appliedKind = kind;
 		TGActionProcessor processor = new TGActionProcessor(context, actionName);
 		// process() chay BAT DONG BO - phan ve lai phai di qua setOnFinish,
 		// khong duoc doc/ve ngay sau loi goi.
@@ -1824,6 +1834,10 @@ public class TGRadialNoteMenuView extends View implements TGModeListener {
 				TGContext tgContext = findTgContext();
 				if (tgContext == null) {
 					return;
+				}
+				if (appliedKind == TGNoteGlyph.KIND_TIE && target != null
+						&& target.isTiedNote() == wasTied) {
+					toast("Khong noi duoc: not truoc phai cung day va cung ngan");
 				}
 				TGSongViewController ctl = TGSongViewController.getInstance(tgContext);
 				// Chi lam phan VE. Khung action da tu goi updateMeasures roi
