@@ -345,6 +345,26 @@ Làm tối dần ra ngoài **không phải** là quay lại cái loang sáng đ�
 bác là nền **sáng lên** như chói đèn, cái này là xung quanh **tối đi** để chỗ
 đang vang lên nổi bật. Ngược chiều nhau.
 
+## Luật phải HẸP đúng bằng lý do sinh ra nó
+
+Claude từng ra luật "phối cảnh chỉ bật ở chế độ Xem". Lý do thật hẹp hơn nhiều:
+phối cảnh làm lệch toạ độ chạm **khi sửa nhạc** — tức là chỉ liên quan tới chế
+độ Soạn. Luật rộng hơn lý do nên nó **cắt mất tính năng chủ dự án tâm huyết
+nhất, ở đúng chỗ tính năng đó chẳng gây hại gì**: lúc đang phát nhạc.
+
+Trước khi viết một luật chặn, hỏi hai câu:
+*Lý do này thật sự áp cho những trường hợp nào?* và *Luật tôi sắp viết đang chặn
+những trường hợp nào?* Hai tập đó lệch nhau bao nhiêu thì đó là thiệt hại.
+
+## Tính năng không ai thấy thì BẰNG KHÔNG CÓ
+
+Chủ dự án báo "không phát từ chỗ con trỏ được". Kiểm mã nguồn: `TGTransport.play()`
+gọi `gotoCaretPosition()` ngay dòng đầu — **nó vốn đã chạy đúng từ lâu**. Nhưng
+không chỗ nào trên màn hình nói ra, và ở chế độ Phát lại không đặt được con trỏ.
+
+Nên khi người dùng báo thiếu một tính năng, **đừng vội dựng nó**. Kiểm xem nó đã
+có chưa. Nếu có rồi thì việc cần làm là **cho người ta thấy**, rẻ hơn nhiều.
+
 ## Nhạc lý là gốc. Sai nhạc lý thì app vô dụng.
 
 Chủ dự án nói rõ (16/11): *"cứ dựa trên nguyên tắc nhạc lý là gốc, nếu làm ra app

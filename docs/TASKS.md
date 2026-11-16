@@ -1359,3 +1359,78 @@ nào cũng còn đọc được. Vạch đánh dấu ở 19px, chặn cứng ở
 Độ cong tối đa của T33 lấy từ đúng ngưỡng 14px này.
 
 Làm kèm T33. Nếu T33 bị bỏ thì **vẫn phải làm T34** — nó sai ở phối cảnh đang có.
+
+## T31 — XONG 16/11, đã thử trên máy thật
+
+Chủ dự án: *"chế độ phát đang thừa thải và giới hạn tầm nhìn bởi chiếu rọi, còn
+mất đi chế độ phối cảnh mà tôi tâm huyết, đã vậy còn không chỉnh sửa được phát
+chủ đích."* Đúng cả ba.
+
+### Sửa lại luật T24: phối cảnh ở Xem **và** Phát
+
+Luật cũ "phối cảnh chỉ ở Xem" **rộng hơn lý do sinh ra nó**. Lý do thật: phối
+cảnh làm lệch toạ độ chạm **khi sửa** — chỉ áp cho Soạn. Lúc phát không ai sửa.
+Nay chỉ Soạn ép phẳng. Đã kiểm: Soạn vẫn phẳng, cổng sửa T24 không suy suyển.
+
+### Đèn rọi thành tuỳ chọn, MẶC ĐỊNH TẮT
+
+Nó được thêm để Phát *trông* khác Xem — tức là tô vẽ. Giữ code cho ai thích
+phòng tối, không áp đặt nữa.
+
+### Cái gì ĐÃ CÓ SẴN (đừng dựng lại)
+
+- `MidiPlayerMode` giữ **tất cả**: `simplePercent` (tốc độ), `loop`,
+  `loopSHeader/EHeader`, cả chế độ tăng dần tốc độ mỗi vòng lặp.
+- `action.transport.set-loop-start/end` đã đăng ký đủ hai chỗ.
+- **Phát-từ-con-trỏ VỐN ĐÃ CHẠY**: `TGTransport.play()` gọi
+  `gotoCaretPosition()` ngay dòng đầu (đã đối chiếu mã nguồn). Chủ dự án tưởng
+  không có vì **không chỗ nào nói ra**, và trong Phát không đặt được con trỏ.
+  → Bài học: tính năng không ai thấy thì bằng không có.
+
+### Dựng mới (ít nhất có thể)
+
+`getFocusMeasureNumber()` (ô nhịp đang vang, tính từ tick, **không hỏi
+`TGTransportCache`** — tránh nợ T32) · `reapplyPlayerMode()` · sửa 2 action loop
+lấy ô nhịp **đang phát** thay vì ô nhịp con trỏ, và tự bật vòng lặp (trước phải
+vào hộp thoại tick ô "Lặp" mới ăn — lỗi câm) · hàng tốc độ + A/B + dòng vị trí.
+
+### Đoạn lặp = hai nút A/B kiểu bàn đạp tập đàn
+
+Nghe tới đâu bấm tới đó, lấy ô nhịp **đang vang lên**; bấm lại thì xoá. Không
+dùng thanh trượt hai đầu trên trục ô nhịp vì người dùng **đang ôm đàn, mắt nhìn
+bản nhạc, nhắm là hỏng**. A/B vùng chạm 56+6dp, trượt vài chục pixel vẫn trúng —
+**thời điểm bấm mới mang thông tin, không phải vị trí bấm**.
+
+Tốc độ: thanh trượt 25–200%, hiện cả `100% ♩=88` (người tập theo số nhịp thật).
+Áp lúc **nhả tay**, không áp từng bước kéo — mỗi lần áp là dựng lại chuỗi MIDI.
+
+### Khung hình: TỐT LÊN
+
+| | p50 | p90 |
+|---|---|---|
+Trước (đèn rọi bật, phẳng) | 28ms | 31ms |
+Sau (đèn rọi tắt, **phối cảnh BẬT**) | **20ms** | **28ms** |
+
+Phối cảnh ở tầng phần cứng gần như miễn phí. Nợ T7c còn nguyên.
+
+### Phán quyết: GIỮ Phát — nhưng vì lý do khác lý do nó sinh ra
+
+Nay Phát là **mặt bàn tập**: tốc độ, A–B, điểm bắt đầu — ba thứ chỉ có nghĩa khi
+đang phát và cần **chỗ đặt nút to ở đáy** mà Xem không có. Cộng khoá chạm.
+
+**Không bảo vệ vô điều kiện.** Nếu chủ dự án dùng thử vẫn thấy thừa: cho bản
+điều khiển trượt lên **trong chính Xem** khi bấm phát, khoá chạm thành công tắc
+nhỏ trên đó. Mất đúng một thứ: chip 3 ô không còn nói rõ đang ở trạng thái nào.
+Chi phí gộp ~nửa ngày, không phải làm lại.
+
+### Đã hết nợ: bố cục DỌC đã chạy thử, không crash
+
+### Nợ mới
+
+- **Bản điều khiển rộng ~356dp → nhiều khả năng TRÀN trên điện thoại 360dp.**
+  Chỉ thử trên tablet. Rủi ro cụ thể nhất còn lại.
+- Đèn rọi + phối cảnh bật cùng lúc thì dải tối lệch (tính theo toạ độ chưa bóp
+  méo). Mặc định không cùng bật.
+- Vài ô vuông đen nhỏ ở mép trên lúc phát, nghi rác ảnh đệm, chưa rõ có từ trước.
+- Một lần bấm A không ăn, không tái lập được. Nghi trùng đầu đoạn lặp cũ nên bị
+  xoá thay vì đặt. Chưa đủ bằng chứng để sửa.
