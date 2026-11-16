@@ -42,6 +42,14 @@ class PremiumStatusRepository private constructor(context: Context) {
     }
 
     private fun loadCachedStatus() {
+        // T30: khach (chua dang nhap) KHONG duoc thua huong cache premium cua
+        // tai khoan da dang xuat tren may nay. Khong co cho nay thi chi can dang
+        // xuat la co premium mien phi toi ngay het han - dung cai lo hong ma viec
+        // "cho dung khong can tai khoan" de bi nghi la mo ra.
+        if (auth.currentUser == null) {
+            clearForSignedOutUser()
+            return
+        }
         val cached = prefs.getBoolean("isPremium", false)
         val cachedPurchased = prefs.getBoolean("isPremiumPurchased", false)
         val expiry = prefs.getLong("expiry", 0)
@@ -54,7 +62,12 @@ class PremiumStatusRepository private constructor(context: Context) {
     suspend fun refreshFromFirestore(): Boolean {
         return withContext(Dispatchers.IO) {
             try {
-                val user = auth.currentUser ?: return@withContext false
+                val user = auth.currentUser ?: run {
+                    // Khong con tai khoan nao -> tra ve trang thai mien phi, dung
+                    // de nguyen gia tri cu dang treo trong bo nho.
+                    clearForSignedOutUser()
+                    return@withContext false
+                }
                 val doc = db.collection("users").document(user.uid).get().await()
                 val expiry = doc.getTimestamp("premiumExpiry")
                 val subscriptionType = doc.getString("subscriptionType")
@@ -213,6 +226,20 @@ class PremiumStatusRepository private constructor(context: Context) {
         } catch (e: Exception) {
             Log.w("PremiumStatusRepo", "syncRevenueCatExpiryToFirestore error", e)
         }
+    }
+
+    /**
+     * Dua may ve dung trang thai mien phi: xoa ca cache tren dia lan gia tri dang
+     * giu trong bo nho. Goi khi dang xuat va khi mo app ma khong co tai khoan nao.
+     */
+    fun clearForSignedOutUser() {
+        prefs.edit()
+            .putBoolean("isPremium", false)
+            .putBoolean("isPremiumPurchased", false)
+            .putLong("expiry", 0)
+            .apply()
+        _isPremium.value = false
+        _isPremiumPurchased.value = false
     }
 
     fun forceRefresh() {

@@ -808,4 +808,16 @@
 	<string name="app_mode_view_hint">View mode: the score cannot be changed. Tap Edit to make changes.</string>
 	<string name="app_mode_edit_hint">Edit mode: every editing gesture is live.</string>
 	<string name="app_mode_play_hint">Play mode: everything is locked except the playback controls. Tap Edit to make changes.</string>
+
+	<!-- T30: vao app khong can tai khoan + man hinh rong phai noi duoc viec -->
+	<string name="signin_prompt_title">Sign in to continue</string>
+	<string name="signin_prompt_message">Signing in lets you buy and restore Premium, keep your plan when you change phone, and use it on a second device. Everything you can do right now keeps working without an account.</string>
+	<string name="signin_prompt_button">Sign in</string>
+	<string name="login_guest_button">Use without an account</string>
+	<string name="drawer_signin_button">Sign in</string>
+	<string name="device_disabled_signed_out">This device was removed from your account, so you have been signed out. You can keep using the app without an account.</string>
+	<string name="device_limit_signed_out">Your account already uses the maximum number of devices, so you have been signed out. You can keep using the app without an account.</string>
+	<string name="browser_empty_title">No score files here yet</string>
+	<string name="browser_empty_message">Open a folder that holds your .cg, .tg or .gp files, or start a new score and save it here.</string>
+	<string name="browser_empty_action">New score</string>
 </resources>

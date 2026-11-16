@@ -322,10 +322,13 @@ public class TGMainDrawer extends RelativeLayout {
 		}
 
 		if (manageDevicesBtn != null) {
-			manageDevicesBtn.setOnClickListener(v -> {
+			// Quan ly thiet bi la viec THAT SU can danh tinh: khong co tai khoan
+			// thi khong co danh sach thiet bi nao de hien. Khach bam vao duoc moi
+			// dang nhap kem ly do, thay vi mo mot hop thoai rong hoac lam app chet.
+			manageDevicesBtn.setOnClickListener(v -> premiumManager.requireSignedInUser((Runnable) () -> {
 				DeviceManagementDialog dialog = new DeviceManagementDialog();
 				dialog.show(findActivity().getSupportFragmentManager(), "DeviceManagement");
-			});
+			}));
 		}
 
 		// --- ĐOẠN CODE KIỂM TRA VÀ ẨN NÚT ĐỔI MẬT KHẨU ---
@@ -343,7 +346,10 @@ public class TGMainDrawer extends RelativeLayout {
 		}
 
 		if (changePasswordBtn != null) {
-			if (isGoogleUser) {
+			if (user == null) {
+				// Khach khong co mat khau nao de doi.
+				changePasswordBtn.setVisibility(View.GONE);
+			} else if (isGoogleUser) {
 				// Nếu là tài khoản Google, ẩn hoàn toàn nút này đi để tránh sai logic UX
 				changePasswordBtn.setVisibility(View.GONE);
 			} else {
@@ -354,9 +360,19 @@ public class TGMainDrawer extends RelativeLayout {
 		}
 
 		if (logoutBtn != null) {
-			logoutBtn.setOnClickListener(v -> {
-				new TGLogoutDialogController().showDialog(findActivity(), null);
-			});
+			// T30: khach khong co gi de dang XUAT. Cung mot nut doi nhan thanh
+			// "Dang nhap" va dua thang toi man dang nhap - de dang nhap van la
+			// mot loi moi nhin thay duoc, khong bi chon mat.
+			if (user == null) {
+				logoutBtn.setText(R.string.drawer_signin_button);
+				logoutBtn.setOnClickListener(v -> findActivity().startActivity(
+						new android.content.Intent(findActivity(), app.chickenguitar.android.activity.LoginActivity.class)));
+			} else {
+				logoutBtn.setText(R.string.drawer_logout_confirm);
+				logoutBtn.setOnClickListener(v -> {
+					new TGLogoutDialogController().showDialog(findActivity(), null);
+				});
+			}
 		}
 	}
 

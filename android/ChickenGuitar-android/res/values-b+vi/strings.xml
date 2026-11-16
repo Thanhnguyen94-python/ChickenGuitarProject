@@ -754,4 +754,16 @@
 	<string name="app_mode_view_hint">Chế độ Xem: không sửa được bản nhạc. Chạm Soạn để sửa.</string>
 	<string name="app_mode_edit_hint">Chế độ Soạn: mọi cử chỉ sửa nhạc đều sống.</string>
 	<string name="app_mode_play_hint">Chế độ Phát: khoá hết trừ nút điều khiển phát. Chạm Soạn để sửa.</string>
+
+	<!-- T30: vao app khong can tai khoan + man hinh rong phai noi duoc viec -->
+	<string name="signin_prompt_title">Đăng nhập để dùng tiếp</string>
+	<string name="signin_prompt_message">Đăng nhập để mua và khôi phục gói Premium, giữ gói khi đổi máy, và dùng trên máy thứ hai. Mọi thứ bạn đang làm được vẫn chạy bình thường mà không cần tài khoản.</string>
+	<string name="signin_prompt_button">Đăng nhập</string>
+	<string name="login_guest_button">Dùng thử, không cần tài khoản</string>
+	<string name="drawer_signin_button">Đăng nhập</string>
+	<string name="device_disabled_signed_out">Thiết bị này đã bị gỡ khỏi tài khoản nên bạn đã được đăng xuất. Bạn vẫn dùng app bình thường mà không cần tài khoản.</string>
+	<string name="device_limit_signed_out">Tài khoản của bạn đã dùng hết số thiết bị cho phép nên bạn đã được đăng xuất. Bạn vẫn dùng app bình thường mà không cần tài khoản.</string>
+	<string name="browser_empty_title">Thư mục này chưa có bản nhạc nào</string>
+	<string name="browser_empty_message">Mở thư mục đang chứa file .cg, .tg hay .gp của bạn, hoặc tạo một bản nhạc mới rồi lưu vào đây.</string>
+	<string name="browser_empty_action">Tạo bản nhạc mới</string>
 </resources>

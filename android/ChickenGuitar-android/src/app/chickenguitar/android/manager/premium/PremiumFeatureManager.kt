@@ -6,6 +6,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import app.chickenguitar.android.R
 import app.chickenguitar.android.util.constants.Constants
+import app.chickenguitar.android.activity.LoginActivity
 import app.chickenguitar.android.activity.TGActivity
 import app.chickenguitar.android.manager.billing.RevenueCatManager
 import app.chickenguitar.android.view.dialog.subscription.SubscriptionDialogController
@@ -100,7 +101,10 @@ class PremiumFeatureManager(private val activity: Activity) {
     fun requirePremiumFeature(featureName: String, onPremium: () -> Unit) {
         val user = FirebaseAuth.getInstance().currentUser
         if (user == null) {
-            showPremiumPromptDialog(featureName)
+            // T30: khach chua co danh tinh nao de gan goi vao. Moi ho dang nhap va
+            // NOI RO duoc gi, thay vi dua thang hop thoai ban hang cho mot nguoi
+            // chua co tai khoan de mua.
+            showSignInPromptDialog()
             return
         }
         val db = FirebaseFirestore.getInstance()
@@ -156,7 +160,43 @@ class PremiumFeatureManager(private val activity: Activity) {
             .show()
     }
 
+    /**
+     * Cua duy nhat cho nhung viec THAT SU can danh tinh: mua goi, quan ly thiet
+     * bi, doi mat khau. Khach bam vao thi duoc moi dang nhap kem ly do, khong bi
+     * chan cut.
+     */
+    fun requireSignedInUser(onSignedIn: () -> Unit) {
+        if (FirebaseAuth.getInstance().currentUser == null) {
+            showSignInPromptDialog()
+            return
+        }
+        onSignedIn()
+    }
+
+    /** Ban cho Java goi cho gon (xem `TGMainDrawer`). */
+    fun requireSignedInUser(onSignedIn: Runnable) {
+        requireSignedInUser { onSignedIn.run() }
+    }
+
+    private fun showSignInPromptDialog() {
+        AlertDialog.Builder(activity, R.style.PremiumUpgradeDialogTheme)
+            .setTitle(activity.getString(R.string.signin_prompt_title))
+            .setMessage(activity.getString(R.string.signin_prompt_message))
+            .setPositiveButton(activity.getString(R.string.signin_prompt_button)) { _, _ ->
+                activity.startActivity(android.content.Intent(activity, LoginActivity::class.java))
+            }
+            .setNegativeButton(activity.getString(R.string.premium_later_button), null)
+            .show()
+    }
+
     fun launchPremiumUpgrade(onSuccessUpdateUI: Runnable? = null) {
+        // Khong de khach mua: RevenueCat se gan don hang vao mot danh tinh an danh,
+        // Firestore khong co ho so nao de ghi premiumExpiry vao -> tra tien that ma
+        // khong nhan duoc gi. Phai co tai khoan truoc.
+        if (FirebaseAuth.getInstance().currentUser == null) {
+            showSignInPromptDialog()
+            return
+        }
         // Show subscription plan selection dialog from RevenueCat
         // User can choose between goithuebao_3_thang or goithuebao_6_thang
         if (activity is TGActivity) {

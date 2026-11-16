@@ -12,17 +12,23 @@ import java.util.Date
 object DeviceManager {
     private const val MAX_DEVICES = 2
 
-    suspend fun canRegisterOnThisDevice(deviceId: String): Boolean {
-        return try {
-            val deviceDoc = FirebaseFirestore.getInstance()
-                .collection("device_trials")
-                .document(deviceId)
-                .get()
-                .await()
-            !deviceDoc.exists()
-        } catch (e: Exception) {
-            false
-        }
+    /**
+     * Thiet bi nay co bi quan tri vien (chinh chu tai khoan, qua hop thoai quan ly
+     * thiet bi) vo hieu hoa khong.
+     *
+     * Vi sao phai hoi RIENG cau nay: ban cu hoi "device_trials co ton tai khong",
+     * ma ban ghi do duoc tao ngay khi dang ky tai khoan - nen LAN MO APP THU HAI
+     * cua bat ky ai cung roi vao nhanh tu choi. Hau qua la nguoi dung bi dang xuat
+     * am tham moi lan mo app, mat luon goi da mua. Chi trang thai "disabled" moi
+     * la y dinh that su cua nguoi dung: "duoi thiet bi nay ra".
+     */
+    private suspend fun isDeviceDisabled(deviceId: String): Boolean {
+        val deviceDoc = FirebaseFirestore.getInstance()
+            .collection("device_trials")
+            .document(deviceId)
+            .get()
+            .await()
+        return deviceDoc.exists() && "disabled" == deviceDoc.getString("status")
     }
 
     suspend fun registerDeviceForUser(context: Context, userId: String, deviceId: String, deviceName: String): RegistrationResult {
@@ -30,10 +36,9 @@ object DeviceManager {
         val userRef = db.collection("users").document(userId)
 
         return try {
-            // mục đích: ngăn chặn đăng ký lại thiết bị đã bị vô hiệu hoá trước đó
-            val canRegister = canRegisterOnThisDevice(deviceId)
-            if (!canRegister) {
-                return RegistrationResult.FAILURE(context.getString(R.string.device_already_registered))
+            // muc dich: ngan chan dang ky lai thiet bi da bi vo hieu hoa truoc do
+            if (isDeviceDisabled(deviceId)) {
+                return RegistrationResult.DEVICE_DISABLED
             }
             val userDoc = userRef.get().await()
 
@@ -146,5 +151,14 @@ object DeviceManager {
 sealed class RegistrationResult {
     object SUCCESS : RegistrationResult()
     data class DEVICE_LIMIT_REACHED(val max: Int) : RegistrationResult()
+
+    /** Chu tai khoan da go thiet bi nay ra trong hop thoai quan ly thiet bi. */
+    object DEVICE_DISABLED : RegistrationResult()
+
+    /**
+     * Loi khong ket luan duoc: mat mang, Firestore tu choi, du lieu sai dinh dang.
+     * KHONG duoc coi day la bang chung gian lan - dang xuat o day se cuop goi da
+     * mua cua nguoi dung chi vi ho dang di tau dien ngam.
+     */
     data class FAILURE(val message: String) : RegistrationResult()
 }

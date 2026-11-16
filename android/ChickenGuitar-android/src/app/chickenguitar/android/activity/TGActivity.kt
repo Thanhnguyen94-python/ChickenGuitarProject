@@ -16,6 +16,8 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.app.ActivityCompat
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import app.chickenguitar.graphics.control.TGLayout
 import androidx.activity.enableEdgeToEdge
 import app.chickenguitar.action.TGActionManager
@@ -204,6 +206,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         setupManagers(savedInstanceState)
 
         premiumManager.checkAndNotifySubscriptionStatus()
+        syncSignedInUserSession()
 
         //TODO Ads
         adManager = AdManager.getInstance(this)
@@ -217,6 +220,57 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
 ////            adContainer.visibility = View.GONE
 //        }
 
+    }
+
+    /**
+     * T30: viec khoi dong phu thuoc tai khoan, truoc day nam trong `SplashActivity`.
+     *
+     * Chuyen ve day vi hai ly do. Mot: Splash gio chi con la logo, no `finish()`
+     * ngay nen coroutine gan vao vong doi cua no bi huy giua chung. Hai: day la
+     * cho duy nhat biet "da co nguoi dung that" hay "dang la khach".
+     *
+     * Khach thi khong dang ky thiet bi, khong co trial, va phai bi don sach cache
+     * premium cua tai khoan truoc do tren may nay.
+     */
+    private fun syncSignedInUserSession() {
+        val user = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+        if (user == null) {
+            PremiumStatusRepository.getInstance(this).clearForSignedOutUser()
+            return
+        }
+
+        val deviceId = android.provider.Settings.Secure.getString(
+            contentResolver, android.provider.Settings.Secure.ANDROID_ID
+        )
+        val deviceName = android.os.Build.MODEL ?: "Unknown Device"
+
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            val result = app.chickenguitar.android.manager.device.DeviceManager
+                .registerDeviceForUser(applicationContext, user.uid, deviceId, deviceName)
+
+            // Chi dang xuat khi co bang chung RO RANG la thiet bi nay khong duoc
+            // phep: vuot han muc, hoac chinh chu tai khoan da go no ra. Loi mo ho
+            // (mat mang, Firestore tu choi) thi GIU nguyen phien - dang xuat o do
+            // la cuop goi da mua cua nguoi dung vi mot su co mang.
+            val signOutReason = when (result) {
+                is app.chickenguitar.android.manager.device.RegistrationResult.DEVICE_LIMIT_REACHED ->
+                    R.string.device_limit_signed_out
+                is app.chickenguitar.android.manager.device.RegistrationResult.DEVICE_DISABLED ->
+                    R.string.device_disabled_signed_out
+                else -> null
+            }
+            if (signOutReason == null) {
+                return@launch
+            }
+
+            app.chickenguitar.android.repository.AuthRepository(application).signOut()
+            PremiumStatusRepository.getInstance(applicationContext).clearForSignedOutUser()
+            runOnUiThread {
+                // App VAN dung duoc voi tu cach khach: khong day ve man dang nhap
+                // nua, chi noi cho ho biet chuyen gi vua xay ra.
+                Toast.makeText(this@TGActivity, signOutReason, Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     private fun setupToolbar() {

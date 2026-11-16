@@ -12,7 +12,7 @@ import android.widget.Button;
 import com.google.firebase.auth.FirebaseAuth;
 
 import app.chickenguitar.android.R;
-import app.chickenguitar.android.activity.LoginActivity;
+import app.chickenguitar.android.manager.ads.PremiumStatusRepository;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
@@ -47,7 +47,13 @@ public class TGLogoutDialogController implements TGDialogController {
         }
         confirmButton.setOnClickListener(v -> {
             FirebaseAuth.getInstance().signOut();
-            Intent intent = new Intent(activity, LoginActivity.class);
+            // T30: dang xuat phai TRA VE trang thai khach, khong duoc de lai goi
+            // premium dang nam trong cache - neu khong thi "dang xuat" tro thanh
+            // cach lay premium mien phi.
+            PremiumStatusRepository.getInstance(activity).clearForSignedOutUser();
+            // Va khong day ve man dang nhap nua: app van dung duoc khong can tai
+            // khoan. Mo lai TGActivity de ngan keo ben trai ve dung trang thai khach.
+            Intent intent = new Intent(activity, TGActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             activity.startActivity(intent);
             activity.finish(); // đóng activity hiện tại

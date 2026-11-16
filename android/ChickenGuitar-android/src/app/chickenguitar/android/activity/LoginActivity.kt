@@ -59,6 +59,13 @@ class LoginActivity : AppCompatActivity() {
             viewModel.navigateToRegister()
         }
 
+        // T30: duong ra khong can tai khoan. Dang nhap van o day nguyen ven - cai
+        // bi go la CAI CONG, khong phai tinh nang.
+        binding.continueAsGuestButton.setOnClickListener {
+            startActivity(Intent(this, TGActivity::class.java))
+            finish()
+        }
+
         // Thêm xử lý "Quên mật khẩu?" -> hiển thị dialog nhập email
         // mục đích: cho phép user gửi yêu cầu đặt lại mật khẩu
         binding.forgotPasswordTextView.setOnClickListener {
