@@ -100,6 +100,22 @@ gọi `updateMeasures()` nhưng **không** dọn ảnh đệm.
 thoại.** Hộp thoại lõi tự vẽ lại sau khi OK; lời gọi của bạn chạy trước nên vẽ
 lại trạng thái cũ.
 
+**BẪY 4b — `PATH_FILL` tô bằng màu NỀN, không phải màu VIỀN.**
+`TGPainterImpl.closePath()`: nhánh `PATH_DRAW` dùng `foreground`, nhánh
+`PATH_FILL` dùng `background`. Chỉ gọi `setForeground` rồi tô đặc là **vẽ ra
+màu trắng của nền bản nhạc — vô hình**, build vẫn chạy, không log gì. Đã dính
+ở nốt mờ kéo thả (T23). Mọi chỗ vẽ của engine đều `setBackground` trước khi tô
+đặc; đừng quên.
+
+**BẪY 4c — `UIPainter.addCircle(x, y, w)` nhận TÂM hình tròn**, không phải góc
+trái trên. Vài chỗ gọi đang trừ đi nửa kích thước nên hình lệch nửa đường kính.
+
+**Hệ toạ độ khi vẽ chồng lên bản nhạc:** `TGHitTester`, `TGCaret.paintCaret` và
+`TGNoteDragController` đều dùng **toạ độ của `TGSongView`** (đã gồm cuộn + phóng).
+`TGSongView` nằm trong `main_body`, mà `main_body` bắt đầu **dưới thanh công cụ**
+— trên Galaxy Tab là `y_màn_hình − 195px`. Lấy toạ độ từ `screencap` mà quên trừ
+là lệch đúng 195px rồi tưởng code sai.
+
 **Nợ hiệu năng đã biết:** cuộn bản nhạc tốn **19–20ms/khung** (mốc dự án 16ms).
 Gốc: mỗi bước cuộn vẽ lại ảnh đệm cả bản nhạc bằng Canvas phần mềm. Đó là T7c.
 
@@ -138,8 +154,28 @@ Hướng đã chốt: **vòng chọn "đặt cái gì", bản nhạc chọn "đ�
 số giữ làm đường lùi, không phát triển thêm.
 
 Hằng số vòng: `HANDLE_DP 30` · `RING_DP 128` · `ITEM_DP 25` · `RING2_DP 190` ·
-`handleReach() 56dp`. **Vùng chạm phải khớp vùng loại trừ cử chỉ hệ thống** —
-lệch là bị hệ thống ăn mất dải chạm.
+`handleReach() 56dp` · `CHIP_RESERVE_DP 54`. **Vùng chạm phải khớp vùng loại trừ
+cử chỉ hệ thống** — lệch là bị hệ thống ăn mất dải chạm.
+
+**Chỉ có MỘT đường kéo nốt.** `TGRadialNoteMenuView.forwardToDrag()` quy đổi toạ
+độ rồi gọi thẳng `TGNoteDragController.updateDrag`. Vòng **không** tự vẽ nốt bay
+theo tay. Sửa độ lệch / hình nốt mờ chỉ cần sửa `TGNoteDragController`.
+
+Từ T23, nốt mờ **lệch khỏi đầu ngón tay**: điểm thực sự được dò là
+`(ngón tay − 24dp sang bên kia vòng, − 40dp lên trên)`, lật hướng khi chạm chip
+chế độ hoặc mép màn hình. Ngắm toạ độ `adb` phải ngắm cho **ĐIỂM DÒ** trúng ô
+nhịp, không phải ngón tay.
+
+**BẪY 13 — kéo nốt ra khỏi vòng bằng adb: bước MOVE đầu tiên phải NHẢY XA.**
+Nếu điểm MOVE đầu còn nằm trong `HANDLE_DP + 24dp` (≈94px ở density 280) tính từ
+tâm vòng thì `onMove` hiểu là **đang kéo chính mẩu handle** (`movingHandle`) — cả
+chuỗi còn lại thành "dời vòng dọc mép", và nếu kết thúc ở nửa màn hình bên kia
+thì vòng còn **đổi mép**. Nhìn từ ngoài y hệt "kéo nốt không chạy". Nhảy thẳng
+tới bán kính vòng 1 (128dp) rồi mới ra tiếp.
+
+**BẪY 14 — vòng đặt ở mép TRÁI thì ngăn kéo (drawer) ăn mất cú chạm.** Chạm vào
+handle trong khoảng ~35px sát mép trái sẽ **mở ngăn kéo** thay vì mở vòng: vùng
+loại trừ cử chỉ hệ thống không chặn được `DrawerLayout` của chính app. Chưa sửa.
 
 ## 7. Giao diện / bố cục
 
