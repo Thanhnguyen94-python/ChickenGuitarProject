@@ -3,6 +3,9 @@ package app.chickenguitar.android.mode;
 import java.util.ArrayList;
 import java.util.List;
 
+import android.os.Handler;
+import android.os.Looper;
+
 import app.chickenguitar.android.action.impl.transport.TGTransportStopAction;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
 import app.chickenguitar.editor.action.TGActionProcessor;
@@ -97,8 +100,24 @@ public class TGModeManager {
 		return controller.getLayoutPainter().isPerspectiveEnabled();
 	}
 
-	public void setMode(TGAppMode next) {
+	/**
+	 * Doi che do. LUON chay tren luong giao dien.
+	 *
+	 * <p>Vi sao phai ep: cac listener (ban phim so, vong chon not, ban dieu khien
+	 * Phat) deu goi {@code setVisibility} va chay hieu ung - lam viec do tu luong
+	 * nen la app chet ngay. Tu T24b co duong goi tu luong nen that: bam phat o che
+	 * do Xem thi action chay o luong nen va tu dua app vao che do Phat.
+	 */
+	public void setMode(final TGAppMode next) {
 		if( next == null || next == this.mode ) {
+			return;
+		}
+		if( Looper.myLooper() != Looper.getMainLooper() ) {
+			new Handler(Looper.getMainLooper()).post(new Runnable() {
+				public void run() {
+					TGModeManager.this.setMode(next);
+				}
+			});
 			return;
 		}
 		TGAppMode previous = this.mode;

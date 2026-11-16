@@ -108,6 +108,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     private var isDialogShowing = false
     private lateinit var adManager: AdManager
     private var chordOverlayPanel: app.chickenguitar.android.view.overlay.TGChordPlaybackOverlayPanel? = null
+    private var modeChromeListener: app.chickenguitar.android.mode.TGModeListener? = null
 
     fun openPremiumDialog(controller: TGDialogController, featureName: String) {
         premiumManager.requirePremiumFeature(featureName) {
@@ -207,6 +208,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         // che do Soan thi hom sau nguoi dung cam dan len tap, ban nhac dang sua
         // duoc ngay duoi long ban tay - dung rui ro ma che do sinh ra de dap bo.
         TGModeManager.getInstance(findContext()).reset()
+        setupModeChrome()
 
         layoutManager = TGLayoutManager(this).apply { initialize() }
         premiumManager = PremiumFeatureManager(this)
@@ -409,8 +411,55 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         updateSongTitle()
     }
 
+    /**
+     * Vo giao dien doi theo che do (T24b).
+     *
+     * O che do Phat: an han hang 17 icon sua nhac. Khong phai de cho dep - o
+     * Phat moi nut trong hang do deu bi cong che do tu choi, nen de no lai la
+     * bay: nguoi dung bam vao mot nut khong bao gio an. An di con lam Phat khac
+     * han Xem ngay tu cai liec dau tien, dung cai chu du an keu la "xem voi phat
+     * nhin giong nhau".
+     */
+    private fun setupModeChrome() {
+        val manager = TGModeManager.getInstance(findContext())
+        val listener = object : app.chickenguitar.android.mode.TGModeListener {
+            override fun onModeChanged(mode: app.chickenguitar.android.mode.TGAppMode) {
+                applyModeChrome(mode)
+            }
+
+            override fun onEditBlocked(mode: app.chickenguitar.android.mode.TGAppMode) {
+                // Chip che do tu lo viec giai thich.
+            }
+        }
+        modeChromeListener = listener
+        manager.addListener(listener)
+        applyModeChrome(manager.mode)
+    }
+
+    private fun applyModeChrome(mode: app.chickenguitar.android.mode.TGAppMode) {
+        val bar: View = findViewById(R.id.toolbar_edit_actions) ?: return
+        val wanted = (mode != app.chickenguitar.android.mode.TGAppMode.PLAY)
+        if (wanted == (bar.visibility == View.VISIBLE)) {
+            return
+        }
+        bar.animate().cancel()
+        if (wanted) {
+            bar.visibility = View.VISIBLE
+            bar.alpha = 0f
+            bar.animate().alpha(1f).setDuration(220).start()
+        } else {
+            bar.animate().alpha(0f).setDuration(220).withEndAction {
+                bar.visibility = View.GONE
+            }.start()
+        }
+    }
+
     override fun onDestroy() {
         super.onDestroy()
+        modeChromeListener?.let {
+            TGModeManager.getInstance(findContext()).removeListener(it)
+            modeChromeListener = null
+        }
         detachInstance()
         destroyModules()
         clearContext()

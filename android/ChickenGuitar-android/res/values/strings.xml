@@ -807,6 +807,7 @@
 	<string name="app_mode_play">Play</string>
 	<string name="app_mode_view_hint">View mode: the score cannot be changed. Tap Edit to make changes.</string>
 	<string name="app_mode_edit_hint">Edit mode: every editing gesture is live.</string>
+	<string name="app_mode_play_locked">Score locked — touch does nothing</string>
 	<string name="app_mode_play_hint">Play mode: everything is locked except the playback controls. Tap Edit to make changes.</string>
 
 	<!-- T30: vao app khong can tai khoan + man hinh rong phai noi duoc viec -->

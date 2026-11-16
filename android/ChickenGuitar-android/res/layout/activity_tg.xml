@@ -27,8 +27,10 @@
                 app:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
                 app:titleTextColor="?attr/colorPrimary" />
 
-            <!-- Thanh công cụ phụ -->
+            <!-- Thanh công cụ phụ. Có id vì chế độ Phát ẩn nó đi (T24b): ở Phát
+                 không sửa được gì nên một hàng 17 icon sửa nhạc chỉ là nhiễu. -->
             <HorizontalScrollView
+                android:id="@+id/toolbar_edit_actions"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:background="#4db6ac"

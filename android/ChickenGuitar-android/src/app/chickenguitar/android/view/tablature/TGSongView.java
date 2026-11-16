@@ -19,10 +19,19 @@ import app.chickenguitar.util.TGContext;
 import app.chickenguitar.util.TGException;
 import app.chickenguitar.util.error.TGErrorManager;
 
+import app.chickenguitar.android.R;
+import app.chickenguitar.android.mode.TGAppMode;
+import app.chickenguitar.android.mode.TGModeManager;
+import app.chickenguitar.android.view.play.TGPlayDeckView;
+
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Matrix;
+import android.graphics.Paint;
 import android.graphics.Rect;
+import android.graphics.Shader;
 import android.os.Looper;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
@@ -61,6 +70,16 @@ public class TGSongView extends View {
 	private int autoFitPasses;
 	/** Nguoi dung da tu chum tay chinh muc phong -> khong duoc tu dong de len nua. */
 	private boolean userScaled;
+
+	/** Lam toi phan ban nhac ngoai vung dang phat (che do Phat, T24b). */
+	private Paint focusPaint;
+	private Paint markerPaint;
+	private LinearGradient focusGradientStart;
+	private LinearGradient focusGradientEnd;
+	private Matrix focusMatrix;
+	private boolean focusHorizontal;
+	private float focusFadeLength;
+	private TGPlayDeckView playDeck;
 
 	public TGSongView(Context context) {
 		super(context);
@@ -553,6 +572,8 @@ public class TGSongView extends View {
 				}
 			}
 
+			boolean playMode = this.isPlayMode();
+
 			if (this.bufferedBitmap != null) {
 				// T16 muc B - phoi canh: ap phep bien doi DUNG O DAY, tren lop
 				// ve cuoi cung, vi lop nay duoc tang toc phan cung. Da do tren
@@ -562,6 +583,13 @@ public class TGSongView extends View {
 				if (!this.paintPerspective(canvas)) {
 					canvas.drawBitmap(this.bufferedBitmap, 0, 0, null);
 				}
+			}
+
+			// Den roi cua che do Phat. Ve o DAY, tren lop tang toc phan cung, va
+			// chi la hai hinh chu nhat - khong duoc dung toi lop ve ban nhac bang
+			// Canvas phan mem (do tren may that: 40,5ms so voi 2,0ms, BAY 4).
+			if (playMode) {
+				this.paintPlayFocus(canvas);
 			}
 
 			// Vong ve lai LIEN TUC trong luc phat. Khong cho su kien "doi not" nua:
@@ -597,10 +625,173 @@ public class TGSongView extends View {
 	}
 
 	public boolean onTouchEvent(MotionEvent event) {
+		// Che do Phat: ban nhac TU chay theo nhac, man hinh khong duoc phan ung
+		// voi long ban tay quet phai. Chan o day chu khong chan trong
+		// TGSongViewGestureDetector: chan som hon thi ca cuon lan phong to cung
+		// chet theo - dung y do, khong con cu chi nao cua ban nhac song o Phat.
+		if (this.isPlayMode()) {
+			if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+				// Khong im lang: lam dong chu "da khoa cham" tren ban dieu khien
+				// sang len. Khong dung toast - luat T24.
+				this.notifyTouchLocked();
+			}
+			return true;
+		}
 		this.gestureDetector.processTouchEvent(event);
 		this.redraw();
 
 		return true;
+	}
+
+	/** Dang o che do Phat? Day la cho duy nhat lop nay hoi ve che do. */
+	private boolean isPlayMode() {
+		if (this.context == null) {
+			return false;
+		}
+		return (TGModeManager.getInstance(this.context).getMode() == TGAppMode.PLAY);
+	}
+
+	private void notifyTouchLocked() {
+		if (this.playDeck == null) {
+			View root = this.getRootView();
+			if (root != null) {
+				View found = root.findViewById(R.id.tgPlayDeck);
+				if (found instanceof TGPlayDeckView) {
+					this.playDeck = (TGPlayDeckView) found;
+				}
+			}
+		}
+		if (this.playDeck != null) {
+			this.playDeck.pulseLock();
+		}
+	}
+
+	/**
+	 * Den roi cua che do Phat: giu NET phan ban nhac dang vang len, lam TOI phan
+	 * con lai. Dung nguyen tac chung cua du an - thu dang duoc chu y thi ro, thu
+	 * lam nen thi lui lai.
+	 *
+	 * <p><b>Vi sao lam toi chu khong lam nhoe.</b> Cach lam nhoe dung (nhoe mot
+	 * lan bang RenderEffect roi moi khung chi dan hai anh) can mot anh dem DUNG
+	 * YEN. O che do Phat anh dem ca ban nhac duoc ve lai MOI KHUNG vi ban nhac
+	 * dang cuon lien tuc, nen anh nhoe cung phai lam lai moi khung - qua dat.
+	 * Lam toi bang hai hinh chu nhat co dai mo dan thi cho ra dung cam giac den
+	 * roi ma gan nhu khong ton gi. Va day la lam TOI dan ve phia ngoai, khong
+	 * phai loang sang - cai loang trang da bi bac o T16.
+	 *
+	 * <p>Vung sang bam theo not dang phat (da noi suy theo dong ho nen troi deu),
+	 * hoac theo con tro khi chua bam phat - nho vay vua vao Phat la thay ngay
+	 * man hinh doi, khong phai doi bam phat moi thay.
+	 */
+	private void paintPlayFocus(Canvas canvas) {
+		TGTransportCache cache = TGTransport.getInstance(this.context).getCache();
+		TGMeasureImpl measure = cache.getPlayMeasure();
+		TGBeatImpl beat = cache.getPlayBeat();
+		if (!MidiPlayer.getInstance(this.context).isRunning() || measure == null) {
+			measure = this.controller.getCaret().getMeasure();
+			beat = null;
+		}
+		if (measure == null || measure.getTs() == null) {
+			return;
+		}
+
+		float width = this.getWidth();
+		float height = this.getHeight();
+		if (width < 1f || height < 1f) {
+			return;
+		}
+		boolean horizontal = (this.controller.getLayout().getMode() == TGLayout.MODE_HORIZONTAL);
+		float fade = (this.getDefaultScale() * 110f);
+		this.prepareFocusPaints(horizontal, fade);
+
+		float from;
+		float to;
+		if (horizontal) {
+			// Bo cuc ngang: ca man hinh la mot khuong nhac, nen vung sang la mot
+			// DAI DOC bam theo cot not dang phat.
+			float center;
+			if (beat != null) {
+				center = (this.getSmoothBeatX(measure, beat) - this.getPaintableScrollX());
+			} else {
+				center = ((measure.getPosX() + (measure.getWidth(this.controller.getLayout()) / 2f)) - this.getPaintableScrollX());
+			}
+			float half = Math.max((width * 0.16f), (this.getDefaultScale() * 120f));
+			from = (center - half);
+			to = (center + half);
+		} else {
+			// Bo cuc doc: vung sang la mot DAI NGANG om tron dong dang phat.
+			float pad = (this.getDefaultScale() * 22f);
+			from = ((measure.getPosY() - this.getPaintableScrollY()) - pad);
+			to = (from + measure.getTs().getSize() + (pad * 2f));
+		}
+
+		if (horizontal) {
+			this.focusMatrix.setTranslate((from - this.focusFadeLength), 0f);
+			this.focusGradientStart.setLocalMatrix(this.focusMatrix);
+			this.focusPaint.setShader(this.focusGradientStart);
+			canvas.drawRect(0f, 0f, Math.max(0f, from), height, this.focusPaint);
+
+			this.focusMatrix.setTranslate(to, 0f);
+			this.focusGradientEnd.setLocalMatrix(this.focusMatrix);
+			this.focusPaint.setShader(this.focusGradientEnd);
+			canvas.drawRect(Math.min(width, to), 0f, width, height, this.focusPaint);
+		} else {
+			this.focusMatrix.setTranslate(0f, (from - this.focusFadeLength));
+			this.focusGradientStart.setLocalMatrix(this.focusMatrix);
+			this.focusPaint.setShader(this.focusGradientStart);
+			canvas.drawRect(0f, 0f, width, Math.max(0f, from), this.focusPaint);
+
+			this.focusMatrix.setTranslate(0f, to);
+			this.focusGradientEnd.setLocalMatrix(this.focusMatrix);
+			this.focusPaint.setShader(this.focusGradientEnd);
+			canvas.drawRect(0f, Math.min(height, to), width, height, this.focusPaint);
+		}
+		this.paintFocusMarker(canvas, ((from + to) / 2f), horizontal, width, height);
+	}
+
+	/**
+	 * Hai vach ngan o hai mep man hinh, dung vao giua vung sang. No noi "cho nay
+	 * la cho dang duoc nhin" ma khong de len chinh not dang phat - khung do cua
+	 * engine van la thu danh dau not, vach nay chi la vach ngam.
+	 */
+	private void paintFocusMarker(Canvas canvas, float center, boolean horizontal, float width, float height) {
+		float thickness = (this.getDefaultScale() * 3f);
+		float length = (this.getDefaultScale() * 26f);
+		this.markerPaint.setColor(TGAppMode.PLAY.getAccentColor());
+		if (horizontal) {
+			canvas.drawRect((center - (thickness / 2f)), 0f, (center + (thickness / 2f)), length, this.markerPaint);
+			canvas.drawRect((center - (thickness / 2f)), (height - length), (center + (thickness / 2f)), height, this.markerPaint);
+		} else {
+			canvas.drawRect(0f, (center - (thickness / 2f)), length, (center + (thickness / 2f)), this.markerPaint);
+			canvas.drawRect((width - length), (center - (thickness / 2f)), width, (center + (thickness / 2f)), this.markerPaint);
+		}
+	}
+
+	/**
+	 * Dung san hai dai mau mo dan, dung mot lan roi moi khung chi DICH di bang
+	 * {@code setLocalMatrix}. Tao LinearGradient moi moi khung hinh la sinh rac
+	 * 60 lan mot giay - dung loai chi phi am tham lam giat.
+	 */
+	private void prepareFocusPaints(boolean horizontal, float fade) {
+		if (this.focusPaint == null) {
+			this.focusPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+			this.markerPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+			this.focusMatrix = new Matrix();
+		}
+		if (this.focusGradientStart != null && this.focusHorizontal == horizontal && Math.abs(this.focusFadeLength - fade) < 0.5f) {
+			return;
+		}
+		this.focusHorizontal = horizontal;
+		this.focusFadeLength = fade;
+
+		int dim = 0xA60E1316;
+		int clear = 0x000E1316;
+		float dx = (horizontal ? fade : 0f);
+		float dy = (horizontal ? 0f : fade);
+		// CLAMP: ngoai doan mo dan, mau giu nguyen - nho vay MOT hinh chu nhat
+		// phu kin tu mep man hinh toi vung sang la du, khong can hinh thu hai.
+		this.focusGradientStart = new LinearGradient(0f, 0f, dx, dy, dim, clear, Shader.TileMode.CLAMP);
+		this.focusGradientEnd = new LinearGradient(0f, 0f, dx, dy, clear, dim, Shader.TileMode.CLAMP);
 	}
 
 //	protected void onSizeChanged(int w, int h, int oldw, int oldh) {

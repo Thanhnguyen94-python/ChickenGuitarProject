@@ -2,6 +2,8 @@ package app.chickenguitar.android.transport;
 
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.activity.TGActivityController;
+import app.chickenguitar.android.mode.TGAppMode;
+import app.chickenguitar.android.mode.TGModeManager;
 import app.chickenguitar.android.util.MidiTickUtil;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
 import app.chickenguitar.document.TGDocumentManager;
@@ -106,10 +108,26 @@ public class TGTransport {
 		}
 	}
 
+	/**
+	 * Bat dau phat.
+	 *
+	 * <p>T24b: bat phat tu che do XEM thi tu chuyen sang che do PHAT. Ly do: phat
+	 * nhac la mot TRANG THAI chu khong phai mot thao tac thoang qua - luc do nguoi
+	 * dung dang cam dan, ban nhac tu cuon, va man hinh khong nen phan ung voi long
+	 * ban tay. Neu khong lam vay thi Xem va Phat nhin y het nhau khi dang phat, va
+	 * che do Phat khong con ly do ton tai.
+	 *
+	 * <p>Tu che do SOAN thi KHONG tu chuyen: nguoi soan nhac bam phat de nghe thu
+	 * doan vua viet roi sua tiep - keo ho ra khoi che do Soan la pha viec cua ho.
+	 */
 	public void play(){
 		MidiPlayer player = MidiPlayer.getInstance(this.context);
 		if(!player.isRunning()){
 			try{
+				TGModeManager modeManager = TGModeManager.getInstance(this.context);
+				if( modeManager.getMode() == TGAppMode.VIEW ) {
+					modeManager.setMode(TGAppMode.PLAY);
+				}
 				this.gotoCaretPosition();
 
 				player.getMode().reset();
