@@ -1,0 +1,231 @@
+package app.chickenguitar.android.mode;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import app.chickenguitar.android.action.impl.transport.TGTransportStopAction;
+import app.chickenguitar.android.view.tablature.TGSongViewController;
+import app.chickenguitar.editor.action.TGActionProcessor;
+import app.chickenguitar.graphics.control.TGLayout;
+import app.chickenguitar.player.base.MidiPlayer;
+import app.chickenguitar.util.TGContext;
+import app.chickenguitar.util.singleton.TGSingletonFactory;
+import app.chickenguitar.util.singleton.TGSingletonUtil;
+
+/**
+ * MOT CHO DUY NHAT tra loi cau hoi "thao tac nay co duoc phep khong" (T24).
+ *
+ * <p>Vi sao phai la mot cho: truoc day cau tra loi nam rai rac - cu chi tu hoi
+ * {@code TGDepthGuard}, action tu hoi lai mot lan nua, ban phim thi khong hoi
+ * gi ca. Moi lan hanh vi doi la phai nho sua het cac diem nhap lieu, va da tung
+ * sot: bat phoi canh thi luoi cong cu bi chan am tham, chu du an tuong mat han
+ * chuc nang.
+ *
+ * <h3>Khong nho lai che do</h3>
+ * App LUON mo o che do Xem. Co y lam vay: neu nho lai che do Soan, hom sau
+ * nguoi dung cam dan len tap, ban nhac dang o trang thai sua duoc ngay duoi long
+ * ban tay - dung rui ro ma che do sinh ra de dap bo.
+ *
+ * <h3>Doi che do khong duoc de lai rac</h3>
+ * Roi Soan giua luc dang keo mot not -> huy cu keo (neu khong not mo treo lai
+ * tren ban nhac mai mai). Roi Phat -> dung nhac. Vao Phat -> bat cuon lien tuc,
+ * ra thi tra lai nhu cu.
+ */
+public class TGModeManager {
+
+	private TGContext context;
+	private TGAppMode mode;
+	private List<TGModeListener> listeners;
+
+	/**
+	 * Nguoi dung dang bat/tat "cuon lien tuc" truoc khi vao Phat. Che do Phat tu
+	 * bat co nay, nen phai nho de ra khoi Phat thi tra lai dung nhu ho de.
+	 */
+	private boolean continuousScrollRestore;
+	private boolean continuousScrollForced;
+
+	private TGModeManager(TGContext context) {
+		this.context = context;
+		this.mode = TGAppMode.VIEW;
+		this.listeners = new ArrayList<TGModeListener>();
+	}
+
+	public TGAppMode getMode() {
+		return this.mode;
+	}
+
+	/** Dang o che do cho sua ban nhac? Day la CAU HOI DUY NHAT ve quyen sua. */
+	public boolean canEdit() {
+		return this.mode.isEditable();
+	}
+
+	/**
+	 * Cham mot phat len ban nhac co duoc dua con tro soan toi do khong?
+	 *
+	 * <p>Khong phai la "sua" - con tro chi la cho dang nhin - nhung van phai hoi
+	 * vi hai truong hop sau:
+	 * <ul>
+	 * <li>Dang PHAT: ban nhac tu cuon theo not dang phat, cham doi con tro se
+	 *     danh nhau voi vong cuon do.
+	 * <li>Dang bat PHOI CANH: anh bi bop meo luc dan len man hinh ma lop do toa
+	 *     do tinh theo toa do CHUA bop, nen cham se roi lech khoi not nham -
+	 *     cang ra mep phai cang lech. Day la ly do {@code TGDepthGuard} tung ton
+	 *     tai; nay phoi canh chi con song trong che do Xem nen o Soan toa do
+	 *     luon chinh xac.
+	 * </ul>
+	 */
+	public boolean canPointAtScore() {
+		if( this.mode == TGAppMode.PLAY ) {
+			return false;
+		}
+		if( this.mode == TGAppMode.EDIT ) {
+			return true;
+		}
+		return !this.isPerspectiveActive();
+	}
+
+	/** Phoi canh chi duoc VE o che do Xem - xem {@link #canPointAtScore()}. */
+	public boolean isPerspectiveAllowed() {
+		return (this.mode == TGAppMode.VIEW);
+	}
+
+	private boolean isPerspectiveActive() {
+		TGSongViewController controller = TGSongViewController.getInstance(this.context);
+		if( controller == null || controller.isDisposed() ) {
+			return false;
+		}
+		return controller.getLayoutPainter().isPerspectiveEnabled();
+	}
+
+	public void setMode(TGAppMode next) {
+		if( next == null || next == this.mode ) {
+			return;
+		}
+		TGAppMode previous = this.mode;
+		this.mode = next;
+
+		if( previous == TGAppMode.EDIT ) {
+			this.cancelPendingEdit();
+		}
+		if( previous == TGAppMode.PLAY ) {
+			this.stopPlayback();
+		}
+		this.applyContinuousScroll();
+
+		for(TGModeListener listener : new ArrayList<TGModeListener>(this.listeners)) {
+			listener.onModeChanged(next);
+		}
+		this.redraw();
+	}
+
+	/** Mo app lai la ve Xem. Goi tu {@code TGActivity.onCreate}. */
+	public void reset() {
+		this.mode = TGAppMode.VIEW;
+		this.continuousScrollForced = false;
+	}
+
+	/**
+	 * Mot thao tac sua vua bi tu choi. Khong im lang: bao cho chip che do nhap
+	 * nhay len de nguoi dung thay NGAY THU DANG CHAN HO, chu khong phai doan.
+	 */
+	public void notifyEditBlocked() {
+		for(TGModeListener listener : new ArrayList<TGModeListener>(this.listeners)) {
+			listener.onEditBlocked(this.mode);
+		}
+	}
+
+	/**
+	 * Huy cu keo not dang do. Khong huy thi not mo ve o giua luc keo se nam lai
+	 * tren ban nhac va khong co cach nao bo di.
+	 */
+	private void cancelPendingEdit() {
+		TGSongViewController controller = TGSongViewController.getInstance(this.context);
+		if( controller == null || controller.isDisposed() ) {
+			return;
+		}
+		if( controller.getNoteDragController().isDragging() ) {
+			controller.getNoteDragController().cancelDrag();
+		}
+	}
+
+	/** Roi che do Phat thi dung nhac, khong de nhac chay tiep o che do khac. */
+	private void stopPlayback() {
+		if( MidiPlayer.getInstance(this.context).isRunning() ) {
+			new TGActionProcessor(this.context, TGTransportStopAction.NAME).processOnNewThread();
+		}
+	}
+
+	/**
+	 * Che do Phat bat "cuon lien tuc" (not dang phat ghim giua man hinh). Lat bit
+	 * truc tiep tren {@code TGLayout} chu khong qua action: action co san la lenh
+	 * DAO (XOR) nen khong dat duoc mot gia tri xac dinh, va co nay khong he sua
+	 * ban nhac - no chi doi cach tinh gia tri cuon luc phat. Khong ghi vao prefs,
+	 * nen tuy chon nguoi dung tu dat trong hop thoai van nguyen.
+	 */
+	private void applyContinuousScroll() {
+		TGSongViewController controller = TGSongViewController.getInstance(this.context);
+		if( controller == null || controller.isDisposed() ) {
+			return;
+		}
+		TGLayout layout = controller.getLayout();
+		boolean enabled = ((layout.getStyle() & TGLayout.CONTINUOUS_SCROLL) != 0);
+
+		if( this.mode == TGAppMode.PLAY ) {
+			if(!this.continuousScrollForced ) {
+				this.continuousScrollRestore = enabled;
+				this.continuousScrollForced = true;
+			}
+			if(!enabled ) {
+				layout.setStyle(layout.getStyle() | TGLayout.CONTINUOUS_SCROLL);
+			}
+		} else if( this.continuousScrollForced ) {
+			this.continuousScrollForced = false;
+			if( enabled != this.continuousScrollRestore ) {
+				layout.setStyle(layout.getStyle() ^ TGLayout.CONTINUOUS_SCROLL);
+			}
+		}
+	}
+
+	private void redraw() {
+		TGSongViewController controller = TGSongViewController.getInstance(this.context);
+		if( controller != null && !controller.isDisposed() ) {
+			controller.redraw();
+		}
+	}
+
+	public void addListener(TGModeListener listener) {
+		if( listener != null && !this.listeners.contains(listener) ) {
+			this.listeners.add(listener);
+		}
+	}
+
+	public void removeListener(TGModeListener listener) {
+		this.listeners.remove(listener);
+	}
+
+	public static TGModeManager getInstance(TGContext context) {
+		return TGSingletonUtil.getInstance(context, TGModeManager.class.getName(), new TGSingletonFactory<TGModeManager>() {
+			public TGModeManager createInstance(TGContext context) {
+				return new TGModeManager(context);
+			}
+		});
+	}
+
+	/**
+	 * Duong tat cho cac diem nhap lieu: "co duoc sua khong". Tra ve false VA da
+	 * tu bao cho nguoi dung biet bi chan.
+	 *
+	 * <p>Thay cho {@code TGDepthGuard.blockEditing} cu.
+	 */
+	public static boolean requireEditable(TGContext context) {
+		if( context == null ) {
+			return false;
+		}
+		TGModeManager manager = getInstance(context);
+		if( manager.canEdit() ) {
+			return true;
+		}
+		manager.notifyEditBlocked();
+		return false;
+	}
+}

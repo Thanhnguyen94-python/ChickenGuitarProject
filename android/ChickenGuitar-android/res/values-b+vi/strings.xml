@@ -746,5 +746,12 @@
 	<!-- T16: che do xem phoi canh -->
 	<string name="action_view_layout_perspective">Phối cảnh (chỉ xem)</string>
 	<string name="view_perspective_strength">Độ nghiêng phối cảnh</string>
-	<string name="view_perspective_view_only">Phối cảnh là chế độ chỉ xem: bản nhạc bị thu nhỏ dần về bên phải nên chạm sẽ không khớp vị trí nốt thật. Tắt phối cảnh để soạn nhạc.</string>
+
+	<!-- T24: ba che do cua app -->
+	<string name="app_mode_view">Xem</string>
+	<string name="app_mode_edit">Soạn</string>
+	<string name="app_mode_play">Phát</string>
+	<string name="app_mode_view_hint">Chế độ Xem: không sửa được bản nhạc. Chạm Soạn để sửa.</string>
+	<string name="app_mode_edit_hint">Chế độ Soạn: mọi cử chỉ sửa nhạc đều sống.</string>
+	<string name="app_mode_play_hint">Chế độ Phát: khoá hết trừ nút điều khiển phát. Chạm Soạn để sửa.</string>
 </resources>

@@ -699,7 +699,6 @@
 	<!-- T16: perspective view mode -->
 	<string name="action_view_layout_perspective">Perspective (view only)</string>
 	<string name="view_perspective_strength">Perspective strength</string>
-	<string name="view_perspective_view_only">Perspective is a view-only mode: the score is squeezed towards the right, so a tap would not land on the real note position. Turn perspective off to edit.</string>
 
 	<!-- About dialog -->
 	<string name="about_app_name">ChickenGuitar</string>
@@ -800,4 +799,12 @@
 	<string name="save_limit_later_button">Later</string>
 
     <string name="action_view_layout_note_suggestions">Gợi ý nốt đúng tông</string>
+
+	<!-- T24: ba che do cua app -->
+	<string name="app_mode_view">View</string>
+	<string name="app_mode_edit">Edit</string>
+	<string name="app_mode_play">Play</string>
+	<string name="app_mode_view_hint">View mode: the score cannot be changed. Tap Edit to make changes.</string>
+	<string name="app_mode_edit_hint">Edit mode: every editing gesture is live.</string>
+	<string name="app_mode_play_hint">Play mode: everything is locked except the playback controls. Tap Edit to make changes.</string>
 </resources>
