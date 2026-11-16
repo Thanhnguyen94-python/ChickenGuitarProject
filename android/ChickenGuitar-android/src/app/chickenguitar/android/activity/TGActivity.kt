@@ -138,6 +138,19 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         actionBarController = TGActivityActionBarController(this)
     }
 
+    /**
+     * Cu cham vao icon goc tren trai di duong nay. Truoc T24b KHONG AI goi
+     * `drawerManager.onOptionsItemSelected` - no la ham chet - nen cu cham icon
+     * roi vao xu ly mac dinh cua AppCompat ("len mot cap") chu khong mo ngan keo.
+     * Gio ngan keo chi con mo duoc bang icon nen duong nay bat buoc phai song.
+     */
+    override fun onOptionsItemSelected(item: android.view.MenuItem): Boolean {
+        if (drawerManager.onOptionsItemSelected(item)) {
+            return true
+        }
+        return super.onOptionsItemSelected(item)
+    }
+
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         if (shortcutManager.handleKeyDown(keyCode, event)) {
             return true
