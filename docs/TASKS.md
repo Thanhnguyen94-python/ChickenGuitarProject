@@ -996,3 +996,103 @@ Với guitar còn đỡ vì tầm đàn hẹp. **Nhưng khi mở sang piano/sáo
 thành lỗi hiển nhiên** — sẽ có bản nhạc đúng dữ liệu nhưng **không ai đọc nổi**.
 
 **Chưa làm bây giờ**, chỉ thành vấn đề thật khi có nhạc cụ tầm rộng. Làm cùng T26.
+
+## T29 — phân tích bài hát giúp người dùng (chủ dự án 16/11)
+
+*"app không chỉ hỗ trợ soạn nhạc cho những người đã am hiểu về nhạc mà người
+mới cũng hoàn toàn cần đến giải pháp của app"*
+
+### Điểm xuất phát: app chưa hiểu gì về hoà âm
+
+`TGChord` chỉ là **hộp chứa rỗng** — giữ số ngăn trên từng dây và một cái tên
+**do người dùng tự gõ**. Tên hợp âm KHÔNG suy ra từ nốt. Không có nhận diện hợp
+âm, không có phân tích bậc. App biết từng nốt nhưng không biết chúng họp lại là
+hợp âm gì. Đó là viên gạch đầu tiên còn thiếu.
+
+### Dữ kiện nào suy ra dữ kiện nào
+
+| Người dùng đưa | Suy ra chắc chắn | Có xác suất | **Không** suy ra được |
+|---|---|---|---|
+Sheet nhạc (app đã có!) | giọng · hợp âm từng ô nhịp · vòng bậc · nốt ngoài giọng · độ khó | cấu trúc verse/chorus · thế bấm dễ hơn | — |
+Hợp âm + lời | giọng · vòng bậc · capo/chuyển giọng · hình bấm | bản phối đệm chơi được | **melody** |
+Lời không | — | số âm tiết mỗi câu | hầu hết |
+Thu âm | — | nhịp độ · giọng · hợp âm | — |
+
+**Hai ranh giới không được mờ hoá:** hợp âm không suy ra được melody (đó là
+sáng tác, không phải phân tích — vô số bài dùng chung một vòng). Lời không cho
+ra gì về nhạc; làm nó là làm tính năng giả.
+
+### Ba tầng
+
+**Tầng 1 — từ sheet đã có.** Nhạc lý thuần, ngoại tuyến, đúng/sai kiểm chứng
+được, **không cần người dùng đưa thêm gì**. Nhận diện hợp âm từ nốt, giọng,
+vòng bậc, nốt ngoài giọng, độ khó, chỗ khó nhất.
+**Tầng 2 — từ hợp âm + lời.** Đúng thứ người Việt dùng hằng ngày. Chuyển giọng
++ capo cho vừa giọng hát. Dùng lại bộ máy tầng 1.
+**Tầng 3 — từ thu âm.** Cần xử lý tín hiệu thật, là dự án riêng, chất lượng có
+ngưỡng trần. Nếu làm thì **xử lý hoàn toàn trên máy**, không gửi âm thanh đi đâu.
+
+### Nguyên tắc bắt buộc
+
+**App chỉ được nói điều nó chứng minh được, còn lại nói "không chắc".** Người am
+hiểu thấy sai thì bỏ qua; người mới thì TIN và học sai. Hợp âm nhập nhằng thì
+ghi "có thể là Am7 hoặc C6", đừng chọn bừa.
+
+### Trạng thái
+
+**Xếp sau** (chủ dự án 16/11: *"cứ xếp nó sau đi để tránh rối các dự án hiện
+tại"*). Phạm vi đợt đầu khi làm: **tầng 1**.
+
+Ghi chú điều phối: tầng 1 là logic thuần trong `lib`, **test được không cần
+tablet** — nhiệm vụ duy nhất trong sổ chạy song song được với việc trên máy thật
+mà không tranh thiết bị.
+
+## T30 — 60 giây đầu của người mới tải app (chủ dự án 16/11)
+
+*"người mới tải app thì làm sao để app dẫn dắt họ sử dụng, tránh app có tính
+năng hay mà người mới chưa biết sử dụng lại bỏ app"*
+
+### Bức tường đứng trước câu hỏi đó
+
+`SplashActivity` → kiểm tra `currentUser != null && isEmailVerified` → **chưa thì
+sang `LoginActivity`**. Màn đăng nhập **không có nút bỏ qua, không có chế độ
+khách**. Người vừa tải app phải tạo tài khoản, thoát app, mở hộp thư, bấm link
+xác minh, quay lại — **rồi mới nhìn thấy app lần đầu**.
+
+Họ chưa thấy một nốt nhạc nào mà đã bị đòi trả giá trước. Đây là chỗ mất người
+dùng nặng nhất của sản phẩm, và **không đếm được** vì họ chưa kịp thành người
+dùng. Làm hướng dẫn hay cho những người vượt qua bức tường này là đánh bóng căn
+phòng sau cánh cửa khoá.
+
+### Vì sao app này khó tự giải thích hơn app thường
+
+**Cử chỉ chạm vốn dĩ vô hình.** Nút thì thấy, "vuốt dọc trên nốt để lên nửa
+cung" thì không có cách nào tự lộ ra. Càng bỏ bàn phím chuyển sang cảm ứng —
+đúng hướng đã chọn — thì app càng khó tự giải thích. Nỗi lo này sẽ **nặng dần**.
+
+Hai loại người mới cần hai thứ ngược nhau: mới với **app** nhưng biết nhạc (chỉ
+cần biết cử chỉ ở đâu) · mới với **nhạc** (cần T29).
+
+### Thứ tự
+
+1. **Gỡ bức tường đăng nhập.** Vào thẳng, dùng được ngay. Đăng nhập chỉ đòi khi
+   cần thứ đáng đăng nhập (đồng bộ, mua bản trả phí, lưu đám mây). Bỏ hẳn xác
+   minh email trước lần dùng đầu.
+2. **Mở app là có bản nhạc thật, không phải trang trắng.** App luôn mở ở chế độ
+   Xem (T24) → ấn tượng đầu là "bản nhạc tôi đọc được", không phải "trình soạn
+   thảo tôi sợ làm hỏng".
+3. **Dạy đúng lúc chuyển sang Soạn, mỗi lần MỘT thứ.** Lần đầu bấm Soạn — và chỉ
+   lần đầu — một chỉ dẫn trỏ vào mảu vòng chọn nốt. Chip chế độ vô tình tạo ra
+   cái móc dạy tự nhiên này.
+4. **Mọi cử chỉ phải có đường thay thế NHÌN THẤY ĐƯỢC.** Cử chỉ là lối tắt cho
+   người quen, không bao giờ là con đường duy nhất. Đây mới là thứ bảo vệ thật
+   khỏi "tính năng hay mà không ai biết".
+5. **Màn "các cử chỉ" tra cứu bất cứ lúc nào.** Từ điển, không phải tour.
+
+**KHÔNG làm:** vài màn giới thiệu vuốt qua lúc mở app. Rẻ, nhưng không ai đọc.
+
+### Phạm vi đợt này: bước 1 + 2
+
+Bước 1 và 2 **phải đi cùng nhau** — gỡ tường mà người mới rơi vào trang trắng
+thì còn tệ hơn. Bước 3 và 5 đợi bộ cử chỉ xong (T23). Bước 4 là luật, áp cho
+mọi việc từ nay.
