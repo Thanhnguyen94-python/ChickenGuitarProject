@@ -1931,8 +1931,21 @@ public class TGRadialNoteMenuView extends View implements TGModeListener {
 		return best;
 	}
 
-	private void toast(String message) {
-		Toast.makeText(this.getContext(), message, Toast.LENGTH_SHORT).show();
+	/**
+	 * Hien mot loi nhan ngan.
+	 *
+	 * LUON day qua handler cua giao dien, khong goi thang. Mot so cho goi ham
+	 * nay tu {@code setOnFinish} cua {@code TGActionProcessor}, ma cai do chay
+	 * tren LUONG NEN ({@code TGPooledThreadHandler}); {@code Toast} bat buoc
+	 * phai duoc tao tren luong co Looper, neu khong app CHET THAT - da dinh mot
+	 * lan khi bao "khong noi duoc dau noi", build van thanh cong binh thuong.
+	 */
+	private void toast(final String message) {
+		this.handler.post(new Runnable() {
+			public void run() {
+				Toast.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
+			}
+		});
 	}
 
 	// ------------------------------------------------------------------ phu
