@@ -419,3 +419,28 @@ Dựng, cài, chụp ảnh, giả lập cử chỉ, đo khung hình → skill
 `.claude/skills/chickenguitar-build/`. Mọi bẫy môi trường (`JAVA_HOME`, `-s`
 serial, `MSYS_NO_PATHCONV`, chuỗi cử chỉ một lệnh, `am start` vượt màn đăng
 nhập) gói sẵn ở đó. Chép tay là tự mời lại đúng những bẫy đã trả giá.
+
+## Sổ nhiệm vụ và bản thiết kế CÓ THỂ ĐÃ CŨ. Mã nguồn mới là sự thật.
+
+Chuyện đã xảy ra ở T19: brief giao việc ghi "hai vòng chưa xoay được" trong khi
+tính năng xoay **đã làm xong và đã nằm trong `main`** từ hôm trước (`b5716a3`,
+`14d88a4`). Bảng thiết kế trên canvas cũng ghi câu cũ đó. Agent suýt dựng lại
+một thứ đang chạy tốt.
+
+**Trước khi viết dòng code đầu tiên cho một nhiệm vụ, hãy kiểm trạng thái thật**:
+`git log` phần liên quan, và nếu được thì chạy thử trên máy. Mất 15 phút, cứu
+cả một ngày làm lại.
+
+Điều này áp cho **cả người giao việc**. `TASKS.md` và canvas được viết tại một
+thời điểm rồi đứng yên trong khi mã nguồn chạy tiếp. Người viết brief phải đối
+chiếu mã nguồn, không được chép lại sổ. Và Agent **phải phản bác** khi thấy
+brief sai — báo cáo "brief nói sai, thực tế là X" là báo cáo tốt, không phải
+cãi lệnh.
+
+## Thử bằng adb: ngắm trước khi bắn
+
+Toạ độ thả/chạm phải nằm **trong một ô nhịp có thật**. Thả ra ngoài phần bản
+nhạc đã có thì `hitPoint.isValid()` trả false — **đúng như thiết kế** — nhưng
+nhìn từ ngoài y hệt "kéo thả bị hỏng". Đã mất thời gian vì chuyện này.
+
+Luôn `screencap` và **xem ảnh** để lấy toạ độ, rồi mới gửi cử chỉ.
