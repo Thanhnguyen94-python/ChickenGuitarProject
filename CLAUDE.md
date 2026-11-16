@@ -306,6 +306,21 @@ các con số toạ độ cũng nổi — thừa và mất thẩm mỹ.
 - Trước khi thêm hiệu ứng ở đâu, hỏi: *"thứ này có đang được chú ý không?"*
   Không thì để yên.
 
+### Điều kiện áp dụng: nhoè được khi nền ĐỨNG YÊN
+
+Cách nhoè đúng (nhoè một lần bằng `RenderEffect` vào một lớp nhớ sẵn, rồi mỗi
+khung chỉ dán hai ảnh) **chỉ dùng được khi lớp nền không đổi**. Chỗ nào nội dung
+vẽ lại mỗi khung — cuộn liên tục khi phát nhạc — thì ảnh nhoè cũng phải làm lại
+mỗi khung, và nó quá đắt.
+
+Ở những chỗ đó dùng **làm TỐI dần ra ngoài** (gradient), đặt ở tầng phần cứng
+(`TGSongView.onDraw`). Đo thật: tốn ~1ms/khung. Dựng `LinearGradient` **một
+lần** rồi mỗi khung chỉ dịch bằng `setLocalMatrix` — đừng sinh rác 60 lần/giây.
+
+Làm tối dần ra ngoài **không phải** là quay lại cái loang sáng đã bị bác: cái bị
+bác là nền **sáng lên** như chói đèn, cái này là xung quanh **tối đi** để chỗ
+đang vang lên nổi bật. Ngược chiều nhau.
+
 ## Nhạc lý là gốc. Sai nhạc lý thì app vô dụng.
 
 Chủ dự án nói rõ (16/11): *"cứ dựa trên nguyên tắc nhạc lý là gốc, nếu làm ra app
