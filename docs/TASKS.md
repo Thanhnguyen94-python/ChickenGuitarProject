@@ -1210,3 +1210,99 @@ trước đó để so sánh trực tiếp.)
 
 Điện thoại hẹp 360dp · Android dưới 12 · kéo bằng ngón tay thật (adb không bấm
 được vận tốc cao) · đổi chế độ đúng lúc đang kéo dở (nợ cũ từ T24).
+
+## T24b — XONG 16/11, đã thử trên máy thật (chủ dự án góp ý sau khi test)
+
+### Ngăn kéo chỉ mở bằng icon — BẪY 14 đã hết
+
+*"mở DrawerLayout của app bằng icon hiện đang có ở góc trên bên trái, nhường chỗ
+vuốt cho edit."*
+
+Hoá ra việc này gồm **hai** phần, không phải một: `TGActivity` **chưa từng
+override `onOptionsItemSelected`**, nên cú chạm icon ☰ rơi vào xử lý mặc định
+của AppCompat và **không mở ngăn kéo**. Trước hôm nay đường duy nhất mở được
+ngăn kéo chính là vuốt mép trái — đúng cái phải tắt. (Đã đối chiếu `git show`
+bản cũ: không có hàm đó.)
+
+Đóng: ngăn kéo đang đóng thì khoá hẳn, đang mở thì mở khoá — nên **vuốt để đóng
+và chạm ra ngoài để đóng vẫn chạy như cũ**. Chỉ chặn đường *mở*.
+
+**Đã kiểm chứng:** vòng chọn nốt đặt ở mép TRÁI, chạm handle ở x=18 → vòng nở
+đầy đủ, không mở ngăn kéo. Nợ ghi ở T23 đợt 1 nay đã xử lý.
+
+### Chế độ Phát giờ khác hẳn Xem
+
+*"tôi thấy chế độ xem với chế độ phát là sao nhỉ? có vẻ giống nhau."* — Chủ dự
+án đúng, và lỗi nằm ở thiết kế ban đầu của Claude chứ không phải ở bản dựng.
+
+Năm thứ đổi cùng lúc khi vào Phát:
+1. **Ẩn hàng 17 icon sửa nhạc** — ở Phát mọi nút trong đó đều bị cổng chế độ từ
+   chối, để lại là bày ra một hàng nút không bao giờ ăn.
+2. **Bảng điều khiển riêng trượt lên từ đáy, chính giữa** (`view/play/TGPlayDeckView`):
+   Dừng 56dp · Phát/Tạm dừng **76dp** · Nhịp 56dp. Đặt ở đáy + giữa vì lúc này
+   người dùng đang ôm đàn. Trước đây nút phát là một icon 40dp lẫn giữa 17 icon.
+3. **Đèn rọi**: phần ngoài ô nhịp đang phát tối dần (alpha 0.65, dải mờ 110dp).
+4. **Khoá chạm thật**: cuộn, phóng to, đặt con trỏ đều chết. Quệt lòng bàn tay
+   không làm gì.
+5. **Nói ra**: dòng "🔒 Đã khoá chạm" **thường trú**, sáng cam khi có cú chạm.
+   Không dùng toast (luật T24).
+
+**Bấm phát khi đang ở Xem thì tự vào Phát** — phát nhạc là một *trạng thái*.
+Ở **Soạn thì KHÔNG tự chuyển**: người soạn bấm nghe thử rồi sửa tiếp, kéo họ ra
+là phá việc.
+
+**Làm TỐI chứ không làm NHOÈ, có lý do:** cách nhoè đúng cần lớp nền đứng yên để
+nhoè một lần rồi dùng lại. Ở Phát bản nhạc cuộn liên tục nên ảnh đệm vẽ lại mỗi
+khung → ảnh nhoè cũng phải làm lại mỗi khung, quá đắt. Đây là **tối dần ra
+ngoài**, không phải loang sáng — cái loang trắng bị bác ở T16 không quay lại.
+
+**Đo A/B thật:** đèn rọi tốn **~1ms/khung** (28/32ms có, 27/31ms không).
+
+### Hai lỗi lộ ra khi thử máy, đã sửa
+
+- **Vùng sáng lệch đúng bằng giá trị cuộn**: `measure.getPosX()/getPosY()` **đã
+  là toạ độ màn hình**, trừ thêm lần nữa là sai. Ở đầu bài cuộn = 0 nên nhìn vẫn
+  đúng, chỉ lộ khi bắt đầu phát — lỗi câm. → ORIENT BẪY 16.
+- `setMode` phải ép về luồng giao diện: từ nay có đường gọi từ luồng nền (bấm
+  phát), mà listener đều gọi `setVisibility`.
+
+### RỦI RO CÒN LẠI — bố cục DỌC chưa chạy thử lần nào
+
+Nhánh vẽ dải sáng cho bố cục dọc **đã viết nhưng chưa thử**. Máy để ở bố cục
+ngang suốt lượt. **Đây là chỗ dễ hỏng nhất còn lại.**
+
+Chưa thử thêm: điện thoại hẹp 360dp · Android dưới 12 · tiếng gõ nhịp (chỉ thấy
+nút đổi màu, chưa nghe) · đổi chế độ lúc đang kéo dở (nợ cũ T24).
+
+## T31 — tốc độ và đoạn lặp cho người tập đàn
+
+Phát hiện khi làm T24b: **Phát vẫn chưa cho người tập thứ họ cần nhất** — chỉnh
+tốc độ (tập chậm rồi tăng dần) và lặp một đoạn. Hai thứ đó đang nằm trong hộp
+thoại nhỏ trên thanh công cụ, mà thanh công cụ thì Phát vừa ẩn đi.
+
+Bảng điều khiển Phát nên có **thanh trượt tốc độ** và **nút đặt đoạn lặp**.
+Thiếu nó thì Phát chưa trọn vai "chế độ tập". Đụng `TGTransportProperties` và
+vòng lặp.
+
+## T32 — `TGTransportCache.getPlayBeat()` không an toàn đa luồng (NỢ, mức Vừa–Cao)
+
+Lỗi **có sẵn**, người dùng nhìn thấy được: hộp thoại "Error: TGBeat.countVoices()
+on a null object" đập vào mặt giữa lúc đang phát nhạc.
+
+Hàm này **sửa** trạng thái chung (`playBeat`, `playMeasure`, `playBeatEnd`) và
+được gọi từ **cả** luồng transport lẫn luồng giao diện (mỗi khung hình). Giữa
+`if (playBeat != null)` và lần dùng kế tiếp, luồng kia đặt `playBeat = null`.
+Đã kiểm: trong file **không có một chữ `synchronized` nào**.
+
+**Chưa sửa, có lý do:** bên trong hàm gọi `MidiPlayer.getTickPosition()` mà chú
+thích ngay trong file nói phải chờ khoá của luồng phát — thêm một monitor nữa là
+đúng công thức sinh deadlock. Cần làm riêng và cẩn thận.
+
+T24b đã né được phía mình (dùng lại ô nhịp/nốt đã lấy, không hỏi lại cache mỗi
+khung) nên cửa sổ đua nhau trở về đúng như trước, **nhưng gốc vẫn còn**.
+
+## Đính chính nợ T7c: nặng hơn sổ đang ghi
+
+Ở **toàn màn hình 2304×1440** lúc phát là **27–28ms/khung**, không phải 19–20ms.
+Con số cũ đo trong cửa sổ DeX nhỏ hơn. Soạn rẻ hơn Phát không phải nhờ thiếu đèn
+rọi mà vì bàn phím số chiếm ~1/4 chiều cao → ảnh đệm nhỏ hơn.
