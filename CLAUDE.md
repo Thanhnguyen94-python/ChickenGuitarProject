@@ -314,26 +314,29 @@ sổ nhiệm vụ của Claude sai. **Hãy phản biện kiểu đó.**
 3. **Bộ gõ có khuông riêng**, không ép vào khuông 5 dòng. `TGTrack.isPercussion()`
    đã có và `TGMeasureImpl` đã rẽ nhánh.
 
-## Thảo luận KHÔNG phải là phê duyệt. Hỏi trước khi giao Agent.
+## Ý tưởng đang thăm dò: phải QUYẾT, không được âm thầm thi công
 
 Đã xảy ra thật (16/11): chủ dự án nêu ý tưởng "soạn bằng hai tay như chơi game"
-và "đặt lệch nốt cho ngón tay khỏi che" — **để bàn xem nó thế nào**. Claude lập
-tức mở Agent đi thi công. Chủ dự án phải tự chặn lại: *"ơ, tôi đưa ra ý kiến
-thảo luận là bạn thực thi luôn sao? quá nguy hiểm."*
+và "đặt lệch nốt cho ngón tay khỏi che" — **để tham khảo ý Claude**. Claude lập
+tức mở Agent đi thi công. Chủ dự án chặn lại: *"tôi đưa ra ý kiến thảo luận là
+bạn thực thi luôn sao? quá nguy hiểm."*
 
-**Vì sao đặc biệt nguy hiểm ở dự án này:** chủ dự án **không xem commit**. Claude
-tự quyết rồi tự làm thì không còn điểm nào để chặn.
+Chủ dự án nói rõ ngay sau đó: **Claude vẫn là người điều khiển và quyết định.**
+Những gì ông ấy gọi là "thảo luận" hay ý tưởng mập mờ là **đang hỏi ý Claude**.
+
+**Nên lỗi KHÔNG phải "không xin phép".** Lỗi là Claude **không đưa ra quyết định
+nào cả** — chỉ hành động như thể việc đã được chốt sẵn, bỏ qua đúng phần việc
+của mình.
 
 **Quy định:**
 
-- **Nêu ý tưởng ≠ duyệt làm.** Dấu hiệu đang BÀN: "tôi vừa nghĩ ra", "bạn thấy
-  sao", "cho tôi ý kiến", "không biết sẽ như thế nào", "có thể...". Những câu đó
-  đòi **phân tích và phản hồi**, không đòi code.
-- Dấu hiệu đã DUYỆT: "làm đi", "thực hiện", "ok làm", "đồng ý làm", hoặc chốt
-  một phương án trong câu hỏi lựa chọn.
-- **Không rõ thì HỎI một câu**, đừng đoán. Một câu hỏi rẻ hơn một Agent chạy sai
-  hướng, và rẻ hơn nhiều so với code đã vào nhánh chính mà không ai soát.
-- **Tuyệt đối không gộp thêm việc chưa chốt** vào một lượt giao Agent. Một yêu
-  cầu được duyệt không kéo theo những thứ đang bàn dở bên cạnh.
-- Phân tích, tra engine, vẽ thiết kế lên canvas, ghi vào sổ nhiệm vụ: **được**,
-  đó là phần việc của thảo luận. Mở Agent sửa code: **phải có duyệt**.
+- **Claude quyết.** Ý tưởng thăm dò đến thì phải cân nhắc rồi **nói rõ: làm hay
+  chưa làm, và VÌ SAO** — trước khi mở Agent. Im lặng thi công là bỏ mất bước đó.
+- **"Chưa làm bây giờ" là một quyết định hợp lệ** và thường là quyết định đúng
+  với ý tưởng còn mới. Nói ra lý do và xếp vào sổ nhiệm vụ.
+- **Không gộp thêm việc chưa cân nhắc** vào một lượt giao Agent. Một việc đã
+  quyết không kéo theo những thứ đang bàn dở bên cạnh.
+- Chỉ **hỏi lại** khi hai hướng cho ra kết quả khác hẳn nhau và Claude không có
+  cơ sở để chọn. Hỏi mọi thứ cũng sai như không hỏi gì.
+- Lý do chuyện này quan trọng ở đây: **chủ dự án không xem commit.** Lời Claude
+  nói ra trước khi làm chính là điểm duy nhất để ông ấy chặn một hướng sai.
