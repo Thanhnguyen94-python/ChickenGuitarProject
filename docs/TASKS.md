@@ -1142,3 +1142,71 @@ có dữ liệu, `DEVICE_LIMIT_REACHED`, `DEVICE_DISABLED`.
 Bước 1 và 2 **phải đi cùng nhau** — gỡ tường mà người mới rơi vào trang trắng
 thì còn tệ hơn. Bước 3 và 5 đợi bộ cử chỉ xong (T23). Bước 4 là luật, áp cho
 mọi việc từ nay.
+
+## T23 đợt 1 — XONG 16/11, đã thử trên máy thật
+
+### Ngón tay che nốt: lệch ĐIỂM DÒ, không lệch hình vẽ
+
+**24dp ngang + 40dp dọc (≈47dp)**, hướng lên và ra xa mép đặt vòng (chéo, vì
+ngón tay và mu bàn tay che cả phía dưới lẫn phía vòng).
+
+Quyết định cốt lõi: `updateDrag()` dò tại `(ngón tay + offset)`, nốt mờ **vẫn vẽ
+tại điểm dò được**. Nhờ vậy "thấy ở đâu = thả vào đó" đúng **theo định nghĩa**,
+không còn chỗ nào để lệch. Làm ngược lại (lệch hình vẽ, dò theo ngón tay) thì
+nốt rơi vào chỗ người dùng không nhìn — đúng loại lỗi câm đã dính nhiều lần.
+
+**Vùng cấm hỏi thẳng kích thước thật của chip chế độ**, không đặt hằng số thứ
+hai. Bản nháp đầu cấm cả dải ngang 58dp trên cùng và đo trên máy mới thấy
+**khuông nhạc đầu tiên nằm đúng trong dải đó** → không kéo nốt lên nó được nữa.
+
+**Thêm vạch chỉ điểm** (nét mờ, alpha 95): cột phách sẽ rơi vào · dòng dây (chỉ
+ở tablature — trên khuông nhạc cao độ đã hiện bằng tên nốt) · dây nối tới đầu
+ngón tay. Chỉ đẩy nốt ra xa là chưa đủ: một nốt lơ lửng cách tay 47dp mà không
+gì nối lại thì người dùng không dám chắc nó sẽ rơi đúng cột, đúng dây.
+
+### Chip chế độ đè vòng: VÒNG nhường, không ai đổi chỗ
+
+Vòng coi dải 54dp trên cùng như đã tràn ra ngoài màn hình và tự thu hẹp cung
+nhìn — **dùng lại đúng luật đã có cho màn hình thấp**, không sinh luật song
+song. Món ở đó không mất, vặn tới đỉnh cung là lấy được. Chip giữ nguyên thường
+trú góc trên phải (điều kiện cốt lõi của T24).
+
+**Đã thử đổi chip sang góc trên trái và BÁC**: đó là chỗ đông nhất của bản nhạc
+(số ô nhịp, khoá nhạc, hoá biểu, nhịp độ) — đè lên bản nhạc tệ hơn đè lên vòng.
+
+### Hoàn tác KHÔNG hỏng
+
+Đã thử thật: thả nốt vào tablature, thả vào khuông nhạc 5 dòng, gài PALM_MUTE
+rồi chạm nốt — Undo/Redo đều đúng. Nghi ngờ của lượt T19 là một cú chạm nhầm.
+Cơ chế lồng cấp hoạt động đúng như đọc code.
+
+### Sổ ghi SAI một điểm: chỉ có MỘT đường kéo nốt
+
+`TGRadialNoteMenuView.forwardToDrag()` quy đổi toạ độ rồi gọi thẳng
+`TGNoteDragController`. Vòng không tự vẽ nốt bay theo tay. Nên "hai đường phải
+hành xử giống nhau" là tự động đúng.
+
+### Hai lỗi vẽ CÓ TỪ TRƯỚC, sửa kèm
+
+1. **`PATH_FILL` lấy màu từ `setBackground`, không phải `setForeground`.** Chỗ
+   vẽ nốt mờ chỉ đặt foreground → **tô ra màu nền = vô hình**. Nghĩa là từ T11
+   tới giờ: kéo nốt ra ngoài ô nhịp **không thấy gì**, và nốt mờ trên khuông
+   nhạc chỉ hiện với nốt trắng/tròn. Build chạy, không log gì.
+   **Sửa tại chỗ gọi, KHÔNG sửa `TGPainterImpl`** — lớp vẽ đó dùng chung cả app.
+2. `addCircle(x,y,w)` nhận **tâm** hình tròn, không phải góc trái trên.
+
+### Khung hình lúc kéo
+
+50% = 6ms · 90% = 16ms · 95% = 18ms. Đạt mốc 16ms ở phân vị 90. (Không đo bản
+trước đó để so sánh trực tiếp.)
+
+### Nợ mới phát hiện
+
+**Vòng đặt mép TRÁI thì ngăn kéo ăn mất cú chạm** vào handle (~35px sát mép) —
+`DrawerLayout` của chính app, vùng loại trừ cử chỉ hệ thống không chặn được.
+**Lỗi thật với người thuận tay trái.** Chưa sửa. Xem BẪY 14 trong ORIENT.md.
+
+### Chưa thử
+
+Điện thoại hẹp 360dp · Android dưới 12 · kéo bằng ngón tay thật (adb không bấm
+được vận tốc cao) · đổi chế độ đúng lúc đang kéo dở (nợ cũ từ T24).
