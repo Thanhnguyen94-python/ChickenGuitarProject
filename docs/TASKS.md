@@ -15,6 +15,7 @@ trước khi báo lại.
 | T5 | **Xuất PDF**: sửa lỗi chồng đè bản nhạc + cho người dùng chọn thông tin cần xuất thay vì xuất mặc định | Mới | Liên quan trực tiếp tới việc thay thư viện iText (giấy phép AGPL) — nên làm cùng một lần |
 | T6 | **Nhiều kiểu đánh dấu nốt đang phát** — hiện chỉ có khung đỏ. Thêm tuỳ chọn: người que di chuyển qua từng nốt, chấm tròn, đèn rọi… | Mới (15/11) | Engine vẽ qua `TGLayout.paintPlayMode()` + `TGLayoutStyles` |
 | T7 | **Cuộn liên tục khi phát**, nốt đang phát ghim giữa màn hình | Mới (15/11) | `moveScrollTo()` hiện chỉ cuộn khi ô nhịp ra khỏi màn hình → nhảy giật. Cờ `CONTINUOUS_SCROLL` **có khai báo nhưng chưa ai dùng** |
+| T19 | **Vòng chọn nốt: xoay được + thẩm mỹ** | **Xong (16/11)** | Hai vòng xoay được (đã có sẵn từ b5716a3), bộ giao diện nối vào + chọn được trong cài đặt, đủ 15 món vòng 2 đã thử trên máy |
 | T24 | **Ba chế độ Xem / Soạn / Phát** | **Xong (16/11)** | Chip chế độ thường trú góc trên phải. T22 gộp vào đây, `TGDepthGuard` đã xoá |
 | T8 | **Thiết kế lại cửa sổ chèn hợp âm** + thư viện thế bấm cơ bản + cho người dùng tự thêm | Mới (15/11) | Bản hiện tại dựng tay bằng View xếp chồng, không giống cần đàn. Engine **KHÔNG** có sẵn bộ sinh hợp âm — khác với T1. Nhánh WIP đã có `ChordLibraryRepository` (lưu JSON) |
 
@@ -748,6 +749,39 @@ Việc còn lại là **nối cử chỉ vào lệnh đã có**, không phải v
   **gỡ luôn** phần cắt bớt theo chiều cao vừa phải viết vì vòng 3 tràn khung.
 - **Vòng 2 từ 3 món → ~15 món**: thêm liên ba + 11 kỹ thuật đàn (xem bảng trên).
 - **Vòng 2 phải XOAY ĐƯỢC** — hiện chưa. Với 15 món thì vặn là bắt buộc.
+
+## T19 — ĐÃ XONG (16/11), đã thử trên máy thật
+
+**Phát hiện đầu tiên: hai vòng ĐÃ xoay được từ trước.** Sổ nhiệm vụ ghi "vòng 2
+phải xoay được — hiện chưa" là **sai**: việc đó đã làm ở `b5716a3` (vặn hai
+chiều + quán tính + bấm nấc) và `14d88a4` (hai vòng dùng chung một bộ quy tắc
+hình học). Đã đo lại trên Galaxy Tab: vặn vòng 2 lên 85° thì GHOST/HARMONIC/
+TREMOLO hiện ra, vặn vòng 1 thì trường độ ở đỉnh cung đổi theo. Quán tính cũng
+thật: một cú vặn 85° bị **trôi thêm 2 nấc** rồi mới bám nấc.
+
+| Việc | Kết quả |
+|---|---|
+| `TGRadialTheme` | **Nối vào**, không xoá. Mọi màu của vòng nay đi qua bộ giao diện. Chọn bộ trong "Tuỳ chọn hiển thị" bằng **ba ô vẽ thẳng một món thật ở đúng cỡ 25dp** — tên bộ không nói được bộ đó trông thế nào |
+| Cảm giác núm vặn | Thêm **rung một cái mỗi khi vượt qua một nấc**. Núm vặn thật có nấc bấm tay, màn hình kính thì không |
+| Dấu nối im lặng | Engine từ chối dấu nối khi nốt trước khác ngăn (đúng nhạc lý). Trước đây **không báo gì**. Nay hỏi lại mô hình sau khi lệnh chạy xong rồi mới báo — không viết lại điều kiện của engine thành danh sách thứ hai |
+| Màn hình thấp cắt mất món | Phép kiểm "vòng có vừa không" chỉ đo **bề rộng**. Ép máy về 360×640dp và chụp: vòng 2 tràn lên thanh công cụ và xuống bàn phím số. Sửa bằng cách **thu hẹp cung nhìn theo chiều cao**, không bỏ vòng 2 — vì vòng xoay được nên món ở rìa vốn đã mờ và không chạm được, người dùng luôn vặn món cần tới đỉnh cung |
+| Dọn | Xoá `KIND_DELETE` / `KIND_SEMI_UP` / `KIND_SEMI_DOWN` + hai hàm vẽ — đã rà đủ bốn cơ chế gọi gián tiếp, không chỗ nào dùng |
+
+**Đã thử từng món một trên máy thật, đủ 15 món vòng 2** (có ảnh chụp đúng cỡ
+thật): GRACE, ACCENT, VIBRATO, BEND, SLIDE, DIVISION, REST, DOTTED, TIE,
+HAMMER, PALM_MUTE, DEAD, GHOST, HARMONIC, TREMOLO — mỗi món đều cho ra đúng
+thay đổi trên bản nhạc. Cả 15 hình đều đọc ra được ở cỡ 25dp.
+
+**Đo tốc độ vẽ sau khi thêm bộ giao diện:** trung bình **0,70–1,41 ms** một
+khung, xấu nhất 3,6 ms (lúc vòng đang nở). Mốc cũ với 15 món là 1,26–1,91 ms —
+**không chậm đi**.
+
+**Chưa thử / còn nợ:**
+- Chip chế độ (T24) **đè lên** món ở cung trên của vòng khi vòng ở mép phải.
+- Trên điện thoại dọc, cung nhìn chỉ còn ~3 món một lúc. Dùng được nhưng chật —
+  nếu muốn rộng hơn thì phải **co bán kính vòng** theo màn hình, chưa làm.
+- Máy Android dưới 12. Vặn vòng bằng ngón tay thật ở tốc độ cao (adb không bấm
+  được vận tốc cao: mỗi lệnh cách nhau ~100 ms).
 
 ## T24 — ba chế độ Xem / Soạn / Phát (chủ dự án 16/11)
 
