@@ -85,8 +85,6 @@ public class TGRadialNoteMenuView extends View {
 	private static final String KEY_ANCHOR = "radial_anchor_fraction";
 	private static final String KEY_DURATION = "radial_duration";
 	private static final String KEY_DOTTED = "radial_dotted";
-	/** Danh sach mon vua dung, ghi thanh chuoi so cach nhau bang dau phay. */
-	private static final String KEY_RECENT = "radial_recent";
 
 	// ----- hinh hoc, tinh theo dp ------------------------------------------
 
@@ -119,21 +117,15 @@ public class TGRadialNoteMenuView extends View {
 	/** Vong 2 nam ngoai vong 1. */
 	private static final float RING2_DP = 190f;
 	private static final float ITEM2_DP = 22f;
-	/** Vong 3 - cac mon VUA DUNG. */
-	private static final float RING3_DP = 250f;
-	private static final float ITEM3_DP = 20f;
-	private static final float STEP3_DEGREES = 30f;
-	/** Toi da bao nhieu mon duoc nho la "vua dung". */
-	private static final int RECENT_MAX = 5;
 
 	/**
 	 * Mot vong chi duoc bat neu no chiem khong qua phan nay cua be rong man hinh.
 	 *
-	 * 0.62 khong phai so chon cho dep. Vong 3 (250 + 20 = 270dp) van LOT vao
-	 * dien thoai 360dp theo nghia hinh hoc, nhung no an 75% be rong - nguoi dung
-	 * khong con thay ban nhac de biet minh dang chen not vao dau. Nguong nay cat
-	 * vong 3 tren dien thoai 360dp (0.62 x 360 = 223dp < 270dp) va van du cho ca
-	 * ba vong tren may tinh bang.
+	 * 0.62 khong phai so chon cho dep: qua muc do thi vong an het phan ban nhac
+	 * con lai, nguoi dung khong thay minh dang chen not vao dau. Tren dien thoai
+	 * hep (0.62 x 360 = 223dp) vong 2 (190 + 22 = 212dp) van vua, nen may nao
+	 * cung co du hai vong; nguong nay la cho CHAN, de sau nay them vong hay noi
+	 * ban kinh thi co san cho kiem.
 	 */
 	private static final float MAX_WIDTH_FRACTION = 0.62f;
 
@@ -243,17 +235,6 @@ public class TGRadialNoteMenuView extends View {
 	/** 0 = chua hien vong 2, 1 = hien het. */
 	private float ring2Progress;
 
-	/**
-	 * Cac mon VUA DUNG, moi nhat dung dau. Chua lan lon ca truong do lan cong
-	 * tac - tieu chi la "vua dung", khong phai loai gi.
-	 *
-	 * Lan chay dau MOI SAN ba mon hay dung nhat thay vi de rong. Ly do: mot
-	 * vong rong khong day duoc cho nguoi dung biet no de lam gi, con mot vong
-	 * TU MOC RA sau cu cham dau tien thi lam bo cuc nhay ngay duoi ngon tay ho.
-	 * Mon moi san bi thay het chi sau vai thao tac that.
-	 */
-	private int[] recentKinds = new int[]{
-			TGDuration.QUARTER, TGDuration.EIGHTH, TGNoteGlyph.KIND_REST};
 	/** Goc xoay cua vong, de mon dang ap dung ve dung dinh cung. */
 	private float ringRotation;
 
@@ -385,7 +366,6 @@ public class TGRadialNoteMenuView extends View {
 		this.anchorFraction = TGViewOptionsPrefs.getFloat(context, KEY_ANCHOR, 0.5f);
 		this.selectedDuration = TGViewOptionsPrefs.getInt(context, KEY_DURATION, TGDuration.QUARTER);
 		this.dotted = TGViewOptionsPrefs.getBoolean(context, KEY_DOTTED, false);
-		this.restoreRecent(TGViewOptionsPrefs.getString(context, KEY_RECENT, null));
 
 		// Khoi phuc co goi y T13 o day chu khong trong TGNoteDragController:
 		// controller chi co TGContext, khong co Context cua Android de doc
@@ -406,97 +386,6 @@ public class TGRadialNoteMenuView extends View {
 		TGViewOptionsPrefs.save(context, KEY_ANCHOR, this.anchorFraction);
 		TGViewOptionsPrefs.save(context, KEY_DURATION, this.selectedDuration);
 		TGViewOptionsPrefs.save(context, KEY_DOTTED, this.dotted);
-		TGViewOptionsPrefs.save(context, KEY_RECENT, this.recentToString());
-	}
-
-	// ------------------------------------------------- vong 3: mon vua dung
-
-	private String recentToString() {
-		StringBuilder builder = new StringBuilder();
-		for (int i = 0; i < this.recentKinds.length; i++) {
-			if (i > 0) {
-				builder.append(',');
-			}
-			builder.append(this.recentKinds[i]);
-		}
-		return builder.toString();
-	}
-
-	/**
-	 * Nap lai danh sach mon vua dung.
-	 *
-	 * Doc phong thu: chuoi nay nam trong SharedPreferences, mot ban cu tu phien
-	 * ban truoc hoac mot gia tri hong khong duoc lam chet man hinh soan nhac.
-	 * Hong thi giu nguyen danh sach moi san.
-	 */
-	private void restoreRecent(String stored) {
-		if (stored == null || stored.length() == 0) {
-			return;
-		}
-		String[] parts = stored.split(",");
-		int[] parsed = new int[Math.min(parts.length, RECENT_MAX)];
-		int count = 0;
-		for (int i = 0; i < parts.length && count < parsed.length; i++) {
-			try {
-				int kind = Integer.parseInt(parts[i].trim());
-				if (this.isKnownKind(kind)) {
-					parsed[count++] = kind;
-				}
-			} catch (NumberFormatException ignored) {
-				// Bo qua phan hong, giu phan con doc duoc.
-			}
-		}
-		if (count > 0) {
-			int[] result = new int[count];
-			System.arraycopy(parsed, 0, result, 0, count);
-			this.recentKinds = result;
-		}
-	}
-
-	/** Chi nhan lai nhung mon THAT SU con ton tai tren vong 1 hoac vong 2. */
-	private boolean isKnownKind(int kind) {
-		for (int i = 0; i < RING1.length; i++) {
-			if (RING1[i] == kind) {
-				return true;
-			}
-		}
-		for (int i = 0; i < RING2.length; i++) {
-			if (RING2[i] == kind) {
-				return true;
-			}
-		}
-		return false;
-	}
-
-	/**
-	 * Ghi nhan mot mon VUA DUNG: dua len dau, bo trung, cat bot duoi.
-	 *
-	 * Chi goi khi nguoi dung THAT SU dung mon do (cham chon, hoac keo ra ban
-	 * nhac). KHONG goi luc van vong: van vong la de TIM, moi nac di qua deu
-	 * chay commitApex, ghi het vao day thi "vua dung" thanh "vua luot qua".
-	 */
-	private void pushRecent(int kind) {
-		if (kind == 0 || !this.isKnownKind(kind)) {
-			return;
-		}
-		if (this.recentKinds.length > 0 && this.recentKinds[0] == kind) {
-			return;
-		}
-		int[] next = new int[Math.min(this.recentKinds.length + 1, RECENT_MAX)];
-		next[0] = kind;
-		int count = 1;
-		for (int i = 0; i < this.recentKinds.length && count < next.length; i++) {
-			if (this.recentKinds[i] != kind) {
-				next[count++] = this.recentKinds[i];
-			}
-		}
-		if (count < next.length) {
-			int[] trimmed = new int[count];
-			System.arraycopy(next, 0, trimmed, 0, count);
-			next = trimmed;
-		}
-		this.recentKinds = next;
-		TGViewOptionsPrefs.save(this.getContext(), KEY_RECENT, this.recentToString());
 	}
 
 	// ------------------------------------------------------------- hinh hoc
@@ -597,32 +486,34 @@ public class TGRadialNoteMenuView extends View {
 	}
 
 	/**
-	 * Bao nhieu vong duoc bat tren man hinh NAY. Luon it nhat 2.
+	 * Bao nhieu vong ve vua man hinh NAY. Luon it nhat 1.
 	 *
-	 * Tinh lai moi lan goi chu khong nho lai: be rong co the doi (quay may, che
-	 * do nhieu cua so tren DeX) va luc do so vong phai doi theo. Day la cho
-	 * thuc hien yeu cau "tu co: may tinh bang 3 vong, dien thoai 2 vong".
+	 * Tinh lai moi lan goi chu khong nho lai: be rong doi duoc khi quay may hoac
+	 * chia doi cua so tren DeX, va luc do so vong phai doi theo.
+	 *
+	 * Dien thoai hep nhat (360dp) van du cho ca hai vong: 0.62 x 360 = 223dp,
+	 * vong 2 can 212dp. Nhung mot cua so DeX bi keo hep hon the thi vong 2 se
+	 * tran ra ngoai, va luc do tha mot vong con hon de mot vanh mon nam ngoai
+	 * man hinh khong ai cham duoc.
 	 */
 	private int enabledRingCount() {
 		int width = this.getWidth();
 		if (width <= 0) {
 			return 2;
 		}
-		if (this.dp(RING3_DP + ITEM3_DP) <= (width * MAX_WIDTH_FRACTION)) {
-			return 3;
+		if (this.dp(RING2_DP + ITEM2_DP) <= (width * MAX_WIDTH_FRACTION)) {
+			return 2;
 		}
-		return 2;
+		return 1;
 	}
 
-	private boolean isRing3Enabled() {
-		return (this.enabledRingCount() >= 3 && this.recentKinds.length > 0);
+	/** Vong 2 co ve duoc tren man hinh nay khong. */
+	private boolean isRing2Enabled() {
+		return (this.enabledRingCount() >= 2);
 	}
 
 	/** Mon nam o (vong, chi so). Mot cho duy nhat doi chieu ba mang. */
 	private int itemKind(int ring, int index) {
-		if (ring == 3) {
-			return (index < this.recentKinds.length ? this.recentKinds[index] : 0);
-		}
 		if (ring == 2) {
 			return RING2[index];
 		}
@@ -630,58 +521,11 @@ public class TGRadialNoteMenuView extends View {
 	}
 
 	private float ringRadiusDp(int ring) {
-		return (ring == 3 ? RING3_DP : (ring == 2 ? RING2_DP : RING_DP));
+		return (ring == 2 ? RING2_DP : RING_DP);
 	}
 
 	private float ringItemDp(int ring) {
-		return (ring == 3 ? ITEM3_DP : (ring == 2 ? ITEM2_DP : ITEM_DP));
-	}
-
-	/**
-	 * Mon vua dung thu {@code index} nam o NAC thu may tinh tu dinh cung.
-	 *
-	 * 0 -> dinh cung, 1 -> duoi mot nac, 2 -> tren mot nac, 3 -> duoi hai nac...
-	 * Tuc la MOI NHAT nam ngay dinh cung - cho de voi toi nhat - roi cu the toa
-	 * dan ra hai ben. Xep theo kieu danh sach tu tren xuong thi mon moi nhat lai
-	 * roi vao mot DAU cung, la cho xa tay nhat va cung la cho bi cat truoc khi
-	 * man hinh thap.
-	 */
-	private static int recentSlot(int index) {
-		int step = ((index + 1) / 2);
-		return (((index % 2) == 1) ? step : -step);
-	}
-
-	/**
-	 * Bao nhieu mon cua vong 3 ve vua chieu CAO con lai.
-	 *
-	 * Day la cho bi sot o ban truoc: enabledRingCount() chi do BE RONG. Do that
-	 * tren may: cua so DeX cao 790px, vong 3 voi 5 mon can 414px tinh tu tam
-	 * trong khi chi co 395px - mon tren cung bi cat mat ngoai khung nhin. Be
-	 * rong du khong co nghia la chieu cao du.
-	 *
-	 * Cat bot tu DUOI danh sach, tuc bo mon CU nhat truoc - dung thu tu uu tien.
-	 */
-	private int visibleRecentCount() {
-		int count = this.recentKinds.length;
-		float half = (this.getHeight() / 2f);
-		if (half <= 0f) {
-			return count;
-		}
-		float radius = this.dp(RING3_DP);
-		float room = (half - this.dp(ITEM3_DP + 6f));
-		while (count > 1) {
-			float maxOffset = (Math.abs(recentSlot(count - 1)) * STEP3_DEGREES);
-			if ((radius * (float) Math.sin(Math.toRadians(maxOffset))) <= room) {
-				break;
-			}
-			count--;
-		}
-		return count;
-	}
-
-	private float angleOfRing3(int index) {
-		float offset = (recentSlot(index) * STEP3_DEGREES);
-		return (this.apexDegrees() + (this.sideLeft ? offset : -offset));
+		return (ring == 2 ? ITEM2_DP : ITEM_DP);
 	}
 
 	private float angleOfRing2(int index) {
@@ -818,18 +662,7 @@ public class TGRadialNoteMenuView extends View {
 		float sweepStart = (this.sideLeft ? -90f : 90f);
 		canvas.drawArc(this.arcRect, sweepStart, 180f, false, this.arcPaint);
 
-		if (this.ring2Progress > 0.001f && this.isRing3Enabled()) {
-			float ring3 = (this.dp(RING3_DP) * progress);
-			int shown = this.visibleRecentCount();
-			for (int i = 0; i < shown; i++) {
-				this.drawItem(canvas, this.angleOfRing3(i), ring3,
-						this.dp(ITEM3_DP) * this.ring2Progress, this.recentKinds[i],
-						(this.highlightRing == 3 && this.highlightIndex == i),
-						this.isActive(this.recentKinds[i]), (progress * this.ring2Progress), dim);
-			}
-		}
-
-		if (this.ring2Progress > 0.001f) {
+		if (this.ring2Progress > 0.001f && this.isRing2Enabled()) {
 			float ring2 = (this.dp(RING2_DP) * progress);
 			for (int i = 0; i < RING2.length; i++) {
 				this.drawItem(canvas, this.angleOfRing2(i), ring2,
@@ -1059,10 +892,7 @@ public class TGRadialNoteMenuView extends View {
 	 * khong cham duoc. Loi nay cung chi lo ra khi vong 2 hien thuong truc.
 	 */
 	private float outerReach() {
-		if (this.ring2Progress > 0.5f) {
-			if (this.isRing3Enabled()) {
-				return (this.dp(RING3_DP) + (this.dp(ITEM3_DP) * 1.8f));
-			}
+		if (this.ring2Progress > 0.5f && this.isRing2Enabled()) {
 			return (this.dp(RING2_DP) + (this.dp(ITEM2_DP) * 1.8f));
 		}
 		return (this.dp(RING_DP) + (this.dp(ITEM_DP) * 1.8f));
@@ -1299,19 +1129,7 @@ public class TGRadialNoteMenuView extends View {
 		int index = -1;
 		float best = Float.MAX_VALUE;
 
-		if (this.ring2Progress > 0.5f && this.isRing3Enabled()) {
-			int shown = this.visibleRecentCount();
-			for (int i = 0; i < shown; i++) {
-				float d = (float) Math.hypot(x - this.xAt(this.angleOfRing3(i), this.dp(RING3_DP)),
-						y - this.yAt(this.angleOfRing3(i), this.dp(RING3_DP)));
-				if (d < best && d < (this.dp(ITEM3_DP) * 2f)) {
-					best = d;
-					ring = 3;
-					index = i;
-				}
-			}
-		}
-		if (this.ring2Progress > 0.5f) {
+		if (this.ring2Progress > 0.5f && this.isRing2Enabled()) {
 			for (int i = 0; i < RING2.length; i++) {
 				float d = (float) Math.hypot(x - this.xAt(this.angleOfRing2(i), this.dp(RING2_DP)),
 						y - this.yAt(this.angleOfRing2(i), this.dp(RING2_DP)));
@@ -1434,7 +1252,6 @@ public class TGRadialNoteMenuView extends View {
 
 	/** Chon mot mon: doi truong do, hoac bat/tat mot cong tac. */
 	private void activate(int kind) {
-		this.pushRecent(kind);
 		if (kind == TGNoteGlyph.KIND_REST) {
 			this.restMode = !this.restMode;
 		} else if (kind == TGNoteGlyph.KIND_DOTTED) {
@@ -1479,7 +1296,6 @@ public class TGRadialNoteMenuView extends View {
 		if (controller == null) {
 			return false;
 		}
-		this.pushRecent(kind);
 		controller.startDrag(duration, dragDotted, dragRest);
 		this.draggingNote = true;
 		this.highlightRing = -1;
