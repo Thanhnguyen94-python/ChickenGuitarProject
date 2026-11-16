@@ -68,6 +68,68 @@ public class TGTransport {
 		gotoMeasure(header, false);
 	}
 
+	/**
+	 * O nhip ma nguoi dung dang nhin vao (T31): dang phat thi la o nhip DANG
+	 * VANG LEN, dang dung thi la o nhip cua con tro.
+	 *
+	 * <p><b>Khong hoi {@code TGTransportCache}.</b> {@code getPlayBeat()} sua
+	 * trang thai chung va luong transport cung goi no - them nguoi goi la mo
+	 * rong cua so dua nhau cua BAY 17. Vi tri tinh thang tu tick cua trinh phat,
+	 * dung dung cach {@code gotoNext()/gotoPrevious()} van dung.
+	 */
+	public int getFocusMeasureNumber() {
+		MidiPlayer player = MidiPlayer.getInstance(this.context);
+		if( player.isRunning() ) {
+			TGMeasureHeader header = getSongManager().getMeasureHeaderAt(getSong(), MidiTickUtil.getStart(this.context, player.getTickPosition()));
+			if( header != null ) {
+				return header.getNumber();
+			}
+		}
+		TGSongViewController controller = TGSongViewController.getInstance(this.context);
+		if( controller != null && !controller.isDisposed() && controller.getCaret() != null
+				&& controller.getCaret().getMeasure() != null ) {
+			return controller.getCaret().getMeasure().getNumber();
+		}
+		return 1;
+	}
+
+	/**
+	 * Ap tuy chon toc do / doan lap vua doi (T31).
+	 *
+	 * <p>Chuoi MIDI duoc dung SAN mot lan luc bam phat ({@code addSequence()} ->
+	 * {@code setTempoPercent} + {@code setSHeader/setEHeader}). Nen doi toc do
+	 * hay doi doan lap trong luc dang phat thi phai dung chuoi va dung lai -
+	 * khong co duong nao sua chuoi dang chay.
+	 *
+	 * <p><b>Vi sao phai TAM DUNG roi moi phat lai, chu khong goi thang
+	 * {@code play()}:</b> {@code MidiPlayer.play()} goi {@code stopSequencer()}
+	 * ngay dau. Vong lap phat CU dang chay se thay sequencer da dung trong khi
+	 * {@code isRunning()} con true, hieu la "het bai" va tu {@code setRunning(false)}
+	 * - nhac tat han. Tam dung truoc, cho vong cu thoat han (no hoi moi 25ms),
+	 * roi phat lai thi khong co hai vong nao song cung luc.
+	 *
+	 * <p>Phat lai tu DAU O NHIP dang phat, khong phai giua o nhip: nguoi tap
+	 * dan nghe lai tron mot o nhip de hon la vao giua chung.
+	 */
+	public void reapplyPlayerMode() {
+		final MidiPlayer player = MidiPlayer.getInstance(this.context);
+		player.getMode().reset();
+		if(!player.isRunning() ) {
+			return;
+		}
+		new Thread(new Runnable() {
+			public void run() {
+				try {
+					player.pause();
+					Thread.sleep(260L);
+					TGTransport.this.play();
+				} catch (Throwable throwable) {
+					TGErrorManager.getInstance(TGTransport.this.context).handleError(throwable);
+				}
+			}
+		}).start();
+	}
+
 	public void gotoCaretPosition() {
 		gotoMeasure(TGSongViewController.getInstance(this.context).getCaret().getMeasure().getHeader(), false);
 	}

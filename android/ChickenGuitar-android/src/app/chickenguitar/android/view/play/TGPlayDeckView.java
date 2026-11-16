@@ -17,6 +17,8 @@ import android.view.animation.DecelerateInterpolator;
 
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.action.impl.transport.TGTransportPlayAction;
+import app.chickenguitar.android.action.impl.transport.TGTransportSetLoopEHeaderAction;
+import app.chickenguitar.android.action.impl.transport.TGTransportSetLoopSHeaderAction;
 import app.chickenguitar.android.action.impl.transport.TGTransportStopAction;
 import app.chickenguitar.android.application.TGApplicationUtil;
 import app.chickenguitar.android.mode.TGAppMode;
@@ -24,7 +26,10 @@ import app.chickenguitar.android.mode.TGModeListener;
 import app.chickenguitar.android.mode.TGModeManager;
 import app.chickenguitar.editor.action.TGActionProcessor;
 import app.chickenguitar.editor.action.transport.TGTransportMetronomeAction;
+import app.chickenguitar.android.transport.TGTransport;
 import app.chickenguitar.player.base.MidiPlayer;
+import app.chickenguitar.player.base.MidiPlayerMode;
+import app.chickenguitar.song.models.TGMeasureHeader;
 import app.chickenguitar.util.TGContext;
 
 /**
@@ -58,9 +63,17 @@ public class TGPlayDeckView extends View implements TGModeListener {
 	/** Nhip hoi "dang phat hay khong" de doi hinh nut phat sang tam dung. */
 	private static final long POLL_MS = 200L;
 
-	private static final int BTN_STOP = 0;
-	private static final int BTN_PLAY = 1;
-	private static final int BTN_METRONOME = 2;
+	private static final int BTN_LOOP_A = 0;
+	private static final int BTN_STOP = 1;
+	private static final int BTN_PLAY = 2;
+	private static final int BTN_LOOP_B = 3;
+	private static final int BTN_METRONOME = 4;
+	private static final int BTN_COUNT = 5;
+
+	/** Toc do tap: cham nhat 25%, nhanh nhat 200%, buoc 5%. */
+	private static final int SPEED_MIN = 25;
+	private static final int SPEED_MAX = 200;
+	private static final int SPEED_STEP = 5;
 
 	private Paint backgroundPaint;
 	private Paint buttonPaint;
@@ -76,6 +89,14 @@ public class TGPlayDeckView extends View implements TGModeListener {
 	private boolean playing;
 	private boolean metronome;
 	private int pressedButton = -1;
+
+	/** T31: trang thai cua hang toc do + hang doan lap. */
+	private int speedPercent = 100;
+	private boolean speedDragging;
+	private int songTempo = 120;
+	private int focusMeasure = 1;
+	private int loopStart = -1;
+	private int loopEnd = -1;
 
 	private final Handler handler = new Handler(Looper.getMainLooper());
 	private final Runnable poll = new Runnable() {
@@ -154,8 +175,8 @@ public class TGPlayDeckView extends View implements TGModeListener {
 	 * ban dau tien, tieng Viet dai hon tieng Anh).
 	 */
 	private float deckWidth() {
-		float buttons = (this.pad() * 2f) + this.sideButton() + this.gap() + this.mainButton() + this.gap() + this.sideButton();
-		float text = (this.pad() * 2f) + this.lockRowWidth();
+		float buttons = (this.pad() * 2f) + this.mainButton() + (this.sideButton() * 4f) + (this.gap() * 4f);
+		float text = (this.pad() * 2f) + this.lockRowWidth() + this.dp(120f);
 		return Math.max(buttons, text);
 	}
 
@@ -165,7 +186,29 @@ public class TGPlayDeckView extends View implements TGModeListener {
 	}
 
 	private float deckHeight() {
-		return this.pad() + this.lockRowHeight() + this.dp(6f) + this.mainButton() + this.pad();
+		return this.pad() + this.lockRowHeight() + this.dp(6f) + this.speedRowHeight() + this.dp(6f) + this.mainButton() + this.pad();
+	}
+
+	/** Hang thanh truot toc do. */
+	private float speedRowHeight() {
+		return this.dp(34f);
+	}
+
+	private float speedRowTop() {
+		return (this.pad() + this.lockRowHeight() + this.dp(6f));
+	}
+
+	/** Truc cua thanh truot, chua ke dau keo. */
+	private float speedTrackLeft() {
+		return (this.pad() + this.dp(6f));
+	}
+
+	private float speedTrackRight() {
+		return (this.getWidth() - this.pad() - this.dp(92f));
+	}
+
+	private float speedTrackY() {
+		return (this.speedRowTop() + (this.speedRowHeight() / 2f));
 	}
 
 	private float pad() {
@@ -189,25 +232,27 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		return this.dp(20f);
 	}
 
+	private float buttonSize(int index) {
+		return (index == BTN_PLAY ? this.mainButton() : this.sideButton());
+	}
+
 	private float buttonCenterX(int index) {
-		float x = this.pad();
-		if( index == BTN_STOP ) {
-			return (x + (this.sideButton() / 2f));
+		// Can giua hang nut theo be rong THAT cua ban dieu khien: be rong co the
+		// bi hang chu doan lap keo rong ra, luc do hang nut phai van o giua.
+		float total = this.mainButton() + (this.sideButton() * 4f) + (this.gap() * 4f);
+		float x = ((this.getWidth() - total) / 2f);
+		for(int i = 0; i < index; i++) {
+			x += this.buttonSize(i) + this.gap();
 		}
-		x += this.sideButton() + this.gap();
-		if( index == BTN_PLAY ) {
-			return (x + (this.mainButton() / 2f));
-		}
-		x += this.mainButton() + this.gap();
-		return (x + (this.sideButton() / 2f));
+		return (x + (this.buttonSize(index) / 2f));
 	}
 
 	private float buttonRadius(int index) {
-		return ((index == BTN_PLAY ? this.mainButton() : this.sideButton()) / 2f);
+		return (this.buttonSize(index) / 2f);
 	}
 
 	private float buttonCenterY() {
-		return (this.pad() + this.lockRowHeight() + this.dp(6f) + (this.mainButton() / 2f));
+		return (this.speedRowTop() + this.speedRowHeight() + this.dp(6f) + (this.mainButton() / 2f));
 	}
 
 	@Override
@@ -219,11 +264,69 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		canvas.drawRoundRect(this.rect, this.dp(26f), this.dp(26f), this.backgroundPaint);
 
 		this.drawLockRow(canvas, w);
+		this.drawSpeedRow(canvas);
 
 		float cy = this.buttonCenterY();
-		this.drawButton(canvas, BTN_STOP, cy);
-		this.drawButton(canvas, BTN_PLAY, cy);
-		this.drawButton(canvas, BTN_METRONOME, cy);
+		for(int i = 0; i < BTN_COUNT; i++) {
+			this.drawButton(canvas, i, cy);
+		}
+	}
+
+	/**
+	 * Hang toc do: thanh truot + so phan tram + NHIP THAT (so not den mot phut).
+	 *
+	 * <p>Vi sao la thanh truot chu khong phai o nhap so: nguoi dung dang om dan,
+	 * mot tay, khong go so duoc. Va vi sao hien ca nhip that: "80%" khong noi
+	 * duoc gi voi nguoi tap - ho tap theo so nhip tren may danh nhip.
+	 */
+	private void drawSpeedRow(Canvas canvas) {
+		float left = this.speedTrackLeft();
+		float right = this.speedTrackRight();
+		float cy = this.speedTrackY();
+		if( right <= left ) {
+			return;
+		}
+		float ratio = ((float)(this.speedPercent - SPEED_MIN) / (float)(SPEED_MAX - SPEED_MIN));
+		float knobX = (left + ((right - left) * ratio));
+
+		this.buttonPaint.setStyle(Paint.Style.FILL);
+		this.buttonPaint.setColor(0x552F3A42);
+		this.rect.set(left, (cy - this.dp(3f)), right, (cy + this.dp(3f)));
+		canvas.drawRoundRect(this.rect, this.dp(3f), this.dp(3f), this.buttonPaint);
+
+		this.buttonPaint.setColor(COLOR_ACCENT);
+		this.rect.set(left, (cy - this.dp(3f)), knobX, (cy + this.dp(3f)));
+		canvas.drawRoundRect(this.rect, this.dp(3f), this.dp(3f), this.buttonPaint);
+		// Dau keo to 13dp: vung cham that la ca hang cao 34dp (xem onTouchEvent),
+		// nen khong can ve to bang 48dp moi bam trung.
+		canvas.drawCircle(knobX, cy, this.dp(this.speedDragging ? 15f : 13f), this.buttonPaint);
+
+		this.textPaint.setColor(COLOR_GLYPH_SECONDARY);
+		this.textPaint.setTextAlign(Paint.Align.RIGHT);
+		canvas.drawText(this.speedText(), (this.getWidth() - this.pad()), (cy + this.dp(4.5f)), this.textPaint);
+		this.textPaint.setTextAlign(Paint.Align.LEFT);
+	}
+
+	private String speedText() {
+		int bpm = Math.max(1, Math.round((this.songTempo * this.speedPercent) / 100f));
+		return this.getContext().getString(R.string.play_deck_speed, this.speedPercent, bpm);
+	}
+
+	/** Dang lap doan nao, hoac se bat dau phat tu dau. */
+	private String statusText() {
+		if( this.loopStart > 0 && this.loopEnd > 0 ) {
+			return this.getContext().getString(R.string.play_deck_loop_range, this.loopStart, this.loopEnd);
+		}
+		if( this.loopStart > 0 ) {
+			return this.getContext().getString(R.string.play_deck_loop_open, this.loopStart);
+		}
+		if( this.loopEnd > 0 ) {
+			return this.getContext().getString(R.string.play_deck_loop_range, 1, this.loopEnd);
+		}
+		if( this.playing ) {
+			return this.getContext().getString(R.string.play_deck_playing_at, this.focusMeasure);
+		}
+		return this.getContext().getString(R.string.play_deck_start_at, this.focusMeasure);
 	}
 
 	/**
@@ -240,11 +343,23 @@ public class TGPlayDeckView extends View implements TGModeListener {
 
 		String label = this.getContext().getString(R.string.app_mode_play_locked);
 		float glyphSize = this.dp(7f);
-		float left = ((w - this.lockRowWidth()) / 2f);
+		float left = this.pad();
 		float cy = (this.pad() + (this.lockRowHeight() / 2f));
 
 		this.drawLockGlyph(canvas, (left + glyphSize), cy, glyphSize, color);
 		canvas.drawText(label, (left + (glyphSize * 2f) + this.dp(8f)), (cy + this.dp(4.5f)), this.textPaint);
+
+		// Ben phai cung hang: dang lap o nhip nao, hoac bam phat se bat dau tu
+		// dau. Truoc T31 khong cho nao noi dieu nay nen chu du an tuong app
+		// khong biet phat tu cho con tro - thuc ra engine lam dung tu dau.
+		this.textPaint.setColor(this.isLoopOn() ? COLOR_ACCENT : COLOR_LOCK);
+		this.textPaint.setTextAlign(Paint.Align.RIGHT);
+		canvas.drawText(this.statusText(), (w - this.pad()), (cy + this.dp(4.5f)), this.textPaint);
+		this.textPaint.setTextAlign(Paint.Align.LEFT);
+	}
+
+	private boolean isLoopOn() {
+		return (this.loopStart > 0 || this.loopEnd > 0);
 	}
 
 	private void drawLockGlyph(Canvas canvas, float cx, float cy, float r, int color) {
@@ -273,6 +388,8 @@ public class TGPlayDeckView extends View implements TGModeListener {
 			fill = COLOR_ACCENT;
 		} else if( index == BTN_METRONOME && this.metronome ) {
 			fill = 0xFFFFB300;
+		} else if( (index == BTN_LOOP_A && this.loopStart > 0) || (index == BTN_LOOP_B && this.loopEnd > 0) ) {
+			fill = COLOR_ACCENT;
 		} else {
 			fill = 0x4D2F3A42;
 		}
@@ -292,11 +409,24 @@ public class TGPlayDeckView extends View implements TGModeListener {
 			canvas.drawCircle(cx, cy, r, this.buttonPaint);
 		}
 
-		int glyphColor = ((primary || (index == BTN_METRONOME && this.metronome)) ? COLOR_GLYPH : COLOR_GLYPH_SECONDARY);
+		boolean filled = (primary || (index == BTN_METRONOME && this.metronome)
+				|| (index == BTN_LOOP_A && this.loopStart > 0) || (index == BTN_LOOP_B && this.loopEnd > 0));
+		int glyphColor = (filled ? COLOR_GLYPH : COLOR_GLYPH_SECONDARY);
 		this.glyphPaint.setColor(glyphColor);
 		this.glyphPaint.setStyle(Paint.Style.FILL);
 
 		float g = (r * 0.42f);
+		if( index == BTN_LOOP_A || index == BTN_LOOP_B ) {
+			// Chu A / B: ky hieu bam doan lap ma nguoi choi dan nao cung biet
+			// (bo lap A-B tren may tap). Khong can hoc gi them.
+			this.textPaint.setColor(glyphColor);
+			this.textPaint.setTextAlign(Paint.Align.CENTER);
+			this.textPaint.setTextSize(r * 0.95f);
+			canvas.drawText((index == BTN_LOOP_A ? "A" : "B"), cx, (cy + (r * 0.34f)), this.textPaint);
+			this.textPaint.setTextSize(this.dp(12.5f));
+			this.textPaint.setTextAlign(Paint.Align.LEFT);
+			return;
+		}
 		if( index == BTN_PLAY ) {
 			if( this.playing ) {
 				this.rect.set((cx - g), (cy - g), (cx - (g * 0.25f)), (cy + g));
@@ -333,11 +463,33 @@ public class TGPlayDeckView extends View implements TGModeListener {
 	public boolean onTouchEvent(MotionEvent event) {
 		int action = event.getActionMasked();
 		if( action == MotionEvent.ACTION_DOWN ) {
+			// Ca hang toc do (cao 34dp, tu mep trai toi so phan tram) deu bat
+			// duoc cu keo, khong phai nham dung vao dau keo.
+			if( this.isInSpeedRow(event.getY()) ) {
+				this.speedDragging = true;
+				this.updateSpeedFromTouch(event.getX());
+				return true;
+			}
 			this.pressedButton = this.findButton(event.getX(), event.getY());
 			this.invalidate();
 			return true;
 		}
+		if( action == MotionEvent.ACTION_MOVE ) {
+			if( this.speedDragging ) {
+				this.updateSpeedFromTouch(event.getX());
+			}
+			return true;
+		}
 		if( action == MotionEvent.ACTION_UP ) {
+			if( this.speedDragging ) {
+				this.speedDragging = false;
+				this.updateSpeedFromTouch(event.getX());
+				// Ap luc NHA TAY, khong ap moi buoc keo: moi lan ap la mot lan
+				// dung chuoi MIDI roi dung lai (xem TGTransport.reapplyPlayerMode),
+				// lam viec do 30 lan trong mot cu keo la nhac dut quang lien tuc.
+				this.applySpeed();
+				return true;
+			}
 			int index = this.findButton(event.getX(), event.getY());
 			if( index >= 0 && index == this.pressedButton ) {
 				this.runButton(index);
@@ -347,16 +499,56 @@ public class TGPlayDeckView extends View implements TGModeListener {
 			return true;
 		}
 		if( action == MotionEvent.ACTION_CANCEL ) {
+			this.speedDragging = false;
 			this.pressedButton = -1;
 			this.invalidate();
 		}
 		return true;
 	}
 
+	private boolean isInSpeedRow(float y) {
+		return (y >= this.speedRowTop() && y <= (this.speedRowTop() + this.speedRowHeight()));
+	}
+
+	private void updateSpeedFromTouch(float x) {
+		float left = this.speedTrackLeft();
+		float right = this.speedTrackRight();
+		if( right <= left ) {
+			return;
+		}
+		float ratio = Math.max(0f, Math.min(1f, ((x - left) / (right - left))));
+		int value = (int) Math.round((SPEED_MIN + (ratio * (SPEED_MAX - SPEED_MIN))) / SPEED_STEP) * SPEED_STEP;
+		value = Math.max(SPEED_MIN, Math.min(SPEED_MAX, value));
+		if( value != this.speedPercent ) {
+			this.speedPercent = value;
+		}
+		this.invalidate();
+	}
+
+	/**
+	 * Dat toc do thang vao {@code MidiPlayerMode}, khong qua he lenh.
+	 *
+	 * <p>Co y: toc do phat KHONG sua ban nhac (tempo ghi trong bai khong doi,
+	 * chi trinh phat chay cham hon), nen khong can hoan tac, khong can cong chan
+	 * sua cua che do. Hop thoai tuy chon phat cu cung lam dung the. Va
+	 * {@code TGTransportModeAction} - lenh duy nhat cho viec nay - chua tung
+	 * duoc dang ky trong TGActionInstaller nen goi no se khong co gi chay.
+	 */
+	private void applySpeed() {
+		TGContext context = this.findContext();
+		if( context == null ) {
+			return;
+		}
+		MidiPlayerMode mode = MidiPlayer.getInstance(context).getMode();
+		mode.setType(MidiPlayerMode.TYPE_SIMPLE);
+		mode.setSimplePercent(this.speedPercent);
+		TGTransport.getInstance(context).reapplyPlayerMode();
+	}
+
 	/** Vung cham la hinh tron rong them 6dp: ngon tay khong bam chinh xac duoc. */
 	private int findButton(float x, float y) {
 		float cy = this.buttonCenterY();
-		for(int i = 0; i < 3; i++) {
+		for(int i = 0; i < BTN_COUNT; i++) {
 			float cx = this.buttonCenterX(i);
 			float r = (this.buttonRadius(i) + this.dp(6f));
 			float dx = (x - cx);
@@ -378,6 +570,10 @@ public class TGPlayDeckView extends View implements TGModeListener {
 			name = TGTransportPlayAction.NAME;
 		} else if( index == BTN_STOP ) {
 			name = TGTransportStopAction.NAME;
+		} else if( index == BTN_LOOP_A ) {
+			name = TGTransportSetLoopSHeaderAction.NAME;
+		} else if( index == BTN_LOOP_B ) {
+			name = TGTransportSetLoopEHeaderAction.NAME;
 		} else {
 			name = TGTransportMetronomeAction.NAME;
 		}
@@ -470,17 +666,47 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		this.slideAnimator.start();
 	}
 
+	/**
+	 * Hoi lai trang thai moi 200ms. KHONG hoi {@code TGTransportCache} (BAY 17):
+	 * o nhip dang phat lay tu tick cua trinh phat qua {@code TGTransport}.
+	 */
 	private void refreshState() {
 		TGContext context = this.findContext();
 		if( context == null ) {
 			return;
 		}
 		MidiPlayer player = MidiPlayer.getInstance(context);
+		MidiPlayerMode mode = player.getMode();
 		boolean running = player.isRunning();
 		boolean metronomeOn = player.isMetronomeEnabled();
-		if( running != this.playing || metronomeOn != this.metronome ) {
+		int percent = mode.getSimplePercent();
+		int start = mode.getLoopSHeader();
+		int end = mode.getLoopEHeader();
+		int measure = this.focusMeasure;
+		int tempo = this.songTempo;
+		try {
+			TGTransport transport = TGTransport.getInstance(context);
+			measure = transport.getFocusMeasureNumber();
+			TGMeasureHeader header = transport.getSong().getMeasureHeader(measure - 1);
+			if( header != null && header.getTempo() != null ) {
+				tempo = header.getTempo().getQuarterValue();
+			}
+		} catch (Throwable throwable) {
+			// Ban nhac co the dang bi thay giua chung - khong duoc de mot dong
+			// chu hong lam chet ban dieu khien.
+		}
+		if( running != this.playing || metronomeOn != this.metronome || measure != this.focusMeasure
+				|| tempo != this.songTempo || start != this.loopStart || end != this.loopEnd
+				|| (!this.speedDragging && percent != this.speedPercent) ) {
 			this.playing = running;
 			this.metronome = metronomeOn;
+			this.focusMeasure = measure;
+			this.songTempo = tempo;
+			this.loopStart = start;
+			this.loopEnd = end;
+			if(!this.speedDragging ) {
+				this.speedPercent = percent;
+			}
 			this.invalidate();
 		}
 	}
