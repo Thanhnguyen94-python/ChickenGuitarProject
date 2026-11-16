@@ -738,3 +738,39 @@ Việc còn lại là **nối cử chỉ vào lệnh đã có**, không phải v
   **gỡ luôn** phần cắt bớt theo chiều cao vừa phải viết vì vòng 3 tràn khung.
 - **Vòng 2 từ 3 món → ~15 món**: thêm liên ba + 11 kỹ thuật đàn (xem bảng trên).
 - **Vòng 2 phải XOAY ĐƯỢC** — hiện chưa. Với 15 món thì vặn là bắt buộc.
+
+## T24 — ba chế độ Xem / Soạn / Phát (chủ dự án 16/11)
+
+*"có thể chạm trực tiếp lên note để chỉnh sửa không? đó cũng là một lợi thế. lưu
+ý chúng ta cần phân ra ở các chế độ edit, phát nhạc,... giống như các phần mềm
+trên máy tính để tránh thao tác người dùng làm hư sheet nhạc"*
+
+### App hiện KHÔNG có khái niệm chế độ nào
+
+Đã grep cả mã nguồn: không có `editMode`, `isEditMode`, `EDIT_MODE` hay gì tương
+đương. **Mọi cử chỉ lúc nào cũng sống.** Càng thêm cử chỉ (T23) thì càng dễ làm
+hỏng bản nhạc → nền móng này phải có TRƯỚC T23.
+
+| Chế độ | Nội dung |
+|---|---|
+| **Xem** (mặc định khi mở app) | Đọc và tập đàn. Chạm chỉ để cuộn, phóng to. **KHÔNG cử chỉ nào sửa được bản nhạc.** Đây là lúc người dùng đang cầm đàn, dễ quệt tay vào màn hình nhất |
+| **Soạn** | Mọi cử chỉ sống. Vòng chọn nốt hiện ra. Chạm thẳng vào nốt là sửa được ngay tại chỗ |
+| **Phát** | Khoá hết trừ nút điều khiển phát. Cuộn liên tục, nốt ghim giữa màn hình |
+
+### Hệ quả tốt: T22 tan luôn
+
+Phối cảnh hiện là một trạng thái riêng chặn thao tác, chỉ báo bằng toast thoáng
+qua — chính cái làm chủ dự án tưởng mất cửa sổ lưới công cụ. Có chế độ đàng
+hoàng thì **phối cảnh chỉ là một kiểu hiển thị của chế độ Xem**, không còn là
+bẫy im lặng. `TGDepthGuard` sẽ gộp vào hệ thống chế độ thay vì sống riêng.
+
+### Chạm thẳng lên nốt để sửa
+
+**Một nửa đã chạy**: `onSingleTapUp` → `moveToAxisPosition` đưa con trỏ soạn tới
+đúng nốt được chạm. Còn thiếu: chạm xong thì **có gì hiện ra ngay tại chỗ** để
+sửa. Đó chính là lợi thế của cảm ứng so với bàn phím — không phải nhắm con trỏ
+rồi mới gõ.
+
+**Thứ tự: T24 trước T23.** Thêm cử chỉ trước khi có chế độ là tự chuốc lỗi.
+
+Thiết kế trên canvas, bảng 7: https://claude.ai/artifact/WCoNY3pdPxZYkFVa8b3fYQ
