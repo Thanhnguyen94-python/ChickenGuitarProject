@@ -697,3 +697,44 @@ tại đó** không phải đi tìm trong cài đặt.
 không crash — chỉ là người dùng mất một chức năng mà không hiểu vì sao.
 
 Áp cho mọi chế độ tương tự sau này, không riêng phối cảnh.
+
+## T23 — cử chỉ chạm thay bàn phím (chủ dự án 16/11)
+
+*"trong chế độ edit thì có thể tận dụng tối đa thao tác chạm cảm ứng... tôi muốn
+dần dần loại bỏ edit bằng bàn phím... tôi cần kết quả phù hợp với các thiết bị
+thông minh hiện tại chứ không phải phần mềm nhập phím từ 20 năm trước."*
+
+Chủ dự án cũng nói rõ: **Claude phải chủ động đề xuất thiết kế, không đợi nhắc.**
+Thiết kế đã dựng trên canvas (bảng 7 "Cử chỉ chạm thay bàn phím", bảng 8 "Vòng
+chọn nốt"): https://claude.ai/artifact/WCoNY3pdPxZYkFVa8b3fYQ
+
+### Phát hiện quan trọng: gần như KHÔNG phải viết engine
+
+`TGActionInstaller` đã đăng ký **206 lệnh**. Đã có sẵn, chỉ thiếu đường dẫn tới:
+
+| Nhóm | Đã có |
+|---|---|
+| Kỹ thuật đàn (12) | Hammer, Slide, Bend, Vibrato, PalmMute, DeadNote, GhostNote, Harmonic, TremoloPicking, TremoloBar, GraceNote, Accentuated |
+| Chia nhịp | `TGOpenDivisionTypeDialogAction` — liên ba, liên năm… |
+| Ô nhịp | Copy/Paste/Clean/Insert/Add Measure, `TGMoveBeatsLeft·RightAction` |
+| Cao độ & trường độ | `TGIncrement·DecrementNoteSemitone`, `TGIncrement·DecrementDuration` |
+| Khuôn nhạc | ChangeTimeSignature, ChangeClef, ChangeKeySignature, ChangeTempo |
+
+Việc còn lại là **nối cử chỉ vào lệnh đã có**, không phải viết engine.
+
+### Ba quy tắc cho đợt này
+
+1. **Không có cử chỉ bí mật.** Cử chỉ không đoán ra được thì phải có đường thay
+   thế nhìn thấy được. Vòng tròn đã dính lỗi này một lần.
+2. **Hoàn tác được tất.** Chạm nhầm dễ hơn gõ nhầm. Mọi cử chỉ đi qua lệnh có
+   sẵn nên đã nằm trong lịch sử hoàn tác — không phải làm gì thêm.
+3. **Chưa gỡ bàn phím vội.** Giữ tới khi cử chỉ thay được hết. Gỡ sớm là mất
+   đường lùi khi một cử chỉ dùng thấy không tự nhiên.
+
+## T19 — chốt lại sau khi chủ dự án thử (16/11)
+
+- **BỎ vòng 3 "vừa dùng".** Món nào trong đó cũng đã nằm sẵn ở vòng 1 hoặc 2,
+  chỉ khác chỗ — thêm một vành màn hình chỉ để rút ngắn vài chục độ. Bỏ nó cũng
+  **gỡ luôn** phần cắt bớt theo chiều cao vừa phải viết vì vòng 3 tràn khung.
+- **Vòng 2 từ 3 món → ~15 món**: thêm liên ba + 11 kỹ thuật đàn (xem bảng trên).
+- **Vòng 2 phải XOAY ĐƯỢC** — hiện chưa. Với 15 món thì vặn là bắt buộc.
