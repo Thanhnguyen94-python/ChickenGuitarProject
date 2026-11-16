@@ -132,6 +132,31 @@ public class TGRadialNoteMenuView extends View implements TGModeListener {
 	private static final float ITEM_DP = 25f;
 	/** Vong 2 nam ngoai vong 1. */
 	private static final float RING2_DP = 190f;
+
+	/**
+	 * Dai tren cung cua {@code main_body} thuoc ve chip che do (T24): le tren
+	 * 10dp + chieu cao chip 38dp + mot chut cho thoang.
+	 *
+	 * <h3>Vi sao vong nhuong chip, chu khong phai nguoc lai</h3>
+	 * Chip va vong ra cach nhau hai ngay va dam nhau: con tren cua vong 2 chay
+	 * ngay duoi chip nen mot mon o do bi che mat mot nua (da chup duoc tren may
+	 * that). Ba cach sua, chon cach nay:
+	 * <ul>
+	 * <li><b>Doi cho chip sang goc tren trai</b> - da thu va BO: goc tren trai
+	 *     la cho dong duc nhat cua ban nhac (so o nhip, khoa nhac, hoa bieu,
+	 *     toc do). Chip de len do con te hon de len vong.
+	 * <li><b>Doi cho vong</b> - pha chinh thu nguoi dung da tu keo dat; vi tri
+	 *     doc mep va ben trai/phai deu duoc nho lai giua cac lan mo app.
+	 * <li><b>Vong thu hep cung nhin</b> - cach nay. Mon o dai do khong mat, chi
+	 *     AN: vong XOAY duoc, van mon can toi dinh cung la lay duoc. Day dung
+	 *     la luat da co san cho man hinh thap (xem {@link #windowDegrees}), nen
+	 *     khong sinh them mot luat song song nao.
+	 * </ul>
+	 * Ap cho CA HAI mep chu khong chi mep phai: tren dien thoai hep, vong o mep
+	 * trai van voi sang toi 62% be ngang nen cung cham toi chip. Mot luat, khong
+	 * co danh sach thu hai de lech.
+	 */
+	private static final float CHIP_RESERVE_DP = 54f;
 	private static final float ITEM2_DP = 22f;
 
 	/**
@@ -481,6 +506,7 @@ public class TGRadialNoteMenuView extends View implements TGModeListener {
 			drag.setSuggestionsEnabled(TGViewOptionsPrefs.getBoolean(
 					context, TGViewOptionsPrefs.KEY_NOTE_SUGGESTIONS, true));
 		}
+		this.applySideToNeighbours();
 
 		this.theme = TGRadialTheme.of(TGViewOptionsPrefs.getInt(
 				context, TGViewOptionsPrefs.KEY_RADIAL_THEME, TGRadialTheme.PRESET_DEFAULT));
@@ -510,6 +536,17 @@ public class TGRadialNoteMenuView extends View implements TGModeListener {
 		TGViewOptionsPrefs.save(context, KEY_ANCHOR, this.anchorFraction);
 		TGViewOptionsPrefs.save(context, KEY_DURATION, this.selectedDuration);
 		TGViewOptionsPrefs.save(context, KEY_DOTTED, this.dotted);
+	}
+
+	/**
+	 * Bao mep dang dat vong cho not mo khi keo: not mo bi day sang mep NGUOC
+	 * voi vong, vi ban tay nguoi dung di tu phia vong toi.
+	 */
+	private void applySideToNeighbours() {
+		TGNoteDragController drag = this.getDragController();
+		if (drag != null) {
+			drag.setRingSideLeft(this.sideLeft);
+		}
 	}
 
 	// ------------------------------------------------------------- hinh hoc
@@ -636,7 +673,10 @@ public class TGRadialNoteMenuView extends View implements TGModeListener {
 		// Lay ben CHAT HON trong hai ben: khung nhin phai doi xung quanh dinh
 		// cung, neu khong thi mon o tren va o duoi bien mat o hai goc khac nhau,
 		// nhin nhu loi hien thi.
-		float room = (Math.min(cy, height - cy) - this.dp(this.ringItemDp(ring)));
+		// Dai tren cung da bi chip che do (T24) chiem - coi nhu mon khong voi
+		// toi duoc o do, giong het nhu bi tran ra ngoai man hinh.
+		float top = this.dp(CHIP_RESERVE_DP);
+		float room = (Math.min(cy - top, height - cy) - this.dp(this.ringItemDp(ring)));
 		if (room <= 0f) {
 			return 0f;
 		}
@@ -1451,6 +1491,7 @@ public class TGRadialNoteMenuView extends View implements TGModeListener {
 			float threshold = (this.getWidth() * SIDE_SWITCH_FRACTION);
 			if ((this.sideLeft && dx > threshold) || (!this.sideLeft && dx < -threshold)) {
 				this.sideLeft = !this.sideLeft;
+				this.applySideToNeighbours();
 			}
 			this.movingHandle = false;
 			this.saveState();

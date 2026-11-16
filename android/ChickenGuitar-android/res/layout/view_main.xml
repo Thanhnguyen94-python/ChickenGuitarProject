@@ -55,10 +55,14 @@
             android:layout_height="match_parent" />
 
         <!--
-          Chip che do (T24) nam TREN CUNG, de len ban nhac o goc tren phai. Phai
-          la phan tu cuoi trong FrameLayout de khong bi vong chon not phu kin.
-          Khong dat thanh mot thanh rieng: no chi cao 38dp va de len, khong an
-          cho ve ban nhac.
+          Chip che do (T24) nam TREN CUNG, de len ban nhac. Phai la phan tu cuoi
+          trong FrameLayout de khong bi vong chon not phu kin. Khong dat thanh
+          mot thanh rieng: no chi cao 38dp va de len, khong an cho ve ban nhac.
+
+          Goc tren PHAI: goc tren trai la cho dong duc nhat cua ban nhac (so o
+          nhip, khoa nhac, hoa bieu, toc do) - de chip o do la che mat chung.
+          Vong chon not cung o mep phai thi KHONG doi cho chip: vong tu thu hep
+          cung nhin de khong mon nao chui xuong duoi chip (xem windowDegrees).
         -->
         <app.chickenguitar.android.mode.TGModeSwitchView
             android:id="@+id/tgModeSwitch"
@@ -66,6 +70,8 @@
             android:layout_height="wrap_content"
             android:layout_gravity="top|end"
             android:layout_marginTop="10dp"
+            android:layout_marginStart="10dp"
+            android:layout_marginLeft="10dp"
             android:layout_marginEnd="10dp"
             android:layout_marginRight="10dp" />
     </FrameLayout>
