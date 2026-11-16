@@ -109,7 +109,7 @@ public class TGRadialNoteMenuView extends View implements TGModeListener {
 	 * khung, moi {@value #PROFILE_EVERY} khung, the {@code TGRadialPerf}. Dung
 	 * de DO chu khong de doan. Phai TAT truoc khi giao.
 	 */
-	private static final boolean PROFILE = false;
+	private static final boolean PROFILE = true;
 	private static final int PROFILE_EVERY = 30;
 
 	/** Ban kinh mau nua tron luc dong. */
@@ -610,21 +610,60 @@ public class TGRadialNoteMenuView extends View implements TGModeListener {
 	}
 
 	/**
-	 * 1 = giua cung, 0 = da ra ngoai khung nhin nua hinh tron.
+	 * Khung nhin THUC TE cua mot vong, tinh bang do ve moi phia dinh cung.
+	 *
+	 * Thuong la {@link #WINDOW_DEG}. Nhung tren man hinh THAP thi mot nua hinh
+	 * tron khong du cho: vong nam o mep nen cung cua no keo gan het chieu cao,
+	 * vong 2 duong kinh 424dp ma khung chi cao 305dp thi mon tren cung va duoi
+	 * cung bi thanh cong cu va ban phim so cat mat - da chup duoc tren may that
+	 * khi ep ve 360x640dp.
+	 *
+	 * Truoc day phep kiem "vong nay co vua khong" CHI do BE RONG. Do la bo sot:
+	 * vong choan ca hai chieu. Nhung cach sua khong phai la BO vong 2 tren dien
+	 * thoai - lam the la mat 15 mon. Vi vong XOAY duoc, mon o ria cung von da
+	 * mo va KHONG cham duoc (xem visibility); nguoi dung luon van mon can toi
+	 * dinh cung, ma dinh cung nam dung giua chieu cao nen khong bao gio bi cat.
+	 * Nen cho phep THU HEP cung nhin lai vua voi chieu cao: hien it mon hon moi
+	 * luc, van toi duoc tat ca.
+	 */
+	private float windowDegrees(int ring) {
+		float height = this.getHeight();
+		float radius = this.dp(this.ringRadiusDp(ring));
+		if (height <= 0f || radius <= 0f) {
+			return WINDOW_DEG;
+		}
+		float cy = this.centerY();
+		// Lay ben CHAT HON trong hai ben: khung nhin phai doi xung quanh dinh
+		// cung, neu khong thi mon o tren va o duoi bien mat o hai goc khac nhau,
+		// nhin nhu loi hien thi.
+		float room = (Math.min(cy, height - cy) - this.dp(this.ringItemDp(ring)));
+		if (room <= 0f) {
+			return 0f;
+		}
+		if (room >= radius) {
+			return WINDOW_DEG;
+		}
+		return Math.min(WINDOW_DEG, (float) Math.toDegrees(Math.asin(room / radius)));
+	}
+
+	/**
+	 * 1 = giua cung, 0 = da ra ngoai khung nhin.
 	 *
 	 * Day la cho thuc hien rang buoc "khung nhin VAN CHI la nua hinh tron":
 	 * mon bi xoay ra ngoai cung khong duoc ve, khong duoc cham. No chi AN chu
 	 * khong mat - van con do, van xoay nguoc lai lay duoc.
 	 */
-	private static float visibility(float offset) {
+	private float visibility(int ring, float offset) {
+		float window = this.windowDegrees(ring);
+		float fade = Math.max(window - (WINDOW_DEG - FADE_FROM_DEG), (window * 0.6f));
 		float a = Math.abs(offset);
-		if (a >= WINDOW_DEG) {
+		if (a >= window) {
 			return 0f;
 		}
-		if (a <= FADE_FROM_DEG) {
+		if (a <= fade) {
 			return 1f;
 		}
-		return ((WINDOW_DEG - a) / (WINDOW_DEG - FADE_FROM_DEG));
+		return ((window - a) / Math.max(window - fade, 0.001f));
 	}
 
 	private int indexOfSelected() {
@@ -837,7 +876,7 @@ public class TGRadialNoteMenuView extends View implements TGModeListener {
 		int[] items = this.ringItems(ringIndex);
 		int apex = this.apexIndex(ringIndex);
 		for (int i = 0; i < items.length; i++) {
-			float vis = visibility(this.itemOffset(ringIndex, i));
+			float vis = this.visibility(ringIndex, this.itemOffset(ringIndex, i));
 			if (vis <= 0.01f) {
 				// Da xoay ra ngoai nua hinh tron -> khong ve. Day la cho giu
 				// rang buoc "khung nhin van chi la nua hinh tron".
@@ -1339,7 +1378,7 @@ public class TGRadialNoteMenuView extends View implements TGModeListener {
 			float radius = this.dp(this.ringRadiusDp(r));
 			float tolerance = (this.dp(this.ringItemDp(r)) * 2f);
 			for (int i = 0; i < items.length; i++) {
-				if (visibility(this.itemOffset(r, i)) <= 0.35f) {
+				if (this.visibility(r, this.itemOffset(r, i)) <= 0.35f) {
 					// Mon dang mo gan nhu an thi KHONG duoc chon: nguoi dung
 					// khong thay ro no, cham trung la mot tai nan.
 					continue;
