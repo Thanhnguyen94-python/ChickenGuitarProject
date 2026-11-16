@@ -80,6 +80,11 @@ public class TGSongView extends View {
 	private boolean focusHorizontal;
 	private float focusFadeLength;
 	private TGPlayDeckView playDeck;
+	/** Vung sang cua che do Phat, tinh san luc ve ban nhac. */
+	private boolean playFocusValid;
+	private float playFocusFrom;
+	private float playFocusTo;
+	private boolean playFocusHorizontal;
 
 	public TGSongView(Context context) {
 		super(context);
@@ -177,6 +182,7 @@ public class TGSongView extends View {
 				this.applyAutoFitScale(area);
 			}
 
+			this.playFocusValid = false;
 			if (MidiPlayer.getInstance(this.context).isRunning()) {
 				this.paintTablaturePlayMode(painter, area);
 			}
@@ -189,6 +195,13 @@ public class TGSongView extends View {
 				this.controller.getCaret().setChanges(false);
 
 				this.moveScrollTo(this.controller.getCaret().getMeasure(), area);
+			}
+
+			// Che do Phat nhung chua bam phat: vung sang om o nhip con tro dang
+			// dung. Nho vay vua vao Phat la thay man hinh doi ngay, khong phai
+			// bam phat moi thay.
+			if (!this.playFocusValid && this.isPlayMode()) {
+				this.updatePlayFocus(area, this.controller.getCaret().getMeasure(), null);
 			}
 		}
 	}
@@ -203,6 +216,13 @@ public class TGSongView extends View {
 			} else {
 				this.moveScrollTo(measure, area);
 			}
+
+			// Vung sang tinh TAI DAY, tu chinh o nhip/not ma lop ve vua dung.
+			// Khong hoi lai transportCache.getPlayBeat() o buoc ve den roi: ham
+			// do SUA trang thai chung va luong transport cung goi no - goi them
+			// mot lan moi khung hinh tu luong giao dien la mo rong cua so dua
+			// nhau cua mot loi dua san co (xem bao cao T24b).
+			this.updatePlayFocus(area, measure, beat);
 
 			if(!measure.isOutOfBounds() ) {
 				this.controller.getLayout().paintPlayMode(painter, measure, beat);
@@ -683,49 +703,70 @@ public class TGSongView extends View {
 	 * hoac theo con tro khi chua bam phat - nho vay vua vao Phat la thay ngay
 	 * man hinh doi, khong phai doi bam phat moi thay.
 	 */
-	private void paintPlayFocus(Canvas canvas) {
-		TGTransportCache cache = TGTransport.getInstance(this.context).getCache();
-		TGMeasureImpl measure = cache.getPlayMeasure();
-		TGBeatImpl beat = cache.getPlayBeat();
-		if (!MidiPlayer.getInstance(this.context).isRunning() || measure == null) {
-			measure = this.controller.getCaret().getMeasure();
-			beat = null;
-		}
-		if (measure == null || measure.getTs() == null) {
+	/**
+	 * Tinh vung GIU NET cua che do Phat, theo toa do man hinh.
+	 *
+	 * <p>BAY: {@code getPosX()/getPosY()} cua o nhip DA LA toa do tren man hinh -
+	 * lop ve ban nhac tru san gia tri cuon khi dat vi tri (xem {@link #moveScrollTo},
+	 * no so thang {@code mX} voi be rong khung nhin). Tru them gia tri cuon mot
+	 * lan nua la vung sang lech di dung bang gia tri cuon.
+	 */
+	private void updatePlayFocus(UIRectangle area, TGMeasureImpl measure, TGBeatImpl beat) {
+		if (measure == null || measure.getTs() == null || area == null) {
 			return;
 		}
+		boolean horizontal = (this.controller.getLayout().getMode() == TGLayout.MODE_HORIZONTAL);
+		if (horizontal) {
+			// Bo cuc ngang: ca man hinh la mot khuong nhac, nen vung sang la mot
+			// DAI DOC bam theo cot not dang phat. Lay vi tri DA NOI SUY: luc dang
+			// phat, gia tri cuon ghim chinh no vao giua man hinh nen dai sang dung
+			// im hoan toan, khong rung theo tung not.
+			float center;
+			if (beat != null) {
+				center = this.getSmoothBeatX(measure, beat);
+			} else {
+				center = (measure.getPosX() + (measure.getWidth(this.controller.getLayout()) / 2f));
+			}
+			float half = Math.max((area.getWidth() * 0.16f), (this.getDefaultScale() * 120f));
+			this.playFocusFrom = (center - half);
+			this.playFocusTo = (center + half);
+		} else {
+			// Bo cuc doc: vung sang la mot DAI NGANG om tron dong dang phat.
+			float pad = (this.getDefaultScale() * 22f);
+			this.playFocusFrom = (measure.getPosY() - pad);
+			this.playFocusTo = (this.playFocusFrom + measure.getTs().getSize() + (pad * 2f));
+		}
+		this.playFocusHorizontal = horizontal;
+		this.playFocusValid = true;
+	}
 
+	/**
+	 * Den roi cua che do Phat: giu NET phan ban nhac dang vang len, lam TOI phan
+	 * con lai. Dung nguyen tac chung cua du an - thu dang duoc chu y thi ro, thu
+	 * lam nen thi lui lai.
+	 *
+	 * <p><b>Vi sao lam toi chu khong lam nhoe.</b> Cach lam nhoe dung (nhoe mot
+	 * lan bang RenderEffect roi moi khung chi dan hai anh) can mot anh dem DUNG
+	 * YEN. O che do Phat anh dem ca ban nhac duoc ve lai MOI KHUNG vi ban nhac
+	 * dang cuon lien tuc, nen anh nhoe cung phai lam lai moi khung - qua dat.
+	 * Lam toi bang hai hinh chu nhat co dai mo dan thi cho ra dung cam giac den
+	 * roi ma gan nhu khong ton gi. Va day la lam TOI dan ve phia ngoai, khong
+	 * phai loang sang - cai loang trang da bi bac o T16.
+	 */
+	private void paintPlayFocus(Canvas canvas) {
+		if (!this.playFocusValid) {
+			return;
+		}
 		float width = this.getWidth();
 		float height = this.getHeight();
 		if (width < 1f || height < 1f) {
 			return;
 		}
-		boolean horizontal = (this.controller.getLayout().getMode() == TGLayout.MODE_HORIZONTAL);
-		float fade = (this.getDefaultScale() * 110f);
-		this.prepareFocusPaints(horizontal, fade);
+		this.prepareFocusPaints(this.playFocusHorizontal, (this.getDefaultScale() * 110f));
 
-		float from;
-		float to;
-		if (horizontal) {
-			// Bo cuc ngang: ca man hinh la mot khuong nhac, nen vung sang la mot
-			// DAI DOC bam theo cot not dang phat.
-			float center;
-			if (beat != null) {
-				center = (this.getSmoothBeatX(measure, beat) - this.getPaintableScrollX());
-			} else {
-				center = ((measure.getPosX() + (measure.getWidth(this.controller.getLayout()) / 2f)) - this.getPaintableScrollX());
-			}
-			float half = Math.max((width * 0.16f), (this.getDefaultScale() * 120f));
-			from = (center - half);
-			to = (center + half);
-		} else {
-			// Bo cuc doc: vung sang la mot DAI NGANG om tron dong dang phat.
-			float pad = (this.getDefaultScale() * 22f);
-			from = ((measure.getPosY() - this.getPaintableScrollY()) - pad);
-			to = (from + measure.getTs().getSize() + (pad * 2f));
-		}
-
-		if (horizontal) {
+		float from = this.playFocusFrom;
+		float to = this.playFocusTo;
+		if (this.playFocusHorizontal) {
 			this.focusMatrix.setTranslate((from - this.focusFadeLength), 0f);
 			this.focusGradientStart.setLocalMatrix(this.focusMatrix);
 			this.focusPaint.setShader(this.focusGradientStart);
@@ -746,7 +787,7 @@ public class TGSongView extends View {
 			this.focusPaint.setShader(this.focusGradientEnd);
 			canvas.drawRect(0f, Math.min(height, to), width, height, this.focusPaint);
 		}
-		this.paintFocusMarker(canvas, ((from + to) / 2f), horizontal, width, height);
+		this.paintFocusMarker(canvas, ((from + to) / 2f), this.playFocusHorizontal, width, height);
 	}
 
 	/**

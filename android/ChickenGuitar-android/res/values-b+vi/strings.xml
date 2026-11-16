@@ -753,7 +753,7 @@
 	<string name="app_mode_play">Phát</string>
 	<string name="app_mode_view_hint">Chế độ Xem: không sửa được bản nhạc. Chạm Soạn để sửa.</string>
 	<string name="app_mode_edit_hint">Chế độ Soạn: mọi cử chỉ sửa nhạc đều sống.</string>
-	<string name="app_mode_play_locked">Đã khoá chạm — chạm vào bản nhạc không đổi gì</string>
+	<string name="app_mode_play_locked">Đã khoá chạm vào bản nhạc</string>
 	<string name="app_mode_play_hint">Chế độ Phát: khoá hết trừ nút điều khiển phát. Chạm Soạn để sửa.</string>
 
 	<!-- T30: vao app khong can tai khoan + man hinh rong phai noi duoc viec -->

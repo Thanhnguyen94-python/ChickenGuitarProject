@@ -148,8 +148,20 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		this.setMeasuredDimension(Math.round(this.deckWidth()), Math.round(this.deckHeight()));
 	}
 
+	/**
+	 * Be rong: du cho ba nut, VA du cho dong chu khoa. Khong lay rieng be rong
+	 * cua nut - dong chu dai hon o vai ngon ngu va se bi cat cut (da dinh that o
+	 * ban dau tien, tieng Viet dai hon tieng Anh).
+	 */
 	private float deckWidth() {
-		return (this.pad() * 2f) + this.sideButton() + this.gap() + this.mainButton() + this.gap() + this.sideButton();
+		float buttons = (this.pad() * 2f) + this.sideButton() + this.gap() + this.mainButton() + this.gap() + this.sideButton();
+		float text = (this.pad() * 2f) + this.lockRowWidth();
+		return Math.max(buttons, text);
+	}
+
+	private float lockRowWidth() {
+		float glyphSize = this.dp(7f);
+		return (this.textPaint.measureText(this.getContext().getString(R.string.app_mode_play_locked)) + (glyphSize * 2f) + this.dp(8f));
 	}
 
 	private float deckHeight() {
@@ -228,9 +240,7 @@ public class TGPlayDeckView extends View implements TGModeListener {
 
 		String label = this.getContext().getString(R.string.app_mode_play_locked);
 		float glyphSize = this.dp(7f);
-		float textWidth = this.textPaint.measureText(label);
-		float total = (textWidth + (glyphSize * 2f) + this.dp(8f));
-		float left = ((w - total) / 2f);
+		float left = ((w - this.lockRowWidth()) / 2f);
 		float cy = (this.pad() + (this.lockRowHeight() / 2f));
 
 		this.drawLockGlyph(canvas, (left + glyphSize), cy, glyphSize, color);
