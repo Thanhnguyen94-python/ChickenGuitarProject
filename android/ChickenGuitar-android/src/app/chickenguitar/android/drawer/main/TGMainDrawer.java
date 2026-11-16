@@ -137,6 +137,7 @@ public class TGMainDrawer extends RelativeLayout {
 		FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
 		if (user != null) {
 			if (emailText != null) emailText.setText(getContext().getString(R.string.drawer_email_prefix) + user.getEmail());
+			if (deviceCountText != null) deviceCountText.setVisibility(View.VISIBLE);
 
 			if (userDocumentListener != null) {
 				userDocumentListener.remove();
@@ -154,6 +155,9 @@ public class TGMainDrawer extends RelativeLayout {
 		} else {
 			if (emailText != null) emailText.setText(R.string.main_drawer_guest);
 			if (accountTypeText != null) accountTypeText.setText(getContext().getString(R.string.main_drawer_guest));
+			// Khach khong co danh sach thiet bi nao de tai. De nguyen "Devices:
+			// Dang tai..." thi dong chu do treo mai mai - trong nhu app bi loi.
+			if (deviceCountText != null) deviceCountText.setVisibility(View.GONE);
 			if (userDocumentListener != null) {
 				userDocumentListener.remove();
 				userDocumentListener = null;
