@@ -140,8 +140,14 @@ public class DeviceManagementDialog extends DialogFragment {
                                 disabled.put("status", "disabled");
                                 disabled.put("disabledBy", uid);
                                 disabled.put("disabledAt", com.google.firebase.firestore.FieldValue.serverTimestamp());
+                                // PHAI merge. Ghi de ca ban ghi se xoa mat truong
+                                // "trialGrantedAt" - dau vet thiet bi nay DA dung
+                                // ban dung thu 7 ngay (PremiumFeatureManager doc
+                                // dung truong do de tu choi cap lan hai). Mat dau
+                                // vet thi "go thiet bi ra" tro thanh cach cap lai
+                                // ban dung thu.
                                 FirebaseFirestore.getInstance().collection("device_trials").document(deviceId)
-                                        .set(disabled)
+                                        .set(disabled, com.google.firebase.firestore.SetOptions.merge())
                                         .addOnSuccessListener(a -> {
                                             // ignore
                                         })
