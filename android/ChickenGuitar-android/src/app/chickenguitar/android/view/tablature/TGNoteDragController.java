@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import android.view.View;
+
+import app.chickenguitar.android.R;
 import app.chickenguitar.android.action.impl.note.TGDropNoteAction;
 import app.chickenguitar.android.mode.TGModeManager;
 import app.chickenguitar.document.TGDocumentContextAttributes;
@@ -70,8 +73,8 @@ public class TGNoteDragController {
 	// phan giai thich o updateDrag().
 	private static final float OFFSET_X_DP = 24f;
 	private static final float OFFSET_Y_DP = 40f;
-	/** Dai tren cung khong duoc dat not mo vao: thanh cong cu + chip che do. */
-	private static final float RESERVE_TOP_DP = 58f;
+	/** Noi rong vung cam quanh chip che do, de not mo khong dinh sat vien chip. */
+	private static final float RESERVE_PAD_DP = 10f;
 	/** Sat mep ngang hon the nay thi phai lat huong lech sang ben kia. */
 	private static final float RESERVE_SIDE_DP = 12f;
 
@@ -93,6 +96,8 @@ public class TGNoteDragController {
 	 * sang mep kia, vi ban tay di tu phia vong toi.
 	 */
 	private boolean pushLeft = true;
+	/** Chip che do - tim mot lan roi nho lai, dung tim moi khung hinh. */
+	private View modeChip;
 	private TGHitPoint hitPoint;
 
 	/**
@@ -188,7 +193,9 @@ public class TGNoteDragController {
 		float offsetX = (this.pushLeft ? -dx : dx);
 		float offsetY = -dy;
 
-		if ((this.fingerY + offsetY) < (RESERVE_TOP_DP * density)) {
+		float x = (this.fingerX + offsetX);
+		float y = (this.fingerY + offsetY);
+		if (y < 0f || this.isUnderModeChip(x, y, density)) {
 			offsetY = dy;
 		}
 		if (width > 0) {
@@ -201,6 +208,45 @@ public class TGNoteDragController {
 		}
 		this.probeX = (this.fingerX + offsetX);
 		this.probeY = (this.fingerY + offsetY);
+	}
+
+	/**
+	 * Diem nay co nam duoi chip che do (T24) khong.
+	 *
+	 * <p>Hoi THANG kich thuoc that cua chip chu khong ghi lai mot con so thu
+	 * hai: chip doi chieu cao hay doi ben thi cho nay tu dung theo. Danh sach
+	 * thu hai la nguon loi cam - du an da dinh nhieu lan.
+	 *
+	 * <p>Chi cam dung o cho chip DANG NAM, khong cam ca dai ngang tren cung:
+	 * khuong nhac 5 dong cua he thong dau tien nam ngay o dai do, cam het thi
+	 * khong bao gio keo not len khuong nhac duoc nua.
+	 */
+	private boolean isUnderModeChip(float x, float y, float density) {
+		View chip = this.getModeChip();
+		TGSongView view = this.controller.getSongView();
+		if (chip == null || view == null || chip.getVisibility() != View.VISIBLE) {
+			return false;
+		}
+		int[] from = new int[2];
+		int[] to = new int[2];
+		chip.getLocationOnScreen(from);
+		view.getLocationOnScreen(to);
+		float pad = (RESERVE_PAD_DP * density);
+		float left = ((from[0] - to[0]) - pad);
+		float right = (left + chip.getWidth() + (pad * 2f));
+		float bottom = ((from[1] - to[1]) + chip.getHeight() + pad);
+		return (y < bottom && x > left && x < right);
+	}
+
+	private View getModeChip() {
+		if (this.modeChip == null) {
+			TGSongView view = this.controller.getSongView();
+			View root = (view != null ? view.getRootView() : null);
+			if (root != null) {
+				this.modeChip = root.findViewById(R.id.tgModeSwitch);
+			}
+		}
+		return this.modeChip;
 	}
 
 	private float getDensity() {
@@ -385,12 +431,18 @@ public class TGNoteDragController {
 			return;
 		}
 		this.loadColors();
+		// BAY: TGPainterImpl to mang dac (PATH_FILL) bang mau NEN, khong phai
+		// mau VIEN. Thieu dong nay thi dau not den, dau lang va not mo bay theo
+		// ngon tay deu duoc to bang mau trang cua nen ban nhac - tuc la VO HINH.
+		// Da do tren may that: keo not ra ngoai o nhip thi khong thay gi ca.
+		painter.setBackground(this.ghostColor);
 
 		TGHitPoint hit = this.hitPoint;
 		if (hit == null || !hit.isValid()) {
-			// Chua vao vung ban nhac - van ve not bam theo ngon tay de nguoi dung
-			// thay minh dang keo cai gi.
+			// Chua vao vung ban nhac - van ve not bam theo diem do de nguoi dung
+			// thay minh dang keo cai gi va dang nham vao dau.
 			this.paintFloatingGhost(layout, painter);
+			this.restoreBackground(layout, painter);
 			return;
 		}
 		this.paintLandingGuides(layout, painter, hit);
@@ -399,6 +451,18 @@ public class TGNoteDragController {
 			this.paintTabGhost(layout, painter, hit);
 		} else {
 			this.paintScoreGhost(layout, painter, hit);
+		}
+		this.restoreBackground(layout, painter);
+	}
+
+	/**
+	 * Tra mau nen lai cho engine. Lop nay ve SAU cung nen thuc te khong ai doc
+	 * phai mau nen cua no, nhung de lai mot trang thai la cho lan ve sau la
+	 * dung kieu bay im lang du an da dinh nhieu lan.
+	 */
+	private void restoreBackground(TGLayout layout, UIPainter painter) {
+		if (layout.getResources() != null) {
+			painter.setBackground(layout.getResources().getBackgroundColor());
 		}
 	}
 
@@ -462,7 +526,8 @@ public class TGNoteDragController {
 		painter.setAlpha(ALPHA_SUGGESTION);
 		painter.setForeground(this.ghostColor);
 		painter.initPath(UIPainter.PATH_FILL);
-		painter.addCircle(this.probeX - (size / 2f), this.probeY - (size / 2f), size);
+		// addCircle cua TGPainterImpl nhan TAM hinh tron, khong phai goc trai tren.
+		painter.addCircle(this.probeX, this.probeY, size);
 		painter.closePath();
 		painter.setAlpha(255);
 	}
@@ -556,7 +621,7 @@ public class TGNoteDragController {
 		if (this.dotted) {
 			float dot = (2.5f * scale);
 			painter.initPath(UIPainter.PATH_FILL);
-			painter.addCircle(x + layout.getScoreNoteWidth() + dot, y - (lineSpacing / 2f) - (dot / 2f), dot);
+			painter.addCircle(x + layout.getScoreNoteWidth() + dot, y - (lineSpacing / 2f), dot);
 			painter.closePath();
 		}
 
