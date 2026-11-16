@@ -313,3 +313,27 @@ sổ nhiệm vụ của Claude sai. **Hãy phản biện kiểu đó.**
    đã có sẵn.
 3. **Bộ gõ có khuông riêng**, không ép vào khuông 5 dòng. `TGTrack.isPercussion()`
    đã có và `TGMeasureImpl` đã rẽ nhánh.
+
+## Thảo luận KHÔNG phải là phê duyệt. Hỏi trước khi giao Agent.
+
+Đã xảy ra thật (16/11): chủ dự án nêu ý tưởng "soạn bằng hai tay như chơi game"
+và "đặt lệch nốt cho ngón tay khỏi che" — **để bàn xem nó thế nào**. Claude lập
+tức mở Agent đi thi công. Chủ dự án phải tự chặn lại: *"ơ, tôi đưa ra ý kiến
+thảo luận là bạn thực thi luôn sao? quá nguy hiểm."*
+
+**Vì sao đặc biệt nguy hiểm ở dự án này:** chủ dự án **không xem commit**. Claude
+tự quyết rồi tự làm thì không còn điểm nào để chặn.
+
+**Quy định:**
+
+- **Nêu ý tưởng ≠ duyệt làm.** Dấu hiệu đang BÀN: "tôi vừa nghĩ ra", "bạn thấy
+  sao", "cho tôi ý kiến", "không biết sẽ như thế nào", "có thể...". Những câu đó
+  đòi **phân tích và phản hồi**, không đòi code.
+- Dấu hiệu đã DUYỆT: "làm đi", "thực hiện", "ok làm", "đồng ý làm", hoặc chốt
+  một phương án trong câu hỏi lựa chọn.
+- **Không rõ thì HỎI một câu**, đừng đoán. Một câu hỏi rẻ hơn một Agent chạy sai
+  hướng, và rẻ hơn nhiều so với code đã vào nhánh chính mà không ai soát.
+- **Tuyệt đối không gộp thêm việc chưa chốt** vào một lượt giao Agent. Một yêu
+  cầu được duyệt không kéo theo những thứ đang bàn dở bên cạnh.
+- Phân tích, tra engine, vẽ thiết kế lên canvas, ghi vào sổ nhiệm vụ: **được**,
+  đó là phần việc của thảo luận. Mở Agent sửa code: **phải có duyệt**.
