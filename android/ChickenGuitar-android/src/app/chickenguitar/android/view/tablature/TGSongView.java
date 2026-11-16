@@ -25,6 +25,7 @@ import app.chickenguitar.android.mode.TGModeManager;
 import app.chickenguitar.android.view.play.TGPlayDeckView;
 
 import android.content.Context;
+import app.chickenguitar.android.view.dialog.viewoptions.TGViewOptionsPrefs;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
@@ -85,6 +86,9 @@ public class TGSongView extends View {
 	private float playFocusFrom;
 	private float playFocusTo;
 	private boolean playFocusHorizontal;
+	/** T31: den roi la TUY CHON, mac dinh TAT. Doc mot lan roi nho lai. */
+	private boolean spotlightEnabled;
+	private boolean spotlightLoaded;
 
 	public TGSongView(Context context) {
 		super(context);
@@ -608,7 +612,7 @@ public class TGSongView extends View {
 			// Den roi cua che do Phat. Ve o DAY, tren lop tang toc phan cung, va
 			// chi la hai hinh chu nhat - khong duoc dung toi lop ve ban nhac bang
 			// Canvas phan mem (do tren may that: 40,5ms so voi 2,0ms, BAY 4).
-			if (playMode) {
+			if (playMode && this.isSpotlightEnabled()) {
 				this.paintPlayFocus(canvas);
 			}
 
@@ -669,6 +673,26 @@ public class TGSongView extends View {
 			return false;
 		}
 		return (TGModeManager.getInstance(this.context).getMode() == TGAppMode.PLAY);
+	}
+
+	/**
+	 * Den roi co dang duoc bat khong (T31). Doc mot lan roi nho: day la duong ve
+	 * MOI KHUNG HINH, doc SharedPreferences 60 lan mot giay la phi.
+	 */
+	private boolean isSpotlightEnabled() {
+		if(!this.spotlightLoaded ) {
+			Context androidContext = this.getContext();
+			this.spotlightEnabled = (androidContext != null && TGViewOptionsPrefs.getBoolean(androidContext,
+					TGViewOptionsPrefs.KEY_PLAY_SPOTLIGHT, TGViewOptionsPrefs.DEFAULT_PLAY_SPOTLIGHT));
+			this.spotlightLoaded = true;
+		}
+		return this.spotlightEnabled;
+	}
+
+	/** Nguoi dung vua gat cong tac den roi trong Tuy chon hien thi. */
+	public void refreshPlaySpotlight() {
+		this.spotlightLoaded = false;
+		this.redraw();
 	}
 
 	private void notifyTouchLocked() {

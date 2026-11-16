@@ -25,6 +25,18 @@ public final class TGViewOptionsPrefs {
 	public static final String KEY_CONTINUOUS_SCROLL = "view_continuous_scroll";
 	public static final String KEY_TABLATURE = "view_show_tablature";
 
+	/**
+	 * T31: den roi cua che do Phat (lam toi phan ban nhac ngoai cho dang vang
+	 * len). <b>Mac dinh TAT.</b>
+	 *
+	 * <p>Vi sao mac dinh tat: T24b bat san no de Phat "trong khac Xem" - do la
+	 * trang tri. Chu du an thu that va noi no CHE BOT phan ban nhac nhin duoc,
+	 * dung thu ma nguoi dang tap can nhieu nhat. Giu lai code vi trong phong
+	 * toi no co ly, nhung khong duoc ap dat.
+	 */
+	public static final String KEY_PLAY_SPOTLIGHT = "view_play_spotlight";
+	public static final boolean DEFAULT_PLAY_SPOTLIGHT = false;
+
 	/** T13 muc 1: to sang cac vi tri thuoc giong khi dang dat not. */
 	public static final String KEY_NOTE_SUGGESTIONS = "view_note_suggestions";
 

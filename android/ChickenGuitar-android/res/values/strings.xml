@@ -697,7 +697,7 @@
 	<string name="view_options_title">View Options</string>
 
 	<!-- T16: perspective view mode -->
-	<string name="action_view_layout_perspective">Perspective (view only)</string>
+	<string name="action_view_layout_perspective">Perspective (except while editing)</string>
 	<string name="view_perspective_strength">Perspective strength</string>
 	<string name="view_radial_theme">Giao diện vòng chọn nốt</string>
 
@@ -809,6 +809,14 @@
 	<string name="app_mode_edit_hint">Edit mode: every editing gesture is live.</string>
 	<string name="app_mode_play_locked">Score touch is locked</string>
 	<string name="app_mode_play_hint">Play mode: everything is locked except the playback controls. Tap Edit to make changes.</string>
+
+	<!-- T31: ban dieu khien che do Phat -->
+	<string name="play_deck_speed">%1$d%%  ♩=%2$d</string>
+	<string name="play_deck_start_at">Starts at bar %1$d</string>
+	<string name="play_deck_playing_at">Bar %1$d</string>
+	<string name="play_deck_loop_range">Loop %1$d–%2$d</string>
+	<string name="play_deck_loop_open">Loop from %1$d…</string>
+	<string name="action_view_layout_play_spotlight">Dim the score around the playing bar</string>
 
 	<!-- T30: vao app khong can tai khoan + man hinh rong phai noi duoc viec -->
 	<string name="signin_prompt_title">Sign in to continue</string>

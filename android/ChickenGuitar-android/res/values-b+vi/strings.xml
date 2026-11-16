@@ -744,7 +744,7 @@
 
 
 	<!-- T16: che do xem phoi canh -->
-	<string name="action_view_layout_perspective">Phối cảnh (chỉ xem)</string>
+	<string name="action_view_layout_perspective">Phối cảnh (trừ chế độ Soạn)</string>
 	<string name="view_perspective_strength">Độ nghiêng phối cảnh</string>
 
 	<!-- T24: ba che do cua app -->
@@ -755,6 +755,14 @@
 	<string name="app_mode_edit_hint">Chế độ Soạn: mọi cử chỉ sửa nhạc đều sống.</string>
 	<string name="app_mode_play_locked">Đã khoá chạm vào bản nhạc</string>
 	<string name="app_mode_play_hint">Chế độ Phát: khoá hết trừ nút điều khiển phát. Chạm Soạn để sửa.</string>
+
+	<!-- T31: ban dieu khien che do Phat -->
+	<string name="play_deck_speed">%1$d%%  ♩=%2$d</string>
+	<string name="play_deck_start_at">Bắt đầu từ ô %1$d</string>
+	<string name="play_deck_playing_at">Ô nhịp %1$d</string>
+	<string name="play_deck_loop_range">Lặp ô %1$d–%2$d</string>
+	<string name="play_deck_loop_open">Lặp từ ô %1$d…</string>
+	<string name="action_view_layout_play_spotlight">Làm tối bản nhạc quanh chỗ đang phát</string>
 
 	<!-- T30: vao app khong can tai khoan + man hinh rong phai noi duoc viec -->
 	<string name="signin_prompt_title">Đăng nhập để dùng tiếp</string>

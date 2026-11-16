@@ -118,6 +118,18 @@
                 android:text="@string/action_view_layout_note_suggestions"
                 android:textColor="@color/text_color_white" />
 
+            <!-- T31: den roi che do Phat. MAC DINH TAT - no che bot phan ban
+                 nhac nhin duoc, nen la lua chon chu khong ap dat. -->
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/option_play_spotlight"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:gravity="center_vertical"
+                android:layout_marginTop="12dp"
+                android:text="@string/action_view_layout_play_spotlight"
+                android:textColor="@color/text_color_white" />
+
             <!-- T16 muc B: phoi canh to-trai-nho-phai. Mac dinh TAT.
                  Thanh truot thay cho o nhap so - nguoi dung keo va thay ngay
                  ket qua, khong phai doan mot con so. -->

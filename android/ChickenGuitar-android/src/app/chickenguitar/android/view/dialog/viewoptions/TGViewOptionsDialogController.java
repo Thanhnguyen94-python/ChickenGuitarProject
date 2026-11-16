@@ -22,6 +22,7 @@ import app.chickenguitar.android.view.radial.TGRadialNoteMenuView;
 import app.chickenguitar.android.view.radial.TGRadialTheme;
 import app.chickenguitar.android.view.radial.TGRadialThemePickerView;
 import app.chickenguitar.android.view.tablature.TGNoteDragController;
+import app.chickenguitar.android.view.tablature.TGSongView;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
 import app.chickenguitar.android.view.util.TGDialogUIUtils;
 import app.chickenguitar.editor.action.TGActionProcessor;
@@ -52,9 +53,12 @@ public class TGViewOptionsDialogController implements TGDialogController {
         CompoundButton chkText = view.findViewById(R.id.option_show_text);
         CompoundButton chkContinuousScroll = view.findViewById(R.id.option_continuous_scroll);
         CompoundButton chkNoteSuggestions = view.findViewById(R.id.option_note_suggestions);
-        // T16 muc B - phoi canh. Mac dinh TAT. Tu T24 day la mot kieu HIEN THI
-        // cua che do Xem: bat len khong con tat nhap not nua, vi sang che do
-        // Soan thi ban nhac tu ve phang lai (xem TGSongViewLayoutPainter).
+        // T31 - den roi che do Phat. Mac dinh TAT: no che bot phan ban nhac
+        // nhin duoc, dung thu nguoi dang tap can nhat.
+        CompoundButton chkPlaySpotlight = view.findViewById(R.id.option_play_spotlight);
+        // T16 muc B - phoi canh. Mac dinh TAT. Tu T31 day la kieu HIEN THI cua
+        // ca Xem LAN Phat: chi che do Soan moi ep ban nhac phang lai, vi do la
+        // che do duy nhat co cu cham sua nhac de ma lech toa do.
         final CompoundButton chkPerspective = view.findViewById(R.id.option_perspective);
         final Slider sldPerspective = view.findViewById(R.id.option_perspective_strength);
         final TextView lblPerspective = view.findViewById(R.id.option_perspective_strength_label);
@@ -84,6 +88,9 @@ public class TGViewOptionsDialogController implements TGDialogController {
         // 3d. Phoi canh: doc thang tu kho prefs rieng cua T16, khong phai mot
         //     bit cua layout style - phoi canh khong doi bo cuc, chi doi cach
         //     DAN anh dem len man hinh.
+        chkPlaySpotlight.setChecked(TGViewOptionsPrefs.getBoolean(activity,
+                TGViewOptionsPrefs.KEY_PLAY_SPOTLIGHT, TGViewOptionsPrefs.DEFAULT_PLAY_SPOTLIGHT));
+
         boolean perspectiveOn = TGDepthPrefs.isPerspectiveEnabled(activity);
         chkPerspective.setChecked(perspectiveOn);
         sldPerspective.setValue(TGDepthPrefs.getStrength(activity));
@@ -255,6 +262,21 @@ public class TGViewOptionsDialogController implements TGDialogController {
                 dragController.setSuggestionsEnabled(isChecked);
                 TGViewOptionsPrefs.save(activity, TGViewOptionsPrefs.KEY_NOTE_SUGGESTIONS, isChecked);
                 TGSongViewController.getInstance(tgContext).redraw();
+            }
+        });
+
+        chkPlaySpotlight.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                // KHONG di qua TGActionProcessor va KHONG goi updateTablature():
+                // den roi chi la hai hinh chu nhat ve o tang phan cung, no khong
+                // dong vao mo hinh ban nhac va khong doi bo cuc. Chay lai bo cuc
+                // khi khong can lam TGNoteImpl.update() doc phai beatGroup rong.
+                TGViewOptionsPrefs.save(activity, TGViewOptionsPrefs.KEY_PLAY_SPOTLIGHT, isChecked);
+                TGSongView songView = TGSongViewController.getInstance(tgContext).getSongView();
+                if( songView != null ) {
+                    songView.refreshPlaySpotlight();
+                }
             }
         });
 
