@@ -83,6 +83,13 @@ Chi tiết: `docs/TEST-AN-TOAN-TREN-MAY-THAT.md`. Tóm tắt:
 - **Bản release ký bằng `debug.keystore`** (`~/.android/debug.keystore`). Đó là
   upload key của app trên Play. Mất file = không cập nhật được app nữa. Đã sao lưu
   ở `_secrets/keystore-backup/`.
+- **`setOnFinish` của `TGActionProcessor` chạy trên LUỒNG NỀN**, không phải luồng
+  giao diện (`TGPooledThreadHandler`). Vẽ lại thì chịu được, nhưng **`Toast`
+  tạo ở đó làm app chết thật** (`Can't toast on a thread that has not called
+  Looper.prepare()`). Build vẫn thành công, chỉ lộ ra khi cầm máy bấm. Mọi thứ
+  chạm vào giao diện trong `setOnFinish` phải đẩy qua `Handler` của luồng chính.
+  Đã dính 16/11 ở `TGRadialNoteMenuView`.
+
 - **Thứ tự dây trong hợp âm bị LẬT khi vẽ.** `TGChord` lưu `strings[0]` = **dây 1**
   = Mi cao. `TGChordImpl.paintDiagram()` vẽ chỉ số 0 ở **CỘT NGOÀI CÙNG BÊN PHẢI**:
 
