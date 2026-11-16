@@ -150,6 +150,45 @@ lệch là bị hệ thống ăn mất dải chạm.
 - Lõi đã hỗ trợ sẵn ~50 thuộc tính hiển thị (màu nền/nốt/khuông, 7 phông chữ) —
   **chưa có UI nối vào**. Đó là T17/T18.
 
+## 7b. Tài khoản, tiền và thiết bị — bản đồ nhỏ nhưng đắt
+
+**Khách = `FirebaseAuth.currentUser == null`.** Không có tài khoản ẩn danh
+(anonymous auth) trong dự án, và **đừng thêm**: uid ẩn danh vẫn là uid thật nên
+sẽ được cấp trial, đúng cái đang phải chặn.
+
+| Thứ | Đường dẫn | Khi không có tài khoản |
+|---|---|---|
+Vào app | `activity/SplashActivity.kt` | Vào thẳng `TGActivity`, không còn cổng chặn (T30) |
+Đăng nhập | `activity/LoginActivity.kt` + `viewmodel/LoginViewModel.kt` | Có nút "dùng thử không cần tài khoản". Xác minh email vẫn bắt buộc cho ai chọn đăng nhập |
+Mời đăng nhập | `manager/premium/PremiumFeatureManager.requireSignedInUser()` | **Cửa duy nhất** cho việc cần danh tính. Mua gói cũng đi qua đây |
+Trạng thái premium | `manager/ads/PremiumStatusRepository.kt` | `clearForSignedOutUser()` — khách KHÔNG thừa hưởng cache của tài khoản đã đăng xuất |
+Đăng ký thiết bị | `TGActivity.syncSignedInUserSession()` + `manager/device/DeviceManager.kt` | Khách không đăng ký gì |
+Ngăn kéo | `drawer/main/TGMainDrawer.java` | Ẩn đổi mật khẩu + số thiết bị, nút cuối thành "Đăng nhập" |
+
+**BẪY 10 — `DeviceManager.registerDeviceForUser` từng từ chối MỌI người ở lần mở
+app thứ hai.** Nó hỏi "`device_trials/<deviceId>` có tồn tại không", mà bản ghi
+đó sinh ra ngay lúc đăng ký tài khoản. Trước T30 hậu quả là kẹt ở màn đăng nhập
+(chính là "BẪY 9" cũ); sau khi gỡ cổng thì sẽ thành **đăng xuất âm thầm và mất
+gói đã mua**. Đã sửa: chỉ `status == "disabled"` mới chặn. Chặn lạm dụng trial
+nằm ở `RegisterViewModel` và `PremiumFeatureManager.grantTrialIfEligible`, hai
+chỗ đó KHÔNG dùng hàm này.
+
+**BẪY 11 — không phải cổng premium nào cũng đi qua `PremiumFeatureManager`.**
+`action/impl/storage/TGOpenDocumentAction.java` tự dựng hộp thoại premium riêng
+(không premium thì xem quảng cáo xen kẽ rồi vẫn mở được file). Sửa
+`PremiumFeatureManager` không đổi được hành vi của nút "Mở".
+
+**BẪY 12 — `TGActivity.loadDefaultSong()` là CODE CHẾT trên đường khởi động.**
+Điều kiện gọi nó là `TGDocumentManager.song == null`, mà hàm dựng của
+`TGDocumentManager` đã tạo sẵn một bản nhạc rỗng. Đó chính là "trang trắng" người
+mới nhìn thấy. T30 thêm một nhánh riêng cho lần mở app đầu tiên
+(`TGWelcomeSong`, `app_prefs/t30_first_run_done`) chứ không đảo lại điều kiện cũ
+— nó còn đang giữ đường mở file bằng Intent.
+
+**Hai màn duyệt file, không phải một.** `storage.use.saf.provider` (bật sẵn) →
+bộ chọn file của Android. Tắt đi → màn duyệt file trong app
+(`view/browser/TGBrowserView.java` + `res/layout/view_browser.xml`).
+
 ## 8. Dựng, cài, thử
 
 → Dùng skill `.claude/skills/chickenguitar-build/`. Đừng chép lại câu lệnh bằng tay.
@@ -166,8 +205,8 @@ về JBR của Android Studio.** Gốc repo git là `app/`, **không** phải th
 **BẪY 8 — luôn truyền `-s R52Y509V2CY`.** Có một emulator thứ hai trạng thái
 `unauthorized`; thiếu `-s` là lệnh đi sai máy hoặc báo lỗi mơ hồ.
 
-**BẪY 9 — màn đăng nhập chặn mở app từ launcher** trên máy này. Mở thẳng
-`TGActivity` bằng `am start`.
+**BẪY 9 — ĐÃ HẾT (T30, 16/11).** Màn đăng nhập từng chặn mở app từ launcher.
+Giờ mở từ launcher là vào thẳng bản nhạc. Gốc rễ xem BẪY 10 ở mục 7b.
 
 ## 9. Những thứ nguy hiểm
 

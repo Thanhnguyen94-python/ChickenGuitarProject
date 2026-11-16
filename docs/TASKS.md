@@ -1091,6 +1091,52 @@ cần biết cử chỉ ở đâu) · mới với **nhạc** (cần T29).
 
 **KHÔNG làm:** vài màn giới thiệu vuốt qua lúc mở app. Rẻ, nhưng không ai đọc.
 
+### T30 bước 1 + 2 — ĐÃ XONG (16/11), đã thử trên máy thật
+
+**Bước 1 — khách dùng được app.** `SplashActivity` không còn cổng chặn, vào
+thẳng `TGActivity`. Màn đăng nhập thêm nút "Dùng thử, không cần tài khoản".
+Khách = `FirebaseAuth.currentUser == null` (cố ý **không** dùng anonymous auth:
+uid ẩn danh vẫn được cấp trial). Đăng nhập + xác minh email giữ nguyên cho ai
+chọn đăng nhập; chỉ bị **mời** khi chạm vào thứ cần danh tính (mua gói, quản lý
+thiết bị) — `PremiumFeatureManager.requireSignedInUser()`, kèm lời giải thích.
+
+**Ba chỗ giữ tiền:** `PremiumStatusRepository.clearForSignedOutUser()` (đăng xuất
+không còn là cách lấy premium miễn phí) · `launchPremiumUpgrade` từ chối khách
+(RevenueCat sẽ gắn đơn hàng vào danh tính ẩn danh, Firestore không có hồ sơ để
+ghi `premiumExpiry` → mất tiền thật) · `DeviceManager` tách `DEVICE_DISABLED` ra
+khỏi `FAILURE`.
+
+**Bước 2 — mở app là có bản nhạc thật.** `TGWelcomeSong` (Ode to Joy,
+Beethoven 1824, hết bản quyền toàn cầu; thế bấm tự đặt ở thế bấm đầu cần đàn)
+viết thẳng bằng code, nạp qua `action.song.load` ở lần mở app đầu tiên
+(`app_prefs/t30_first_run_done`). Màn duyệt file trong app có trạng thái rỗng.
+
+**Đã kiểm chứng trên Galaxy Tab, có ảnh:** xoá sạch dữ liệu → mở **từ launcher**
+→ vào thẳng "Ode to Joy" 8 ô nhịp, chế độ Xem, không màn đăng nhập · bấm phát
+chạy đúng nhịp · ngăn kéo khách đúng trạng thái · "Nâng cấp ngay" và "Quản lý
+thiết bị" ra hộp thoại mời đăng nhập, không chết app · hộp thoại Giới thiệu mở
+được · `premium_cache` của khách = false/false/0 · lần mở thứ hai không nạp lại
+bài mẫu · không có FATAL nào trong logcat.
+
+**CHƯA kiểm chứng được:** người đã đăng nhập có premium. Máy không có tài khoản
+nào (đã xác nhận trước khi xoá dữ liệu) và không có mật khẩu để đăng nhập. Phải
+thử lại khi có tài khoản thật. Kéo theo: đăng xuất, hộp thoại quản lý thiết bị
+có dữ liệu, `DEVICE_LIMIT_REACHED`, `DEVICE_DISABLED`.
+
+### Nợ phát hiện trong lúc làm T30 (chưa xử lý)
+
+- **Hai cổng premium song song.** `TGOpenDocumentAction` tự dựng hộp thoại
+  premium riêng thay vì đi qua `PremiumFeatureManager`. Đúng loại "danh sách thứ
+  hai" mà CLAUDE.md cấm.
+- **Thẻ "Tập tin / Tài khoản" của ngăn kéo nằm DƯỚI thanh trạng thái** — chạm
+  vào là kéo thanh thông báo của hệ thống xuống. Lỗi bố cục có sẵn, không phải
+  do T30.
+- **Lần mở app thứ hai lại là trang trắng** nếu người dùng chưa lưu gì. Đúng
+  theo đặc tả ("chỉ lần đầu"), nhưng đáng cân nhắc: giữ bài mẫu cho tới khi
+  người dùng có tài liệu riêng.
+- `TGActivity.loadDefaultSong()` vẫn là code chết trên đường khởi động (xem
+  ORIENT mục 7b, BẪY 12). Cố ý không đụng trong đợt này.
+
 ### Phạm vi đợt này: bước 1 + 2
 
 Bước 1 và 2 **phải đi cùng nhau** — gỡ tường mà người mới rơi vào trang trắng
