@@ -65,6 +65,15 @@ này lọt cổng" khi mới xem lớp ngoài.
 
 Ba chế độ: **Xem** (mặc định mọi lần mở app, không nhớ chế độ cũ) · **Soạn** · **Phát**.
 
+Ba chế độ **nhìn khác hẳn nhau** từ T24b: Phát ẩn hẳn thanh công cụ sửa
+(`R.id.toolbar_edit_actions`), hiện `view/play/TGPlayDeckView` (3 nút to ở đáy +
+dòng chữ "đã khoá chạm" thường trú), làm tối phần bản nhạc ngoài ô nhịp đang phát,
+và **khoá hết cử chỉ trên bản nhạc** (`TGSongView.onTouchEvent` trả về sớm).
+Bấm phát ở chế độ Xem thì **tự vào Phát** (`TGTransport.play()`); ở Soạn thì không.
+
+**Chú ý khi ngắm toạ độ bằng adb:** chip chế độ nằm **cao hơn 48dp (~84px)** khi ở
+chế độ Phát, vì thanh công cụ sửa đã ẩn. Chụp lại trước mỗi lần chạm.
+
 `TGModeManager` là **chỗ duy nhất** trả lời "có được sửa không":
 
 | Hàm | Trả lời |
@@ -107,6 +116,12 @@ màu trắng của nền bản nhạc — vô hình**, build vẫn chạy, khôn
 ở nốt mờ kéo thả (T23). Mọi chỗ vẽ của engine đều `setBackground` trước khi tô
 đặc; đừng quên.
 
+**BẪY 16 — `measure.getPosX()/getPosY()` ĐÃ LÀ toạ độ trên MÀN HÌNH**, không phải
+toạ độ tuyệt đối trong bản nhạc: lớp vẽ trừ sẵn giá trị cuộn lúc đặt vị trí (xem
+`moveScrollTo`, nó so thẳng `mX` với bề rộng khung nhìn). Trừ thêm giá trị cuộn một
+lần nữa là hình vẽ lệch đúng bằng giá trị cuộn — ở đầu bài cuộn = 0 nên trông vẫn
+đúng, chỉ lộ ra khi bắt đầu phát. Đã dính ở đèn rọi chế độ Phát (T24b).
+
 **BẪY 4c — `UIPainter.addCircle(x, y, w)` nhận TÂM hình tròn**, không phải góc
 trái trên. Vài chỗ gọi đang trừ đi nửa kích thước nên hình lệch nửa đường kính.
 
@@ -115,6 +130,15 @@ trái trên. Vài chỗ gọi đang trừ đi nửa kích thước nên hình l�
 `TGSongView` nằm trong `main_body`, mà `main_body` bắt đầu **dưới thanh công cụ**
 — trên Galaxy Tab là `y_màn_hình − 195px`. Lấy toạ độ từ `screencap` mà quên trừ
 là lệch đúng 195px rồi tưởng code sai.
+
+**BẪY 17 — `TGTransportCache.getPlayBeat()` KHÔNG an toàn đa luồng.** Nó **sửa**
+trạng thái chung (`playBeat`, `playMeasure`…) và được gọi từ **cả** luồng transport
+(`updatePlayMode`) **lẫn** luồng giao diện (mỗi khung hình, trong `paintTablaturePlayMode`).
+Thêm một lời gọi nữa từ luồng giao diện là lòi ra ngay:
+`NullPointerException: TGBeat.countVoices() on a null object` ở
+`TGMeasureManager.getMinimumDuration` → hiện hộp thoại "Error" giữa lúc phát nhạc.
+**Đây là lỗi đua nhau CÓ SẴN, chưa sửa.** Ai cần ô nhịp/nốt đang phát lúc vẽ thì
+**dùng lại giá trị `paintTablaturePlayMode` vừa lấy**, đừng hỏi lại cache.
 
 **Nợ hiệu năng đã biết:** cuộn bản nhạc tốn **19–20ms/khung** (mốc dự án 16ms).
 Gốc: mỗi bước cuộn vẽ lại ảnh đệm cả bản nhạc bằng Canvas phần mềm. Đó là T7c.
@@ -148,6 +172,7 @@ Cử chỉ trên bản nhạc | `view/tablature/TGSongViewGestureDetector.java` 
 Kéo nốt | `view/tablature/TGNoteDragController.java` |
 Vòng chọn nốt nửa cung tròn | `view/radial/` (`TGRadialNoteMenuView`, `TGNoteGlyph`, `TGRadialTheme`) |
 Bàn phím số (đường lùi) | `view/keyboard/TGTabKeyboard.java` |
+Bản điều khiển chế độ Phát | `view/play/TGPlayDeckView.java` |
 Lưới công cụ (nhấn giữ) | `TGContextGridDialogController` |
 
 Hướng đã chốt: **vòng chọn "đặt cái gì", bản nhạc chọn "đặt ở đâu".** Bàn phím
@@ -173,9 +198,15 @@ chuỗi còn lại thành "dời vòng dọc mép", và nếu kết thúc ở n�
 thì vòng còn **đổi mép**. Nhìn từ ngoài y hệt "kéo nốt không chạy". Nhảy thẳng
 tới bán kính vòng 1 (128dp) rồi mới ra tiếp.
 
-**BẪY 14 — vòng đặt ở mép TRÁI thì ngăn kéo (drawer) ăn mất cú chạm.** Chạm vào
-handle trong khoảng ~35px sát mép trái sẽ **mở ngăn kéo** thay vì mở vòng: vùng
-loại trừ cử chỉ hệ thống không chặn được `DrawerLayout` của chính app. Chưa sửa.
+**BẪY 14 — ĐÃ HẾT (T24b, 16/11).** Vòng đặt ở mép TRÁI từng bị ngăn kéo ăn mất cú
+chạm. Nay ngăn kéo **chỉ mở bằng icon** góc trên trái: `TGDrawerManager` đặt
+`LOCK_MODE_LOCKED_CLOSED` khi ngăn kéo đóng và `UNLOCKED` khi đang mở (nên vuốt
+để đóng + chạm ra ngoài để đóng vẫn chạy). Đã thử trên máy: vòng mở được ở mép trái.
+
+**BẪY 15 — `ActionBarDrawerToggle.toggle()` TỪ CHỐI mở khi khoá là LOCKED_CLOSED**,
+nên icon phải tự mở (mở khoá rồi `openDrawer`). Và **`TGActivity.onOptionsItemSelected`
+phải tồn tại**: trước T24b không ai gọi `TGDrawerManager.onOptionsItemSelected` nên
+cú chạm icon rơi vào xử lý mặc định của AppCompat — icon không mở được ngăn kéo.
 
 ## 7. Giao diện / bố cục
 
