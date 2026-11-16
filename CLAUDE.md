@@ -71,6 +71,14 @@ Chi tiết: `docs/TEST-AN-TOAN-TREN-MAY-THAT.md`. Tóm tắt:
 
 ## Bẫy đã gặp
 
+**Tô mảng đặc bằng `PATH_FILL` thì màu lấy từ `setBackground`, KHÔNG phải
+`setForeground`.** Quên là hình vẽ ra bằng màu nền — vô hình, build vẫn xanh,
+không log gì. Lỗi này nằm im trong mã vẽ nốt mờ từ T11 tới 16/11: kéo nốt ra
+ngoài ô nhịp không thấy gì, nốt mờ trên khuông nhạc chỉ hiện với nốt trắng.
+Sửa **tại chỗ gọi**, đừng sửa `TGPainterImpl` — lớp vẽ đó dùng chung cả app,
+đổi ở đó là đổi mọi hình được tô trong bản nhạc.
+
+
 - **Đăng ký plugin im lặng.** `apk/build.gradle` gộp danh sách plugin bằng
   `it.exists() ? it.getText() : ""`. Thiếu file là **bỏ qua không báo lỗi**. Module
   `ChickenGuitar-midi` từng sót tên cũ nên MIDI import/export âm thầm biến mất.
