@@ -1306,3 +1306,56 @@ khung) nên cửa sổ đua nhau trở về đúng như trước, **nhưng gốc
 Ở **toàn màn hình 2304×1440** lúc phát là **27–28ms/khung**, không phải 19–20ms.
 Con số cũ đo trong cửa sổ DeX nhỏ hơn. Soạn rẻ hơn Phát không phải nhờ thiếu đèn
 rọi mà vì bàn phím số chiếm ~1/4 chiều cao → ảnh đệm nhỏ hơn.
+
+## T33 — uốn cong bản nhạc: BẢN THỬ MỘT LẦN, không đạt thì BỎ HẲN
+
+Chủ dự án 16/11: *"nếu bản thử tạo sheet uốn cong không đạt thì không cần làm
+nữa nhé, vì bản góc nghiêng đã đủ ấn tượng rồi."*
+
+**Đây là điều kiện dừng, không phải lời động viên.** Làm một bản chạy được, chủ
+dự án nhìn, không đạt thì **xoá, không sửa tới sửa lui**. Phối cảnh nghiêng hiện
+có đã đủ dùng.
+
+**Ưu tiên: SAU các việc đã định hướng** (T23 quét chọn, T25 chọn dây theo thế
+tay). Không chen lên trước.
+
+### Hướng đã chốt (khỏi bàn lại)
+
+- **Giữ nguyên chiều ngang: trái to → phải nhỏ dần.** Chủ dự án đúng, đó là logic
+  không gian như nhìn dọc con đường. Claude từng lập luận "ngược chiều mắt đọc"
+  — tự nghĩ ra, không có cơ sở. Đường cong dọc là chiều **cộng thêm**.
+- Kỹ thuật: phép biến đổi 4 điểm hiện tại **chỉ ra được hình thang, cạnh thẳng**.
+  Muốn cong phải vẽ theo lưới (lưới ~24×12), đặt ở tầng phần cứng.
+- Thanh trượt **chỉ hiện khi đang chỉnh**, gọi bằng nút rồi ẩn — mép trái/phải
+  là chỗ của vòng chọn nốt. Trái = độ cụp trên, phải = độ cụp dưới.
+- **Soạn vẫn phẳng** — uốn cong làm lệch toạ độ chạm y như phối cảnh.
+
+## T34 — giới hạn nghiêng phải TÍNH RA, không được viết cứng (nợ, phát hiện 16/11)
+
+`TGDepthPrefs.MIN_RIGHT_SCALE = 0.65f` là hằng số viết cứng. Nó **không biết gì
+về bản nhạc đang hiển thị**, trong khi khoảng cách dòng kẻ = `cỡ cơ bản × mức
+phóng` và đổi theo thao tác phóng to/thu nhỏ của người dùng.
+
+Hậu quả hai đầu: thu nhỏ bản nhạc → dòng kẻ đã sát nhau, nhân 0,65 nữa thì
+**nhoè thành khối, không đọc được nốt ở dòng nào** (sai nhạc lý bằng hình vẽ).
+Phóng to → 0,65 quá dè dặt, đáng nghiêng sâu hơn mà không cho.
+
+### Thay bằng phép chia
+
+Máy chủ dự án: 2304×1440, 280dpi = **11px/mm**. Chuẩn khắc nhạc: khuông 5 dòng
+cao 7mm là đọc thoải mái, 5mm là sàn. Khuông = 4 khoảng, nên:
+
+| | Cao khuông | Khoảng dòng | Điểm ảnh |
+|---|---|---|---|
+Thoải mái | 7mm | 1,75mm | **19px** |
+Sàn | 5mm | 1,25mm | **14px** |
+
+> **mức thu nhỏ tối thiểu = 14px ÷ khoảng cách dòng hiện tại**
+
+Dòng 30px → được thu tới 0,47 (sâu hơn 0,65 nhiều). Dòng 18px → chỉ tới 0,78,
+app tự khoá. **Thanh trượt tự co giãn theo bản nhạc đang xem**, kéo hết tầm lúc
+nào cũng còn đọc được. Vạch đánh dấu ở 19px, chặn cứng ở 14px.
+
+Độ cong tối đa của T33 lấy từ đúng ngưỡng 14px này.
+
+Làm kèm T33. Nếu T33 bị bỏ thì **vẫn phải làm T34** — nó sai ở phối cảnh đang có.
