@@ -856,3 +856,59 @@ nhưng là **một lời nói dối trong mô hình dữ liệu**, sẽ đòi tr
 T23/T25. Chỉ là viết cho đúng chỗ ngay từ đầu thay vì dính vào guitar rồi phải gỡ.
 
 **Làm cùng T25**, không tách riêng.
+
+## T27 — soạn bằng HAI TAY, bố cục kiểu tay cầm game (chủ dự án 16/11)
+
+*"tận dụng tối đa 2 tay người dùng như chơi game. tay trái cần điều khiển toạ độ
+đặt note nhạc, tay phải xoay vòng tròn chọn món. giảm tải thời gian kéo di
+chuyển note"*
+
+### Vì sao đúng
+
+- **Xoá hẳn thao tác kéo.** Chỗ tệ nhất hiện nay là kéo nốt từ vòng ở mép phải
+  sang mép trái — hơn 800dp. Phương án này làm thao tác đó **biến mất**, không
+  phải tối ưu nó.
+- **Chính xác hơn chạm.** Ngón tay chạm mục tiêu 10dp luôn có xác suất trượt;
+  bước từng phách thì **không thể trượt** — không ai đứng được giữa hai phách.
+- Đây là ý tưởng **duy nhất đáng giữ** từ phần mềm soạn nhạc 20 năm trước: di
+  chuyển rồi mới đặt, không bao giờ kéo. Giữ cái lõi, bỏ cái vỏ (bàn phím).
+
+### Gần như KHÔNG phải viết mới (đã tra)
+
+`TGGoLeftAction`, `TGGoRightAction`, `TGGoUpAction`, `TGGoDownAction` đã đăng ký
+sẵn; `TGCaret` có `moveLeft/Right/Up/Down`. Tay trái chỉ là điều khiển bốn lệnh
+đó. Tay phải là vòng tròn đã chạy. Đặt nốt = chạm món trên vòng, cũng đã chạy.
+
+### Bốn điều kiện
+
+1. **Hai góc dưới, không phải giữa mép.** Cầm máy hai tay thì ngón cái với tới
+   góc dưới. Vòng hiện nằm giữa mép phải → phải tụt xuống.
+2. **Điều khiển bên trái hiện ra NƠI NGÓN ĐẶT XUỐNG**, không phải chấm cố định
+   phải dò tìm. Mắt đang ở bản nhạc, không nhìn xuống tay.
+3. **Có đường đi nhanh.** Từng phách thì chậm khi cần sang ô nhịp thứ 30. Đẩy xa
+   hơn → bước to hơn (ô nhịp thay vì phách).
+4. **Con trỏ phải nổi bật hẳn.** Không còn chỉ tay vào chỗ đang sửa nữa; không
+   thấy con trỏ ở đâu thì cả cách làm này sụp.
+
+**Chỉ bật trong chế độ Soạn (T24), chỉ trên máy tính bảng.** Điện thoại: hai ngón
+cái che nửa màn hình → giữ nguyên chạm và kéo.
+
+Thiết kế: canvas bảng 9 — https://claude.ai/artifact/WCoNY3pdPxZYkFVa8b3fYQ
+
+## T28 — nốt nằm ngoài khuông nhạc (chủ dự án hỏi 16/11)
+
+Ba phần, tình trạng khác nhau:
+
+| Phần | Tình trạng |
+|---|---|
+| **Hiển thị** | **Đã có.** `TGBeatImpl.paintExtraLines()` vẽ dòng kẻ phụ. (Chính là hàm mà T15 phải vá — một nốt null là cả bản nhạc trắng trơn) |
+| **Giới hạn khi soạn** | **Đã có**, nhưng nói bằng ngôn ngữ guitar: chặn bởi cách lên dây + `getMaxFret()`. `TGNoteDragController` báo *"ngoài tầm cần đàn"*. Đúng về nhạc — cây đàn có tầm của nó |
+| **Ký hiệu chuyển quãng tám (8va/8vb)** | **CHƯA CÓ.** Grep toàn bộ lib: không có gì |
+
+**Thiếu thật và đúng loại sai nhạc lý.** Dòng kẻ phụ chỉ đọc được tới 3–4 vạch;
+quá đó mắt người không đếm nổi. Chuẩn ký âm giải bằng ký hiệu chuyển quãng tám.
+
+Với guitar còn đỡ vì tầm đàn hẹp. **Nhưng khi mở sang piano/sáo (T26) thì đây
+thành lỗi hiển nhiên** — sẽ có bản nhạc đúng dữ liệu nhưng **không ai đọc nổi**.
+
+**Chưa làm bây giờ**, chỉ thành vấn đề thật khi có nhạc cụ tầm rộng. Làm cùng T26.
