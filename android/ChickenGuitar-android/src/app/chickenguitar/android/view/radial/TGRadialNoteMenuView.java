@@ -109,7 +109,7 @@ public class TGRadialNoteMenuView extends View implements TGModeListener {
 	 * khung, moi {@value #PROFILE_EVERY} khung, the {@code TGRadialPerf}. Dung
 	 * de DO chu khong de doan. Phai TAT truoc khi giao.
 	 */
-	private static final boolean PROFILE = true;
+	private static final boolean PROFILE = false;
 	private static final int PROFILE_EVERY = 30;
 
 	/** Ban kinh mau nua tron luc dong. */
