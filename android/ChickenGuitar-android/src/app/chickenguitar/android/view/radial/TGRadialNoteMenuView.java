@@ -13,6 +13,7 @@ import android.os.Looper;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.HapticFeedbackConstants;
 import android.view.ViewConfiguration;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.Toast;
@@ -296,6 +297,15 @@ public class TGRadialNoteMenuView extends View implements TGModeListener {
 	/** Vong nao dang bi van: 1 hoac 2. */
 	private int rotatingRing = -1;
 	/**
+	 * Mon dang o dinh cung o khung truoc, de biet luc nao vua VUOT QUA mot nac.
+	 *
+	 * Co de rung mot cai moi nac: num van that co nac bam tay, man hinh kinh
+	 * thi khong. Thieu no thi vong quay mem nhu mot danh sach cuon, va nguoi
+	 * dung khong biet minh da di qua may mon neu khong nhin cham chu. Day la
+	 * thu re nhat bien "cuon" thanh "van".
+	 */
+	private int lastDetentIndex = -1;
+	/**
 	 * Mon dang "cam tren tay" de keo ra ban nhac, va ban kinh luc no duoc cam.
 	 *
 	 * Truoc day cho keo not doc thang {@code highlightIndex} tai thoi diem vuot
@@ -346,13 +356,20 @@ public class TGRadialNoteMenuView extends View implements TGModeListener {
 	private final java.util.List<Rect> gestureExclusionRects = new java.util.ArrayList<Rect>();
 
 	private final Paint platePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-	private final Paint shadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final Paint inkFill = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final Paint inkStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final Paint arcPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private final RectF arcRect = new RectF();
 
 	private TGNoteDragController dragController;
+
+	/**
+	 * Bo giao dien dang dung. KHONG giu mau nao viet cung trong file nay nua -
+	 * moi mau di qua day, de doi bo la doi het mot luot. Truoc do ca bo
+	 * {@link TGRadialTheme} nam do ma khong cho nao goi: ba bo giao dien chu du
+	 * an yeu cau ton tai nhung khong ai nhin thay duoc.
+	 */
+	private TGRadialTheme theme = TGRadialTheme.of(TGRadialTheme.PRESET_DEFAULT);
 
 	public TGRadialNoteMenuView(Context context) {
 		super(context);
@@ -369,7 +386,6 @@ public class TGRadialNoteMenuView extends View implements TGModeListener {
 		this.inkStroke.setStrokeCap(Paint.Cap.ROUND);
 		this.arcPaint.setStyle(Paint.Style.STROKE);
 		this.arcPaint.setStrokeCap(Paint.Cap.ROUND);
-		this.shadowPaint.setColor(Color.argb(46, 0, 0, 0));
 		this.setClickable(true);
 	}
 
@@ -466,7 +482,25 @@ public class TGRadialNoteMenuView extends View implements TGModeListener {
 					context, TGViewOptionsPrefs.KEY_NOTE_SUGGESTIONS, true));
 		}
 
+		this.theme = TGRadialTheme.of(TGViewOptionsPrefs.getInt(
+				context, TGViewOptionsPrefs.KEY_RADIAL_THEME, TGRadialTheme.PRESET_DEFAULT));
+
 		this.ring1Rotation = this.targetRotation();
+		this.invalidate();
+	}
+
+	/**
+	 * Doc lai bo giao dien tu kho tuy chon va ve lai ngay.
+	 *
+	 * Hop thoai cai dat goi ham nay sau khi nguoi dung doi bo, de ho THAY ngay
+	 * ket qua thay vi phai dong hop thoai roi mo lai vong. Doi bo giao dien
+	 * khong dong vao mo hinh ban nhac nen KHONG di qua TGActionProcessor va
+	 * khong can hoan tac.
+	 */
+	public void reloadTheme() {
+		this.theme = TGRadialTheme.of(TGViewOptionsPrefs.getInt(
+				this.getContext(), TGViewOptionsPrefs.KEY_RADIAL_THEME,
+				TGRadialTheme.PRESET_DEFAULT));
 		this.invalidate();
 	}
 
@@ -752,15 +786,13 @@ public class TGRadialNoteMenuView extends View implements TGModeListener {
 		int plateAlpha = Math.round((idle ? 150 : 240) + ((255 - (idle ? 150 : 240)) * progress));
 
 		// Mau nua tron: luc dong thi be, luc no thi phinh ra lam tam vong.
-		// Dat lai mau bong: drawItem co doi no de lam mo dan theo tung mon.
-		this.shadowPaint.setColor(Color.argb(46, 0, 0, 0));
 		float handleRadius = (handle * (1f + (0.25f * progress)));
-		this.platePaint.setColor(Color.argb(plateAlpha, 255, 255, 255));
-		canvas.drawCircle(cx, cy + this.dp(2f), handleRadius, this.shadowPaint);
-		canvas.drawCircle(cx, cy, handleRadius, this.platePaint);
+		this.theme.drawPlate(canvas, cx, cy, handleRadius, this.theme.handlePlate, plateAlpha,
+				this.platePaint, this.arcPaint, this.dp(2f));
 
 		// Mui ten nho chi ra phia vong se no ra - de nguoi dung doan duoc.
-		this.inkStroke.setColor(Color.argb(Math.round(200 * (1f - progress)), 30, 60, 110));
+		this.inkStroke.setStyle(Paint.Style.STROKE);
+		this.inkStroke.setColor(withAlpha(this.theme.handleInk, Math.round(200 * (1f - progress))));
 		this.inkStroke.setStrokeWidth(this.dp(2.4f));
 		float tip = (handleRadius * 0.42f);
 		float dir = (this.sideLeft ? 1f : -1f);
@@ -777,8 +809,9 @@ public class TGRadialNoteMenuView extends View implements TGModeListener {
 		// ra cho ma cham.
 		float dim = this.idleAlpha;
 		float ring = (this.dp(RING_DP) * progress);
-		this.arcPaint.setColor(Color.argb(Math.round(38 * progress * dim), 20, 40, 80));
-		this.arcPaint.setStrokeWidth(this.dp(ITEM_DP) * 2.5f * progress);
+		this.arcPaint.setStyle(Paint.Style.STROKE);
+		this.arcPaint.setColor(withAlpha(this.theme.railColor, Math.round(255 * progress * dim)));
+		this.arcPaint.setStrokeWidth(this.dp(ITEM_DP) * this.theme.railWidthFactor * progress);
 		this.arcRect.set(cx - ring, cy - ring, cx + ring, cy + ring);
 		float sweepStart = (this.sideLeft ? -90f : 90f);
 		canvas.drawArc(this.arcRect, sweepStart, 180f, false, this.arcPaint);
@@ -834,7 +867,8 @@ public class TGRadialNoteMenuView extends View implements TGModeListener {
 		float y = this.yAt(this.apexDegrees(), radius);
 		float size = (this.dp(7f) * progress);
 		float dir = (this.sideLeft ? 1f : -1f);
-		this.arcPaint.setColor(Color.argb(Math.round(230 * progress * dim), 28, 94, 180));
+		this.arcPaint.setStyle(Paint.Style.STROKE);
+		this.arcPaint.setColor(withAlpha(this.theme.accent, Math.round(230 * progress * dim)));
 		this.arcPaint.setStrokeWidth(this.dp(2.6f));
 		canvas.drawLine(x, y - size, x + (dir * size), y, this.arcPaint);
 		canvas.drawLine(x + (dir * size), y, x, y + size, this.arcPaint);
@@ -873,27 +907,25 @@ public class TGRadialNoteMenuView extends View implements TGModeListener {
 		float r = (itemRadius * scale * progress);
 		int alpha = Math.round(255 * progress * visAlpha);
 
-		this.shadowPaint.setColor(Color.argb(Math.round(46 * progress * visAlpha), 0, 0, 0));
-		canvas.drawCircle(x, y + this.dp(1.5f), r, this.shadowPaint);
-		this.platePaint.setColor(active
-				? Color.argb(alpha, 28, 94, 180)
-				: Color.argb(alpha, 252, 252, 254));
-		canvas.drawCircle(x, y, r, this.platePaint);
+		this.theme.drawPlate(canvas, x, y, r,
+				(active ? this.theme.plateActive : this.theme.plateIdle), alpha,
+				this.platePaint, this.arcPaint, this.dp(1.5f));
 
 		if (highlighted || atApex) {
 			// Ngon tay dang tro toi thi vien day; chi nam o dinh cung thi vien
 			// mong hon - de phan biet voi "dang bat" (de to dac o tren).
-			this.arcPaint.setColor(Color.argb(
-					Math.round(alpha * (highlighted ? 1f : 0.75f)), 28, 94, 180));
-			this.arcPaint.setStrokeWidth(this.dp(highlighted ? 2.5f : 1.8f));
-			canvas.drawCircle(x, y, r + this.dp(3f), this.arcPaint);
+			this.theme.drawFocusRing(canvas, x, y, r + this.dp(3f),
+					Math.round(alpha * (highlighted ? 1f : 0.75f)),
+					this.dp(highlighted ? 2.5f : 1.8f), this.arcPaint);
 		}
 
-		int ink = (active ? Color.argb(alpha, 255, 255, 255) : Color.argb(alpha, 26, 30, 38));
+		int ink = withAlpha((active ? this.theme.inkActive : this.theme.inkIdle), alpha);
 		this.inkFill.setColor(ink);
 		this.inkFill.setStyle(Paint.Style.FILL);
+		this.inkStroke.setStyle(Paint.Style.STROKE);
 		this.inkStroke.setColor(ink);
-		this.inkStroke.setStrokeWidth(Math.max(this.dp(1.5f), r * 0.07f));
+		this.inkStroke.setStrokeWidth(
+				Math.max(this.dp(1.5f), r * 0.07f) * this.theme.glyphStrokeBoost);
 		TGNoteGlyph.draw(canvas, x, y, (r * 1.55f), kind, this.inkFill, this.inkStroke);
 	}
 
@@ -1170,6 +1202,13 @@ public class TGRadialNoteMenuView extends View implements TGModeListener {
 		if (ring == 1) {
 			this.commitApex();
 		}
+		int detent = this.apexIndex(ring);
+		if (detent != this.lastDetentIndex) {
+			this.lastDetentIndex = detent;
+			// FLAG_IGNORE_GLOBAL_SETTING: khong dung o day. Nguoi dung tat rung
+			// he thong la co y, khong duoc de rieng mot cho nay cai lai.
+			this.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+		}
 		this.invalidate();
 	}
 
@@ -1281,6 +1320,7 @@ public class TGRadialNoteMenuView extends View implements TGModeListener {
 			this.highlightIndex = -1;
 			this.lastDragOffset = this.offsetDegreesAt(x, y);
 			this.lastDragTime = System.nanoTime();
+			this.lastDetentIndex = this.apexIndex(this.rotatingRing);
 			this.dragRotate(x, y);
 			return;
 		}
@@ -1850,6 +1890,12 @@ public class TGRadialNoteMenuView extends View implements TGModeListener {
 		} catch (Throwable throwable) {
 			return null;
 		}
+	}
+
+	/** Nhan mot mau cua bo giao dien voi do mo dang can. */
+	private static int withAlpha(int color, int alpha) {
+		int a = Math.round((Color.alpha(color) / 255f) * Math.max(0, Math.min(alpha, 255)));
+		return Color.argb(a, Color.red(color), Color.green(color), Color.blue(color));
 	}
 
 	private TGNoteDragController getDragController() {

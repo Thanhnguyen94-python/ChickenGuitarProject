@@ -699,6 +699,7 @@
 	<!-- T16: perspective view mode -->
 	<string name="action_view_layout_perspective">Perspective (view only)</string>
 	<string name="view_perspective_strength">Perspective strength</string>
+	<string name="view_radial_theme">Giao diện vòng chọn nốt</string>
 
 	<!-- About dialog -->
 	<string name="about_app_name">ChickenGuitar</string>

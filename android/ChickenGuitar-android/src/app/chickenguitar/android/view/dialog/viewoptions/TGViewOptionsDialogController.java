@@ -18,6 +18,9 @@ import app.chickenguitar.android.manager.ads.AdManager;
 import app.chickenguitar.android.manager.ads.PremiumStatusRepository;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
+import app.chickenguitar.android.view.radial.TGRadialNoteMenuView;
+import app.chickenguitar.android.view.radial.TGRadialTheme;
+import app.chickenguitar.android.view.radial.TGRadialThemePickerView;
 import app.chickenguitar.android.view.tablature.TGNoteDragController;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
 import app.chickenguitar.android.view.util.TGDialogUIUtils;
@@ -86,6 +89,26 @@ public class TGViewOptionsDialogController implements TGDialogController {
         sldPerspective.setValue(TGDepthPrefs.getStrength(activity));
         sldPerspective.setVisibility(perspectiveOn ? View.VISIBLE : View.GONE);
         lblPerspective.setVisibility(perspectiveOn ? View.VISIBLE : View.GONE);
+
+        // 3e. T19 - bo giao dien cua vong chon not. Cung khong phai bit cua
+        //     layout style: no chi doi cach VE vong, khong dong vao ban nhac.
+        final TGRadialThemePickerView themePicker = view.findViewById(R.id.option_radial_theme);
+        themePicker.setSelected(TGViewOptionsPrefs.getInt(activity,
+                TGViewOptionsPrefs.KEY_RADIAL_THEME, TGRadialTheme.PRESET_DEFAULT));
+        themePicker.setOnThemePickedListener(new TGRadialThemePickerView.OnThemePickedListener() {
+            @Override
+            public void onThemePicked(int preset) {
+                TGViewOptionsPrefs.save(activity, TGViewOptionsPrefs.KEY_RADIAL_THEME, preset);
+                // Bao thang cho vong ve lai ngay, de nguoi dung thay ket qua
+                // khi hop thoai VAN CON MO. KHONG di qua TGActionProcessor va
+                // KHONG goi updateTablature(): doi bo giao dien cua mot View phu
+                // khong dong vao mo hinh ban nhac va khong doi bo cuc.
+                View ring = activity.findViewById(R.id.tgRadialNoteMenu);
+                if (ring instanceof TGRadialNoteMenuView) {
+                    ((TGRadialNoteMenuView) ring).reloadTheme();
+                }
+            }
+        });
 
         // 3b. Cuon lien tuc khi phat - mac dinh TAT, giu nguyen hanh vi cu.
         chkContinuousScroll.setChecked((style & TGLayout.CONTINUOUS_SCROLL) != 0);

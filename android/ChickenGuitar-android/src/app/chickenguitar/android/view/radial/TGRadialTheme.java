@@ -122,7 +122,10 @@ public final class TGRadialTheme {
 		t.accent = Color.rgb(0x3F, 0xE0, 0xFF);
 		t.bezel = Color.rgb(0x4C, 0x58, 0x68);
 		t.bezelHighlight = Color.rgb(0x8E, 0x9E, 0xB2);
-		t.railColor = Color.argb(0x5C, 0x0C, 0x12, 0x1C);
+		// Cung nen la NEN, khong phai noi dung: do mo do ngang voi ban nhac ben
+		// duoi thi vong doc duoc nhung ban nhac thi khong. Da thu 0x5C tren may
+		// that - no thanh mot dai xam dac che mat khuong nhac.
+		t.railColor = Color.argb(0x30, 0x0C, 0x12, 0x1C);
 		t.railWidthFactor = 2.5f;
 		t.handlePlate = Color.rgb(0x2B, 0x33, 0x40);
 		t.handleInk = Color.rgb(0x3F, 0xE0, 0xFF);
@@ -149,7 +152,7 @@ public final class TGRadialTheme {
 		t.accent = Color.rgb(0xFF, 0xB0, 0x2E);
 		t.bezel = Color.rgb(0xFF, 0xC8, 0x8A);
 		t.bezelHighlight = 0;
-		t.railColor = Color.argb(0x4A, 0xFF, 0xA8, 0x6B);
+		t.railColor = Color.argb(0x33, 0xFF, 0xA8, 0x6B);
 		t.railWidthFactor = 2.6f;
 		t.handlePlate = Color.rgb(0xFF, 0xE0, 0xB2);
 		t.handleInk = Color.rgb(0xC9, 0x50, 0x6E);

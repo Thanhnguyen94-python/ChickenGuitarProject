@@ -28,6 +28,15 @@ public final class TGViewOptionsPrefs {
 	/** T13 muc 1: to sang cac vi tri thuoc giong khi dang dat not. */
 	public static final String KEY_NOTE_SUGGESTIONS = "view_note_suggestions";
 
+	/**
+	 * T19: bo giao dien cua vong chon not (co khi / de thuong / toi gian).
+	 *
+	 * De o DAY chu khong o trong TGRadialNoteMenuView vi hai ben deu can doc:
+	 * vong de ve, hop thoai de hien o chon. Dat trong vong roi hop thoai tham
+	 * chieu nguoc lai la buoc hop thoai phu thuoc vao mot View co the chua gan.
+	 */
+	public static final String KEY_RADIAL_THEME = "radial_theme";
+
 	private TGViewOptionsPrefs() {
 	}
 

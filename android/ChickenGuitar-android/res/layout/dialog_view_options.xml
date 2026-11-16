@@ -148,6 +148,22 @@
                 android:stepSize="0.05"
                 android:visibility="gone" />
 
+            <!-- T19: bo giao dien cua vong chon not. Ba o ve THANG mot mon that
+                 cua tung bo o dung co that (25dp) - ten bo khong noi duoc bo do
+                 trong the nao, ma 25dp la cho de mat kiem tra doc duoc hay khong. -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/view_radial_theme"
+                android:textColor="@color/text_color_white" />
+
+            <app.chickenguitar.android.view.radial.TGRadialThemePickerView
+                android:id="@+id/option_radial_theme"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" />
+
         </LinearLayout>
     </ScrollView>
 
