@@ -35,6 +35,7 @@ import app.chickenguitar.android.drawer.TGDrawerManager
 import app.chickenguitar.android.error.TGErrorHandlerImpl
 import app.chickenguitar.android.fragment.impl.TGMainFragmentController
 import app.chickenguitar.android.manager.layout.TGLayoutManager
+import app.chickenguitar.android.mode.TGModeManager
 import app.chickenguitar.android.manager.premium.PremiumFeatureManager
 import app.chickenguitar.android.manager.result.TGActivityResultManager
 import app.chickenguitar.android.manager.shortcut.TGShortcutManager
@@ -186,6 +187,11 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             )
             insets
         }
+
+        // T24: app LUON mo o che do Xem, khong nho lai che do cu. Co y: nho lai
+        // che do Soan thi hom sau nguoi dung cam dan len tap, ban nhac dang sua
+        // duoc ngay duoi long ban tay - dung rui ro ma che do sinh ra de dap bo.
+        TGModeManager.getInstance(findContext()).reset()
 
         layoutManager = TGLayoutManager(this).apply { initialize() }
         premiumManager = PremiumFeatureManager(this)

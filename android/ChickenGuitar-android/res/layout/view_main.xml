@@ -53,6 +53,21 @@
             android:id="@+id/tgRadialNoteMenu"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
+
+        <!--
+          Chip che do (T24) nam TREN CUNG, de len ban nhac o goc tren phai. Phai
+          la phan tu cuoi trong FrameLayout de khong bi vong chon not phu kin.
+          Khong dat thanh mot thanh rieng: no chi cao 38dp va de len, khong an
+          cho ve ban nhac.
+        -->
+        <app.chickenguitar.android.mode.TGModeSwitchView
+            android:id="@+id/tgModeSwitch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginRight="10dp" />
     </FrameLayout>
 
 </RelativeLayout>
