@@ -290,3 +290,26 @@ các con số toạ độ cũng nổi — thừa và mất thẩm mỹ.
   hát, con số ngăn đàn, dòng kẻ khuông nhạc, số thứ tự ô nhịp.
 - Trước khi thêm hiệu ứng ở đâu, hỏi: *"thứ này có đang được chú ý không?"*
   Không thì để yên.
+
+## Nhạc lý là gốc. Sai nhạc lý thì app vô dụng.
+
+Chủ dự án nói rõ (16/11): *"cứ dựa trên nguyên tắc nhạc lý là gốc, nếu làm ra app
+soạn nhạc mà sai cơ bản về nhạc thì cũng vô dụng. Sau này không chỉ là guitar
+không mà nó là app soạn nhạc cho nhiều nhạc cụ."*
+
+**Hệ quả bắt buộc:** khi một quyết định kỹ thuật và một quy tắc nhạc lý mâu
+thuẫn, **nhạc lý thắng**. Tiện cho người lập trình không phải lý do.
+
+Đã có tiền lệ đúng: Agent từ chối "sửa" chỗ `getNoteForTie()` trả null khi có
+dấu lặng chen vào, vì dấu nối theo định nghĩa nối với nốt **phát ra ngay trước**
+— sửa theo yêu cầu sẽ sinh dấu nối vắt qua dấu lặng, sai nhạc lý. Agent đúng,
+sổ nhiệm vụ của Claude sai. **Hãy phản biện kiểu đó.**
+
+### Ba thứ phải đúng, rẻ bây giờ và đắt về sau
+
+1. **Cách viết nốt (thăng/giáng) theo hoá biểu**, không tuỳ tiện. `TGNote.altEnharmonic`
+   đã có sẵn, chưa ai dùng.
+2. **Nhạc cụ dịch giọng hiển thị NỐT GHI, không phải nốt kêu.** `TGTrack.offset`
+   đã có sẵn.
+3. **Bộ gõ có khuông riêng**, không ép vào khuông 5 dòng. `TGTrack.isPercussion()`
+   đã có và `TGMeasureImpl` đã rẽ nhánh.

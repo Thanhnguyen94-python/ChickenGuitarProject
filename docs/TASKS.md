@@ -820,3 +820,39 @@ thế bấm.**
 
 Ghi chú: `TGNote.altEnharmonic` đã có sẵn (A# ↔ Bb) — cần tới khi soạn trên
 khuông nhạc.
+
+## T26 — tầng soạn nhạc nói bằng CAO ĐỘ (chuẩn bị cho nhiều nhạc cụ, 16/11)
+
+Chủ dự án: app sau này **không chỉ guitar**, mà là app soạn nhạc cho nhiều nhạc
+cụ. Nhạc lý là gốc.
+
+### Engine đã chuẩn bị tới đâu (đã tra)
+
+| Có sẵn | Ở đâu |
+|---|---|
+| Bộ gõ: nhận diện, khoảng cao độ riêng, phần vẽ đã rẽ nhánh | `TGTrack.isPercussion()`, `TGMeasureImpl:968` |
+| Nhạc cụ dịch giọng | `TGTrack.offset` |
+| Số dây mỗi bè 1–25, không khoá ở 6 | `TGTrack.MIN_STRINGS` / `MAX_STRINGS` |
+
+### Vấn đề gốc vẫn còn
+
+Mọi nốt vẫn khai báo bằng **dây + ngăn**. Piano / giọng hát / kèn sáo **không có
+dây**. Cách lách: khai một "dây" duy nhất, số ngăn chính là cao độ — chạy được
+nhưng là **một lời nói dối trong mô hình dữ liệu**, sẽ đòi trả nợ.
+
+### Quyết định: KHÔNG viết lại mô hình bây giờ
+
+Định dạng `.cg` và phần đọc Guitar Pro đều phụ thuộc vào nó. Viết lại lúc này là
+đánh cược cả dự án để đổi một thứ chưa cần tới.
+
+### Thay vào đó: tầng soạn nhạc nói bằng cao độ
+
+- Mọi logic sửa nốt (chạm, kéo, vẽ, gợi ý) **chỉ nói bằng cao độ + cách viết nốt**.
+- Bên dưới **một lớp mỏng duy nhất** dịch cao độ ↔ dây+ngăn.
+- Guitar: lớp dịch chọn dây **theo thế tay** (T25). Piano: phép đồng nhất.
+- Thêm nhạc cụ mới = **chỉ thay lớp dịch**, không đụng phần soạn nhạc.
+
+**Gần như không tốn thêm công ngay bây giờ** — tầng đó đang được viết cho
+T23/T25. Chỉ là viết cho đúng chỗ ngay từ đầu thay vì dính vào guitar rồi phải gỡ.
+
+**Làm cùng T25**, không tách riêng.
