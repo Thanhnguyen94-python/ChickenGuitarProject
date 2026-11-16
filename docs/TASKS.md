@@ -15,6 +15,7 @@ trước khi báo lại.
 | T5 | **Xuất PDF**: sửa lỗi chồng đè bản nhạc + cho người dùng chọn thông tin cần xuất thay vì xuất mặc định | Mới | Liên quan trực tiếp tới việc thay thư viện iText (giấy phép AGPL) — nên làm cùng một lần |
 | T6 | **Nhiều kiểu đánh dấu nốt đang phát** — hiện chỉ có khung đỏ. Thêm tuỳ chọn: người que di chuyển qua từng nốt, chấm tròn, đèn rọi… | Mới (15/11) | Engine vẽ qua `TGLayout.paintPlayMode()` + `TGLayoutStyles` |
 | T7 | **Cuộn liên tục khi phát**, nốt đang phát ghim giữa màn hình | Mới (15/11) | `moveScrollTo()` hiện chỉ cuộn khi ô nhịp ra khỏi màn hình → nhảy giật. Cờ `CONTINUOUS_SCROLL` **có khai báo nhưng chưa ai dùng** |
+| T24 | **Ba chế độ Xem / Soạn / Phát** | **Xong (16/11)** | Chip chế độ thường trú góc trên phải. T22 gộp vào đây, `TGDepthGuard` đã xoá |
 | T8 | **Thiết kế lại cửa sổ chèn hợp âm** + thư viện thế bấm cơ bản + cho người dùng tự thêm | Mới (15/11) | Bản hiện tại dựng tay bằng View xếp chồng, không giống cần đàn. Engine **KHÔNG** có sẵn bộ sinh hợp âm — khác với T1. Nhánh WIP đã có `ChordLibraryRepository` (lưu JSON) |
 
 ## T1 — hướng đã chốt (14/11)
@@ -672,7 +673,16 @@ tới → **gộp T21 vào cùng đợt với T17/T18/T20**, đừng làm riêng
 Việc kỹ thuật: `TGGlassWindow` hiện chụp cả màn hình rồi phủ. Sửa thành **cắt
 theo khung cửa sổ** và dùng làm nền của chính hộp thoại.
 
-## T22 — chế độ phối cảnh phải HIỆN DIỆN, không được im lặng (phát hiện 15/11)
+## T22 — ĐÃ ĐÓNG, gộp vào T24 (16/11)
+
+**Không còn việc riêng.** T24 giải quyết tận gốc: phối cảnh chỉ còn được **vẽ
+trong chế độ Xem**, nên sang chế độ Soạn bản nhạc tự phẳng lại và toạ độ chạm
+luôn khớp — không còn gì phải chặn, `TGDepthGuard` đã xoá hẳn. Quy định "một
+chế độ tắt bớt chức năng thì phải có dấu hiệu thường trực trên màn hình" nay
+do **chip chế độ** thực hiện cho cả ba chế độ. Phần ghi chép gốc giữ lại dưới
+đây để biết vì sao quy định đó tồn tại.
+
+### (ghi chép gốc) chế độ phối cảnh phải HIỆN DIỆN, không được im lặng (15/11)
 
 Chủ dự án hỏi: *"ủa chức năng nhấn giữ vào sheet nhạc 2 giây sẽ mở một cửa sổ
 Grid chứa các công cụ edit nhạc đâu rồi?"*
@@ -774,6 +784,46 @@ rồi mới gõ.
 **Thứ tự: T24 trước T23.** Thêm cử chỉ trước khi có chế độ là tự chuốc lỗi.
 
 Thiết kế trên canvas, bảng 7: https://claude.ai/artifact/WCoNY3pdPxZYkFVa8b3fYQ
+
+### T24 — ĐÃ XONG (16/11), đã thử trên máy thật
+
+**Đã dựng gì**
+
+| Thành phần | Việc |
+|---|---|
+| `mode/TGAppMode` | Ba chế độ + nhãn + màu nhận diện (Xem xanh ngọc, Soạn vàng, Phát xanh lá) |
+| `mode/TGModeManager` | **Một chỗ duy nhất** trả lời "có được sửa không". Không nhớ chế độ giữa hai lần mở app |
+| `mode/TGModeSwitchView` | Chip ba ô **thường trú** đè lên bản nhạc, góc trên phải, cao 38dp. Chạm thẳng vào ô là đổi chế độ |
+| `action/listener/mode/TGModeEditGateInterceptor` | Chặn ở tầng lệnh: mọi lệnh sửa bản nhạc |
+
+**Cổng chặn hoạt động thế nào.** Danh sách lệnh bị chặn **không viết tay**:
+`TGActionInstaller` tự đẩy vào interceptor mọi lệnh có cờ `documentModifier`
+trong `TGActionConfigMap` — chính là cờ sinh ra bộ hoàn tác. Lệnh nào sửa được
+bản nhạc thì phải hoàn tác được, nên hai danh sách đó là một. Thêm hai cờ:
+`EDITS_SONG` (lệnh sửa nhưng không tự gắn hoàn tác: Undo/Redo/Xoá bản
+nhạc/thả nốt kéo) và `READ_ONLY_SAFE` (tắt/mở tiếng từng bè **vẫn cho phép** ở
+Xem/Phát — đó là thao tác tập đàn).
+
+Ngoài cổng lệnh, từng cử chỉ vẫn hỏi chế độ trước để dừng sớm: giữ lâu mở lưới
+công cụ, chạm đưa con trỏ, bắt đầu kéo nốt, vòng chọn nốt, bàn phím số.
+
+**T22 tan vào đây.** Phối cảnh chỉ được **vẽ** ở chế độ Xem. Sang Soạn bản nhạc
+tự phẳng lại → toạ độ chạm luôn khớp → `TGDepthGuard` **xoá hẳn**, không giữ
+lớp mỏng nào.
+
+**Đã kiểm chứng trên Galaxy Tab (16/11), có ảnh:**
+- Mở app sau khi tiến trình bị huỷ → vào thẳng **Xem** dù lần trước đang ở Phát
+- Xem: giữ lâu **không** mở lưới công cụ (chỉ hiện lời nhắn + chip nháy), chạm
+  **không** di con trỏ, bàn phím số và vòng chọn nốt ẩn hẳn, vuốt vẫn cuộn
+- Soạn: bàn phím trượt lên, vòng chọn nốt hiện, giữ lâu mở lưới công cụ, gõ số
+  chèn được nốt, khuông nhạc **phẳng** (phối cảnh tự tắt)
+- Phát: nút xoá nốt trên thanh công cụ bị từ chối (nốt còn nguyên + lời nhắn),
+  cuộn liên tục tự bật, đang phát mà chuyển sang Xem thì **nhạc dừng** và khung
+  đỏ nốt đang phát biến mất
+
+**Chưa thử:** đổi chế độ đúng lúc ngón tay đang kéo dở một nốt (đường huỷ kéo
+đã viết nhưng chưa dựng được tình huống bằng adb); máy Android dưới 12; điện
+thoại màn hình hẹp.
 
 ## T25 — soạn trên khuông nhạc (score-first) — chủ dự án hỏi 16/11
 
