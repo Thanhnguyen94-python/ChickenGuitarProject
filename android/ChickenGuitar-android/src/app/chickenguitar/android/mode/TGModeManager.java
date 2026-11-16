@@ -87,9 +87,23 @@ public class TGModeManager {
 		return !this.isPerspectiveActive();
 	}
 
-	/** Phoi canh chi duoc VE o che do Xem - xem {@link #canPointAtScore()}. */
+	/**
+	 * Phoi canh duoc VE o Xem VA Phat; chi che do Soan moi ep phang (T31).
+	 *
+	 * <p><b>Luat cu rong hon ly do cua no.</b> T24 chot "phoi canh chi o Xem".
+	 * Nhung ly do THAT SU phai tat phoi canh chi co mot: anh bi bop meo luc dan
+	 * len man hinh ma lop do toa do van tinh theo toa do CHUA bop, nen cu cham
+	 * roi lech khoi not nham - cang ra mep phai cang lech. Dieu do chi gay hai
+	 * khi nguoi dung DANG SUA ban nhac bang cach cham. <b>Khong ai sua nhac
+	 * trong luc dang phat</b>: o che do Phat man hinh khoa cham hoan toan va
+	 * {@link #canPointAtScore()} van tra false o do, nen khong co cu cham nao
+	 * de ma lech.
+	 *
+	 * <p>Nen cam phoi canh o Phat la cat mat thu de nhin nhat dung vao luc no
+	 * dang dep nhat - luc ban nhac tu troi qua. Sua lai: chi Soan moi phang.
+	 */
 	public boolean isPerspectiveAllowed() {
-		return (this.mode == TGAppMode.VIEW);
+		return (this.mode != TGAppMode.EDIT);
 	}
 
 	private boolean isPerspectiveActive() {

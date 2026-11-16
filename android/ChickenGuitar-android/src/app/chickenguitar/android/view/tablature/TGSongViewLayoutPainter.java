@@ -85,7 +85,8 @@ public class TGSongViewLayoutPainter {
 	/**
 	 * Mep phai con lai bao nhieu phan so voi mep trai. 1 = khong bien dang.
 	 *
-	 * Phoi canh chi duoc ve o CHE DO XEM (T24). Vi sao: anh bi bop meo luc dan
+	 * Phoi canh duoc ve o Xem VA Phat, chi che do SOAN moi ep phang (T31 sua lai
+	 * T24 - xem {@code TGModeManager.isPerspectiveAllowed}). Vi sao: anh bi bop meo luc dan
 	 * len man hinh ma lop do toa do tinh theo toa do CHUA bop, nen o che do Soan
 	 * moi cu cham se roi lech khoi not nham. Truoc day giai bai nay bang cach
 	 * CHAN SOAN khi bat phoi canh ({@code TGDepthGuard}) va chi bao bang toast -
