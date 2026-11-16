@@ -4,6 +4,30 @@
 **TuxGuitar**. Đã phát hành trên Google Play: `com.jay.chickenguitar`.
 Phần desktop của TuxGuitar đã bị xoá khỏi dự án, chỉ còn nhánh Android.
 
+## ĐỌC TRƯỚC — ba file này, theo đúng thứ tự
+
+Phiên làm việc mới **không nhớ gì** về các phiên trước. Mọi thứ cần biết đều nằm
+trên đĩa, không nằm trong trí nhớ ai. Đọc đủ ba file dưới là đứng dậy đi tiếp
+được, không cần dò lại 1.250 file mã nguồn.
+
+1. **`docs/ORIENT.md`** — bản đồ địa hình: mốc nào ở đâu, và danh sách bẫy đã
+   trả giá (đánh số). **Đọc trước khi grep.** Nếu phải grep 5 lượt mới tìm ra
+   một thứ, thứ đó thiếu ở đó — thêm vào trước khi đóng việc.
+2. **`docs/TASKS.md`** — sổ nhiệm vụ T1…T34: việc nào xong, việc nào đang dở,
+   quyết định nào đã chốt kèm lý do (để không ai bàn lại).
+3. **`docs/worklog/`** — điểm dừng của các nhiệm vụ **đang chạy dở**. Có file ở
+   đây nghĩa là có việc bỏ giữa chừng: đọc nó trước khi bắt đầu lại việc đó.
+   Nhiệm vụ xong thì file bị xoá, nên thư mục rỗng = không có việc treo.
+
+Rồi mới đọc tiếp file này để nắm luật làm việc.
+
+**Mở phiên mới thì mở ngay trong `D:_PROJECTS\ChickenGuitarpp`**, đừng mở
+ở thư mục cha hay ở home — mở đúng chỗ thì file này tự được nạp, mở sai thì
+không, và phiên mới sẽ làm việc mà không biết một luật nào.
+
+Đổi tài khoản Claude **không** làm mất gì: mã nguồn, lịch sử git và ba file trên
+nằm trên máy, không nằm trong tài khoản.
+
 ## Giao tiếp
 
 - Trả lời bằng **tiếng Việt**, giải thích bằng việc cụ thể, tránh thuật ngữ trần.
