@@ -66,9 +66,11 @@ này lọt cổng" khi mới xem lớp ngoài.
 Ba chế độ: **Xem** (mặc định mọi lần mở app, không nhớ chế độ cũ) · **Soạn** · **Phát**.
 
 Ba chế độ **nhìn khác hẳn nhau** từ T24b: Phát ẩn hẳn thanh công cụ sửa
-(`R.id.toolbar_edit_actions`), hiện `view/play/TGPlayDeckView` (3 nút to ở đáy +
-dòng chữ "đã khoá chạm" thường trú), làm tối phần bản nhạc ngoài ô nhịp đang phát,
+(`R.id.toolbar_edit_actions`), hiện `view/play/TGPlayDeckView` (từ T31: dòng khoá +
+dòng vị trí, thanh trượt tốc độ, 5 nút **A · Dừng · Phát · B · Nhịp**),
 và **khoá hết cử chỉ trên bản nhạc** (`TGSongView.onTouchEvent` trả về sớm).
+Đèn rọi (làm tối ngoài chỗ đang phát) **nay là tuỳ chọn, mặc định TẮT**
+(`TGViewOptionsPrefs.KEY_PLAY_SPOTLIGHT`).
 Bấm phát ở chế độ Xem thì **tự vào Phát** (`TGTransport.play()`); ở Soạn thì không.
 
 **Chú ý khi ngắm toạ độ bằng adb:** chip chế độ nằm **cao hơn 48dp (~84px)** khi ở
@@ -80,7 +82,7 @@ chế độ Phát, vì thanh công cụ sửa đã ẩn. Chụp lại trước m
 |---|---|
 `canEdit()` | Chỉ Soạn
 `canPointAtScore()` | Chạm đưa con trỏ — không ở Phát, không khi bật phối cảnh
-`isPerspectiveAllowed()` | Chỉ Xem
+`isPerspectiveAllowed()` | Xem **và Phát** — chỉ Soạn mới ép phẳng (T31 sửa lại T24)
 `requireEditable(ctx)` | false **và đã báo cho người dùng** (chip nháy)
 `reset()` | Gọi từ `TGActivity.onCreate`
 
@@ -144,7 +146,28 @@ Thêm một lời gọi nữa từ luồng giao diện là lòi ra ngay:
 Gốc: mỗi bước cuộn vẽ lại ảnh đệm cả bản nhạc bằng Canvas phần mềm. Đó là T7c.
 
 Phối cảnh: `view/tablature/TGDepthRenderer.java` (`Matrix.setPolyToPoly`),
-tuỳ chọn ở `view/dialog/viewoptions/TGDepthPrefs.java`. Chỉ vẽ ở chế độ Xem.
+tuỳ chọn ở `view/dialog/viewoptions/TGDepthPrefs.java`. Vẽ ở **Xem và Phát**;
+Soạn thì phẳng (toạ độ chạm phải chính xác khi sửa).
+
+**Đã biết, chưa sửa:** bật đèn rọi CÙNG LÚC với phối cảnh thì dải tối lệch khỏi
+chỗ đang phát — dải tối tính theo toạ độ CHƯA bóp méo, còn bản nhạc thì đã bóp.
+Cả hai mặc định không cùng bật nên chưa ai thấy.
+
+## 4b. Tốc độ và đoạn lặp — ĐÃ CÓ SẴN TRONG ENGINE, đừng viết lại
+
+`MidiPlayerMode` (lib, `player/base/`) giữ **tất cả**: `simplePercent` (tốc độ %),
+`loop`, `loopSHeader`, `loopEHeader`, và chế độ "trainer" tăng dần tốc độ mỗi vòng.
+`MidiPlayer.addSequence()` dựng chuỗi MIDI theo các giá trị đó.
+
+**BẪY 18 — chuỗi MIDI dựng MỘT LẦN lúc bấm phát.** Đổi tốc độ hay đoạn lặp giữa
+chừng thì phải dựng lại chuỗi. **Không được gọi thẳng `MidiPlayer.play()` khi đang
+chạy**: nó `stopSequencer()` ngay đầu, vòng lặp phát CŨ thấy sequencer đã dừng mà
+`isRunning()` còn true nên hiểu là hết bài và tự `setRunning(false)` — nhạc tắt
+hẳn. Đường đúng: `TGTransport.reapplyPlayerMode()` (tạm dừng → chờ 260ms cho vòng
+cũ thoát → phát lại).
+
+`TGTransport.getFocusMeasureNumber()` = ô nhịp đang vang lên (hoặc ô nhịp con trỏ
+khi dừng), **tính từ tick của trình phát, KHÔNG hỏi `TGTransportCache`** — xem BẪY 17.
 
 ## 5. Mô hình nhạc — tab là bản gốc, score là dẫn xuất
 
