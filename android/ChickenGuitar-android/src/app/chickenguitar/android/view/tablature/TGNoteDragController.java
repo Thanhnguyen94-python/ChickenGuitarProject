@@ -56,6 +56,24 @@ public class TGNoteDragController {
 	private static final int ALPHA_GHOST = 170;
 	/** Do mo cua cac vi tri goi y khac. */
 	private static final int ALPHA_SUGGESTION = 70;
+	/** Do mo cua vach chi diem (cot phach, dong day) va day noi toi ngon tay. */
+	private static final int ALPHA_GUIDE = 95;
+
+	// ------------------------------------------------------ lech khoi ngon tay
+	//
+	// Dau ngon tay che dung cho dang nham. Chu du an chon cach LECH (khong lam
+	// kinh lup). Hai con so duoi day do tren may that: 24 + 40dp cho khoang
+	// cach 47dp tinh tu diem cham - vua du ra khoi vung bi dau ngon tay va mong
+	// che, ma chua xa toi muc mat lien he "cai nay la cua ngon tay minh".
+	//
+	// QUAN TRONG: lech o day la lech DIEM DO, KHONG phai lech phan ve. Xem
+	// phan giai thich o updateDrag().
+	private static final float OFFSET_X_DP = 24f;
+	private static final float OFFSET_Y_DP = 40f;
+	/** Dai tren cung khong duoc dat not mo vao: thanh cong cu + chip che do. */
+	private static final float RESERVE_TOP_DP = 58f;
+	/** Sat mep ngang hon the nay thi phai lat huong lech sang ben kia. */
+	private static final float RESERVE_SIDE_DP = 12f;
 
 	private TGSongViewController controller;
 
@@ -67,6 +85,14 @@ public class TGNoteDragController {
 
 	private float fingerX;
 	private float fingerY;
+	/** Diem THAT SU duoc do ra vi tri = ngon tay + do lech. */
+	private float probeX;
+	private float probeY;
+	/**
+	 * true = day not mo sang TRAI. Vong chon not nam mep nao thi day not mo
+	 * sang mep kia, vi ban tay di tu phia vong toi.
+	 */
+	private boolean pushLeft = true;
 	private TGHitPoint hitPoint;
 
 	/**
@@ -118,13 +144,76 @@ public class TGNoteDragController {
 		}
 		this.fingerX = x;
 		this.fingerY = y;
+		this.applyFingerOffset();
 
 		TGLayout layout = this.controller.getLayout();
 		int voice = this.controller.getCaret().getVoice();
-		this.hitPoint = new TGHitTester(layout).findHitPoint(x, y, voice);
+		this.hitPoint = new TGHitTester(layout).findHitPoint(this.probeX, this.probeY, voice);
 		this.updateSuggestions();
 
 		this.controller.redraw();
+	}
+
+	/**
+	 * Vong chon not dang o mep nao. Not mo bi day sang mep NGUOC LAI: ban tay
+	 * di tu phia vong toi nen chinh phia do la phia bi che nhieu nhat.
+	 */
+	public void setRingSideLeft(boolean ringSideLeft) {
+		this.pushLeft = !ringSideLeft;
+	}
+
+	/**
+	 * Tinh diem do = ngon tay + do lech, roi LAT huong khi diem do sap roi vao
+	 * cho khong duoc phep.
+	 *
+	 * <h3>Vi sao lech DIEM DO chu khong lech phan ve</h3>
+	 * Hai cach deu lam not mo roi ra khoi dau ngon tay. Nhung neu lech phan ve
+	 * thi hit-test van chay theo ngon tay, nghia la not roi vao cho NGUOI DUNG
+	 * KHONG NHIN - dung kieu loi im lang du an da dinh nhieu lan. Lech diem do
+	 * thi not mo van duoc ve tai {@code hit.getSnapX/SnapY} nhu truoc, tuc la
+	 * "thay o dau = tha vao do" dung theo dinh nghia, khong con cho nao de lech.
+	 *
+	 * <h3>Vung cam</h3>
+	 * Dai tren cung co thanh cong cu va chip che do (T24) de len. Day not mo vao
+	 * do la giau no di - con te hon khong lech gi. Gap mep thi lat nguoc huong,
+	 * khong phai ep sat (ep sat se lam not mo dung yen trong khi ngon tay van di,
+	 * nguoi dung tuong app treo).
+	 */
+	private void applyFingerOffset() {
+		float density = this.getDensity();
+		float dx = (OFFSET_X_DP * density);
+		float dy = (OFFSET_Y_DP * density);
+		float width = this.getViewWidth();
+
+		float offsetX = (this.pushLeft ? -dx : dx);
+		float offsetY = -dy;
+
+		if ((this.fingerY + offsetY) < (RESERVE_TOP_DP * density)) {
+			offsetY = dy;
+		}
+		if (width > 0) {
+			float margin = (RESERVE_SIDE_DP * density);
+			if ((this.fingerX + offsetX) < margin) {
+				offsetX = dx;
+			} else if ((this.fingerX + offsetX) > (width - margin)) {
+				offsetX = -dx;
+			}
+		}
+		this.probeX = (this.fingerX + offsetX);
+		this.probeY = (this.fingerY + offsetY);
+	}
+
+	private float getDensity() {
+		TGSongView view = this.controller.getSongView();
+		if (view == null) {
+			return 1f;
+		}
+		return view.getResources().getDisplayMetrics().density;
+	}
+
+	private float getViewWidth() {
+		TGSongView view = this.controller.getSongView();
+		return (view != null ? view.getWidth() : 0f);
 	}
 
 	/** Bo keo, khong chen gi. */
@@ -304,12 +393,58 @@ public class TGNoteDragController {
 			this.paintFloatingGhost(layout, painter);
 			return;
 		}
+		this.paintLandingGuides(layout, painter, hit);
 		if (hit.getRegion() == TGHitPoint.REGION_TABLATURE) {
 			this.paintTabSuggestions(layout, painter, hit);
 			this.paintTabGhost(layout, painter, hit);
 		} else {
 			this.paintScoreGhost(layout, painter, hit);
 		}
+	}
+
+	/**
+	 * Vach chi diem: mot cot doc o dung PHACH se tha vao, mot dong ngang o dung
+	 * DAY se tha vao, va mot day noi tu dau ngon tay len not mo.
+	 *
+	 * <p>Vi sao can: rieng viec day not mo ra xa ngon tay chua du: nguoi dung
+	 * nhin thay mot not lo lung cach ngon tay 47dp va khong co gi noi no voi
+	 * dau ngon tay, cung khong co gi khang dinh "dung cot nay, dung dong nay".
+	 * Ba net nay tra lai ca hai thu, va deu la net MO (alpha {@value #ALPHA_GUIDE})
+	 * nen khong tranh cho voi not mo dang la thu duoc chu y.
+	 *
+	 * <p>Dong ngang chi ve o khuong tablature. Tren khuong nhac 5 dong, "dong
+	 * nao" khong phai thong tin nguoi dung can - cao do da hien bang ten not.
+	 */
+	private void paintLandingGuides(TGLayout layout, UIPainter painter, TGHitPoint hit) {
+		TGMeasureImpl measure = hit.getMeasure();
+		if (measure == null || measure.getTs() == null) {
+			return;
+		}
+		float x1 = measure.getPosX();
+		float x2 = (x1 + measure.getWidth(layout) + measure.getSpacing());
+		float y1 = measure.getPosY();
+		float y2 = (y1 + measure.getTs().getSize());
+
+		painter.setForeground(this.ghostColor);
+		painter.setAlpha(ALPHA_GUIDE);
+		painter.setLineWidth(1f);
+		painter.setLineStyleDash();
+		painter.initPath(UIPainter.PATH_DRAW);
+		painter.moveTo(hit.getSnapX(), y1);
+		painter.lineTo(hit.getSnapX(), y2);
+		if (hit.getRegion() == TGHitPoint.REGION_TABLATURE) {
+			painter.moveTo(x1, hit.getSnapY());
+			painter.lineTo(x2, hit.getSnapY());
+		}
+		// Day noi ngon tay <-> not mo. Khong co no thi not mo trong nhu mot thu
+		// tu nhien hien ra o cho khac, khong ai hieu no di theo ngon tay minh.
+		painter.moveTo(this.fingerX, this.fingerY);
+		painter.lineTo(hit.getSnapX(), hit.getSnapY());
+		painter.closePath();
+
+		painter.setLineStyleSolid();
+		painter.setLineWidth(UIPainter.THINNEST_LINE_WIDTH);
+		painter.setAlpha(255);
 	}
 
 	private void loadColors() {
@@ -327,7 +462,7 @@ public class TGNoteDragController {
 		painter.setAlpha(ALPHA_SUGGESTION);
 		painter.setForeground(this.ghostColor);
 		painter.initPath(UIPainter.PATH_FILL);
-		painter.addCircle(this.fingerX - (size / 2f), this.fingerY - (size / 2f), size);
+		painter.addCircle(this.probeX - (size / 2f), this.probeY - (size / 2f), size);
 		painter.closePath();
 		painter.setAlpha(255);
 	}
