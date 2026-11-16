@@ -1,0 +1,185 @@
+# ORIENT — bản đồ địa hình ChickenGuitar
+
+**Đọc file này TRƯỚC khi grep.** Nó tồn tại để một Agent khởi động nguội không
+phải dò lại 1.250 file / 150.000 dòng mỗi lần. Nếu bạn vừa tốn 5 lượt grep để
+tìm một thứ, thứ đó thiếu ở đây — **thêm vào** trước khi đóng việc.
+
+File này nói **ở đâu** và **bẫy gì**. Nó không nói việc gì cần làm (→ `TASKS.md`)
+và không nói luật làm việc (→ `CLAUDE.md`).
+
+---
+
+## 1. Hai nửa của dự án
+
+| | Đường dẫn | Nội dung |
+|---|---|---|
+**Lõi** | `common/ChickenGuitar-lib/src/main/java/app/chickenguitar/` | Mô hình nhạc, bố cục, vẽ bản nhạc, hệ lệnh. Thuần Java, **không** biết gì về Android |
+**Vỏ Android** | `android/ChickenGuitar-android/src/app/chickenguitar/android/` | View, cử chỉ, hộp thoại, chế độ, đăng ký lệnh |
+
+Các module còn lại là bộ đọc/ghi định dạng (`gtp`, `gpx`, `ptb`, `ascii`,
+`lilypond`, `pdf`) và âm thanh (`midi`, `gervill`). Ít khi phải đụng.
+
+**Quy tắc:** logic thuần (nhạc lý, toạ độ, dò điểm chạm) thuộc `lib` để test
+được và để dùng lại khi có nền tảng khác. Mọi thứ cần `Context` hay `Canvas`
+thuộc Android.
+
+## 2. Hệ lệnh — xương sống của app
+
+207 lệnh. **Mọi** thay đổi lên bản nhạc đi qua đây, không có đường nào khác.
+
+- `common/.../action/TGActionManager.java` — `execute(id, context)`
+- `android/.../action/installer/TGActionInstaller.java` — `installAction()`
+- `android/.../action/installer/TGActionConfigMap.java` — `map()` + các cờ
+
+**BẪY 1 — phải đăng ký ở CẢ HAI chỗ.** Thiếu `TGActionConfigMap` thì lệnh chạy
+nhưng không có hoàn tác, không cập nhật giao diện, **không bị chặn theo chế độ**.
+Thiếu `TGActionInstaller` thì im lặng không làm gì. Lỗi câm, không log.
+
+**BẪY 2 — `TGActionProcessor.process()` chạy KHÔNG đồng bộ.** Việc làm sau phải
+đặt trong `setOnFinish()`. Viết thẳng dòng dưới là đọc phải trạng thái cũ.
+
+**BẪY 3 — chuỗi uỷ quyền.** Rất nhiều lệnh không tự sửa mô hình mà gọi tiếp lệnh
+khác: `TGSetQuarterDurationAction` → `TGSetDurationAction`,
+`TGCleanMeasureListAction` → `TGCleanMeasureAction`, `TGSetTrackNameAction` →
+`TGSetTrackInfoAction`, `TGSetNoteFretNumberAction` → `TGChangeNoteAction`.
+**Lệnh ngoài thường KHÔNG mang cờ, lệnh trong mới mang.** Đừng kết luận "lệnh
+này lọt cổng" khi mới xem lớp ngoài.
+
+### Các cờ trong TGActionConfigMap
+
+| Cờ | Nghĩa |
+|---|---|
+`LOCKABLE` | Khoá khi đang có việc khác chạy
+`DISABLE_ON_PLAY` | Tắt khi đang phát nhạc
+`SYNC_THREAD` | Phải chạy trên luồng giao diện
+`EDITS_SONG` | Sửa bản nhạc nhưng **không** tự gắn bộ hoàn tác (Undo/Redo, Clear, DropNote)
+`READ_ONLY_SAFE` | **Cố ý** cho phép ở chế độ chỉ đọc (tắt tiếng / solo bè — đó là thao tác tập đàn)
+
+`documentModifier` = `!READ_ONLY_SAFE && (có bộ hoàn tác || EDITS_SONG)`.
+Đây là thứ sinh ra danh sách chặn của chế độ. **Không có danh sách liệt kê nào.**
+
+## 3. Chế độ — cổng quyết định quyền sửa
+
+`android/.../mode/` — `TGAppMode`, `TGModeManager`, `TGModeSwitchView`,
+`TGModeListener`. Cổng chặn: `android/.../action/listener/mode/TGModeEditGateInterceptor.java`
+
+Ba chế độ: **Xem** (mặc định mọi lần mở app, không nhớ chế độ cũ) · **Soạn** · **Phát**.
+
+`TGModeManager` là **chỗ duy nhất** trả lời "có được sửa không":
+
+| Hàm | Trả lời |
+|---|---|
+`canEdit()` | Chỉ Soạn
+`canPointAtScore()` | Chạm đưa con trỏ — không ở Phát, không khi bật phối cảnh
+`isPerspectiveAllowed()` | Chỉ Xem
+`requireEditable(ctx)` | false **và đã báo cho người dùng** (chip nháy)
+`reset()` | Gọi từ `TGActivity.onCreate`
+
+Chặn hai lớp: interceptor ở tầng lệnh (không đi vòng được) + từng cử chỉ hỏi
+trước để dừng sớm. Thêm cử chỉ sửa mới thì **hỏi `TGModeManager` trước**.
+
+**Đã biết còn hở:** nhóm `TGOpen*DialogAction` không bị chặn → ở Xem vẫn mở được
+hộp thoại sửa, điền xong bấm OK mới bị từ chối. Đường cùng vô ích.
+
+## 4. Tầng vẽ — chỗ dễ giết hiệu năng nhất
+
+```
+TGSongView.onDraw          ← TĂNG TỐC PHẦN CỨNG. Biến đổi toàn màn ĐẶT Ở ĐÂY
+  └ TGSongViewLayoutPainter ← Canvas PHẦN MỀM, giữ ảnh đệm cả bản nhạc
+      └ TGLayout (lib)       ← bố cục + vẽ nốt
+```
+
+**BẪY 4 — đặt sai tầng thì chậm 20 lần.** Phối cảnh đặt ở tầng ảnh đệm: **40,5ms**
+mỗi khung. Chuyển lên `TGSongView.onDraw`: **2,0ms**. Đo thật, không phỏng đoán.
+
+**BẪY 5 — `redraw()` vẽ lại từ ảnh đệm CŨ.** Đổi nội dung xong phải
+`refreshLayoutPainter()` / `refreshBuffer()`. Bộ cập nhật `UPDATE_MEASURE_CTL`
+gọi `updateMeasures()` nhưng **không** dọn ảnh đệm.
+
+**BẪY 6 — ngược lại, đừng `refreshBuffer` trong `setOnFinish` của nhánh mở hộp
+thoại.** Hộp thoại lõi tự vẽ lại sau khi OK; lời gọi của bạn chạy trước nên vẽ
+lại trạng thái cũ.
+
+**Nợ hiệu năng đã biết:** cuộn bản nhạc tốn **19–20ms/khung** (mốc dự án 16ms).
+Gốc: mỗi bước cuộn vẽ lại ảnh đệm cả bản nhạc bằng Canvas phần mềm. Đó là T7c.
+
+Phối cảnh: `view/tablature/TGDepthRenderer.java` (`Matrix.setPolyToPoly`),
+tuỳ chọn ở `view/dialog/viewoptions/TGDepthPrefs.java`. Chỉ vẽ ở chế độ Xem.
+
+## 5. Mô hình nhạc — tab là bản gốc, score là dẫn xuất
+
+`common/.../song/models/`
+
+- `TGNote` giữ **`value` (= ngăn phím) + `string`**. **KHÔNG có trường cao độ.**
+- Cao độ = `track.getString(n).getValue() + fret + track.getOffset()`
+- `TGTrack`: `offset` (nhạc cụ chuyển điệu), `isPercussion()` (dải cao độ riêng),
+  `MIN_STRINGS = 1` … `MAX_STRINGS = 25`
+- **Không có 8va/ottava** ở bất kỳ đâu trong lõi (đã grep, rỗng)
+
+**Hệ quả:** soạn trên khuông nhạc bắt buộc phải có bộ chọn cao độ → (dây, ngăn).
+`TGHitTester.findStringAndFret()` hiện chọn **ngăn thấp nhất** — sinh thế bấm khó
+đánh. Phải đổi sang chọn theo thế tay. Đó là T25.
+
+Hỗ trợ: `common/.../graphics/control/TGHitTester.java` + `TGHitPoint.java` (dò
+điểm chạm, logic thuần), `common/.../util/TGKeyScaleUtil.java` (giọng suy từ
+`keySignature`; `TGScale` cũ rỗng, đừng dùng).
+
+## 6. Nhập liệu cảm ứng
+
+| Thứ | Đường dẫn |
+|---|---|
+Cử chỉ trên bản nhạc | `view/tablature/TGSongViewGestureDetector.java` |
+Kéo nốt | `view/tablature/TGNoteDragController.java` |
+Vòng chọn nốt nửa cung tròn | `view/radial/` (`TGRadialNoteMenuView`, `TGNoteGlyph`, `TGRadialTheme`) |
+Bàn phím số (đường lùi) | `view/keyboard/TGTabKeyboard.java` |
+Lưới công cụ (nhấn giữ) | `TGContextGridDialogController` |
+
+Hướng đã chốt: **vòng chọn "đặt cái gì", bản nhạc chọn "đặt ở đâu".** Bàn phím
+số giữ làm đường lùi, không phát triển thêm.
+
+Hằng số vòng: `HANDLE_DP 30` · `RING_DP 128` · `ITEM_DP 25` · `RING2_DP 190` ·
+`handleReach() 56dp`. **Vùng chạm phải khớp vùng loại trừ cử chỉ hệ thống** —
+lệch là bị hệ thống ăn mất dải chạm.
+
+## 7. Giao diện / bố cục
+
+- `android/.../manager/layout/TGLayoutManager.kt` — `initialize()` nạp lại tuỳ chọn
+- `TGLayout` giữ các bit `DISPLAY_SCORE` / `DISPLAY_TABLATURE`. **Tắt cả hai thì
+  bản nhạc trắng trơn** — `TGViewOptionsPrefs` có chốt chặn, giữ nó.
+- `view/dialog/viewoptions/TGViewOptionsPrefs.java` — kho `app_prefs`
+- Lõi đã hỗ trợ sẵn ~50 thuộc tính hiển thị (màu nền/nốt/khuông, 7 phông chữ) —
+  **chưa có UI nối vào**. Đó là T17/T18.
+
+## 8. Dựng, cài, thử
+
+→ Dùng skill `.claude/skills/chickenguitar-build/`. Đừng chép lại câu lệnh bằng tay.
+
+Tóm tắt nếu cần biết: AGP 8.7.3 · Gradle 8.9 · Kotlin 2.0.0 · compile/targetSdk 36
+· **minSdk 24** · Java 17. **Java hệ thống là 8, quá cũ — bắt buộc đặt `JAVA_HOME`
+về JBR của Android Studio.** Gốc repo git là `app/`, **không** phải thư mục cha.
+
+**BẪY 7 — cử chỉ qua adb.** Cả chuỗi DOWN→MOVE→UP phải nằm trong **MỘT** lệnh
+`adb shell`. Mỗi `adb shell input motionevent` là một tiến trình riêng; cách nhau
+300–600ms thì hệ thống **huỷ cử chỉ giữa đường**. Toạ độ `adb input` khớp
+`screencap`, không cần quy đổi.
+
+**BẪY 8 — luôn truyền `-s R52Y509V2CY`.** Có một emulator thứ hai trạng thái
+`unauthorized`; thiếu `-s` là lệnh đi sai máy hoặc báo lỗi mơ hồ.
+
+**BẪY 9 — màn đăng nhập chặn mở app từ launcher** trên máy này. Mở thẳng
+`TGActivity` bằng `am start`.
+
+## 9. Những thứ nguy hiểm
+
+- `_secrets/` giữ bản sao keystore upload. Bản phát hành đang ký bằng
+  `~/.android/debug.keystore` — **mất nó là app không bao giờ cập nhật được
+  trên Play nữa.** Đang nợ: chuyển sang keystore đàng hoàng.
+- **Không bao giờ để quảng cáo thật chạy trên máy dev.** AdMob tính là lưu lượng
+  gian lận → khoá tài khoản. Bản debug dùng mã test hoặc không quảng cáo.
+- `google-services.json` còn sót `app.tuxguitar.android` — nợ phải xoá.
+
+## 10. Trạng thái công việc
+
+→ `docs/TASKS.md` (sổ nhiệm vụ) · `docs/worklog/` (điểm dừng của từng nhiệm vụ
+đang chạy — **đọc file worklog trước khi tiếp tục một nhiệm vụ dở**).
+Thiết kế: canvas 9 bảng, link trong `TASKS.md`.

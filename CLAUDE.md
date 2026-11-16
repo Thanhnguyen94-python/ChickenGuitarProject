@@ -372,3 +372,43 @@ còn gì phải chặn.
 
 Chặn thì phải giải thích cho người dùng, mà giải thích kiểu gì cũng có người
 không đọc. Tắt thì không có gì để giải thích.
+
+## Dừng đột ngột là chuyện BÌNH THƯỜNG. Phải làm việc sao cho mất ít nhất.
+
+Hết lượt dùng Claude, tắt máy, hết phiên — đã xảy ra và sẽ còn xảy ra. Agent
+khởi động **nguội**, không nhớ gì về Agent trước. Nên mọi thứ quan trọng phải
+nằm **trên đĩa**, không nằm trong ngữ cảnh của ai.
+
+### Ba việc bắt buộc
+
+**1. Đọc `docs/ORIENT.md` trước khi grep.** Nó là bản đồ địa hình: mốc ở đâu,
+bẫy gì. Dự án 1.250 file / 150.000 dòng — dò lại mỗi lần là đốt token vô ích.
+Nếu vừa tốn 5 lượt grep để tìm một thứ, **thứ đó thiếu trong ORIENT.md: thêm
+vào** trước khi đóng việc. File đó sống được là nhờ ai dùng cũng bồi vào.
+
+**2. Commit từng bước vừa xong, đừng dồn tới cuối.** Nhiệm vụ T24 giữ 13 file
+chưa commit suốt cả lượt làm rồi hết lượt dùng giữa đường — việc còn sống là
+nhờ may. **Việc trong cây làm việc là mong manh, việc trong git là bền.** Một
+commit dở còn hơn hẳn việc chưa commit.
+
+**3. Giữ file điểm dừng `docs/worklog/T<số>.md`.** Cập nhật **TRƯỚC** khi bắt
+đầu mỗi bước có rủi ro, không phải sau khi xong — để nếu chết giữa bước thì file
+đã ghi sẵn việc tiếp theo là gì. Nội dung: đã xong và đã commit (kèm mã commit) ·
+đang làm · **bước tiếp theo** (cụ thể đủ để người khác bắt tay vào) · quyết định
+đã chốt kèm lý do (để không ai bàn lại) · đã kiểm chứng gì trên máy · chưa thử gì.
+Dưới 50 dòng. Nhiệm vụ xong thì xoá file.
+
+### Khi hai Agent cùng chạy
+
+- `git add` **phải nêu rõ đường dẫn**. Không `git add -A`, không `git add .`,
+  không `git commit -a` — nó quét cả file dở của Agent khác vào commit của mình.
+- Mỗi file chỉ **một** Agent được ghi. `docs/TASKS.md` thuộc Agent đang làm
+  nhiệm vụ đó; `docs/worklog/T<số>.md` cũng vậy.
+- Một máy thật = một Agent. Luật này đã có ở trên, và nó đã bị vi phạm một lần.
+
+### Đừng chép lại câu lệnh bằng tay
+
+Dựng, cài, chụp ảnh, giả lập cử chỉ, đo khung hình → skill
+`.claude/skills/chickenguitar-build/`. Mọi bẫy môi trường (`JAVA_HOME`, `-s`
+serial, `MSYS_NO_PATHCONV`, chuỗi cử chỉ một lệnh, `am start` vượt màn đăng
+nhập) gói sẵn ở đó. Chép tay là tự mời lại đúng những bẫy đã trả giá.
