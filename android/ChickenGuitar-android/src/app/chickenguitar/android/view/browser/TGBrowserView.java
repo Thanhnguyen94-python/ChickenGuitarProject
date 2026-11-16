@@ -30,6 +30,7 @@ import app.chickenguitar.android.view.util.TGSelectableAdapter;
 import app.chickenguitar.android.view.util.TGSelectableItem;
 import app.chickenguitar.editor.TGEditorManager;
 import app.chickenguitar.editor.action.TGActionProcessor;
+import app.chickenguitar.editor.action.file.TGLoadTemplateAction;
 import app.chickenguitar.io.base.TGFileFormat;
 import app.chickenguitar.io.base.TGFileFormatManager;
 import app.chickenguitar.io.base.TGFileFormatUtils;
@@ -191,6 +192,34 @@ public class TGBrowserView extends RelativeLayout {
 		ListView listView = (ListView) findViewById(R.id.browser_elements);
 		listView.setAdapter(new TGBrowserListAdapter(getContext()));
 		listView.setOnItemClickListener(new TGBrowserItemListener(this));
+
+		// T30: thu muc rong khong duoc la mot khoang trong cam. Noi ro chuyen gi
+		// va dua san viec de lam tiep.
+		View emptyActionButton = findViewById(R.id.browser_empty_action_button);
+		if( emptyActionButton != null ) {
+			emptyActionButton.setOnClickListener(new View.OnClickListener() {
+				public void onClick(View v) {
+					// Ra khoi man duyet file TRUOC, roi moi tao ban nhac moi: lenh
+					// tao chay bat dong bo, dao thu tu lai thi ban nhac moi sinh ra
+					// trong khi nguoi dung van dang nhin danh sach file.
+					TGActivity activity = findActivity();
+					if( activity != null ) {
+						activity.callBackAction();
+					}
+					new TGActionProcessor(findContext(), TGLoadTemplateAction.NAME).process();
+				}
+			});
+		}
+	}
+
+	/**
+	 * Hien loi nhan "chua co ban nhac nao" khi danh sach rong, an di khi co file.
+	 */
+	public void updateEmptyState(int elementCount) {
+		View emptyState = findViewById(R.id.browser_empty_state);
+		if( emptyState != null ) {
+			emptyState.setVisibility(elementCount > 0 ? View.GONE : View.VISIBLE);
+		}
 	}
 
 	public void fillFormats() {
@@ -352,6 +381,7 @@ public class TGBrowserView extends RelativeLayout {
 		}
 
 		tgBrowserElementAdapter.notifyDataSetChanged();
+		this.updateEmptyState(tgBrowserElementAdapter.getCount());
 	}
 
 	public void refresh() throws TGBrowserException {

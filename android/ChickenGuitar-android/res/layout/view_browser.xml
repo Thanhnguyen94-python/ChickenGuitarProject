@@ -55,6 +55,44 @@
             android:id="@+id/browser_elements"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content" />
+
+        <!-- T30: man hinh rong phai noi duoc viec. Truoc day thu muc khong co
+             file nhac nao chi hien ra mot khoang trong khong giai thich gi. -->
+        <LinearLayout
+            android:id="@+id/browser_empty_state"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:visibility="gone"
+            android:padding="24dp">
+
+            <TextView
+                android:id="@+id/browser_empty_title_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/browser_empty_title"
+                android:textStyle="bold"
+                android:textSize="18sp"
+                android:gravity="center" />
+
+            <TextView
+                android:id="@+id/browser_empty_message_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/browser_empty_message"
+                android:gravity="center" />
+
+            <Button
+                android:id="@+id/browser_empty_action_button"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginTop="20dp"
+                android:minWidth="180dp"
+                android:text="@string/browser_empty_action" />
+        </LinearLayout>
     </RelativeLayout>
 
 </app.chickenguitar.android.view.browser.TGBrowserView>

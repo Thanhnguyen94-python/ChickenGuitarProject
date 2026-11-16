@@ -378,6 +378,14 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
 
         if (savedInstanceState == null && TGDocumentManager.getInstance(findContext()).song == null) {
             loadDefaultSong()
+        } else if (savedInstanceState == null && Intent.ACTION_VIEW != intent?.action && consumeFirstRunFlag()) {
+            // T30 buoc 2. Luu y cho nguoi doc sau: nhanh tren KHONG BAO GIO chay.
+            // `TGDocumentManager` tao san mot ban nhac trong ngay trong ham dung,
+            // nen `song` khong bao gio null, nen `loadDefaultSong()` la code chet
+            // tren duong khoi dong. Chinh ban nhac trong do la "trang trang" ma
+            // nguoi moi nhin thay. Khong sua dieu kien cu o day de khoi dao lai
+            // duong mo file bang Intent; chi them mot nhanh rieng cho lan dau.
+            loadWelcomeSong()
         }
         loadDefaultFragment()
     }
@@ -587,6 +595,48 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         }
     }
 
+    /**
+     * T30 buoc 2: chi lan mo app DAU TIEN THAT SU moi nap bai mau.
+     *
+     * Co ghi co xuong ngay o lan dau, khong doi nap xong: nguoi dung co the thoat
+     * app giua chung, va ep bai mau quay lai lan thu hai thi tu mon qua thanh
+     * phien toai. Tu lan sau tro di app mo len nhu cu - ban nhac trong de soan.
+     */
+    private fun consumeFirstRunFlag(): Boolean {
+        val prefs = getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE)
+        if (prefs.getBoolean(PREF_FIRST_RUN_DONE, false)) {
+            return false
+        }
+        prefs.edit().putBoolean(PREF_FIRST_RUN_DONE, true).apply()
+        return true
+    }
+
+    /**
+     * Nap bai mau qua chinh he lenh (`action.song.load`), khong goi thang
+     * `TGDocumentManager.setSong`: co the ho mo ban nhac theo dung duong ma moi
+     * ban nhac khac di qua, nen bo cap nhat giao dien va lich su chay day du.
+     *
+     * `action.song.load` khong mang co "sua tai lieu" nen khong bi cong che do
+     * (T24) chan o che do Xem - dung nhu mong muon, day la viec MO ban nhac chu
+     * khong phai sua no.
+     */
+    private fun loadWelcomeSong() {
+        try {
+            val songManager = TGDocumentManager.getInstance(findContext()).songManager
+            val song = app.chickenguitar.editor.welcome.TGWelcomeSong.create(songManager)
+            val tgActionProcessor = TGActionProcessor(findContext(), app.chickenguitar.editor.action.file.TGLoadSongAction.NAME)
+            tgActionProcessor.setAttribute(
+                app.chickenguitar.document.TGDocumentContextAttributes.ATTRIBUTE_SONG, song
+            )
+            tgActionProcessor.process()
+        } catch (e: Throwable) {
+            // Bai mau hong thi van phai co ban nhac trong de dung, khong duoc de
+            // man hinh trang.
+            e.printStackTrace()
+            TGActionProcessor(findContext(), TGLoadTemplateAction.NAME).process()
+        }
+    }
+
     fun callProcessIntent() {
         val tgActionProcessor = TGActionProcessor(findContext(), TGProcessIntentAction.NAME)
         tgActionProcessor.setAttribute(TGProcessIntentAction.ATTRIBUTE_ACTIVITY, this)
@@ -670,5 +720,9 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
 
     companion object {
         private const val LANGUAGE_RESOURCE = "lang/messages"
+
+        // T30: dau hieu "da tung mo app tren may nay". Nam chung kho "app_prefs"
+        // voi TGLayoutManager / TGViewOptionsPrefs de khong sinh them mot kho nua.
+        private const val PREF_FIRST_RUN_DONE = "t30_first_run_done"
     }
 }
