@@ -3,7 +3,7 @@ package app.chickenguitar.android.action.impl.note;
 import app.chickenguitar.action.TGActionContext;
 import app.chickenguitar.action.TGActionManager;
 import app.chickenguitar.android.action.TGActionBase;
-import app.chickenguitar.android.view.tablature.TGDepthGuard;
+import app.chickenguitar.android.mode.TGModeManager;
 import app.chickenguitar.document.TGDocumentContextAttributes;
 import app.chickenguitar.editor.action.note.TGChangeNoteAction;
 import app.chickenguitar.editor.action.note.TGInsertRestBeatAction;
@@ -44,10 +44,11 @@ public class TGDropNoteAction extends TGActionBase {
 	}
 
 	protected void processAction(TGActionContext context) {
-		// Dang bat che do phoi canh: ban nhac bi thu nho dan ve ben phai nen toa
-		// do cham KHONG khop vi tri not that -> not se roi sai cho ma khong bao
-		// gi. Chan o day, giong nhu TGDepthGuard da chan cham thuong va giu lau.
-		if( TGDepthGuard.blockEditing(getContext()) ){
+		// Chi che do Soan moi duoc chen not (T24). Chan o day nua du interceptor
+		// cung chan: den duoc day la da ve not mo va bat caret, dung som thi re
+		// hon. Phoi canh khong con la ly do chan: no chi ve o che do Xem, nen o
+		// Soan toa do cham luon khop not that.
+		if(!TGModeManager.requireEditable(getContext()) ){
 			return;
 		}
 		TGTrack track = (TGTrack) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_TRACK);

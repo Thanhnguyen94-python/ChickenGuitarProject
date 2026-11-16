@@ -251,6 +251,18 @@ public class TGActionConfigMap extends TGActionMap<TGActionConfig> {
 	public static final int DISABLE_ON_PLAY = 0x04;
 	public static final int STOP_TRANSPORT = 0x08;
 	public static final int DISABLE_PROCESSING = 0x10;
+	/**
+	 * Lenh nay SUA BAN NHAC nhung khong tu gan bo hoan tac (vi no uy quyen cho
+	 * lenh khac, hoac vi no la chinh bo hoan tac). Phai danh dau tay de che do
+	 * Xem/Phat chan duoc - xem TGModeEditGateInterceptor.
+	 */
+	public static final int EDITS_SONG = 0x20;
+	/**
+	 * Lenh co bo hoan tac nhung VAN duoc phep o che do Xem/Phat. Chi danh cho
+	 * tat/mo tieng tung be (mute/solo): do la thao tac TAP DAN - nguoi dung tat
+	 * tieng guitar roi danh theo - chan no se lam che do Xem vo dung.
+	 */
+	public static final int READ_ONLY_SAFE = 0x40;
 
 	private static final TGUpdateController UPDATE_ITEMS_CTL = new TGUpdateItemsController();
 	private static final TGUpdateController UPDATE_MEASURE_CTL = new TGUpdateMeasureController();
@@ -278,8 +290,8 @@ public class TGActionConfigMap extends TGActionMap<TGActionConfig> {
 		this.map(TGWriteSongAction.NAME, LOCKABLE , UPDATE_SONG_SAVED_CTL);
 
 		//edit actions
-		this.map(TGUndoAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_ITEMS_CTL);
-		this.map(TGRedoAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_ITEMS_CTL);
+		this.map(TGUndoAction.NAME, LOCKABLE | DISABLE_ON_PLAY | EDITS_SONG, UPDATE_ITEMS_CTL);
+		this.map(TGRedoAction.NAME, LOCKABLE | DISABLE_ON_PLAY | EDITS_SONG, UPDATE_ITEMS_CTL);
 		this.map(TGSetVoice1Action.NAME, LOCKABLE, UPDATE_ITEMS_CTL);
 		this.map(TGSetVoice2Action.NAME, LOCKABLE, UPDATE_ITEMS_CTL);
 
@@ -294,7 +306,7 @@ public class TGActionConfigMap extends TGActionMap<TGActionConfig> {
 
 		//song actions
 		this.map(TGCopySongFromAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_SONG_CTL, UNDOABLE_SONG_GENERIC);
-		this.map(TGClearSongAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_ITEMS_CTL);
+		this.map(TGClearSongAction.NAME, LOCKABLE | DISABLE_ON_PLAY | EDITS_SONG, UPDATE_ITEMS_CTL);
 		this.map(TGOpenSongInfoDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
 		this.map(TGOpenTempoDialogAction.NAME, LOCKABLE | DISABLE_ON_PLAY | SYNC_THREAD, UPDATE_ITEMS_CTL);
 		this.map(TGOpenTimeSignatureDialogAction.NAME, LOCKABLE | DISABLE_ON_PLAY | SYNC_THREAD, UPDATE_ITEMS_CTL);
@@ -309,8 +321,8 @@ public class TGActionConfigMap extends TGActionMap<TGActionConfig> {
 		//track actions
 		this.map(TGAddTrackAction.NAME, LOCKABLE | DISABLE_ON_PLAY, new TGUpdateAddedTrackController(), new TGUndoableAddTrackController());
 		this.map(TGAddNewTrackAction.NAME, LOCKABLE | DISABLE_ON_PLAY, new TGUpdateAddedTrackController(), new TGUndoableAddTrackController());
-		this.map(TGSetTrackMuteAction.NAME, LOCKABLE, new TGUpdatePlayerTracksController(), new TGUndoableTrackSoloMuteController());
-		this.map(TGSetTrackSoloAction.NAME, LOCKABLE, new TGUpdatePlayerTracksController(), new TGUndoableTrackSoloMuteController());
+		this.map(TGSetTrackMuteAction.NAME, LOCKABLE | READ_ONLY_SAFE, new TGUpdatePlayerTracksController(), new TGUndoableTrackSoloMuteController());
+		this.map(TGSetTrackSoloAction.NAME, LOCKABLE | READ_ONLY_SAFE, new TGUpdatePlayerTracksController(), new TGUndoableTrackSoloMuteController());
 		this.map(TGChangeTrackMuteAction.NAME, LOCKABLE, UPDATE_ITEMS_CTL);
 		this.map(TGChangeTrackSoloAction.NAME, LOCKABLE, UPDATE_ITEMS_CTL);
 		this.map(TGCloneTrackAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_SONG_CTL, new TGUndoableCloneTrackController());
@@ -368,7 +380,7 @@ public class TGActionConfigMap extends TGActionMap<TGActionConfig> {
 		// T11 - keo tha. Khong gan bo cap nhat/hoan tac: action nay uy quyen cho
 		// TGChangeNoteAction (hoac TGInsertRestBeatAction) va action duoc uy quyen
 		// da mang san ca hai. Gan them o day se chay hai lan.
-		this.map(TGDropNoteAction.NAME, LOCKABLE | DISABLE_ON_PLAY, null);
+		this.map(TGDropNoteAction.NAME, LOCKABLE | DISABLE_ON_PLAY | EDITS_SONG, null);
 		this.map(TGMoveBeatsAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_SONG_CTL, UNDOABLE_TRACK_GENERIC);
 		this.map(TGMoveBeatsLeftAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_ITEMS_CTL);
 		this.map(TGMoveBeatsRightAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_ITEMS_CTL);
@@ -527,7 +539,11 @@ public class TGActionConfigMap extends TGActionMap<TGActionConfig> {
 		tgActionConfig.setDisableOnPlaying((flags & DISABLE_ON_PLAY) != 0);
 		tgActionConfig.setStopTransport((flags & STOP_TRANSPORT) != 0);
 		tgActionConfig.setSyncThread((flags & SYNC_THREAD) != 0);
-		tgActionConfig.setDocumentModifier(undoableController != null);
+		// Mot lenh "sua ban nhac" la lenh phai hoan tac duoc. Dung chinh dieu kien
+		// do lam danh sach chan cua che do (T24), khong viet lai danh sach thu hai
+		// - hai danh sach roi ra la cach de sot nhat.
+		tgActionConfig.setDocumentModifier(((flags & READ_ONLY_SAFE) == 0)
+				&& (undoableController != null || (flags & EDITS_SONG) != 0));
 
 		this.set(actionId, tgActionConfig);
 	}

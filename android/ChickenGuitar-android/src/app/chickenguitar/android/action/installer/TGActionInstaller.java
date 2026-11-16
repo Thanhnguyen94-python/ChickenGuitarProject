@@ -492,8 +492,13 @@ public class TGActionInstaller {
 			if( config.isLockableAction() ) {
 				this.manager.getLockableActionListener().addActionId(actionId);
 			}
+			// Che do Xem/Phat chan moi lenh sua ban nhac (T24). Danh sach sinh ra
+			// tu day nen lenh moi them chi can danh dau dung trong TGActionConfigMap
+			// la tu dong duoc chan - khong phai nho sua them cho nao.
+			if( config.isDocumentModifier() ) {
+				this.manager.getModeEditGateInterceptor().addActionId(actionId);
+			}
 
-			this.manager.getUpdatableActionListener().getControllers().set(actionId, config.getUpdateController());
 			this.manager.getUpdatableActionListener().getControllers().set(actionId, config.getUpdateController());
 			this.manager.getUndoableActionListener().getControllers().set(actionId, config.getUndoableController());
 		}

@@ -9,6 +9,7 @@ import app.chickenguitar.android.action.listener.gui.TGActionProcessingListener;
 import app.chickenguitar.android.action.listener.gui.TGExitConfirmInterceptor;
 import app.chickenguitar.android.action.listener.gui.TGHideSoftInputListener;
 import app.chickenguitar.android.action.listener.lock.TGLockableActionListener;
+import app.chickenguitar.android.action.listener.mode.TGModeEditGateInterceptor;
 import app.chickenguitar.android.action.listener.thread.TGSyncThreadInterceptor;
 import app.chickenguitar.android.action.listener.transport.TGDisableOnPlayInterceptor;
 import app.chickenguitar.android.action.listener.transport.TGStopTransportInterceptor;
@@ -27,6 +28,7 @@ public class TGActionAdapterManager {
 	private TGDisableOnPlayInterceptor disableOnPlayInterceptor;
 	private TGStopTransportInterceptor stopTransportInterceptor;
 	private TGSyncThreadInterceptor syncThreadInterceptor;
+	private TGModeEditGateInterceptor modeEditGateInterceptor;
 	private TGLockableActionListener lockableActionListener;
 	private TGUndoableActionListener undoableActionListener;
 	private TGUpdateListener updatableActionListener;
@@ -38,6 +40,7 @@ public class TGActionAdapterManager {
 		this.disableOnPlayInterceptor = new TGDisableOnPlayInterceptor(context);
 		this.stopTransportInterceptor = new TGStopTransportInterceptor(context);
 		this.syncThreadInterceptor = new TGSyncThreadInterceptor(context);
+		this.modeEditGateInterceptor = new TGModeEditGateInterceptor(context);
 		this.lockableActionListener = new TGLockableActionListener(context);
 		this.undoableActionListener = new TGUndoableActionListener(context);
 		this.updatableActionListener = new TGUpdateListener(this);
@@ -59,6 +62,9 @@ public class TGActionAdapterManager {
 		tgActionManager.addInterceptor(new TGExitConfirmInterceptor(this.getContext(), activity));
 		tgActionManager.addInterceptor(this.stopTransportInterceptor);
 		tgActionManager.addInterceptor(this.disableOnPlayInterceptor);
+		// Dat TRUOC syncThread/lockable: bi che do tu choi thi khong can doi luong
+		// hay khoa gi ca, va cang khong duoc de lenh chay nua.
+		tgActionManager.addInterceptor(this.modeEditGateInterceptor);
 		tgActionManager.addInterceptor(this.syncThreadInterceptor);
 		tgActionManager.addInterceptor(this.lockableActionListener);
 
@@ -110,6 +116,10 @@ public class TGActionAdapterManager {
 
 	public TGSyncThreadInterceptor getSyncThreadInterceptor() {
 		return syncThreadInterceptor;
+	}
+
+	public TGModeEditGateInterceptor getModeEditGateInterceptor() {
+		return modeEditGateInterceptor;
 	}
 
 	public TGLockableActionListener getLockableActionListener() {
