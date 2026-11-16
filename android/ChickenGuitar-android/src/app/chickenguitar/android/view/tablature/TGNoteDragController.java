@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.List;
 
 import app.chickenguitar.android.action.impl.note.TGDropNoteAction;
+import app.chickenguitar.android.mode.TGModeManager;
 import app.chickenguitar.document.TGDocumentContextAttributes;
 import app.chickenguitar.editor.action.TGActionProcessor;
 import app.chickenguitar.graphics.control.TGBeatImpl;
@@ -87,8 +88,16 @@ public class TGNoteDragController {
 		this.controller = controller;
 	}
 
-	/** Bat dau keo. {@code durationValue} theo cac hang so cua {@code TGDuration}. */
+	/**
+	 * Bat dau keo. {@code durationValue} theo cac hang so cua {@code TGDuration}.
+	 *
+	 * Chi che do Soan moi keo duoc (T24): o che do khac, ve mot not mo roi cuoi
+	 * cung tu choi chen la lua nguoi dung.
+	 */
 	public void startDrag(int durationValue, boolean dotted, boolean rest) {
+		if(!TGModeManager.getInstance(this.controller.getContext()).canEdit() ) {
+			return;
+		}
 		this.dragging = true;
 		this.durationValue = durationValue;
 		this.dotted = dotted;

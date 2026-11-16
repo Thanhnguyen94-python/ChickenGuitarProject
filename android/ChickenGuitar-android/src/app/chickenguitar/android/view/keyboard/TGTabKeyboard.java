@@ -10,6 +10,9 @@ import android.view.View;
 import android.widget.FrameLayout;
 
 import app.chickenguitar.android.R;
+import app.chickenguitar.android.mode.TGAppMode;
+import app.chickenguitar.android.mode.TGModeListener;
+import app.chickenguitar.android.mode.TGModeManager;
 import app.chickenguitar.android.action.TGActionProcessorListener;
 import app.chickenguitar.android.action.impl.caret.TGGoDownAction;
 import app.chickenguitar.android.action.impl.caret.TGGoLeftAction;
@@ -30,7 +33,7 @@ import app.chickenguitar.editor.action.note.TGInsertRestBeatAction;
 import app.chickenguitar.editor.action.note.TGSetNoteFretNumberAction;
 import app.chickenguitar.util.TGContext;
 
-public class TGTabKeyboard extends FrameLayout {
+public class TGTabKeyboard extends FrameLayout implements TGModeListener {
 
 	private static final String PREF_NAME = "tg_keyboard_prefs";
 	private static final String KEY_IS_MODERN = "is_modern_layout";
@@ -45,6 +48,59 @@ public class TGTabKeyboard extends FrameLayout {
 		this.attachView();
 		this.addListeners();
 		super.onFinishInflate();
+	}
+
+	@Override
+	protected void onAttachedToWindow() {
+		super.onAttachedToWindow();
+		// Ban phim so la cong cu SOAN. Che do Xem/Phat thi khong de no chiem mot
+		// phan ba man hinh de bam vao khong an gi (T24).
+		TGModeManager modeManager = this.findModeManager();
+		if( modeManager != null ) {
+			modeManager.addListener(this);
+			this.applyMode(modeManager.getMode());
+		}
+	}
+
+	@Override
+	protected void onDetachedFromWindow() {
+		TGModeManager modeManager = this.findModeManager();
+		if( modeManager != null ) {
+			modeManager.removeListener(this);
+		}
+		super.onDetachedFromWindow();
+	}
+
+	public void onModeChanged(TGAppMode mode) {
+		this.applyMode(mode);
+	}
+
+	public void onEditBlocked(TGAppMode mode) {
+		// Chip che do tu lo viec giai thich.
+	}
+
+	/**
+	 * Vao Soan thi ban phim truot len, ra thi truot xuong - cung mot hieu ung
+	 * voi {@link #toggleVisibility()} de nguoi dung thay no DI DAU chu khong
+	 * thay no bien mat.
+	 */
+	private void applyMode(TGAppMode mode) {
+		boolean editable = (mode != null && mode.isEditable());
+		if( editable == (this.getVisibility() == VISIBLE) ) {
+			return;
+		}
+		if( this.getHeight() == 0 ) {
+			// Chua do xong kich thuoc (luc vua gan vao cua so) -> chua truot duoc
+			// di dau ca, dat thang trang thai.
+			this.setVisibility(editable ? VISIBLE : GONE);
+			return;
+		}
+		this.toggleVisibility();
+	}
+
+	private TGModeManager findModeManager() {
+		TGContext context = this.findContext();
+		return (context != null ? TGModeManager.getInstance(context) : null);
 	}
 
 	public void attachView() {

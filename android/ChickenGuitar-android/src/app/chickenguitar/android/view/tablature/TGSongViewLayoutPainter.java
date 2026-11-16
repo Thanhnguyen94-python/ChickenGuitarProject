@@ -3,7 +3,9 @@ package app.chickenguitar.android.view.tablature;
 import android.util.Log;
 import android.view.View;
 
+import app.chickenguitar.android.mode.TGModeManager;
 import app.chickenguitar.android.view.dialog.viewoptions.TGDepthPrefs;
+import app.chickenguitar.util.TGContext;
 import app.chickenguitar.ui.resource.UIImage;
 import app.chickenguitar.ui.resource.UIPainter;
 import app.chickenguitar.ui.resource.UIPosition;
@@ -69,16 +71,37 @@ public class TGSongViewLayoutPainter {
 		this.perspectiveLoaded = false;
 	}
 
-	/** Dang bat phoi canh? Dung de tat nhap not - xem TGDepthGuard. */
+	/**
+	 * Nguoi dung co BAT phoi canh trong tuy chon hien thi khong.
+	 *
+	 * Khac {@link #getPerspectiveRightScale()}: cai nay la tuy chon, cai kia la
+	 * co THUC SU dang ve phoi canh hay khong (con phu thuoc che do).
+	 */
 	public boolean isPerspectiveEnabled() {
 		this.loadDepthPrefs();
 		return this.perspective;
 	}
 
-	/** Mep phai con lai bao nhieu phan so voi mep trai. 1 = khong bien dang. */
+	/**
+	 * Mep phai con lai bao nhieu phan so voi mep trai. 1 = khong bien dang.
+	 *
+	 * Phoi canh chi duoc ve o CHE DO XEM (T24). Vi sao: anh bi bop meo luc dan
+	 * len man hinh ma lop do toa do tinh theo toa do CHUA bop, nen o che do Soan
+	 * moi cu cham se roi lech khoi not nham. Truoc day giai bai nay bang cach
+	 * CHAN SOAN khi bat phoi canh ({@code TGDepthGuard}) va chi bao bang toast -
+	 * chu du an tuong app mat chuc nang. Nay doi chieu lai: Soan thi ban nhac
+	 * phang, nen khong con gi phai chan.
+	 */
 	public float getPerspectiveRightScale() {
 		this.loadDepthPrefs();
-		return (this.perspective ? this.rightScale : 1f);
+		if(!this.perspective ) {
+			return 1f;
+		}
+		TGContext tgContext = this.controller.getContext();
+		if( tgContext != null && !TGModeManager.getInstance(tgContext).isPerspectiveAllowed() ) {
+			return 1f;
+		}
+		return this.rightScale;
 	}
 
 	private void loadDepthPrefs() {

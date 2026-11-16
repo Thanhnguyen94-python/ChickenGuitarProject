@@ -49,8 +49,9 @@ public class TGViewOptionsDialogController implements TGDialogController {
         CompoundButton chkText = view.findViewById(R.id.option_show_text);
         CompoundButton chkContinuousScroll = view.findViewById(R.id.option_continuous_scroll);
         CompoundButton chkNoteSuggestions = view.findViewById(R.id.option_note_suggestions);
-        // T16 muc B - phoi canh. Mac dinh TAT; day la che do XEM nen bat len
-        // se tat nhap not (xem TGDepthGuard).
+        // T16 muc B - phoi canh. Mac dinh TAT. Tu T24 day la mot kieu HIEN THI
+        // cua che do Xem: bat len khong con tat nhap not nua, vi sang che do
+        // Soan thi ban nhac tu ve phang lai (xem TGSongViewLayoutPainter).
         final CompoundButton chkPerspective = view.findViewById(R.id.option_perspective);
         final Slider sldPerspective = view.findViewById(R.id.option_perspective_strength);
         final TextView lblPerspective = view.findViewById(R.id.option_perspective_strength_label);

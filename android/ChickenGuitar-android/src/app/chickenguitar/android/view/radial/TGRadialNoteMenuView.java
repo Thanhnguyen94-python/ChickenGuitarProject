@@ -18,6 +18,9 @@ import android.view.animation.DecelerateInterpolator;
 import android.widget.Toast;
 
 import app.chickenguitar.android.application.TGApplicationUtil;
+import app.chickenguitar.android.mode.TGAppMode;
+import app.chickenguitar.android.mode.TGModeListener;
+import app.chickenguitar.android.mode.TGModeManager;
 import app.chickenguitar.android.view.dialog.viewoptions.TGViewOptionsPrefs;
 import app.chickenguitar.android.view.tablature.TGCaret;
 import app.chickenguitar.android.view.tablature.TGNoteDragController;
@@ -89,7 +92,7 @@ import app.chickenguitar.util.TGContext;
  * dang mo. Khi do {@code FrameLayout} chuyen cu cham xuong {@code TGSongView}
  * ben duoi, ban nhac van cuon/chon not binh thuong.
  */
-public class TGRadialNoteMenuView extends View {
+public class TGRadialNoteMenuView extends View implements TGModeListener {
 
 	// ----- khoa nho trang thai (chung kho "app_prefs" voi TGViewOptionsPrefs) --
 
@@ -374,10 +377,21 @@ public class TGRadialNoteMenuView extends View {
 	protected void onAttachedToWindow() {
 		super.onAttachedToWindow();
 		this.restoreState();
+		// Vong chon not la cong cu SOAN: che do khac thi cat han khoi man hinh,
+		// khong de mot cai mau khong bam duoc nam do (T24).
+		TGModeManager modeManager = this.findModeManager();
+		if( modeManager != null ) {
+			modeManager.addListener(this);
+			this.applyMode(modeManager.getMode());
+		}
 	}
 
 	@Override
 	protected void onDetachedFromWindow() {
+		TGModeManager modeManager = this.findModeManager();
+		if( modeManager != null ) {
+			modeManager.removeListener(this);
+		}
 		this.handler.removeCallbacks(this.longPressRunnable);
 		this.handler.removeCallbacks(this.idleDimRunnable);
 		this.cancel(this.idleAnimator);
@@ -385,6 +399,47 @@ public class TGRadialNoteMenuView extends View {
 		this.cancel(this.rotateAnimator);
 		this.cancel(this.ring2Animator);
 		super.onDetachedFromWindow();
+	}
+
+	public void onModeChanged(TGAppMode mode) {
+		this.applyMode(mode);
+	}
+
+	public void onEditBlocked(TGAppMode mode) {
+		// Chip che do tu lo viec giai thich.
+	}
+
+	/**
+	 * Vao/ra che do Soan. Roi Soan thi phai DON SACH trang thai dang do: dong
+	 * vong, bo che do gai dau noi, huy cu keo not - neu khong, lan sau vao lai
+	 * se thay bang chon mo san voi mot mon dang gai ma khong hieu tu dau.
+	 */
+	private void applyMode(TGAppMode mode) {
+		boolean editable = (mode != null && mode.isEditable());
+		if(!editable ) {
+			this.handler.removeCallbacks(this.longPressRunnable);
+			this.disarm(false);
+			this.closeMenu();
+			this.controllerCancelDrag();
+		}
+		this.setVisibility(editable ? VISIBLE : GONE);
+	}
+
+	private void controllerCancelDrag() {
+		TGContext context = this.findTgContext();
+		if( context == null ) {
+			return;
+		}
+		TGSongViewController controller = TGSongViewController.getInstance(context);
+		if( controller != null && !controller.isDisposed() && controller.getNoteDragController().isDragging() ) {
+			controller.getNoteDragController().cancelDrag();
+			controller.redraw();
+		}
+	}
+
+	private TGModeManager findModeManager() {
+		TGContext context = this.findTgContext();
+		return (context != null ? TGModeManager.getInstance(context) : null);
 	}
 
 	private void cancel(ValueAnimator animator) {

@@ -4,7 +4,9 @@ import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.context.TGContextGridDialogController;
 import app.chickenguitar.android.action.impl.caret.TGMoveToAxisPositionAction;
 import app.chickenguitar.android.application.TGApplicationUtil;
+import app.chickenguitar.android.mode.TGModeManager;
 import app.chickenguitar.editor.action.TGActionProcessor;
+import app.chickenguitar.util.TGContext;
 
 import android.content.Context;
 import androidx.core.view.GestureDetectorCompat;
@@ -37,9 +39,9 @@ public class TGSongViewGestureDetector extends GestureDetector.SimpleOnGestureLi
 //	}
 	@Override
 	public void onLongPress(MotionEvent e) {
-		// Che do phoi canh: ban nhac bi bop meo nen toa do cham khong con khop
-		// vi tri not that. Tu choi va noi ro ly do - xem TGDepthGuard.
-		if( TGDepthGuard.blockEditing(TGApplicationUtil.findContext(this.songView)) ) {
+		// Luoi cong cu soan nhac chi song o che do Soan (T24). Che do tu lo viec
+		// noi cho nguoi dung biet - chip che do nhap nhay len.
+		if(!TGModeManager.requireEditable(TGApplicationUtil.findContext(this.songView)) ) {
 			return;
 		}
 		TGActivity activity = (TGActivity) this.songView.getContext();
@@ -48,7 +50,11 @@ public class TGSongViewGestureDetector extends GestureDetector.SimpleOnGestureLi
 
 	@Override
 	public boolean onSingleTapUp(MotionEvent e) {
-		if( TGDepthGuard.blockEditing(TGApplicationUtil.findContext(this.songView)) ) {
+		// Dua con tro soan toi cho vua cham. Khong phai sua ban nhac, nhung van
+		// phai hoi che do: luc dang phat thi ban nhac tu cuon (cham se danh nhau
+		// voi no), va luc bat phoi canh thi toa do cham khong khop not that.
+		TGContext tgContext = TGApplicationUtil.findContext(this.songView);
+		if( tgContext == null || !TGModeManager.getInstance(tgContext).canPointAtScore() ) {
 			return true;
 		}
 		this.moveToAxisPosition(e.getX(), e.getY(), false);
