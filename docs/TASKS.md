@@ -1437,6 +1437,37 @@ Chi phí gộp ~nửa ngày, không phải làm lại.
 
 ---
 
+## T31b — thanh trượt hai đầu chọn đoạn lặp (XONG 22/11, đã kiểm trên máy)
+
+Chủ dự án bác lý do của T31: đợi nhạc phát tới đoạn cần lặp rồi mới bấm A/B thì
+lâu và bất tiện. Đặt đoạn lặp là việc làm **TRƯỚC** khi tập, lúc đó mắt còn rảnh
+nên nhắm trúng thoải mái — T31 lập luận sai về **thời điểm**. Giữ cả A/B vì nó
+phục vụ lúc đang nghe: hai đường vào, **một** trạng thái
+(`MidiPlayerMode.loopSHeader/loopEHeader`, ghi qua `TGTransportLoopUtil.armAndReapply`).
+
+Kéo phủ cả bài = tắt lặp, nên không cần nút xoá. Bài dài thì chụm về ô nhịp
+nguyên, có dòng chữ đọc được và hai nút − / + nhích từng ô.
+
+**Đã kiểm trên máy:** kéo A→ô 3, B→ô 6 chụm đúng, chữ "Lặp ô 3–6 · bài 8 ô",
+hai nút A/B hàng dưới sáng theo thanh trượt, và lặp chạy thật (18 giây vẫn quanh
+trong 3–6 trong khi bài 8 ô không lặp thì đã hết).
+
+**Hai lỗi chỉ lòi ra khi thử trên máy** (build xanh, logcat sạch cả hai lần):
+
+1. Cơ chế tự thu nhỏ cho màn hẹp là **code chết** — `onMeasure` tính
+   `metricScale` rồi `dp()` không nhân nó. Màn 360dp bị cắt đều hai đầu, mất nửa
+   nút nhịp và nút −. Đã sinh ra luật trong CLAUDE.md: biến tính ra thì phải
+   grep xem **ai đọc** nó.
+2. Dòng chữ "Bắt đầu từ ô N" nói sai khi đã đặt đoạn lặp. Thêm `startMeasure()`.
+
+Commit: `dad2c0e`, `7497eef`, `5d26dd6`.
+
+**Còn nợ, đã thấy tận mắt:** ô vuông đen nhỏ ở mép trên khi đang phát · đèn rọi
+lệch khi bật cùng phối cảnh · chip chế độ hơi tràn mép phải ở màn 360dp.
+
+**Chờ chủ dự án:** thử lại chế độ Phát với thanh trượt mới xem còn thấy thừa so
+với Xem không. Nếu vẫn thừa thì gộp, tốn khoảng nửa ngày.
+
 ## T35 — quét chọn hình chữ nhật trên khuôn nhạc (XONG 22/11, đã kiểm trên máy)
 
 Chủ dự án chốt mô hình thao tác, không bàn lại:
@@ -1479,3 +1510,19 @@ Chỗ nối cho **kéo nốt để di chuyển**: `TGMarqueeController.begin()`,
 **Kéo hai ngón để cuộn chưa kiểm được** — `adb shell input` chỉ có một con trỏ.
 Code đã huỷ quét ở `ACTION_POINTER_DOWN`; phải thử bằng tay. Hỏng thì viết bộ
 pan hai ngón riêng trong `TGSongViewGestureDetector.processTouchEvent`.
+
+### T35 — còn nợ sau khi xong
+
+- **Kéo hai ngón để cuộn ở chế độ Soạn: CHƯA ai kiểm.** `adb shell input
+  motionevent` chỉ nhận một con trỏ nên không giả lập được đa chạm (BẪY 19).
+  Code đã huỷ quét ở `ACTION_POINTER_DOWN` và `GestureDetector` tính tâm theo
+  trung bình các ngón nên `onScroll` vẫn phải chạy — **nhưng phải thử bằng tay**.
+  Hỏng thì việc cần làm là viết bộ pan hai ngón riêng trong `processTouchEvent`.
+  Rủi ro thật: ở Soạn, kéo một ngón trong khuôn nhạc giờ là quét chọn, nên nếu
+  hai ngón cũng hỏng thì chỉ còn cuộn được ở vùng trống ngoài khuôn nhạc.
+- Chưa làm gì **với** vùng chọn (xoá, chuyển quãng, đổi trường độ). Chỗ nối:
+  `TGSongViewController.getMarqueeController().getSelection()` → `TGScoreSelection`
+  (`getTrackNumber/getStartTick/getEndTick/getMinString/getMaxString/contains`).
+  Lệnh mới nhớ đăng ký ở **cả hai** chỗ (BẪY 1) và cho nó bộ hoàn tác.
+- Quét vắt qua nhiều bè chỉ lấy bè của điểm neo — có chủ ý.
+- Chưa thử ở màn hẹp 360dp.
