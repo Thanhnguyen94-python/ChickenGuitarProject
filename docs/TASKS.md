@@ -1434,3 +1434,48 @@ Chi phí gộp ~nửa ngày, không phải làm lại.
 - Vài ô vuông đen nhỏ ở mép trên lúc phát, nghi rác ảnh đệm, chưa rõ có từ trước.
 - Một lần bấm A không ăn, không tái lập được. Nghi trùng đầu đoạn lặp cũ nên bị
   xoá thay vì đặt. Chưa đủ bằng chứng để sửa.
+
+---
+
+## T35 — quét chọn hình chữ nhật trên khuôn nhạc (XONG 22/11, đã kiểm trên máy)
+
+Chủ dự án chốt mô hình thao tác, không bàn lại:
+
+| Kéo bắt đầu từ | Kết quả |
+|---|---|
+| Vùng trống của khuôn nhạc | **Quét chọn hình chữ nhật** |
+| Trúng một nốt | Để dành cho di chuyển/sửa nốt (**chưa có**, xem dưới) |
+| Vòng tròn chọn nốt | Đặt nốt (`TGNoteDragController`, đã có) |
+| Khoảng trắng **ngoài** khuôn nhạc | Cuộn bản nhạc, như trước |
+
+**Không có quy ước trái→phải / phải→trái.** Hai chiều cho kết quả y nhau.
+
+### Brief giao việc sai — ghi lại để không ai chép lại
+
+Brief ghi "kéo trúng nốt = di chuyển nốt, đã có sẵn". **Sai.** `TGNoteDragController`
+chỉ được gọi từ `TGRadialNoteMenuView`. Trước T35, kéo một ngón ở bất kỳ đâu
+trên khuôn nhạc đều **cuộn**. Vì thế T35 phải tự lo giữ lại đường cuộn.
+
+### Quyết định kiến trúc
+
+**Vùng chọn lưu bằng toạ độ NHẠC — bè + khoảng tick + khoảng dây — không lưu
+con trỏ tới `TGNote`.** Bộ hoàn tác thay cả ô nhịp bằng bản sao khác, nên danh
+sách con trỏ sẽ trỏ vào những nốt không còn thuộc bài hát: "chọn rồi bấm xoá thì
+không xoá gì". Ba giá trị đó cũng đúng là thứ **xoá / chuyển quãng / đổi trường
+độ** cần. Đã chứng minh trên máy: cuộn bản nhạc thì vùng chọn trôi theo đúng ô nhịp.
+
+### Chỗ nối cho bước sau
+
+`TGSongViewController.getMarqueeController().getSelection()` → `TGScoreSelection`.
+Lệnh mới chỉ đọc `getTrackNumber / getStartTick / getEndTick / getMinString /
+getMaxString / contains(TGNote)`. Đăng ký ở **cả hai** chỗ (BẪY 1) và cho nó bộ
+hoàn tác — cổng chế độ tự suy ra từ đó, không viết danh sách liệt kê.
+
+Chỗ nối cho **kéo nốt để di chuyển**: `TGMarqueeController.begin()`, đúng dòng
+`if( note != null ) return false;`.
+
+### Còn nợ
+
+**Kéo hai ngón để cuộn chưa kiểm được** — `adb shell input` chỉ có một con trỏ.
+Code đã huỷ quét ở `ACTION_POINTER_DOWN`; phải thử bằng tay. Hỏng thì viết bộ
+pan hai ngón riêng trong `TGSongViewGestureDetector.processTouchEvent`.
