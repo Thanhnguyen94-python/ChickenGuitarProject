@@ -179,6 +179,10 @@ public class TGModeManager {
 		if( controller.getNoteDragController().isDragging() ) {
 			controller.getNoteDragController().cancelDrag();
 		}
+		// Vung chon quet duoc (T35) cung chi co nghia o che do Soan. Giu lai khi
+		// sang Xem/Phat thi no van nam do ma khong lenh nao dung toi duoc - dung
+		// loai "thu hien tren man hinh ma khong lam gi", chu du an da bac mot lan.
+		controller.getMarqueeController().clearSelection();
 	}
 
 	/** Roi che do Phat thi dung nhac, khong de nhac chay tiep o che do khac. */

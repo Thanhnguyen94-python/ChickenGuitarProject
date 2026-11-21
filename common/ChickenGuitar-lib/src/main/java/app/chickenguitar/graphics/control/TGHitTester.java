@@ -1,9 +1,14 @@
 package app.chickenguitar.graphics.control;
 
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 
 import app.chickenguitar.song.models.TGBeat;
+import app.chickenguitar.song.models.TGNote;
 import app.chickenguitar.song.models.TGTrack;
+import app.chickenguitar.song.models.TGVoice;
+import app.chickenguitar.ui.resource.UIRectangle;
 import app.chickenguitar.util.TGMusicKeyUtils;
 
 /**
@@ -323,5 +328,325 @@ public class TGHitTester {
 			}
 		}
 		return best;
+	}
+
+	// ====================================================================
+	// T35 - do theo VUNG, khong phai theo diem
+	//
+	// Vi sao nam trong lop nay chu khong o mot lop moi: moi phep quy doi
+	// y -> day / bac khuong nam o day (getTabTop, getStringY, getScoreTop), va
+	// chu thich dau lop goi phep lat day la "DIEM LAT DUY NHAT". Mot lop moi se
+	// phai chep lai chung - tuc la nhan doi dung cai diem lat ma ORIENT.md cam
+	// rai ra noi khac.
+	// ====================================================================
+
+	/** Ban kinh coi la "cham trung mot not", tinh theo khoang cach day. */
+	private static final float NOTE_HIT_LINES = 0.75f;
+
+	/** Le ngang/doc them vao dai to sang, tinh theo khoang cach day. */
+	private static final float BAND_PAD_LINES = 0.6f;
+
+	/**
+	 * Co not nao dung ngay duoi diem nay khong.
+	 *
+	 * <p>Day la cau hoi "cu keo nay bat dau tren mot not, hay tren cho trong".
+	 * Keo tu cho trong -> quet chon; keo tu tren mot not -> danh cho viec DI
+	 * CHUYEN not (chua lam, xem {@code docs/worklog/T35.md}).
+	 *
+	 * @return not gan nhat trong ban kinh, hoac null
+	 */
+	public TGNoteImpl findNoteAt(float x, float y) {
+		if (this.layout == null || this.layout.getSong() == null) {
+			return null;
+		}
+		TGTrackImpl track = this.findTrack(y);
+		if (track == null) {
+			return null;
+		}
+		TGMeasureImpl measure = this.findMeasure(track, x, y);
+		if (measure == null || measure.getTs() == null) {
+			return null;
+		}
+		int style = this.layout.getStyle();
+		boolean hasTab = ((style & TGLayout.DISPLAY_TABLATURE) != 0);
+		boolean hasScore = ((style & TGLayout.DISPLAY_SCORE) != 0);
+		float tolX = (NOTE_HIT_LINES * this.layout.getStringSpacing());
+		float tolTabY = (NOTE_HIT_LINES * this.layout.getStringSpacing());
+		float tolScoreY = (NOTE_HIT_LINES * this.layout.getScoreLineSpacing());
+
+		TGNoteImpl best = null;
+		float bestDistance = -1;
+
+		for (TGBeat beat : measure.getBeats()) {
+			TGBeatImpl beatImpl = (TGBeatImpl) beat;
+			for (int v = 0; v < beat.countVoices(); v++) {
+				TGVoice voice = beat.getVoice(v);
+				if (voice == null || voice.isRestVoice()) {
+					continue;
+				}
+				for (TGNote note : voice.getNotes()) {
+					TGNoteImpl noteImpl = (TGNoteImpl) note;
+					float noteX = this.getNoteX(measure, beatImpl, noteImpl);
+					float dx = Math.abs(x - noteX);
+					if (dx > tolX) {
+						continue;
+					}
+					if (hasTab) {
+						float dy = Math.abs(y - this.getNoteTabY(measure, noteImpl));
+						if (dy <= tolTabY && (bestDistance < 0 || (dx + dy) < bestDistance)) {
+							best = noteImpl;
+							bestDistance = (dx + dy);
+						}
+					}
+					if (hasScore) {
+						float dy = Math.abs(y - this.getNoteScoreY(measure, noteImpl));
+						if (dy <= tolScoreY && (bestDistance < 0 || (dx + dy) < bestDistance)) {
+							best = noteImpl;
+							bestDistance = (dx + dy);
+						}
+					}
+				}
+			}
+		}
+		return best;
+	}
+
+	/**
+	 * Quy mot hinh chu nhat tren man hinh ra mot vung chon theo toa do NHAC.
+	 *
+	 * <p>Khong co quy uoc chieu keo: hai diem duoc chuan hoa truoc moi viec khac,
+	 * nen keo tu phai sang trai cho dung cung mot ket qua.
+	 *
+	 * <p>Be va khuong (tablature / khuong nhac 5 dong) lay theo DIEM NEO - cho
+	 * ngon tay dat xuong - chu khong lay theo diem hien tai. Neu lay theo diem
+	 * hien tai thi keo qua be khac giua duong se nhay vung chon sang be do, nhin
+	 * nhu loi.
+	 *
+	 * @param selection vat chua ket qua (duoc ghi de). Khong duoc null.
+	 * @param anchorX   x cho ngon tay dat xuong
+	 * @param anchorY   y cho ngon tay dat xuong
+	 * @param currentX  x hien tai
+	 * @param currentY  y hien tai
+	 */
+	public void buildSelection(TGScoreSelection selection, float anchorX, float anchorY, float currentX, float currentY) {
+		selection.clear();
+		if (this.layout == null || this.layout.getSong() == null) {
+			return;
+		}
+		TGTrackImpl track = this.findTrack(anchorY);
+		if (track == null) {
+			return;
+		}
+		TGMeasureImpl anchorMeasure = this.findMeasure(track, anchorX, anchorY);
+		if (anchorMeasure == null || anchorMeasure.getTs() == null) {
+			return;
+		}
+		float x1 = Math.min(anchorX, currentX);
+		float x2 = Math.max(anchorX, currentX);
+		float y1 = Math.min(anchorY, currentY);
+		float y2 = Math.max(anchorY, currentY);
+
+		// --- khoang thoi gian: lay chinh cac phach engine da dat san ---
+		// Khong tinh nguoc tu x ra tick: khoang cach VE khong ty le voi thoi gian
+		// NHAC (vach nhip, le dau o nhip, not dai hep hon ty le) - cung ly do da
+		// ghi o applySlot().
+		long startTick = Long.MAX_VALUE;
+		long endTick = Long.MIN_VALUE;
+		Iterator<?> it = track.getMeasures();
+		while (it.hasNext()) {
+			TGMeasureImpl measure = (TGMeasureImpl) it.next();
+			if (measure.isOutOfBounds() || measure.getTs() == null) {
+				continue;
+			}
+			float rowTop = measure.getPosY();
+			float rowBottom = (rowTop + measure.getTs().getSize());
+			if (y2 < rowTop || y1 > rowBottom) {
+				continue;
+			}
+			float originX = (measure.getPosX() + measure.getHeaderImpl().getLeftSpacing(this.layout));
+			for (TGBeat beat : measure.getBeats()) {
+				TGBeatImpl beatImpl = (TGBeatImpl) beat;
+				float beatX = (originX + beatImpl.getPosX() + beatImpl.getSpacing(this.layout));
+				if (beatX < x1 || beatX > x2) {
+					continue;
+				}
+				startTick = Math.min(startTick, beat.getStart());
+				endTick = Math.max(endTick, beat.getStart());
+			}
+		}
+		if (startTick > endTick) {
+			return;
+		}
+
+		// --- khoang day ---
+		int region = this.findRegion(anchorMeasure, anchorY);
+		int stringCount = Math.max(track.stringCount(), 1);
+		int minString = 1;
+		int maxString = stringCount;
+
+		float anchorRowTop = anchorMeasure.getPosY();
+		float anchorRowBottom = (anchorRowTop + anchorMeasure.getTs().getSize());
+		boolean singleRow = (y1 >= anchorRowTop && y2 <= anchorRowBottom);
+
+		// Keo vat qua nhieu DONG nhac thi "khoang day" khong con nghia gi (moi
+		// dong mot goc toa do khac) - luc do y nguoi dung la "moi not trong
+		// khoang thoi gian nay". O khuong nhac 5 dong thi y la CAO DO chu khong
+		// phai day, nen cung lay toan bo day: xem chu thich dau TGScoreSelection.
+		if (singleRow && region == TGHitPoint.REGION_TABLATURE) {
+			int a = this.findStringNumber(anchorMeasure, y1);
+			int b = this.findStringNumber(anchorMeasure, y2);
+			minString = Math.min(a, b);
+			maxString = Math.max(a, b);
+		}
+		selection.set(track.getNumber(), startTick, endTick, minString, maxString, region);
+	}
+
+	/**
+	 * Dai to sang cua vung chon, theo toa do man hinh - MOT hinh cho mot o nhip
+	 * co phach duoc chon. Mot o nhip mot hinh (chu khong phai mot hinh cho ca
+	 * vung chon) vi o bo cuc doc vung chon co the vat qua nhieu dong nhac.
+	 */
+	public List<UIRectangle> collectSelectionBands(TGScoreSelection selection) {
+		List<UIRectangle> rectangles = new ArrayList<UIRectangle>();
+		TGTrackImpl track = this.findTrackByNumber(selection);
+		if (track == null) {
+			return rectangles;
+		}
+		float pad = (BAND_PAD_LINES * this.layout.getStringSpacing());
+
+		Iterator<?> it = track.getMeasures();
+		while (it.hasNext()) {
+			TGMeasureImpl measure = (TGMeasureImpl) it.next();
+			if (measure.isOutOfBounds() || measure.getTs() == null) {
+				continue;
+			}
+			float originX = (measure.getPosX() + measure.getHeaderImpl().getLeftSpacing(this.layout));
+			float from = Float.MAX_VALUE;
+			float to = -Float.MAX_VALUE;
+			for (TGBeat beat : measure.getBeats()) {
+				if (!selection.containsTick(beat.getStart())) {
+					continue;
+				}
+				TGBeatImpl beatImpl = (TGBeatImpl) beat;
+				float beatX = (originX + beatImpl.getPosX() + beatImpl.getSpacing(this.layout));
+				from = Math.min(from, beatX);
+				to = Math.max(to, beatX);
+			}
+			if (from > to) {
+				continue;
+			}
+			int style = this.layout.getStyle();
+			if ((style & TGLayout.DISPLAY_TABLATURE) != 0) {
+				float top = this.getStringY(measure, selection.getMinString());
+				float bottom = this.getStringY(measure, selection.getMaxString());
+				rectangles.add(new UIRectangle(from - pad, top - pad, (to - from) + (2f * pad), (bottom - top) + (2f * pad)));
+			}
+			if ((style & TGLayout.DISPLAY_SCORE) != 0) {
+				float top = (this.getScoreTop(measure) - this.layout.getScoreLineSpacing());
+				float bottom = (this.getScoreBottom(measure) + this.layout.getScoreLineSpacing());
+				rectangles.add(new UIRectangle(from - pad, top, (to - from) + (2f * pad), (bottom - top)));
+			}
+		}
+		return rectangles;
+	}
+
+	/**
+	 * O vuong to sang quanh tung not nam trong vung chon, theo toa do man hinh.
+	 * Mot not duoc to sang o CA HAI khuong neu ca hai dang hien - no la cung mot
+	 * not, nguoi dung thay no o hai cho.
+	 */
+	public List<UIRectangle> collectNoteMarks(TGScoreSelection selection) {
+		List<UIRectangle> rectangles = new ArrayList<UIRectangle>();
+		TGTrackImpl track = this.findTrackByNumber(selection);
+		if (track == null) {
+			return rectangles;
+		}
+		int style = this.layout.getStyle();
+		boolean hasTab = ((style & TGLayout.DISPLAY_TABLATURE) != 0);
+		boolean hasScore = ((style & TGLayout.DISPLAY_SCORE) != 0);
+		float tabSize = this.layout.getStringSpacing();
+		float scoreSize = this.layout.getScoreLineSpacing();
+
+		Iterator<?> it = track.getMeasures();
+		while (it.hasNext()) {
+			TGMeasureImpl measure = (TGMeasureImpl) it.next();
+			if (measure.isOutOfBounds() || measure.getTs() == null) {
+				continue;
+			}
+			for (TGBeat beat : measure.getBeats()) {
+				if (!selection.containsTick(beat.getStart())) {
+					continue;
+				}
+				TGBeatImpl beatImpl = (TGBeatImpl) beat;
+				for (int v = 0; v < beat.countVoices(); v++) {
+					TGVoice voice = beat.getVoice(v);
+					if (voice == null || voice.isRestVoice()) {
+						continue;
+					}
+					for (TGNote note : voice.getNotes()) {
+						if (!selection.contains(note)) {
+							continue;
+						}
+						TGNoteImpl noteImpl = (TGNoteImpl) note;
+						float x = this.getNoteX(measure, beatImpl, noteImpl);
+						if (hasTab) {
+							float y = this.getNoteTabY(measure, noteImpl);
+							rectangles.add(new UIRectangle(x - tabSize, y - (tabSize / 2f), (2f * tabSize), tabSize));
+						}
+						if (hasScore) {
+							float y = this.getNoteScoreY(measure, noteImpl);
+							rectangles.add(new UIRectangle(x - scoreSize, y - (scoreSize / 2f), (2f * scoreSize), scoreSize));
+						}
+					}
+				}
+			}
+		}
+		return rectangles;
+	}
+
+	private TGTrackImpl findTrackByNumber(TGScoreSelection selection) {
+		if (this.layout == null || this.layout.getSong() == null || selection == null || !selection.isActive()) {
+			return null;
+		}
+		TGTrack track = this.layout.getSongManager().getTrack(this.layout.getSong(), selection.getTrackNumber());
+		return (track instanceof TGTrackImpl ? (TGTrackImpl) track : null);
+	}
+
+	/**
+	 * Diem nay thuoc khuong nao. Cung phep so sanh ma {@link #applyRegion} dung,
+	 * tach ra de dung lai duoc; dung hai phep khac nhau cho cung cau hoi la mam
+	 * cho hai hanh vi lech nhau.
+	 */
+	private int findRegion(TGMeasureImpl measure, float y) {
+		int style = this.layout.getStyle();
+		boolean hasTab = ((style & TGLayout.DISPLAY_TABLATURE) != 0);
+		boolean hasScore = ((style & TGLayout.DISPLAY_SCORE) != 0);
+
+		float tabDistance = Float.MAX_VALUE;
+		float scoreDistance = Float.MAX_VALUE;
+		if (hasTab) {
+			tabDistance = this.getDistanceToBand(y, this.getTabTop(measure), this.getTabBottom(measure));
+		}
+		if (hasScore) {
+			scoreDistance = this.getDistanceToBand(y, this.getScoreTop(measure), this.getScoreBottom(measure));
+		}
+		if (hasTab && tabDistance <= scoreDistance) {
+			return TGHitPoint.REGION_TABLATURE;
+		}
+		return (hasScore ? TGHitPoint.REGION_SCORE : TGHitPoint.REGION_NONE);
+	}
+
+	/** Toa do x tren man hinh cua mot not. Cung phep ma engine dung de VE no. */
+	private float getNoteX(TGMeasureImpl measure, TGBeatImpl beat, TGNoteImpl note) {
+		return (measure.getPosX() + measure.getHeaderImpl().getLeftSpacing(this.layout)
+				+ note.getPosX() + beat.getSpacing(this.layout));
+	}
+
+	private float getNoteTabY(TGMeasureImpl measure, TGNoteImpl note) {
+		return (this.getTabTop(measure) + note.getTabPosY());
+	}
+
+	private float getNoteScoreY(TGMeasureImpl measure, TGNoteImpl note) {
+		return (this.getScoreTop(measure) + note.getScorePosY());
 	}
 }

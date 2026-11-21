@@ -616,6 +616,11 @@ public class TGSongView extends View {
 				this.paintPlayFocus(canvas);
 			}
 
+			// Quet chon hinh chu nhat (T35). Cung ly do nhu den roi: ve o DAY,
+			// tren lop tang toc phan cung. Ve vao anh dem phan mem la 40,5ms moi
+			// khung so voi 2,0ms - BAY 4. Lop nay tu hoi che do, khong hoi o day.
+			this.controller.getMarqueeController().draw(canvas);
+
 			// Vong ve lai LIEN TUC trong luc phat. Khong cho su kien "doi not" nua:
 			// su kien do chi den moi not mot lan (hon 600ms o tempo 90) nen ban nhac
 			// dung im roi giat. postInvalidateOnAnimation bam theo nhip quet man hinh
