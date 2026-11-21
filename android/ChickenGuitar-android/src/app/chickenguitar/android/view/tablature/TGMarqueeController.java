@@ -114,7 +114,14 @@ public class TGMarqueeController {
 		if( layout == null || layout.getSong() == null ) {
 			return false;
 		}
-		TGNoteImpl note = new TGHitTester(layout).findNoteAt(x, y);
+		TGHitTester tester = new TGHitTester(layout);
+		if(!tester.isInsideStaffArea(x, y) ) {
+			// Keo bat dau o khoang trong NGOAI khuon nhac (duoi bai, ben phai o
+			// nhip cuoi dong) -> van la cuon ban nhac nhu truoc T35. Khong co cai
+			// nay thi che do Soan mat han duong cuon mot ngon.
+			return false;
+		}
+		TGNoteImpl note = tester.findNoteAt(x, y);
 		if( note != null ) {
 			// Keo bat dau tren mot not -> danh cho viec di chuyen not do.
 			return false;

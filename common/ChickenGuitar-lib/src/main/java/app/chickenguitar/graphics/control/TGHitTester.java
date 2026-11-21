@@ -347,6 +347,35 @@ public class TGHitTester {
 	private static final float BAND_PAD_LINES = 0.6f;
 
 	/**
+	 * Diem nay co nam TRONG dai ve cua mot o nhip khong (T35).
+	 *
+	 * <p><b>Can thiet vi {@link #findMeasure} KHONG tu choi theo y.</b> No tra ve
+	 * o nhip GAN nhat, nen mot diem o giua khoang trang trang giay van cho ra mot
+	 * o nhip. Dung thang no de quyet dinh "co quet chon khong" la quet chon o
+	 * khap man hinh, va che do Soan mat han duong cuon mot ngon.
+	 *
+	 * <p>"Dai ve" lay ca le tren/duoi cua o nhip ({@code ts.getSize()}), khong chi
+	 * rieng nam dong khuong - de keo tu khoang trong sat tren/duoi not van la quet
+	 * chon, dung nghia "vung trong cua khuon nhac".
+	 */
+	public boolean isInsideStaffArea(float x, float y) {
+		if (this.layout == null || this.layout.getSong() == null) {
+			return false;
+		}
+		TGTrackImpl track = this.findTrack(y);
+		if (track == null) {
+			return false;
+		}
+		TGMeasureImpl measure = this.findMeasure(track, x, y);
+		if (measure == null || measure.getTs() == null) {
+			return false;
+		}
+		float top = measure.getPosY();
+		float bottom = (top + measure.getTs().getSize());
+		return (y >= top && y <= bottom);
+	}
+
+	/**
 	 * Co not nao dung ngay duoi diem nay khong.
 	 *
 	 * <p>Day la cau hoi "cu keo nay bat dau tren mot not, hay tren cho trong".
