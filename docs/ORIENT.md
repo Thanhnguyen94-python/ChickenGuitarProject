@@ -55,6 +55,14 @@ này lọt cổng" khi mới xem lớp ngoài.
 `EDITS_SONG` | Sửa bản nhạc nhưng **không** tự gắn bộ hoàn tác (Undo/Redo, Clear, DropNote)
 `READ_ONLY_SAFE` | **Cố ý** cho phép ở chế độ chỉ đọc (tắt tiếng / solo bè — đó là thao tác tập đàn)
 
+**BẪY 21 — `UNDOABLE_MEASURE_GENERIC` chỉ chụp ĐÚNG MỘT ô nhịp**, cái ở
+`ATTRIBUTE_MEASURE`. Lệnh nào sửa nhiều ô nhịp cùng lúc (vùng chọn của T35/T36,
+một `TGNoteRange` vắt qua nhiều ô) mà mang cờ này thì hoàn tác **trả lại thiếu**
+— không báo lỗi, chỉ mất nhạc. Dùng `UNDOABLE_SONG_GENERIC` (sao cả bài, đúng
+cái lệnh dán ô nhịp đang dùng) hoặc `TGUndoableNoteRangeController`.
+Hệ quả thứ hai: **đừng gọi lồng** một lệnh đã có bộ hoàn tác vào trong một lệnh
+khác cũng có bộ hoàn tác — một thao tác sẽ sinh hai bước hoàn tác.
+
 `documentModifier` = `!READ_ONLY_SAFE && (có bộ hoàn tác || EDITS_SONG)`.
 Đây là thứ sinh ra danh sách chặn của chế độ. **Không có danh sách liệt kê nào.**
 
@@ -199,6 +207,8 @@ Hỗ trợ: `common/.../graphics/control/TGHitTester.java` + `TGHitPoint.java` (
 Cử chỉ trên bản nhạc | `view/tablature/TGSongViewGestureDetector.java` |
 Kéo nốt | `view/tablature/TGNoteDragController.java` |
 Quét chọn hình chữ nhật | `view/tablature/TGMarqueeController.java` + `lib/.../TGScoreSelection.java` |
+Thanh công cụ của vùng chọn | `view/tablature/TGSelectionToolbarView.java` (T36) |
+Lệnh làm việc trên vùng chọn | `action/impl/selection/` (di chuyển · xoá · nhân bản · thăng/giáng · trường độ) |
 Vòng chọn nốt nửa cung tròn | `view/radial/` (`TGRadialNoteMenuView`, `TGNoteGlyph`, `TGRadialTheme`) |
 Bàn phím số (đường lùi) | `view/keyboard/TGTabKeyboard.java` |
 Bản điều khiển chế độ Phát | `view/play/TGPlayDeckView.java` |
@@ -219,6 +229,11 @@ cử chỉ hệ thống** — lệch là bị hệ thống ăn mất dải chạ
 Ngoài dải vẽ của ô nhịp (dưới bài, phải ô nhịp cuối) | cuộn bản nhạc, như trước T35
 Trúng một nốt | cuộn — **chỗ để dành cho "kéo nốt để di chuyển"**, chưa làm
 Vùng trống trong khuôn nhạc, ở chế độ **Soạn** | quét chọn hình chữ nhật
+
+**Từ T36, kéo từ BÊN TRONG vùng chọn đã chốt = di chuyển cả vùng chọn** — phép
+thử này nằm TRƯỚC phép thử trúng nốt trong `begin()`, và thứ tự đó là bắt buộc:
+trong vùng chọn thì phần lớn chỗ có nốt, hỏi nốt trước là di chuyển chỉ chạy ở
+các khe trống.
 
 Hai ngón trở lên → huỷ quét, trả về cuộn/phóng. **Chưa kiểm được trên máy**:
 `adb shell input` chỉ có một con trỏ, không giả lập được đa chạm.

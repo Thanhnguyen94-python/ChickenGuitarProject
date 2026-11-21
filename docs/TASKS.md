@@ -1526,3 +1526,80 @@ pan hai ngón riêng trong `TGSongViewGestureDetector.processTouchEvent`.
   Lệnh mới nhớ đăng ký ở **cả hai** chỗ (BẪY 1) và cho nó bộ hoàn tác.
 - Quét vắt qua nhiều bè chỉ lấy bè của điểm neo — có chủ ý.
 - Chưa thử ở màn hẹp 360dp.
+
+## T36 — làm việc VỚI vùng chọn (XONG 22/11, đã kiểm trên máy)
+
+T35 quét chọn được nhưng chưa làm gì với vùng chọn. T36 cho nó hai đường, theo
+đúng mô hình chủ dự án chốt (không bàn lại):
+
+| Thao tác | Kết quả |
+|---|---|
+| Kéo từ **bên trong** vùng chọn | Di chuyển cả vùng — chụm về phách (ngang) và về dây (dọc) |
+| Kéo từ vùng trống trong khuôn nhạc | Quét chọn mới, như T35 |
+| Nhả tay chốt vùng chọn | Thanh công cụ nổi hiện ngay **trên** vùng chọn |
+
+Thanh công cụ: **Nhân bản · Xoá · Thăng · Giáng · Trường độ**. Bấm Trường độ thì
+chính hàng nút đó đổi thành hàng trường độ (Tròn·Trắng·Đen·Đơn·Kép·Quay lại) rồi
+quay lại — không mở hộp thoại.
+
+Commit: `33992ea` (T36a), `f1fe740` (T36b).
+
+### Quyết định kiến trúc (đừng bàn lại)
+
+- **Thứ tự phép thử trong `TGMarqueeController.begin()`**: hỏi "có đặt TRONG
+  vùng chọn không" **TRƯỚC** phép thử trúng nốt. Hỏi sau thì kéo từ giữa vùng
+  chọn rơi vào nhánh "kéo nốt" và di chuyển chỉ chạy ở các khe trống giữa nốt.
+- **Độ dịch không tính từ pixel ra tick.** Lấy điểm neo (`findSelectionAnchor`)
+  cộng độ dịch ngón tay rồi ném vào `findHitPoint` — dùng lại đúng phép khớp
+  phách của engine. Khoảng cách VẼ không tỷ lệ với thời gian NHẠC.
+- **Mọi lệnh T36 dùng `UNDOABLE_SONG_GENERIC`**, không dùng
+  `UNDOABLE_MEASURE_GENERIC`: vùng chọn vắt qua nhiều ô nhịp mà measure-generic
+  chỉ chụp đúng một ô nhịp (cái ở `ATTRIBUTE_MEASURE`).
+- **Không gọi lồng các lệnh có sẵn** (`increment-semitone`, `set-duration`) dù
+  chúng nhận đúng kiểu dữ liệu: lồng một lệnh có bộ hoàn tác vào lệnh khác cũng
+  có bộ hoàn tác sẽ sinh **hai** bước hoàn tác cho một thao tác.
+- **Không sửa mapping của `TGDeleteNoteOrRestAction`** sang
+  `TGUndoableNoteRangeController`: lệnh đó còn ba nhánh khác (beat range, một
+  beat) mà ở đó note range RỖNG — đổi là mất hoàn tác của các nhánh đó.
+- **Lệnh từ chối làm thì NÚT SÁNG ĐỎ một nhịp**, không im lặng. Không dùng
+  Toast: `setOnFinish` chạy ở luồng nền, Toast ở luồng nền làm app chết thật.
+  Kết quả đi ngược về qua `TGSelectionActionUtil.Result` vì `setOnFinish` không
+  được đưa `TGActionContext` vào.
+- **Thanh công cụ là View thật** trong `main_body` (cùng hệ toạ độ `TGSongView`),
+  không vẽ lên canvas: cần vùng chạm 48dp, đổ bóng, và mờ dần được mà không kéo
+  theo một vòng vẽ lại ảnh đệm bản nhạc nào.
+
+### Brief giao việc thiếu — ghi lại để không ai chép lại
+
+Brief nói "không có lệnh nào nhận khoảng tick + khoảng dây tuỳ ý" — đúng, nhưng
+**bỏ sót** rằng engine đã có `TGNoteRange` và nhiều lệnh nhận
+`ATTRIBUTE_NOTE_RANGE` = một **tập nốt bất kỳ** (`TGDeleteNoteOrRestAction`,
+`TGIncrementNoteSemitoneAction`, `TGDecrementNoteSemitoneAction`,
+`TGShiftNoteAction`, `TGChangeVelocityAction`), và `TGSetDurationAction` nhận
+`ATTRIBUTE_BEAT_RANGE`. Cuối cùng T36 vẫn phải viết lệnh riêng, nhưng vì **bộ
+hoàn tác** chứ không phải vì thiếu đường nhận dữ liệu.
+
+### Đã kiểm trên máy (Galaxy Tab, bài thật `Anh còn nợ em.gp5`)
+
+Kéo di chuyển · Xoá · Nhân bản · Thăng · Giáng · Trường độ (Đen), mỗi cái kèm
+**hoàn tác và làm lại**. Ảnh chụp sau hoàn tác trùng **từng điểm ảnh** với ảnh
+trước thao tác; ảnh sau làm lại trùng từng điểm ảnh với ảnh sau thao tác.
+Thăng rồi Giáng trả về đúng trạng thái cũ. Giáng trên dây buông bị từ chối đúng
+và nút sáng đỏ. Nhấn giữ mở lưới công cụ và cuộn ngoài khuôn nhạc không bị ảnh
+hưởng. Logcat không có lỗi nào của app.
+
+### Còn nợ
+
+- **Kéo hai ngón để cuộn ở Soạn: vẫn CHƯA ai kiểm** (BẪY 19 — `adb shell input`
+  không đa chạm). Nợ từ T35, T36 không đụng tới đường đó.
+- **Nhân bản / di chuyển GHI ĐÈ** lên nốt đã có ở chỗ đến, và nếu nhịp điệu của
+  vùng chọn không khớp lưới phách ở chỗ đến thì các nốt rơi vào tick lẻ — nhìn
+  thấy hai con số chồng nhau trên tab. Đúng theo nghĩa "dán đè", nhưng chưa đẹp.
+  Hướng sửa nếu chủ dự án thấy vướng: chụm độ dịch về **đầu ô nhịp** thay vì về
+  phách gần nhất.
+- Thanh công cụ có thể nằm dưới chip chế độ ở góc trên phải khi vùng chọn ở sát
+  mép đó. Chưa thấy khi thử, chỉ là chưa có gì chặn.
+- Chưa thử ở màn hẹp 360dp (nợ chung với T35). Thanh 5 nút rộng ~292dp nên vừa,
+  nhưng chưa đo.
+- Chưa có nút "chấm đôi" trong hàng trường độ (lệnh đã nhận `dotted`, giao diện
+  chưa gọi tới).
