@@ -208,7 +208,15 @@ public class TGPlayDeckView extends View implements TGModeListener {
 	@Override
 	protected void onMeasure(int widthSpec, int heightSpec) {
 		this.metricScale = 1f;
-		float available = (MeasureSpec.getSize(widthSpec) - this.dp(16f));
+		// Da do that o 360dp: cha truyen AT_MOST 1080px, dung bang be rong man.
+		// Van chan them bang be rong man hinh that, phong khi co duong nao do do
+		// ban bang UNSPECIFIED - luc do getSize() vo nghia va ban se do ra rong
+		// hon man roi bi cat im lang.
+		float limit = this.getResources().getDisplayMetrics().widthPixels;
+		if( MeasureSpec.getMode(widthSpec) != MeasureSpec.UNSPECIFIED ) {
+			limit = Math.min(limit, MeasureSpec.getSize(widthSpec));
+		}
+		float available = (limit - this.dp(16f));
 		float wanted = this.deckWidth();
 		if( available > 0f && wanted > available ) {
 			this.metricScale = (available / wanted);
@@ -557,7 +565,27 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		if( this.playing ) {
 			return this.getContext().getString(R.string.play_deck_playing_at, this.focusMeasure);
 		}
-		return this.getContext().getString(R.string.play_deck_start_at, this.focusMeasure);
+		return this.getContext().getString(R.string.play_deck_start_at, this.startMeasure());
+	}
+
+	/**
+	 * O nhip ma bam Phat se bat dau that su.
+	 *
+	 * <p>Khong phai lúc nào cũng là ô có con trỏ: khi đã đặt đoạn lặp mà con trỏ
+	 * nằm NGOÀI đoạn đó thì bộ phát nhảy vào đầu đoạn lặp. Đã kiểm trên máy:
+	 * con trỏ ở ô 1, lặp 3-6, bấm Phát thì nhạc chạy từ ô 3 trong khi dòng chữ
+	 * vẫn ghi "Bắt đầu từ ô 1". Dòng chữ nói sai thì người dùng mất tin vào nó.
+	 */
+	private int startMeasure() {
+		if(!this.isLoopOn() ) {
+			return this.focusMeasure;
+		}
+		int start = this.rangeStart();
+		int end = this.rangeEnd();
+		if( this.focusMeasure < start || this.focusMeasure > end ) {
+			return start;
+		}
+		return this.focusMeasure;
 	}
 
 	/**
@@ -1098,7 +1126,16 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		return TGApplicationUtil.findContext(this);
 	}
 
+	/**
+	 * dp -> px, NHAN THEM he so thu nho tinh trong {@link #onMeasure}.
+	 *
+	 * <p>Phep nhan {@code metricScale} nay la TOAN BO co che "ban tu thu nho cho
+	 * vua man hep". Ban dau no bi quen: {@code metricScale} duoc tinh trong
+	 * onMeasure roi khong doc o dau ca, nen ban van do rong 388dp tren man 360dp
+	 * va bi FrameLayout cat deu hai dau. Dung green, logcat sach, chi nhin anh
+	 * chup o 360dp moi thay nut nhip va nut − bi cat mot nua.
+	 */
 	private float dp(float value) {
-		return (value * this.getResources().getDisplayMetrics().density);
+		return (value * this.metricScale * this.getResources().getDisplayMetrics().density);
 	}
 }
