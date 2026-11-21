@@ -124,6 +124,11 @@ toạ độ tuyệt đối trong bản nhạc: lớp vẽ trừ sẵn giá trị
 lần nữa là hình vẽ lệch đúng bằng giá trị cuộn — ở đầu bài cuộn = 0 nên trông vẫn
 đúng, chỉ lộ ra khi bắt đầu phát. Đã dính ở đèn rọi chế độ Phát (T24b).
 
+**BẪY 20 — `TGHitTester.findMeasure()` KHÔNG từ chối theo y.** Nó trả về ô nhịp
+*gần nhất*, nên một điểm giữa khoảng trắng trang giấy vẫn cho ra một ô nhịp hợp
+lệ. Dùng thẳng nó để trả lời "cú chạm này có trúng bản nhạc không" là nhận
+"trúng" ở khắp màn hình. Hỏi `isInsideStaffArea(x, y)` (T35) cho câu hỏi đó.
+
 **BẪY 4c — `UIPainter.addCircle(x, y, w)` nhận TÂM hình tròn**, không phải góc
 trái trên. Vài chỗ gọi đang trừ đi nửa kích thước nên hình lệch nửa đường kính.
 
@@ -193,6 +198,7 @@ Hỗ trợ: `common/.../graphics/control/TGHitTester.java` + `TGHitPoint.java` (
 |---|---|
 Cử chỉ trên bản nhạc | `view/tablature/TGSongViewGestureDetector.java` |
 Kéo nốt | `view/tablature/TGNoteDragController.java` |
+Quét chọn hình chữ nhật | `view/tablature/TGMarqueeController.java` + `lib/.../TGScoreSelection.java` |
 Vòng chọn nốt nửa cung tròn | `view/radial/` (`TGRadialNoteMenuView`, `TGNoteGlyph`, `TGRadialTheme`) |
 Bàn phím số (đường lùi) | `view/keyboard/TGTabKeyboard.java` |
 Bản điều khiển chế độ Phát | `view/play/TGPlayDeckView.java` |
@@ -204,6 +210,22 @@ số giữ làm đường lùi, không phát triển thêm.
 Hằng số vòng: `HANDLE_DP 30` · `RING_DP 128` · `ITEM_DP 25` · `RING2_DP 190` ·
 `handleReach() 56dp` · `CHIP_RESERVE_DP 54`. **Vùng chạm phải khớp vùng loại trừ
 cử chỉ hệ thống** — lệch là bị hệ thống ăn mất dải chạm.
+
+**Một cú kéo MỘT NGÓN trên khuôn nhạc có BA kết cục** (T35, quyết định ở
+`TGMarqueeController.begin()` — một chỗ duy nhất):
+
+| Điểm đặt ngón | Kết cục |
+|---|---|
+Ngoài dải vẽ của ô nhịp (dưới bài, phải ô nhịp cuối) | cuộn bản nhạc, như trước T35
+Trúng một nốt | cuộn — **chỗ để dành cho "kéo nốt để di chuyển"**, chưa làm
+Vùng trống trong khuôn nhạc, ở chế độ **Soạn** | quét chọn hình chữ nhật
+
+Hai ngón trở lên → huỷ quét, trả về cuộn/phóng. **Chưa kiểm được trên máy**:
+`adb shell input` chỉ có một con trỏ, không giả lập được đa chạm.
+
+Vùng chọn lưu bằng **toạ độ nhạc** (bè + khoảng tick + khoảng dây), không phải
+con trỏ `TGNote` — bộ hoàn tác thay cả ô nhịp bằng bản sao nên con trỏ sẽ chết.
+Đọc ở `TGSongViewController.getMarqueeController().getSelection()`.
 
 **Chỉ có MỘT đường kéo nốt.** `TGRadialNoteMenuView.forwardToDrag()` quy đổi toạ
 độ rồi gọi thẳng `TGNoteDragController.updateDrag`. Vòng **không** tự vẽ nốt bay
@@ -291,6 +313,11 @@ về JBR của Android Studio.** Gốc repo git là `app/`, **không** phải th
 `adb shell`. Mỗi `adb shell input motionevent` là một tiến trình riêng; cách nhau
 300–600ms thì hệ thống **huỷ cử chỉ giữa đường**. Toạ độ `adb input` khớp
 `screencap`, không cần quy đổi.
+
+**BẪY 19 — `adb shell input` KHÔNG giả lập được đa chạm.** `input motionevent`
+chỉ nhận `<DOWN|UP|MOVE> x y`, không có chỉ số ngón (`input` đời này đã kiểm).
+Mọi hành vi hai ngón (pan hai ngón, chụm phóng) **phải thử bằng tay**, đừng viết
+"đã kiểm" cho chúng.
 
 **BẪY 8 — luôn truyền `-s R52Y509V2CY`.** Có một emulator thứ hai trạng thái
 `unauthorized`; thiếu `-s` là lệnh đi sai máy hoặc báo lỗi mơ hồ.
