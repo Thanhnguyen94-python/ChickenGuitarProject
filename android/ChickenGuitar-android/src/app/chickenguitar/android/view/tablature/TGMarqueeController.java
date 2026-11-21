@@ -4,15 +4,22 @@ import java.util.List;
 
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.util.DisplayMetrics;
 import android.view.View;
 
+import app.chickenguitar.android.action.impl.selection.TGDeleteSelectionAction;
+import app.chickenguitar.android.action.impl.selection.TGMoveSelectionAction;
+import app.chickenguitar.android.action.impl.selection.TGSelectionActionUtil;
 import app.chickenguitar.android.mode.TGModeManager;
+import app.chickenguitar.editor.action.TGActionProcessor;
+import app.chickenguitar.graphics.control.TGHitPoint;
 import app.chickenguitar.graphics.control.TGHitTester;
 import app.chickenguitar.graphics.control.TGLayout;
 import app.chickenguitar.graphics.control.TGNoteImpl;
 import app.chickenguitar.graphics.control.TGScoreSelection;
+import app.chickenguitar.song.models.TGTrack;
 import app.chickenguitar.ui.resource.UIRectangle;
 
 /**
@@ -66,8 +73,21 @@ public class TGMarqueeController {
 	/** Do mo cua o to sang quanh tung not. */
 	private static final int ALPHA_NOTE = 105;
 
+	/** Do mo cua long bong mo o cho sap dat (khi keo vung chon di). */
+	private static final int ALPHA_GHOST_FILL = 30;
+	/** Do mo cua vien bong mo o cho sap dat. */
+	private static final int ALPHA_GHOST_STROKE = 180;
+
 	private static final float STROKE_DP = 1.8f;
 	private static final float CORNER_DP = 3f;
+
+	/**
+	 * Noi rong dai vung chon ra bao nhieu de tinh "ngon tay dat TRONG vung chon".
+	 * Dai to sang mong hon mot dau ngon tay, nen lay dung dai do lam vung cham se
+	 * thanh "phai cham that chinh xac moi keo duoc", va nguoi dung chi thay la
+	 * thi thoang keo duoc thi thoang khong.
+	 */
+	private static final float GRAB_PAD_DP = 12f;
 
 	private TGSongViewController controller;
 
@@ -82,31 +102,53 @@ public class TGMarqueeController {
 	/** Vung chon tam trong luc keo, de to sang not ngay khi dang keo. */
 	private TGScoreSelection preview;
 
+	// --------------------------------------------------- T36a: keo de di chuyen
+	/** Dang keo chinh VUNG CHON di (khac han voi dang quet mot vung chon moi). */
+	private boolean moving;
+	/** Cho ngon tay dat xuong luc bat dau keo vung chon. */
+	private float grabX;
+	private float grabY;
+	/** Diem neo cua vung chon tren man hinh luc bat dau keo. */
+	private float grabAnchorX;
+	private float grabAnchorY;
+	/** Do dich da CHUM vao phach / day. Day la thu se duoc thuc hien khi nha tay. */
+	private long deltaTick;
+	private int deltaString;
+	/** Vung chon se roi vao dau - dung de ve bong mo, va de nhay sang sau khi xong. */
+	private TGScoreSelection destination;
+
 	private Paint dragFillPaint;
 	private Paint dragStrokePaint;
 	private Paint bandPaint;
 	private Paint notePaint;
+	private Paint ghostFillPaint;
+	private Paint ghostStrokePaint;
 	private float cornerPx;
+	private float grabPadPx;
 
 	public TGMarqueeController(TGSongViewController controller) {
 		this.controller = controller;
 		this.selection = new TGScoreSelection();
 		this.preview = new TGScoreSelection();
+		this.destination = new TGScoreSelection();
 	}
 
 	/**
-	 * Ngon tay vua dat xuong. Quyet dinh cu keo nay co phai quet chon khong.
+	 * Ngon tay vua dat xuong. Quyet dinh cu keo nay la gi: di chuyen vung chon,
+	 * quet mot vung chon moi, hay de cho duong cu (cuon / keo not).
 	 *
-	 * <p><b>Day la CHO NOI cho viec "keo not de di chuyen".</b> Hom nay chua co
-	 * duong nao tu cu chi tren khuon nhac toi {@link TGNoteDragController} - da
-	 * grep {@code startDrag}/{@code updateDrag}, chi vong tron chon not goi. Khi
-	 * lam viec do thi thay {@code return false} duoi day bang loi goi bat dau keo
-	 * not: vi tri quyet dinh chi co mot, khong phai di sua cho khac.
+	 * <p><b>Thu tu cac phep thu la co y va khong duoc doi:</b> hoi "co dat TRONG
+	 * vung chon khong" TRUOC ca phep thu trung not. Trong vung chon thi phan lon
+	 * cho co not - neu hoi not truoc thi cu keo tu giua vung chon se roi vao
+	 * nhanh "keo not", va di chuyen vung chon chi chay duoc o nhung khe trong
+	 * giua cac not. Nhin tu ngoai y het "thi thoang keo duoc thi thoang khong".
 	 *
-	 * @return true neu da arm quet chon; false thi de cu chi di duong cu (cuon)
+	 * @return true neu da arm (quet chon HOAC di chuyen); false thi de cu chi di
+	 *         duong cu (cuon ban nhac)
 	 */
 	public boolean begin(float x, float y) {
 		this.dragging = false;
+		this.moving = false;
 		if(!this.canSelect() ) {
 			return false;
 		}
@@ -115,6 +157,9 @@ public class TGMarqueeController {
 			return false;
 		}
 		TGHitTester tester = new TGHitTester(layout);
+		if( this.beginMove(tester, x, y) ) {
+			return true;
+		}
 		if(!tester.isInsideStaffArea(x, y) ) {
 			// Keo bat dau o khoang trong NGOAI khuon nhac (duoi bai, ben phai o
 			// nhip cuoi dong) -> van la cuon ban nhac nhu truoc T35. Khong co cai
@@ -123,7 +168,8 @@ public class TGMarqueeController {
 		}
 		TGNoteImpl note = tester.findNoteAt(x, y);
 		if( note != null ) {
-			// Keo bat dau tren mot not -> danh cho viec di chuyen not do.
+			// Keo bat dau tren mot not (ngoai vung chon) -> danh cho viec di
+			// chuyen rieng not do, chua lam.
 			return false;
 		}
 		this.anchorX = x;
@@ -135,8 +181,55 @@ public class TGMarqueeController {
 		return true;
 	}
 
+	/**
+	 * Ngon tay co dat TRONG vung chon da chot khong - neu co thi bat dau keo
+	 * chinh vung chon di (T36a).
+	 *
+	 * <p>Vung cham lay chinh cac dai DANG TO SANG tren man hinh (noi them
+	 * {@value #GRAB_PAD_DP}dp), khong do lai bang mot phep khac: cho nao nhin
+	 * thay sang thi cho do keo duoc, khong co vung cham vo hinh.
+	 */
+	private boolean beginMove(TGHitTester tester, float x, float y) {
+		if(!this.selection.isActive() ) {
+			return false;
+		}
+		if(!this.isInsideSelection(tester, x, y) ) {
+			return false;
+		}
+		float[] anchor = tester.findSelectionAnchor(this.selection);
+		if( anchor == null ) {
+			// Phach dau cua vung chon dang khong duoc dan trang (cuon ra ngoai):
+			// khong co diem neo thi khong do duoc do dich, de cu chi di duong cu.
+			return false;
+		}
+		this.grabX = x;
+		this.grabY = y;
+		this.grabAnchorX = anchor[0];
+		this.grabAnchorY = anchor[1];
+		this.deltaTick = 0;
+		this.deltaString = 0;
+		this.destination.clear();
+		this.moving = true;
+		return true;
+	}
+
+	private boolean isInsideSelection(TGHitTester tester, float x, float y) {
+		this.loadPaints();
+		for(UIRectangle band : tester.collectSelectionBands(this.selection)) {
+			if( x >= (band.getX() - this.grabPadPx) && x <= (band.getX() + band.getWidth() + this.grabPadPx)
+					&& y >= (band.getY() - this.grabPadPx) && y <= (band.getY() + band.getHeight() + this.grabPadPx) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** Ngon tay dang keo. Khung tu chuan hoa nen chieu keo khong co y nghia. */
 	public void update(float x, float y) {
+		if( this.moving ) {
+			this.updateMove(x, y);
+			return;
+		}
 		if(!this.dragging ) {
 			return;
 		}
@@ -152,8 +245,84 @@ public class TGMarqueeController {
 		}
 	}
 
-	/** Nha tay: giu lai vung chon vua quet. */
+	/**
+	 * Do dich cua ngon tay -> do dich da CHUM vao phach va vao day (T36a).
+	 *
+	 * <h3>Khong tinh nguoc tu pixel ra tick</h3>
+	 * Lay diem neo cong them do dich cua ngon tay roi nem vao
+	 * {@code findHitPoint}, tuc la dung lai dung phep khop phach ma ca app dang
+	 * dung. Tu tinh "moi pixel bang bao nhieu tick" la sai ngay: khoang cach VE
+	 * khong ty le voi thoi gian NHAC (vach nhip, le dau o nhip, not dai hep hon
+	 * ty le).
+	 *
+	 * <h3>Kep do dich day thay vi bo qua</h3>
+	 * Keo xuong qua day cuoi thi vung chon DUNG LAI o day cuoi, khong phai
+	 * "khong di chuyen gi". Bo qua se lam vung chon dung im trong khi ngon tay
+	 * van di, nguoi dung tuong app treo - cung ly do {@code TGNoteDragController}
+	 * lat huong lech thay vi ep sat.
+	 */
+	private void updateMove(float x, float y) {
+		if(!this.canSelect() || !this.selection.isActive() ) {
+			this.cancel();
+			return;
+		}
+		TGLayout layout = this.controller.getLayout();
+		if( layout == null || layout.getSong() == null ) {
+			this.cancel();
+			return;
+		}
+		this.currentX = x;
+		this.currentY = y;
+
+		TGHitTester tester = new TGHitTester(layout);
+		float probeX = (this.grabAnchorX + (x - this.grabX));
+		float probeY = (this.grabAnchorY + (y - this.grabY));
+		TGHitPoint hit = tester.findHitPoint(probeX, probeY, this.controller.getCaret().getVoice());
+		if( hit == null || !hit.isValid() ) {
+			return;
+		}
+		this.deltaTick = (hit.getStart() - this.selection.getStartTick());
+		this.deltaString = this.clampStringDelta(hit);
+		this.destination.copyFrom(this.selection.translated(this.deltaTick, this.deltaString));
+		this.controller.redraw();
+	}
+
+	/**
+	 * Keo doc doi bao nhieu day - sau khi kep cho ca vung chon con nam trong can
+	 * dan.
+	 *
+	 * <p>Tra ve 0 o khuong nhac 5 dong: o do truc doc la CAO DO chu khong phai
+	 * day, va vung chon o khuong nhac von lay TOAN BO so day (xem chu thich dau
+	 * {@code TGScoreSelection}), nen "doi day" khong co nghia gi de doi.
+	 */
+	private int clampStringDelta(TGHitPoint hit) {
+		if( this.selection.getRegion() != TGHitPoint.REGION_TABLATURE
+				|| hit.getRegion() != TGHitPoint.REGION_TABLATURE ) {
+			return 0;
+		}
+		TGTrack track = this.findTrack();
+		if( track == null ) {
+			return 0;
+		}
+		int delta = (hit.getStringNumber() - this.selection.getMinString());
+		int lowest = (1 - this.selection.getMinString());
+		int highest = (track.stringCount() - this.selection.getMaxString());
+		return Math.max(lowest, Math.min(delta, highest));
+	}
+
+	private TGTrack findTrack() {
+		if( this.controller == null || this.controller.getSong() == null || !this.selection.isActive() ) {
+			return null;
+		}
+		return this.controller.getSongManager().getTrack(this.controller.getSong(), this.selection.getTrackNumber());
+	}
+
+	/** Nha tay: chot vung chon vua quet, hoac thuc hien cu di chuyen. */
 	public void end() {
+		if( this.moving ) {
+			this.endMove();
+			return;
+		}
 		if(!this.dragging ) {
 			return;
 		}
@@ -162,25 +331,112 @@ public class TGMarqueeController {
 		this.preview.clear();
 	}
 
+	/**
+	 * Nha tay sau khi keo vung chon: thuc hien MOT lan, qua lenh co bo hoan tac.
+	 *
+	 * <p>Lam o day chu khong lam dan trong luc keo: moi buoc keo mot lan sua se
+	 * do day lich su hoan tac bang hang chuc buoc trung gian, va nguoi dung muon
+	 * bo thi phai bam hoan tac hang chuc lan.
+	 *
+	 * <p>Vung chon NHAY SANG cho moi sau khi xong - neu khong, vung to sang se
+	 * nam o cho khong con not nao, va mot cu keo nua se khong tim thay gi.
+	 * Dat trong {@code setOnFinish} vi {@code process()} chay khong dong bo
+	 * (BAY 2): viet thang dong duoi la doi vung chon truoc khi nhac doi.
+	 */
+	private void endMove() {
+		this.moving = false;
+		if(!this.destination.isActive() || (this.deltaTick == 0 && this.deltaString == 0) ) {
+			this.destination.clear();
+			this.controller.redraw();
+			return;
+		}
+		final TGScoreSelection moved = new TGScoreSelection();
+		moved.copyFrom(this.destination);
+		this.destination.clear();
+
+		TGActionProcessor processor = new TGActionProcessor(this.controller.getContext(), TGMoveSelectionAction.NAME);
+		processor.setAttribute(TGSelectionActionUtil.ATTRIBUTE_SELECTION, this.copyOfSelection());
+		processor.setAttribute(TGMoveSelectionAction.ATTRIBUTE_DELTA_TICK, Long.valueOf(this.deltaTick));
+		processor.setAttribute(TGMoveSelectionAction.ATTRIBUTE_DELTA_STRING, Integer.valueOf(this.deltaString));
+		processor.setOnFinish(new Runnable() {
+			public void run() {
+				selection.copyFrom(moved);
+				controller.redraw();
+			}
+		});
+		processor.process();
+	}
+
+	/**
+	 * Xoa moi not trong vung chon (T36a, nut Xoa cua thanh cong cu ngu canh).
+	 *
+	 * <p>Vung chon duoc GIU LAI sau khi xoa: vung do van la mot khoang thoi gian
+	 * co that tren khuon nhac, va giu lai thi hoan tac xong la thay ngay no quay
+	 * ve. Bo chon luon se lam nguoi dung phai quet lai de thu lai.
+	 */
+	public void deleteSelection() {
+		if(!this.selection.isActive() || !this.canSelect() ) {
+			return;
+		}
+		TGActionProcessor processor = new TGActionProcessor(this.controller.getContext(), TGDeleteSelectionAction.NAME);
+		processor.setAttribute(TGSelectionActionUtil.ATTRIBUTE_SELECTION, this.copyOfSelection());
+		processor.setOnFinish(new Runnable() {
+			public void run() {
+				controller.redraw();
+			}
+		});
+		processor.process();
+	}
+
+	/**
+	 * Ban SAO cua vung chon de gui cho lenh. Khong gui chinh vat dang dung: lenh
+	 * chay o luong khac, con vung chon o day co the doi ngay sau do (nhay sang
+	 * cho moi, hoac bi bo chon vi mot cu cham).
+	 */
+	private TGScoreSelection copyOfSelection() {
+		TGScoreSelection copy = new TGScoreSelection();
+		copy.copyFrom(this.selection);
+		return copy;
+	}
+
 	/** Huy cu keo, khong chot gi. Vung chon cu (neu co) duoc giu nguyen. */
 	public void cancel() {
 		this.dragging = false;
+		this.moving = false;
 		this.preview.clear();
+		this.destination.clear();
 	}
 
 	/** Cham ra ngoai, doi che do, hoac dong ban nhac -> bo chon. */
 	public void clearSelection() {
 		this.dragging = false;
+		this.moving = false;
 		this.preview.clear();
+		this.destination.clear();
 		this.selection.clear();
 	}
 
 	public boolean isDragging() {
-		return this.dragging;
+		return (this.dragging || this.moving);
 	}
 
 	public boolean hasSelection() {
 		return this.selection.isActive();
+	}
+
+	/**
+	 * Hinh chu nhat bao ca vung chon tren man hinh, de dat thanh cong cu ngu
+	 * canh len tren no (T36a). Tra ve null khi khong co gi de bao.
+	 */
+	public UIRectangle getSelectionBounds() {
+		if(!this.selection.isActive() || !this.canSelect() ) {
+			return null;
+		}
+		TGLayout layout = this.controller.getLayout();
+		if( layout == null || layout.getSong() == null ) {
+			return null;
+		}
+		return new TGHitTester(layout).getSelectionBounds(this.selection);
 	}
 
 	/** Vung chon da chot. Day la cho cac lenh sau (xoa, chuyen quang...) doc vao. */
@@ -220,6 +476,15 @@ public class TGMarqueeController {
 			canvas.drawRect(x1, y1, x2, y2, this.dragFillPaint);
 			canvas.drawRect(x1, y1, x2, y2, this.dragStrokePaint);
 		}
+		// Bong mo o cho SAP DAT (T36a). Ve bang chinh phep gom dai cua vung chon,
+		// ap len vung chon da doi cho - nen bong mo nam dung noi not se roi vao,
+		// khong phai mot hinh truot theo ngon tay. "Thay o dau = dat vao do".
+		if( this.moving && this.destination.isActive() ) {
+			TGHitTester tester = new TGHitTester(layout);
+			List<UIRectangle> bands = tester.collectSelectionBands(this.destination);
+			this.drawRectangles(canvas, bands, this.ghostFillPaint);
+			this.drawRectangles(canvas, bands, this.ghostStrokePaint);
+		}
 	}
 
 	private void drawRectangles(Canvas canvas, List<UIRectangle> rectangles, Paint paint) {
@@ -251,6 +516,7 @@ public class TGMarqueeController {
 			}
 		}
 		this.cornerPx = (CORNER_DP * density);
+		this.grabPadPx = (GRAB_PAD_DP * density);
 
 		this.dragFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 		this.dragFillPaint.setStyle(Paint.Style.FILL);
@@ -268,5 +534,18 @@ public class TGMarqueeController {
 		this.notePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 		this.notePaint.setStyle(Paint.Style.FILL);
 		this.notePaint.setColor(Color.argb(ALPHA_NOTE, ACCENT_R, ACCENT_G, ACCENT_B));
+
+		this.ghostFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		this.ghostFillPaint.setStyle(Paint.Style.FILL);
+		this.ghostFillPaint.setColor(Color.argb(ALPHA_GHOST_FILL, ACCENT_R, ACCENT_G, ACCENT_B));
+
+		this.ghostStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		this.ghostStrokePaint.setStyle(Paint.Style.STROKE);
+		this.ghostStrokePaint.setStrokeWidth(STROKE_DP * density);
+		this.ghostStrokePaint.setColor(Color.argb(ALPHA_GHOST_STROKE, ACCENT_R, ACCENT_G, ACCENT_B));
+		// Vien net dut: bong mo la cho SE dat, khong phai cai dang co. Net lien se
+		// nhin y nhu mot vung chon thu hai da ton tai.
+		this.ghostStrokePaint.setPathEffect(new DashPathEffect(
+				new float[]{(6f * density), (4f * density)}, 0f));
 	}
 }

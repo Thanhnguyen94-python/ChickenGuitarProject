@@ -633,6 +633,71 @@ public class TGHitTester {
 		return rectangles;
 	}
 
+	/**
+	 * Diem neo cua mot vung chon tren MAN HINH (T36): dung cot cua phach dau
+	 * tien duoc chon, dung dong cua day {@code minString}.
+	 *
+	 * <p>Vi sao can: de keo vung chon di, phai do ra "neu dich ngon tay tu day
+	 * den kia thi vung chon roi vao phach nao, day nao". Cach do la lay diem neo
+	 * roi cong them do dich cua ngon tay, xong nem vao {@link #findHitPoint} -
+	 * tuc la DUNG lai phep khop phach san co, khong tu tinh nguoc tu x ra tick
+	 * (khoang cach ve khong ty le voi thoi gian nhac - xem {@link #applySlot}).
+	 *
+	 * @return {@code new float[]{x, y}} hoac null neu khong tim thay phach dau
+	 */
+	public float[] findSelectionAnchor(TGScoreSelection selection) {
+		TGTrackImpl track = this.findTrackByNumber(selection);
+		if (track == null) {
+			return null;
+		}
+		Iterator<?> it = track.getMeasures();
+		while (it.hasNext()) {
+			TGMeasureImpl measure = (TGMeasureImpl) it.next();
+			if (measure.isOutOfBounds() || measure.getTs() == null) {
+				continue;
+			}
+			float originX = (measure.getPosX() + measure.getHeaderImpl().getLeftSpacing(this.layout));
+			for (TGBeat beat : measure.getBeats()) {
+				if (beat.getStart() != selection.getStartTick()) {
+					continue;
+				}
+				TGBeatImpl beatImpl = (TGBeatImpl) beat;
+				float x = (originX + beatImpl.getPosX() + beatImpl.getSpacing(this.layout));
+				float y = (selection.getRegion() == TGHitPoint.REGION_SCORE
+						? this.getScoreTop(measure)
+						: this.getStringY(measure, selection.getMinString()));
+				return new float[]{x, y};
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Hinh chu nhat bao tron ca vung chon tren MAN HINH, hoac null neu vung chon
+	 * khong co gi hien ra (cuon ra ngoai khung nhin).
+	 *
+	 * <p>Dung de dat thanh cong cu ngu canh (T36) ngay tren vung chon. Tinh bang
+	 * cach gop cac dai ma {@link #collectSelectionBands} da tra ve - khong do
+	 * lai mot lan nua, de thanh cong cu khong bao gio lech khoi cai dang to sang.
+	 */
+	public UIRectangle getSelectionBounds(TGScoreSelection selection) {
+		List<UIRectangle> bands = this.collectSelectionBands(selection);
+		if (bands.isEmpty()) {
+			return null;
+		}
+		float x1 = Float.MAX_VALUE;
+		float y1 = Float.MAX_VALUE;
+		float x2 = -Float.MAX_VALUE;
+		float y2 = -Float.MAX_VALUE;
+		for (UIRectangle band : bands) {
+			x1 = Math.min(x1, band.getX());
+			y1 = Math.min(y1, band.getY());
+			x2 = Math.max(x2, band.getX() + band.getWidth());
+			y2 = Math.max(y2, band.getY() + band.getHeight());
+		}
+		return new UIRectangle(x1, y1, (x2 - x1), (y2 - y1));
+	}
+
 	private TGTrackImpl findTrackByNumber(TGScoreSelection selection) {
 		if (this.layout == null || this.layout.getSong() == null || selection == null || !selection.isActive()) {
 			return null;

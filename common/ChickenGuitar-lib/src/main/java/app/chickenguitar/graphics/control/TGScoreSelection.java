@@ -1,6 +1,14 @@
 package app.chickenguitar.graphics.control;
 
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+
+import app.chickenguitar.song.models.TGBeat;
+import app.chickenguitar.song.models.TGMeasure;
 import app.chickenguitar.song.models.TGNote;
+import app.chickenguitar.song.models.TGTrack;
+import app.chickenguitar.song.models.TGVoice;
 
 /**
  * Mot vung dang duoc chon tren khuon nhac (T35).
@@ -139,6 +147,68 @@ public class TGScoreSelection {
 	/** Phach bat dau o tick nay co nam trong khoang thoi gian duoc chon khong. */
 	public boolean containsTick(long tick) {
 		return (this.isActive() && tick >= this.startTick && tick <= this.endTick);
+	}
+
+	/**
+	 * Nhung not that su dang nam trong vung chon, doc tu bai hat (T36).
+	 *
+	 * <p><b>Day la DINH NGHIA DUY NHAT cua "nhung not dang duoc chon".</b> Ca
+	 * lenh di chuyen, lenh xoa, va sau nay ca thang/giang va truong do deu goi
+	 * vao day. Neu de moi lenh tu lap vong thi "vung chon" se co nhieu nghia
+	 * khac nhau tuy lenh - dung kieu hai danh sach lech nhau ma {@code CLAUDE.md}
+	 * cam.
+	 *
+	 * <p>Tra ve danh sach moi moi lan goi, va KHONG nho lai: con tro {@code TGNote}
+	 * chet ngay sau mot lan hoan tac (xem chu thich dau lop). Cho nen goi lai
+	 * ngay truoc khi dung, dung giu lai.
+	 *
+	 * @param track be chua vung chon. Khong doi chieu so hieu be o day - ben goi
+	 *              da phai lay dung be tu {@link #getTrackNumber()}.
+	 * @return danh sach not, co the rong. Khong bao gio null.
+	 */
+	public List<TGNote> collectNotes(TGTrack track) {
+		List<TGNote> notes = new ArrayList<TGNote>();
+		if(!this.isActive() || track == null ) {
+			return notes;
+		}
+		Iterator<TGMeasure> measures = track.getMeasures();
+		while( measures.hasNext() ) {
+			TGMeasure measure = measures.next();
+			for(TGBeat beat : measure.getBeats()) {
+				if(!this.containsTick(beat.getStart()) ) {
+					continue;
+				}
+				for(int v = 0; v < beat.countVoices(); v ++) {
+					TGVoice voice = beat.getVoice(v);
+					if( voice == null || voice.isRestVoice() ) {
+						continue;
+					}
+					for(TGNote note : voice.getNotes()) {
+						if( this.contains(note) ) {
+							notes.add(note);
+						}
+					}
+				}
+			}
+		}
+		return notes;
+	}
+
+	/**
+	 * Vung chon nay doi di {@code deltaTick} ve thoi gian va {@code deltaString}
+	 * ve day (T36). Dung cho HAI viec: ve bong mo o cho sap dat, va chuyen vung
+	 * chon sang cho moi sau khi di chuyen xong.
+	 *
+	 * <p>Tra ve vat MOI, khong sua vat goc: luc dang keo thi vung chon cu van
+	 * phai con nguyen tren man hinh de nguoi dung thay "tu day sang day".
+	 */
+	public TGScoreSelection translated(long deltaTick, int deltaString) {
+		TGScoreSelection moved = new TGScoreSelection();
+		if( this.isActive() ) {
+			moved.set(this.trackNumber, this.startTick + deltaTick, this.endTick + deltaTick,
+					this.minString + deltaString, this.maxString + deltaString, this.region);
+		}
+		return moved;
 	}
 
 	public int getTrackNumber() {

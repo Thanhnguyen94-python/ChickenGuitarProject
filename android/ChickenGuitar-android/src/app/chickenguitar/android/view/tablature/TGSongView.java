@@ -81,6 +81,8 @@ public class TGSongView extends View {
 	private boolean focusHorizontal;
 	private float focusFadeLength;
 	private TGPlayDeckView playDeck;
+	/** T36a: thanh cong cu ngu canh cua vung chon. Tim mot lan roi nho lai. */
+	private TGSelectionToolbarView selectionToolbar;
 	/** Vung sang cua che do Phat, tinh san luc ve ban nhac. */
 	private boolean playFocusValid;
 	private float playFocusFrom;
@@ -621,6 +623,12 @@ public class TGSongView extends View {
 			// khung so voi 2,0ms - BAY 4. Lop nay tu hoi che do, khong hoi o day.
 			this.controller.getMarqueeController().draw(canvas);
 
+			// Thanh cong cu ngu canh cua vung chon (T36a) bam theo vung chon vua ve.
+			// Dong bo o DAY chu khong o cho chot vung chon: vung chon trot di khi
+			// cuon ban nhac, va cuon thi khong di qua cho chot nao ca - chi di qua
+			// day. No tu bo qua khi khong co gi doi, nen khong sinh vong ve lai.
+			this.syncSelectionToolbar();
+
 			// Vong ve lai LIEN TUC trong luc phat. Khong cho su kien "doi not" nua:
 			// su kien do chi den moi not mot lan (hon 600ms o tempo 90) nen ban nhac
 			// dung im roi giat. postInvalidateOnAnimation bam theo nhip quet man hinh
@@ -698,6 +706,28 @@ public class TGSongView extends View {
 	public void refreshPlaySpotlight() {
 		this.spotlightLoaded = false;
 		this.redraw();
+	}
+
+	/**
+	 * Dat thanh cong cu ngu canh dung cho tren vung chon (T36a).
+	 *
+	 * <p>Tim view mot lan roi nho lai, giong cach {@link #notifyTouchLocked} lam
+	 * voi ban dieu khien che do Phat: {@code findViewById} moi khung hinh la mot
+	 * phep do cay view moi khung hinh.
+	 */
+	private void syncSelectionToolbar() {
+		if (this.selectionToolbar == null) {
+			View root = this.getRootView();
+			if (root != null) {
+				View found = root.findViewById(R.id.tgSelectionToolbar);
+				if (found instanceof TGSelectionToolbarView) {
+					this.selectionToolbar = (TGSelectionToolbarView) found;
+				}
+			}
+		}
+		if (this.selectionToolbar != null) {
+			this.selectionToolbar.syncTo(this.controller);
+		}
 	}
 
 	private void notifyTouchLocked() {

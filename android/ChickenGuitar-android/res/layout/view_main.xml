@@ -68,6 +68,18 @@
             android:layout_marginBottom="24dp" />
 
         <!--
+          Thanh cong cu ngu canh cua vung chon (T36a). wrap_content: no chi chiem
+          dung cai hop cua minh o goc trai tren roi tu dich bang translation, nen
+          khong an cu cham o cho khac. Dat SAU vong chon not de nhan duoc cu cham
+          (thu tu khai bao = thu tu xep lop), va TRUOC chip che do de chip van
+          nam tren cung.
+        -->
+        <app.chickenguitar.android.view.tablature.TGSelectionToolbarView
+            android:id="@+id/tgSelectionToolbar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+        <!--
           Chip che do (T24) nam TREN CUNG, de len ban nhac. Phai la phan tu cuoi
           trong FrameLayout de khong bi vong chon not phu kin. Khong dat thanh
           mot thanh rieng: no chi cao 38dp va de len, khong an cho ve ban nhac.
