@@ -175,7 +175,10 @@ import app.chickenguitar.editor.action.note.TGIncrementNoteSemitoneAction;
 import app.chickenguitar.editor.action.note.TGInsertChordAction;
 import app.chickenguitar.android.action.impl.note.TGDropNoteAction;
 import app.chickenguitar.android.action.impl.selection.TGDeleteSelectionAction;
+import app.chickenguitar.android.action.impl.selection.TGDuplicateSelectionAction;
 import app.chickenguitar.android.action.impl.selection.TGMoveSelectionAction;
+import app.chickenguitar.android.action.impl.selection.TGSetSelectionDurationAction;
+import app.chickenguitar.android.action.impl.selection.TGTransposeSelectionAction;
 import app.chickenguitar.editor.action.note.TGInsertRestBeatAction;
 import app.chickenguitar.editor.action.note.TGInsertTextAction;
 import app.chickenguitar.editor.action.note.TGMoveBeatsAction;
@@ -325,6 +328,9 @@ public class TGActionInstaller {
 		// T36 - lam viec tren vung chon quet duoc (T35). Phai co ca o TGActionConfigMap.
 		installAction(new TGMoveSelectionAction(context));
 		installAction(new TGDeleteSelectionAction(context));
+		installAction(new TGDuplicateSelectionAction(context));
+		installAction(new TGTransposeSelectionAction(context));
+		installAction(new TGSetSelectionDurationAction(context));
 		installAction(new TGMoveBeatsAction(context));
 		installAction(new TGMoveBeatsLeftAction(context));
 		installAction(new TGMoveBeatsRightAction(context));

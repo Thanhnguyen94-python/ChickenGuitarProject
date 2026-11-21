@@ -10,7 +10,10 @@ import android.util.DisplayMetrics;
 import android.view.View;
 
 import app.chickenguitar.android.action.impl.selection.TGDeleteSelectionAction;
+import app.chickenguitar.android.action.impl.selection.TGDuplicateSelectionAction;
 import app.chickenguitar.android.action.impl.selection.TGMoveSelectionAction;
+import app.chickenguitar.android.action.impl.selection.TGSetSelectionDurationAction;
+import app.chickenguitar.android.action.impl.selection.TGTransposeSelectionAction;
 import app.chickenguitar.android.action.impl.selection.TGSelectionActionUtil;
 import app.chickenguitar.android.mode.TGModeManager;
 import app.chickenguitar.editor.action.TGActionProcessor;
@@ -116,6 +119,8 @@ public class TGMarqueeController {
 	private int deltaString;
 	/** Vung chon se roi vao dau - dung de ve bong mo, va de nhay sang sau khi xong. */
 	private TGScoreSelection destination;
+	/** Lenh vung chon chay gan nhat co lam duoc gi khong (T36b). */
+	private boolean lastActionDone;
 
 	private Paint dragFillPaint;
 	private Paint dragStrokePaint;
@@ -374,18 +379,85 @@ public class TGMarqueeController {
 	 * co that tren khuon nhac, va giu lai thi hoan tac xong la thay ngay no quay
 	 * ve. Bo chon luon se lam nguoi dung phai quet lai de thu lai.
 	 */
-	public void deleteSelection() {
+	public void deleteSelection(Runnable listener) {
+		this.runSelectionAction(TGDeleteSelectionAction.NAME, null, null, listener);
+	}
+
+	/**
+	 * Nhan ban vung chon, dat ban sao ngay sau, roi vung chon NHAY SANG ban sao
+	 * (T36b).
+	 *
+	 * <p>Nhay sang la phan chinh cua y tuong: lap mot cau nhac thuong di theo
+	 * chuoi "nhan ban, nhan ban, nhan ban". Neu vung chon o lai cho cu thi cu
+	 * bam thu hai se nhan ban chinh cai cu mot lan nua, de chong len ban sao.
+	 *
+	 * @param listener duoc goi tren luong NEN sau khi lenh chay xong
+	 */
+	public void duplicateSelection(final Runnable listener) {
+		this.runSelectionAction(TGDuplicateSelectionAction.NAME, null, null, listener);
+	}
+
+	/** Chuyen quang ca vung chon mot nua cung (T36b). */
+	public void transposeSelection(boolean up, final Runnable listener) {
+		this.runSelectionAction(TGTransposeSelectionAction.NAME,
+				TGTransposeSelectionAction.ATTRIBUTE_UP, Boolean.valueOf(up), listener);
+	}
+
+	/** Doi truong do moi phach trong vung chon (T36b). */
+	public void setSelectionDuration(int durationValue, boolean dotted, final Runnable listener) {
 		if(!this.selection.isActive() || !this.canSelect() ) {
 			return;
 		}
-		TGActionProcessor processor = new TGActionProcessor(this.controller.getContext(), TGDeleteSelectionAction.NAME);
+		TGActionProcessor processor = this.newSelectionProcessor(TGSetSelectionDurationAction.NAME, listener);
+		processor.setAttribute(TGSetSelectionDurationAction.ATTRIBUTE_DURATION_VALUE, Integer.valueOf(durationValue));
+		processor.setAttribute(TGSetSelectionDurationAction.ATTRIBUTE_DOTTED, Boolean.valueOf(dotted));
+		processor.process();
+	}
+
+	/**
+	 * Cho biet lenh vung chon vua chay co LAM duoc gi khong. Doc ngay trong
+	 * {@code listener}; sau do no bi ghi de boi lenh ke tiep.
+	 */
+	public boolean wasLastActionDone() {
+		return this.lastActionDone;
+	}
+
+	private void runSelectionAction(String actionName, String attribute, Object value, Runnable listener) {
+		if(!this.selection.isActive() || !this.canSelect() ) {
+			return;
+		}
+		TGActionProcessor processor = this.newSelectionProcessor(actionName, listener);
+		if( attribute != null ) {
+			processor.setAttribute(attribute, value);
+		}
+		processor.process();
+	}
+
+	/**
+	 * Mot {@link TGActionProcessor} da gan san vung chon va duong tra ket qua.
+	 *
+	 * <p>Ket qua phai di qua mot vat rieng ({@code TGSelectionActionUtil.Result})
+	 * chu khong doc lai tu {@code TGActionContext}: {@code setOnFinish} khong
+	 * duoc dua context vao. Xem chu thich o lop {@code Result}.
+	 */
+	private TGActionProcessor newSelectionProcessor(String actionName, final Runnable listener) {
+		final TGSelectionActionUtil.Result result = new TGSelectionActionUtil.Result();
+		TGActionProcessor processor = new TGActionProcessor(this.controller.getContext(), actionName);
 		processor.setAttribute(TGSelectionActionUtil.ATTRIBUTE_SELECTION, this.copyOfSelection());
+		processor.setAttribute(TGSelectionActionUtil.ATTRIBUTE_RESULT, result);
 		processor.setOnFinish(new Runnable() {
 			public void run() {
+				lastActionDone = result.isDone();
+				if( result.getSelection() != null ) {
+					selection.copyFrom(result.getSelection());
+				}
 				controller.redraw();
+				if( listener != null ) {
+					listener.run();
+				}
 			}
 		});
-		processor.process();
+		return processor;
 	}
 
 	/**

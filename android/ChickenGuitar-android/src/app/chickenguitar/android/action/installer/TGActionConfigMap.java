@@ -187,7 +187,10 @@ import app.chickenguitar.editor.action.note.TGDeleteNoteOrRestAction;
 import app.chickenguitar.editor.action.note.TGIncrementNoteSemitoneAction;
 import app.chickenguitar.android.action.impl.note.TGDropNoteAction;
 import app.chickenguitar.android.action.impl.selection.TGDeleteSelectionAction;
+import app.chickenguitar.android.action.impl.selection.TGDuplicateSelectionAction;
 import app.chickenguitar.android.action.impl.selection.TGMoveSelectionAction;
+import app.chickenguitar.android.action.impl.selection.TGSetSelectionDurationAction;
+import app.chickenguitar.android.action.impl.selection.TGTransposeSelectionAction;
 import app.chickenguitar.editor.action.note.TGInsertRestBeatAction;
 import app.chickenguitar.editor.action.note.TGInsertTextAction;
 import app.chickenguitar.editor.action.note.TGMoveBeatsAction;
@@ -388,6 +391,9 @@ public class TGActionConfigMap extends TGActionMap<TGActionConfig> {
 		// hoan tac se tra lai thieu. Lenh dan o nhip co san cung dung song generic.
 		this.map(TGMoveSelectionAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_SONG_CTL, UNDOABLE_SONG_GENERIC);
 		this.map(TGDeleteSelectionAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_SONG_CTL, UNDOABLE_SONG_GENERIC);
+		this.map(TGDuplicateSelectionAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_SONG_CTL, UNDOABLE_SONG_GENERIC);
+		this.map(TGTransposeSelectionAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_SONG_CTL, UNDOABLE_SONG_GENERIC);
+		this.map(TGSetSelectionDurationAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_SONG_CTL, UNDOABLE_SONG_GENERIC);
 		this.map(TGMoveBeatsAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_SONG_CTL, UNDOABLE_TRACK_GENERIC);
 		this.map(TGMoveBeatsLeftAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_ITEMS_CTL);
 		this.map(TGMoveBeatsRightAction.NAME, LOCKABLE | DISABLE_ON_PLAY, UPDATE_ITEMS_CTL);
