@@ -511,3 +511,29 @@ nhạc đã có thì `hitPoint.isValid()` trả false — **đúng như thiết 
 nhìn từ ngoài y hệt "kéo thả bị hỏng". Đã mất thời gian vì chuyện này.
 
 Luôn `screencap` và **xem ảnh** để lấy toạ độ, rồi mới gửi cử chỉ.
+
+## Lời nhắn trong commit KHÔNG phải bằng chứng là cơ chế có thật
+
+T31b viết trong commit: "mọi kích thước đi qua `dp()` và `dp()` nhân thêm hệ số
+thu nhỏ". Câu đó mô tả **ý định**, không mô tả code. Thật ra `dp()` chỉ nhân
+`density`; `metricScale` được tính trong `onMeasure` rồi **không ai đọc**. Cả cơ
+chế "bảng tự thu nhỏ cho vừa màn hẹp" là code chết. Build xanh, logcat sạch,
+chỉ ảnh chụp ở 360dp mới lòi ra.
+
+Cách bắt, rẻ và chắc: **một biến tính ra thì phải grep xem ai đọc nó.**
+`grep -n metricScale` ra đúng ba dòng — khai báo, gán 1, gán giá trị. Không có
+dòng nào đọc. Ba mươi giây, không cần dựng, không cần máy.
+
+Luật: khi nghiệm thu một thay đổi nói rằng "X ảnh hưởng tới mọi Y", đừng đọc lời
+giải thích — grep tên X và đếm chỗ ĐỌC. Không có chỗ đọc thì X không tồn tại.
+
+## Màn hẹp phải đo bằng máy, không ước lượng
+
+`wm size 1080x2340` + `wm density 480` cho đúng 360dp. Nhưng máy đang nằm ngang
+thì đó vẫn là 780dp - phải ép dọc nữa:
+`settings put system accelerometer_rotation 0; settings put system user_rotation 0`.
+Xong **trả lại hết**: `wm size reset; wm density reset; accelerometer_rotation 1`.
+
+Bị cắt vì tràn trong `FrameLayout` thì cắt **đều hai đầu** (vì `center_horizontal`),
+và bo góc biến mất. Thấy bảng chạm sát hai mép màn hình, không còn bo góc, là
+tràn chứ không phải "thiết kế sát mép".
