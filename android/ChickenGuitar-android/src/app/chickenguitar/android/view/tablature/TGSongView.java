@@ -214,7 +214,7 @@ public class TGSongView extends View {
 			// lai do cung danh dau con tro "co thay doi" (TGCaret.moveTo ->
 			// setChanges) va neu de nhanh kia chay thi man hinh bi nem ve con tro.
 			boolean viewportRestored = false;
-			if (this.controller.consumeLayoutReloaded()) {
+			if (this.controller.consumeViewportRestore()) {
 				viewportRestored = this.restoreViewportAnchor(area);
 			}
 

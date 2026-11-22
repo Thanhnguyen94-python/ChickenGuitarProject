@@ -47,6 +47,8 @@ public class TGSongViewController implements TGController {
 	private float scalePreview;
 	/** T38: bo cuc vua duoc nap lai (doi muc phong) - xem {@link #scale(float)}. */
 	private boolean layoutReloaded;
+	/** T38: bo cuc da nap lai VA da tinh lai be rong o nhip - gio moi doi cuon duoc. */
+	private boolean viewportRestorePending;
 
 	public void resetLayout() {
 		this.getLayout().updateSong();
@@ -88,6 +90,10 @@ public class TGSongViewController implements TGController {
 	public void resetScroll() {
 		this.getScroll().getX().reset(true, 0, 0, 0);
 		this.getScroll().getY().reset(true, 0, 0, 0);
+		// Ve dau bai la mot quyet dinh ro rang (mo bai khac, xoay man hinh) -
+		// cai neo khung nhin cu khong duoc phep keo nguoc lai.
+		this.layoutReloaded = false;
+		this.viewportRestorePending = false;
 	}
 
 	public void setHorizontalScrollEnabled(boolean enabled) {
@@ -106,6 +112,22 @@ public class TGSongViewController implements TGController {
 		this.getLayout().updateSong();
 		this.getCaret().update();
 		this.disposeUnregisteredResources();
+
+		// T38: CHI o day moi duoc bat den xanh cho viec giu khung nhin. Doi muc
+		// phong (loadStyles) mot minh chua du: be rong o nhip la gia tri da tinh
+		// san, phai doi updateSong() tinh lai thi toa do o nhip moi dung muc
+		// phong moi. Doi cuon som hon mot nhip la doi theo toa do CU va ban nhac
+		// nhay di mot doan - da thay that tren may truoc khi sua cho nay.
+		if( this.layoutReloaded ) {
+			this.layoutReloaded = false;
+			this.viewportRestorePending = true;
+			// BAY 5: toa do o nhip (setPosX) chi duoc tinh lai khi anh dem ca
+			// ban nhac duoc ve lai. Khong xin ve lai o day thi lan ve ke tiep
+			// van cam toa do cua MUC PHONG CU, va phep dat lai cuon se tru nham
+			// so - da thay that: phong nho mot nua thi ban nhac nhay di hai o
+			// nhip thay vi dung yen.
+			this.getLayoutPainter().refreshBuffer();
+		}
 	}
 
 	public void updateMeasures(List<Integer> numbers) {
@@ -134,14 +156,13 @@ public class TGSongViewController implements TGController {
 	}
 
 	/**
-	 * Bo cuc co vua duoc nap lai khong? Doc MOT lan roi tu xoa - vong ve la
-	 * nguoi doc duy nhat, doc xong thi co phai tat ngay de lan ve sau khong an
-	 * nham.
+	 * Lan ve nay co phai dat lai khung nhin khong? Doc MOT lan roi tu xoa -
+	 * vong ve la nguoi doc duy nhat.
 	 */
-	public boolean consumeLayoutReloaded() {
-		boolean reloaded = this.layoutReloaded;
-		this.layoutReloaded = false;
-		return reloaded;
+	public boolean consumeViewportRestore() {
+		boolean pending = this.viewportRestorePending;
+		this.viewportRestorePending = false;
+		return pending;
 	}
 
 	/** Xin tu can lai muc phong cho ban nhac vua man hinh - xem TGSongView. */
