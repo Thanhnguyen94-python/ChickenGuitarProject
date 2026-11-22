@@ -13,6 +13,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewOutlineProvider;
 
+import app.chickenguitar.android.R;
 import app.chickenguitar.android.application.TGApplicationUtil;
 import app.chickenguitar.android.mode.TGAppMode;
 import app.chickenguitar.android.mode.TGModeListener;
@@ -166,6 +167,9 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 	/** Nut vua bi tu choi - to do mot nhip roi tat. */
 	private int refusedButton = -1;
 
+	/** Chip che do - tim mot lan roi nho lai, xem {@link #hitsModeChip}. */
+	private View modeChip;
+
 	/** Do dich da ap lan truoc - de khong goi lai {@code setTranslation} moi khung. */
 	private float appliedX = Float.NaN;
 	private float appliedY = Float.NaN;
@@ -308,15 +312,27 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 			return;
 		}
 		float gap = this.dp(GAP_DP);
-		float x = (bounds.getX() + (bounds.getWidth() / 2f) - (width / 2f));
-		float y = (bounds.getY() - height - gap);
-		if( y < 0f ) {
-			// Khong con cho ben tren -> xuong duoi vung chon.
-			y = (bounds.getY() + bounds.getHeight() + gap);
-		}
 		float maxX = (this.getViewWidth() - width);
 		float maxY = (this.getViewHeight() - height);
+		// Can be ngang TRUOC khi quyet dinh tren/duoi: phep thu "co phu chip che
+		// do khong" phai hoi ve dung cho thanh SE nam, khong phai cho mong muon.
+		float x = (bounds.getX() + (bounds.getWidth() / 2f) - (width / 2f));
 		x = Math.max(0f, (maxX > 0f ? Math.min(x, maxX) : 0f));
+		float y = (bounds.getY() - height - gap);
+		float below = (bounds.getY() + bounds.getHeight() + gap);
+		if( y < 0f ) {
+			// Khong con cho ben tren -> xuong duoi vung chon.
+			y = below;
+		}
+		// T41: o man hep (360dp) thanh chiem gan tron be ngang nen khi vung chon
+		// nam cao, thanh PHU KIN chip che do o goc tren phai - khong chan cu cham
+		// nao nhung nguoi dung mat cho doi Xem/Soan/Phat cho toi khi bo chon.
+		// Ne sang ngang khong duoc (thanh rong gan bang ca man hinh), nen doi
+		// TANG: xuong duoi vung chon. Chi doi khi ben duoi con du cho - khong du
+		// thi tha de nguyen o tren, con hon day thanh ra ngoai man hinh.
+		else if( this.hitsModeChip(x, y, width, height) && ((below + height) <= this.getViewHeight()) ) {
+			y = below;
+		}
 		y = Math.max(0f, (maxY > 0f ? Math.min(y, maxY) : 0f));
 
 		if( x != this.appliedX || y != this.appliedY ) {
@@ -1018,6 +1034,38 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 
 	public void onEditBlocked(TGAppMode mode) {
 		// Chip che do tu lo viec giai thich.
+	}
+
+	/**
+	 * Thanh dat o cho nay co PHU LEN chip che do khong? (T41)
+	 *
+	 * <p>Chip {@code R.id.tgModeSwitch} va thanh nay la hai con cua CUNG mot
+	 * {@code FrameLayout} ({@code main_body}, xem {@code view_main.xml}), nen
+	 * {@code getLeft()/getTop()} cua chip da cung he toa do voi do dich
+	 * ({@code translation}) cua thanh - khong phai quy doi qua man hinh.
+	 *
+	 * <p>Tim chip MOT lan roi nho lai: ham nay duoc goi tu vong ve, do cay view
+	 * moi khung hinh la phi.
+	 */
+	private boolean hitsModeChip(float x, float y, float width, float height) {
+		View chip = this.findModeChip();
+		if( chip == null || chip.getVisibility() != View.VISIBLE || chip.getWidth() <= 0 || chip.getHeight() <= 0 ) {
+			return false;
+		}
+		float left = (chip.getLeft() + chip.getTranslationX());
+		float top = (chip.getTop() + chip.getTranslationY());
+		return ((x < (left + chip.getWidth())) && ((x + width) > left)
+				&& (y < (top + chip.getHeight())) && ((y + height) > top));
+	}
+
+	private View findModeChip() {
+		if( this.modeChip == null ) {
+			View parent = (View) this.getParent();
+			if( parent != null ) {
+				this.modeChip = parent.findViewById(R.id.tgModeSwitch);
+			}
+		}
+		return this.modeChip;
 	}
 
 	private float getViewWidth() {
