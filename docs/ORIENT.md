@@ -329,10 +329,22 @@ về JBR của Android Studio.** Gốc repo git là `app/`, **không** phải th
 300–600ms thì hệ thống **huỷ cử chỉ giữa đường**. Toạ độ `adb input` khớp
 `screencap`, không cần quy đổi.
 
-**BẪY 19 — `adb shell input` KHÔNG giả lập được đa chạm.** `input motionevent`
-chỉ nhận `<DOWN|UP|MOVE> x y`, không có chỉ số ngón (`input` đời này đã kiểm).
-Mọi hành vi hai ngón (pan hai ngón, chụm phóng) **phải thử bằng tay**, đừng viết
-"đã kiểm" cho chúng.
+**BẪY 19 — ĐÃ HẾT (T37, 22/11). `adb shell input` vẫn không đa chạm, nhưng
+`uinput` thì được.** `input motionevent` chỉ nhận `<DOWN|UP|MOVE> x y`, không có
+chỉ số ngón. `sendevent` vào `/dev/input/event11` bị chặn (`Permission denied` —
+SELinux, không có root). **Đường đi được: lệnh `/system/bin/uinput`**, nó dựng
+một màn hình cảm ứng **ảo** và `/dev/uinput` thì user `shell` ghi được (nhóm
+`uhid`). Bộ sinh cử chỉ: `misc/testing/gen_multitouch.py` — đã dùng để kiểm
+cuộn hai ngón và chụm phóng của T37 trên máy thật.
+
+Hai bẫy con của đường này, đọc kỹ trước khi dùng (chép ở đầu file đó):
+- **Toạ độ bị XOAY.** Bảng cảm ứng báo theo khung DỌC: `screenX = rawY`,
+  `screenY = 1439 − rawX`. Quên là cú kéo ngang thành cú kéo dọc, và nhìn từ
+  ngoài y hệt "hai ngón không chạy".
+- **Độ trễ sau `register` chính là độ lệch đồng hồ của sự kiện.** Mọi sự kiện
+  bơm vào mang dấu thời gian lúc đăng ký thiết bị, nên để trễ 1500ms là
+  `getDownTime()` chậm 1500ms và `GestureDetector` bắn **nhấn-giữ ngay lập tức**
+  (nó hẹn giờ theo `downTime + 500ms`, đã qua từ lâu). Giữ độ trễ ở **250ms**.
 
 **BẪY 8 — luôn truyền `-s R52Y509V2CY`.** Có một emulator thứ hai trạng thái
 `unauthorized`; thiếu `-s` là lệnh đi sai máy hoặc báo lỗi mơ hồ.
