@@ -22,6 +22,8 @@ import app.chickenguitar.graphics.control.TGHitTester;
 import app.chickenguitar.graphics.control.TGLayout;
 import app.chickenguitar.graphics.control.TGNoteImpl;
 import app.chickenguitar.graphics.control.TGScoreSelection;
+import app.chickenguitar.song.models.TGDuration;
+import app.chickenguitar.song.models.TGNote;
 import app.chickenguitar.song.models.TGTrack;
 import app.chickenguitar.ui.resource.UIRectangle;
 
@@ -121,6 +123,20 @@ public class TGMarqueeController {
 	private TGScoreSelection destination;
 	/** Lenh vung chon chay gan nhat co lam duoc gi khong (T36b). */
 	private boolean lastActionDone;
+
+	// ------------------------------------------- T37: nhan ban co chon cho dat
+	/**
+	 * Dang o buoc DAT CHO cua nhan ban: ban sao chua duoc ghi vao bai, nguoi
+	 * dung dang dich no bang mui ten.
+	 *
+	 * <p>Chua ghi gi het cho toi khi bam Xong - nen nut Huy khong phai hoan tac
+	 * cai gi, va lich su hoan tac khong co buoc rac nao.
+	 */
+	private boolean placing;
+	/** Do dich cua ban sao so voi vung chon, tinh bang tick. */
+	private long placeDelta;
+	/** true = chen o nhip trong roi dat vao; false = ghi de len cai dang co. */
+	private boolean placeInsert;
 
 	private Paint dragFillPaint;
 	private Paint dragStrokePaint;
@@ -414,6 +430,149 @@ public class TGMarqueeController {
 		processor.process();
 	}
 
+	// ------------------------------------------- T37: nhan ban co chon cho dat
+
+	/**
+	 * Mot phach = buoc dich nho nhat cua mui ten. Dich theo phach chu khong theo
+	 * pixel nen ban sao KHONG BAO GIO roi vao tick le - do la ca ly do buoc dat
+	 * cho nay ton tai (keo tay thi roi vao tick le va de len not co san).
+	 */
+	private static final long PLACE_STEP = TGDuration.QUARTER_TIME;
+
+	/**
+	 * Bat dau buoc dat cho cho nut Nhan ban (T37).
+	 *
+	 * <p>Cho dat ban dau la <b>ngay sau vung chon</b> - dung cho ma T36b dat
+	 * thang vao. Nguoi dung khong doi gi thi bam Xong la ra ket qua cu, nen
+	 * viec hay lam nhat van chi ton mot cham nua.
+	 *
+	 * @return false neu khong co gi de nhan ban
+	 */
+	public boolean beginPlacement() {
+		if(!this.selection.isActive() || !this.canSelect() ) {
+			return false;
+		}
+		TGTrack track = this.findSelectionTrack();
+		if( track == null ) {
+			return false;
+		}
+		List<TGNote> notes = this.selection.collectNotes(track);
+		if( notes.isEmpty() ) {
+			return false;
+		}
+		long shift = TGSelectionActionUtil.defaultDuplicateShift(this.selection, notes);
+		if( shift <= 0 ) {
+			return false;
+		}
+		this.placing = true;
+		this.placeInsert = false;
+		this.placeDelta = shift;
+		this.refreshPlacementGhost();
+		return true;
+	}
+
+	public boolean isPlacing() {
+		return this.placing;
+	}
+
+	public boolean isPlaceInsert() {
+		return this.placeInsert;
+	}
+
+	public void setPlaceInsert(boolean placeInsert) {
+		if( this.placing && this.placeInsert != placeInsert ) {
+			this.placeInsert = placeInsert;
+			this.controller.redraw();
+		}
+	}
+
+	/**
+	 * Dich ban sao mot phach toi (+1) hoac lui (-1).
+	 *
+	 * @return true neu that su dich duoc - de ben goi biet co nen rung mot nhip
+	 *         khong. Dung sat gioi han ma van rung moi buoc la noi doi voi ngon tay.
+	 */
+	public boolean nudgePlacement(int steps) {
+		if(!this.placing ) {
+			return false;
+		}
+		long wanted = (this.placeDelta + (steps * PLACE_STEP));
+		// Khong cho de len chinh no, va khong cho ra ngoai bai hat: ra ngoai thi
+		// khong ve duoc bong mo, ma khong thay bong mo thi dat cho thanh mu.
+		if( wanted == 0 ) {
+			wanted += (steps * PLACE_STEP);
+		}
+		if(!this.isPlacementInsideSong(wanted) ) {
+			return false;
+		}
+		this.placeDelta = wanted;
+		this.refreshPlacementGhost();
+		return true;
+	}
+
+	/** Chot: chay lenh nhan ban voi cho dat va kieu dat dang chon. */
+	public void commitPlacement(final Runnable listener) {
+		if(!this.placing ) {
+			return;
+		}
+		long delta = this.placeDelta;
+		boolean insert = this.placeInsert;
+		this.endPlacement();
+		if(!this.selection.isActive() || !this.canSelect() ) {
+			return;
+		}
+		TGActionProcessor processor = this.newSelectionProcessor(TGDuplicateSelectionAction.NAME, listener);
+		processor.setAttribute(TGDuplicateSelectionAction.ATTRIBUTE_DELTA_TICK, Long.valueOf(delta));
+		processor.setAttribute(TGDuplicateSelectionAction.ATTRIBUTE_INSERT_MEASURES, Boolean.valueOf(insert));
+		processor.process();
+	}
+
+	/** Bo buoc dat cho. Khong co gi phai hoan tac: chua ghi gi vao bai hat. */
+	public void cancelPlacement() {
+		if(!this.placing ) {
+			return;
+		}
+		this.endPlacement();
+		this.controller.redraw();
+	}
+
+	private void endPlacement() {
+		this.placing = false;
+		this.placeDelta = 0;
+		this.placeInsert = false;
+		this.destination.clear();
+	}
+
+	private void refreshPlacementGhost() {
+		this.destination.copyFrom(this.selection.translated(this.placeDelta, 0));
+		this.controller.redraw();
+	}
+
+	/** Cho dat co con nam trong bai hat khong (de con ve duoc bong mo). */
+	private boolean isPlacementInsideSong(long delta) {
+		TGTrack track = this.findSelectionTrack();
+		if( track == null ) {
+			return false;
+		}
+		TGLayout layout = this.controller.getLayout();
+		if( layout == null || layout.getSong() == null ) {
+			return false;
+		}
+		long start = (this.selection.getStartTick() + delta);
+		if( start < TGDuration.QUARTER_TIME ) {
+			return false;
+		}
+		return (layout.getSongManager().getTrackManager().getMeasureAt(track, start) != null);
+	}
+
+	private TGTrack findSelectionTrack() {
+		TGLayout layout = this.controller.getLayout();
+		if( layout == null || layout.getSong() == null || layout.getSongManager() == null ) {
+			return null;
+		}
+		return layout.getSongManager().getTrack(layout.getSong(), this.selection.getTrackNumber());
+	}
+
 	/**
 	 * Cho biet lenh vung chon vua chay co LAM duoc gi khong. Doc ngay trong
 	 * {@code listener}; sau do no bi ghi de boi lenh ke tiep.
@@ -483,6 +642,9 @@ public class TGMarqueeController {
 	public void clearSelection() {
 		this.dragging = false;
 		this.moving = false;
+		this.placing = false;
+		this.placeDelta = 0;
+		this.placeInsert = false;
 		this.preview.clear();
 		this.destination.clear();
 		this.selection.clear();
@@ -551,7 +713,7 @@ public class TGMarqueeController {
 		// Bong mo o cho SAP DAT (T36a). Ve bang chinh phep gom dai cua vung chon,
 		// ap len vung chon da doi cho - nen bong mo nam dung noi not se roi vao,
 		// khong phai mot hinh truot theo ngon tay. "Thay o dau = dat vao do".
-		if( this.moving && this.destination.isActive() ) {
+		if( (this.moving || this.placing) && this.destination.isActive() ) {
 			TGHitTester tester = new TGHitTester(layout);
 			List<UIRectangle> bands = tester.collectSelectionBands(this.destination);
 			this.drawRectangles(canvas, bands, this.ghostFillPaint);

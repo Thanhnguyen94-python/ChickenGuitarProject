@@ -8,6 +8,7 @@ import android.graphics.RectF;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.AttributeSet;
+import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewOutlineProvider;
@@ -87,6 +88,21 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 	/** Nut cuoi cua hang truong do: quay lai hang chinh. */
 	private static final int BTN_BACK = DURATION_VALUES.length;
 
+	// --- hang DAT CHO cua nhan ban (T37) ---
+	private static final int BTN_PLACE_PREV = 0;
+	private static final int BTN_PLACE_NEXT = 1;
+	private static final int BTN_PLACE_MODE = 2;
+	private static final int BTN_PLACE_DONE = 3;
+	private static final int BTN_PLACE_CANCEL = 4;
+	private static final int PLACE_COUNT = 5;
+
+	/** Giu mui ten bao lau thi bat dau lap. */
+	private static final int REPEAT_DELAY_MS = 400;
+	/** Giu tiep thi moi buoc cach nhau bao lau. */
+	private static final int REPEAT_STEP_MS = 120;
+
+	private static final int COLOR_OK = 0xFF66BB6A;
+
 	/** Vung cham mot nut. Khong duoc nho hon 48dp ({@code CLAUDE.md}). */
 	private static final float BTN_DP = 56f;
 	private static final float PAD_DP = 6f;
@@ -106,6 +122,13 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 	private int pressedButton = -1;
 	/** Dang o hang truong do thay vi hang chinh. */
 	private boolean durationRow;
+	/** Dang o hang dat cho cua nhan ban (T37). */
+	private boolean placeRow;
+	/** Mui ten dang bi giu - de lap buoc dich. -1 = khong giu cai nao. */
+	private int repeatingButton = -1;
+	private Runnable repeatTask;
+	/** Da lap it nhat mot buoc - de khi nha tay khong tinh them mot buoc nua. */
+	private boolean repeatFired;
 	/** Nut vua bi tu choi - to do mot nhip roi tat. */
 	private int refusedButton = -1;
 
@@ -163,6 +186,9 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 	}
 
 	private int buttonCount() {
+		if( this.placeRow ) {
+			return PLACE_COUNT;
+		}
 		return (this.durationRow ? DURATION_COUNT : MAIN_COUNT);
 	}
 
@@ -253,6 +279,16 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 			this.durationRow = false;
 			this.requestLayout();
 		}
+		// Mat vung chon giua chung buoc dat cho -> bo luon buoc do. Chua ghi gi
+		// vao bai hat nen khong co gi phai hoan tac.
+		if( this.placeRow ) {
+			this.placeRow = false;
+			this.stopRepeat();
+			if( this.controller != null && !this.controller.isDisposed() ) {
+				this.controller.getMarqueeController().cancelPlacement();
+			}
+			this.requestLayout();
+		}
 		this.animate().cancel();
 		this.animate().alpha(0f).setDuration(FADE_MS).withEndAction(new Runnable() {
 			public void run() {
@@ -285,7 +321,9 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 				this.rect.set(left, pad, left + size, pad + size);
 				canvas.drawRoundRect(this.rect, corner / 2f, corner / 2f, this.backgroundPaint);
 			}
-			if( this.durationRow ) {
+			if( this.placeRow ) {
+				this.drawPlaceButton(canvas, index, left, pad, size);
+			} else if( this.durationRow ) {
 				this.drawDurationButton(canvas, index, left, pad, size);
 			} else {
 				this.drawMainButton(canvas, index, left, pad, size);
@@ -300,23 +338,23 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 		switch(index) {
 		case BTN_DUPLICATE:
 			this.drawCopyGlyph(canvas, centerX, glyphY, size);
-			this.drawLabel(canvas, "Nhân bản", centerX, labelY, COLOR_LABEL);
+			this.drawLabel(canvas, "Nhân bản", centerX, labelY, COLOR_LABEL, size);
 			break;
 		case BTN_DELETE:
 			this.drawTrashGlyph(canvas, centerX, glyphY, size);
-			this.drawLabel(canvas, "Xoá", centerX, labelY, COLOR_LABEL);
+			this.drawLabel(canvas, "Xoá", centerX, labelY, COLOR_LABEL, size);
 			break;
 		case BTN_SHARP:
 			this.drawSymbol(canvas, "♯", centerX, glyphY, size * 0.52f, COLOR_ACCENT);
-			this.drawLabel(canvas, "Thăng", centerX, labelY, COLOR_LABEL);
+			this.drawLabel(canvas, "Thăng", centerX, labelY, COLOR_LABEL, size);
 			break;
 		case BTN_FLAT:
 			this.drawSymbol(canvas, "♭", centerX, glyphY, size * 0.52f, COLOR_ACCENT);
-			this.drawLabel(canvas, "Giáng", centerX, labelY, COLOR_LABEL);
+			this.drawLabel(canvas, "Giáng", centerX, labelY, COLOR_LABEL, size);
 			break;
 		case BTN_DURATION:
 			this.drawNoteGlyph(canvas, centerX, glyphY, size, true, true, 1);
-			this.drawLabel(canvas, "Trường độ", centerX, labelY, COLOR_LABEL);
+			this.drawLabel(canvas, "Trường độ", centerX, labelY, COLOR_LABEL, size);
 			break;
 		default:
 			break;
@@ -329,7 +367,7 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 		float labelY = (top + (size * 0.86f));
 		if( index == BTN_BACK ) {
 			this.drawSymbol(canvas, "‹", centerX, glyphY, size * 0.60f, COLOR_LABEL);
-			this.drawLabel(canvas, "Quay lại", centerX, labelY, COLOR_LABEL);
+			this.drawLabel(canvas, "Quay lại", centerX, labelY, COLOR_LABEL, size);
 			return;
 		}
 		int value = DURATION_VALUES[index];
@@ -337,7 +375,115 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 		boolean stem = (value >= TGDuration.HALF);
 		int flags = (value == TGDuration.EIGHTH ? 1 : (value == TGDuration.SIXTEENTH ? 2 : 0));
 		this.drawNoteGlyph(canvas, centerX, glyphY, size, filled, stem, flags);
-		this.drawLabel(canvas, DURATION_LABELS[index], centerX, labelY, COLOR_LABEL);
+		this.drawLabel(canvas, DURATION_LABELS[index], centerX, labelY, COLOR_LABEL, size);
+	}
+
+	/**
+	 * Hang dat cho: {@code ◀ ▶ [Chen o nhip / Ghi de] Xong Huy} (T37).
+	 *
+	 * <h3>Nut kieu dat phai NHIN LA BIET dang o kieu nao</h3>
+	 * Hai kieu nay cho ket qua khac han nhau - mot ben day nhac phia sau lui lai,
+	 * mot ben an mat nhac co san. Mot cai cong tac ma phai bam thu moi biet no
+	 * dang o dau la cach chac chan de nguoi dung mat nhac. Nen: dang bat (chen o
+	 * nhip) thi nut to NEN mau chu dao va chu doi sang mau toi; dang tat (ghi de)
+	 * thi chi co vien mo. Khac nhau ca mau nen, ca chu, ca hinh - khong phai chi
+	 * doi mot sac do.
+	 */
+	private void drawPlaceButton(Canvas canvas, int index, float left, float top, float size) {
+		float centerX = (left + (size / 2f));
+		float glyphY = (top + (size * 0.40f));
+		float labelY = (top + (size * 0.86f));
+		switch(index) {
+		case BTN_PLACE_PREV:
+			this.drawSymbol(canvas, "◀", centerX, glyphY, size * 0.34f, COLOR_ACCENT);
+			this.drawLabel(canvas, "Lùi", centerX, labelY, COLOR_LABEL, size);
+			break;
+		case BTN_PLACE_NEXT:
+			this.drawSymbol(canvas, "▶", centerX, glyphY, size * 0.34f, COLOR_ACCENT);
+			this.drawLabel(canvas, "Tiến", centerX, labelY, COLOR_LABEL, size);
+			break;
+		case BTN_PLACE_MODE:
+			this.drawModeButton(canvas, left, top, size, centerX, glyphY, labelY);
+			break;
+		case BTN_PLACE_DONE:
+			this.drawCheckGlyph(canvas, centerX, glyphY, size);
+			this.drawLabel(canvas, "Xong", centerX, labelY, COLOR_LABEL, size);
+			break;
+		case BTN_PLACE_CANCEL:
+			this.drawSymbol(canvas, "✕", centerX, glyphY, size * 0.38f, COLOR_DANGER);
+			this.drawLabel(canvas, "Huỷ", centerX, labelY, COLOR_LABEL, size);
+			break;
+		default:
+			break;
+		}
+	}
+
+	private void drawModeButton(Canvas canvas, float left, float top, float size,
+			float centerX, float glyphY, float labelY) {
+		boolean insert = this.isPlaceInsert();
+		float inset = this.dp(3f);
+		float radius = this.dp(CORNER_DP) / 2f;
+		this.rect.set(left + inset, top + inset, left + size - inset, top + size - inset);
+		this.backgroundPaint.setColor(insert ? COLOR_ACCENT : 0x33FFFFFF);
+		this.backgroundPaint.setStyle(insert ? Paint.Style.FILL : Paint.Style.STROKE);
+		this.backgroundPaint.setStrokeWidth(this.dp(1.5f));
+		canvas.drawRoundRect(this.rect, radius, radius, this.backgroundPaint);
+		this.backgroundPaint.setStyle(Paint.Style.FILL);
+
+		int ink = (insert ? 0xFF1C2024 : COLOR_LABEL);
+		if( insert ) {
+			this.drawInsertGlyph(canvas, centerX, glyphY, size, ink);
+			this.drawLabel(canvas, "Chèn ô nhịp", centerX, labelY, ink, size);
+		} else {
+			this.drawOverwriteGlyph(canvas, centerX, glyphY, size, ink);
+			this.drawLabel(canvas, "Ghi đè", centerX, labelY, ink, size);
+		}
+	}
+
+	/** Hai vach nhac day ra hai ben, mot khoang trong chen vao giua. */
+	private void drawInsertGlyph(Canvas canvas, float centerX, float centerY, float size, int color) {
+		float w = (size * 0.30f);
+		float h = (size * 0.22f);
+		this.glyphPaint.setColor(color);
+		this.glyphPaint.setStyle(Paint.Style.STROKE);
+		this.glyphPaint.setStrokeWidth(this.dp(2f));
+		canvas.drawLine(centerX - w, centerY - h, centerX - w, centerY + h, this.glyphPaint);
+		canvas.drawLine(centerX + w, centerY - h, centerX + w, centerY + h, this.glyphPaint);
+		float arm = (size * 0.10f);
+		canvas.drawLine(centerX - arm, centerY, centerX + arm, centerY, this.glyphPaint);
+		canvas.drawLine(centerX, centerY - arm, centerX, centerY + arm, this.glyphPaint);
+	}
+
+	/** Hai hinh chong len nhau - cai sau de len cai truoc. */
+	private void drawOverwriteGlyph(Canvas canvas, float centerX, float centerY, float size, int color) {
+		float w = (size * 0.22f);
+		this.glyphPaint.setColor(color);
+		this.glyphPaint.setStyle(Paint.Style.STROKE);
+		this.glyphPaint.setStrokeWidth(this.dp(2f));
+		float radius = this.dp(2f);
+		this.rect.set(centerX - w, centerY - (w * 0.8f), centerX + (w * 0.2f), centerY + (w * 0.8f));
+		canvas.drawRoundRect(this.rect, radius, radius, this.glyphPaint);
+		this.rect.set(centerX - (w * 0.2f), centerY - (w * 0.8f), centerX + w, centerY + (w * 0.8f));
+		this.backgroundPaint.setColor(COLOR_BACKGROUND);
+		canvas.drawRoundRect(this.rect, radius, radius, this.backgroundPaint);
+		canvas.drawRoundRect(this.rect, radius, radius, this.glyphPaint);
+	}
+
+	/** Dau tich - "chot cai dang thay". */
+	private void drawCheckGlyph(Canvas canvas, float centerX, float centerY, float size) {
+		float w = (size * 0.22f);
+		this.glyphPaint.setColor(COLOR_OK);
+		this.glyphPaint.setStyle(Paint.Style.STROKE);
+		this.glyphPaint.setStrokeWidth(this.dp(2.4f));
+		canvas.drawLine(centerX - w, centerY, centerX - (w * 0.2f), centerY + (w * 0.7f), this.glyphPaint);
+		canvas.drawLine(centerX - (w * 0.2f), centerY + (w * 0.7f), centerX + w, centerY - (w * 0.7f), this.glyphPaint);
+	}
+
+	private boolean isPlaceInsert() {
+		if( this.controller == null || this.controller.isDisposed() ) {
+			return false;
+		}
+		return this.controller.getMarqueeController().isPlaceInsert();
 	}
 
 	/** Hai hinh chu nhat chong nhau - bieu tuong "nhan ban" quen thuoc. */
@@ -410,8 +556,26 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 	}
 
 	private void drawLabel(Canvas canvas, String text, float centerX, float baseline, int color) {
+		this.drawLabel(canvas, text, centerX, baseline, color, 0f);
+	}
+
+	/**
+	 * Nhan cua mot nut. Co {@code buttonSize} thi chu TU THU NHO cho vua be ngang
+	 * nut - "Chen o nhip" dai hon be ngang 56dp o co chu thuong, de nguyen la no
+	 * tran sang nut ben canh va hai chu dinh nhau, doc khong ra.
+	 */
+	private void drawLabel(Canvas canvas, String text, float centerX, float baseline, int color, float buttonSize) {
+		float textSize = this.sp(LABEL_SP);
+		this.labelPaint.setTextSize(textSize);
+		if( buttonSize > 0f ) {
+			float room = (buttonSize - this.dp(4f));
+			float width = this.labelPaint.measureText(text);
+			if( width > room && width > 0f ) {
+				textSize = Math.max(textSize * (room / width), this.sp(7f));
+				this.labelPaint.setTextSize(textSize);
+			}
+		}
 		this.labelPaint.setColor(color);
-		this.labelPaint.setTextSize(this.sp(LABEL_SP));
 		canvas.drawText(text, centerX, baseline, this.labelPaint);
 	}
 
@@ -421,28 +585,86 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 		case MotionEvent.ACTION_DOWN:
 			this.pressedButton = index;
 			this.invalidate();
+			this.startRepeat(index);
 			return true;
 		case MotionEvent.ACTION_MOVE:
 			if( this.pressedButton != index ) {
 				this.pressedButton = index;
 				this.invalidate();
+				// Truot ngon ra khoi mui ten = dung lap. Khong dung thi ban sao
+				// con chay tiep trong khi ngon tay da o nut khac.
+				this.stopRepeat();
 			}
 			return true;
 		case MotionEvent.ACTION_UP:
 			int pressed = this.pressedButton;
+			boolean repeated = (this.repeatingButton >= 0 && this.repeatFired);
 			this.pressedButton = -1;
+			this.stopRepeat();
 			this.invalidate();
-			if( pressed >= 0 && pressed == index ) {
+			// Giu de lap thi moi buoc da chay roi - nha tay khong duoc tinh them
+			// mot buoc nua.
+			if( pressed >= 0 && pressed == index && !repeated ) {
 				this.fire(pressed);
 			}
 			return true;
 		case MotionEvent.ACTION_CANCEL:
 			this.pressedButton = -1;
+			this.stopRepeat();
 			this.invalidate();
 			return true;
 		default:
 			return true;
 		}
+	}
+
+	/**
+	 * Giu mui ten thi lap buoc dich: cho {@value #REPEAT_DELAY_MS}ms roi moi
+	 * {@value #REPEAT_STEP_MS}ms mot buoc.
+	 *
+	 * <p>Rung mot nhip moi buoc, kieu rung nac {@code CLOCK_TICK} - cung kieu
+	 * rung ma vong tron chon not dung khi qua moi nac. Giu cho giong nhau de ca
+	 * app noi cung mot thu tieng; va khi lap nhanh thi rung la thu duy nhat noi
+	 * cho ngon tay biet da di bao nhieu buoc ma khong phai nhin.
+	 */
+	private void startRepeat(int index) {
+		this.stopRepeat();
+		if(!this.placeRow || (index != BTN_PLACE_PREV && index != BTN_PLACE_NEXT) ) {
+			return;
+		}
+		this.repeatingButton = index;
+		this.repeatFired = false;
+		this.repeatTask = new Runnable() {
+			public void run() {
+				if( repeatingButton < 0 ) {
+					return;
+				}
+				repeatFired = true;
+				nudge(repeatingButton == BTN_PLACE_NEXT ? 1 : -1);
+				handler.postDelayed(this, REPEAT_STEP_MS);
+			}
+		};
+		this.handler.postDelayed(this.repeatTask, REPEAT_DELAY_MS);
+	}
+
+	private void stopRepeat() {
+		if( this.repeatTask != null ) {
+			this.handler.removeCallbacks(this.repeatTask);
+			this.repeatTask = null;
+		}
+		this.repeatingButton = -1;
+	}
+
+	/** Dich ban sao mot phach, rung mot nhip neu that su dich duoc. */
+	private void nudge(int steps) {
+		if( this.controller == null || this.controller.isDisposed() ) {
+			return;
+		}
+		if( this.controller.getMarqueeController().nudgePlacement(steps) ) {
+			// FLAG_IGNORE_GLOBAL_SETTING: khong dung. Tat rung he thong la co y.
+			this.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+		}
+		this.invalidate();
 	}
 
 	private int findButton(float x, float y) {
@@ -460,6 +682,10 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 			return;
 		}
 		final TGMarqueeController marquee = this.controller.getMarqueeController();
+		if( this.placeRow ) {
+			this.firePlace(marquee, index);
+			return;
+		}
 		if( this.durationRow ) {
 			if( index == BTN_BACK ) {
 				this.setDurationRow(false);
@@ -471,7 +697,13 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 		}
 		switch(index) {
 		case BTN_DUPLICATE:
-			marquee.duplicateSelection(this.reportRefusal(marquee, index));
+			// T37: khong dat ban sao ngay nua - mo hang DAT CHO. Dat ngay roi bat
+			// keo tay la cach cu: not roi vao tick le va de len not co san.
+			if( marquee.beginPlacement() ) {
+				this.setPlaceRow(true);
+			} else {
+				this.flashRefusal(index);
+			}
 			break;
 		case BTN_DELETE:
 			marquee.deleteSelection(null);
@@ -488,6 +720,57 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 		default:
 			break;
 		}
+	}
+
+	private void firePlace(final TGMarqueeController marquee, int index) {
+		switch(index) {
+		case BTN_PLACE_PREV:
+			this.nudge(-1);
+			break;
+		case BTN_PLACE_NEXT:
+			this.nudge(1);
+			break;
+		case BTN_PLACE_MODE:
+			marquee.setPlaceInsert(!marquee.isPlaceInsert());
+			this.invalidate();
+			break;
+		case BTN_PLACE_DONE:
+			this.setPlaceRow(false);
+			marquee.commitPlacement(this.reportRefusal(marquee, BTN_DUPLICATE));
+			break;
+		case BTN_PLACE_CANCEL:
+			marquee.cancelPlacement();
+			this.setPlaceRow(false);
+			break;
+		default:
+			break;
+		}
+	}
+
+	private void setPlaceRow(boolean placeRow) {
+		if( this.placeRow == placeRow ) {
+			return;
+		}
+		this.placeRow = placeRow;
+		this.pressedButton = -1;
+		this.refusedButton = -1;
+		this.stopRepeat();
+		this.requestLayout();
+		this.invalidate();
+		this.appliedX = Float.NaN;
+		this.appliedY = Float.NaN;
+	}
+
+	/** To do mot nut mot nhip - dung khi tu choi ngay tai cho, chua chay lenh nao. */
+	private void flashRefusal(final int index) {
+		this.refusedButton = index;
+		this.invalidate();
+		this.handler.postDelayed(new Runnable() {
+			public void run() {
+				refusedButton = -1;
+				invalidate();
+			}
+		}, REFUSE_MS);
 	}
 
 	/**
