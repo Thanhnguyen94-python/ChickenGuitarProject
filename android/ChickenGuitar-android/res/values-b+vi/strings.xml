@@ -853,4 +853,7 @@
 	<string name="duration_title">Trường độ</string>
 	<string name="dynamic_title">Cường độ</string>
 	<string name="effect_title">Hiệu ứng</string>
+
+	<!-- T40: hop thoai danh sach be (TGTrackManagerDialog) -->
+	<string name="track_manager_title">Danh sách bè</string>
 </resources>

@@ -1929,3 +1929,186 @@ Mọi mốc dưới đây là **ảnh chụp đã tự xem bằng Read tool**, k
 - Chưa đo lại khung hình: T39 không thêm việc gì vào vòng vẽ.
 - Ảnh chụp cũ của các phiên trước còn nằm trong `/sdcard` của máy (`a*.png`,
   `q*.png`…). **Không xoá** vì không phải của phiên này.
+
+## T40 — "Ghi đè" xoá thật, lưới công cụ nói tiếng Việt, và hai phép đo còn nợ (XONG 22/11, đã kiểm trên máy)
+
+Commit: `99d93f9` (ghi đè xoá nốt cũ ở chỗ đến + đếm đúng số nốt đặt được)
+· `3e2031d` (lưới công cụ nhấn-giữ sang tiếng Việt qua tài nguyên chuỗi).
+
+### Việc 1 — "Ghi đè" phải xoá nốt cũ ở chỗ đến
+
+Nợ từ T36b, T37 và T39 đều không đụng tới.
+
+**Gốc rễ đúng, không phải như brief tả.** Brief viết "nốt mới chỉ chồng lên nốt
+đã có". Đúng một nửa: `TGMeasureManager.addNote` **đã tự xoá** nốt cũ nằm ở
+**đúng cùng mốc thời gian và đúng cùng dây** (vòng *"Borro lo que haya en la
+misma posicion"*, quét qua mọi voice). Thứ nó **không** xoá là nốt cũ nằm ở
+**mốc thời gian khác** bên trong vùng đến, hoặc trên **dây khác**. Đó mới là
+chỗ sinh ra hai con số chồng nhau trên tab. Biết đúng chỗ này quan trọng vì nó
+quyết định phép thử: phải chọn một nốt cũ **khác dây** mới chứng minh được.
+
+### Quyết định kiến trúc (đừng bàn lại)
+
+**1. Phạm vi xoá = đúng VÙNG CHỌN ĐÃ DỊCH ĐI** (`TGScoreSelection.translated`),
+tức đúng cái **bóng mờ nét đứt** người dùng đang nhìn trước khi bấm Xong. Không
+xoá cả ô nhịp. Và **không tự viết vòng quét** "nốt nào nằm trong vùng này" —
+dùng lại `TGScoreSelection.collectNotes`, là định nghĩa duy nhất của việc đó
+(xem chú thích đầu lớp đó). Hai vòng quét song song chắc chắn lệch nhau.
+
+Hệ quả tốt: cái bị xoá **đúng bằng cái người dùng vừa nhìn thấy**. Không có
+luật thứ hai phải giải thích.
+
+**2. Đọc trước, xoá sau, đặt cuối — nay là BỐN pha.** Pha đọc thứ hai (nốt ở
+chỗ đến) phải đọc **xong** trước khi xoá bất cứ gì, cùng lý do đã ghi từ T36.
+
+**3. Nguồn giao nhau với đích thì loại bằng phép so sánh ĐỒNG NHẤT ĐỐI TƯỢNG.**
+Di chuyển 1–2 phách thì vùng nguồn và vùng đích chồng nhau; không loại thì lệnh
+sẽ xoá mất chính cụm nốt đang chuyển — "bấm Di chuyển thì nhạc biến mất". Dùng
+`==` chứ không `equals`: `TGNote` không định nghĩa `equals`, và hai nốt khác
+nhau vẫn có thể bằng nhau về giá trị.
+
+**4. Đường "Chèn ô nhịp" KHÔNG xoá gì** (`clearDestination = !insert`): ô nhịp
+vừa chèn còn rỗng, xoá là việc thừa.
+
+**5. Không thêm lệnh mới, không lồng lệnh có bộ hoàn tác.** Vẫn một bước hoàn
+tác cho một thao tác (BẪY 21). `copyNotes` nhận thêm hai tham số, hai lệnh cũ
+truyền vào.
+
+**6. Không đặt được nốt nào thì KHÔNG xoá gì cả.** Phép thử "chỗ đến có ô nhịp
+không" chuyển lên **pha đọc**. Trước T40 nó nằm ở pha đặt, nên một cú đặt vắt
+ra ngoài cuối bài sẽ xoá nhạc ở chỗ đến rồi không đặt được gì — mất nhạc mà
+không được gì. Nay nút sáng đỏ và bài hát còn nguyên.
+
+### Lỗi câm thứ hai tìm ra khi làm
+
+`copyNotes` **đếm số nốt đặt được bằng số lần gọi `addNote`**. Mà `addNote` gọi
+`validateDuration`, không vừa ô nhịp thì nó **không làm gì và không báo gì cho
+ai** — đúng họ hàng của BẪY 23. Nên `placed` là con số dối, và nút đỏ của T36b
+sẽ không bao giờ sáng ở đường này. Nay đếm bằng `entry.note.getVoice() != null`:
+nốt vừa `clone` ra có `voice == null` (xem `TGNote.clone`), chỉ khi được đặt
+thật nó mới có voice.
+
+### Việc 2 — lưới công cụ nhấn-giữ nói tiếng Việt
+
+**Gốc rễ không phải thiếu bản dịch mà là chỗ đặt chuỗi.** 69 nhãn của lưới được
+**viết cứng** trong `TGContextGridDialogController`, nên không có đường nào dịch
+mà không sửa mã nguồn — và vì thế một nửa lưới đứng im bằng tiếng Anh từ đầu.
+
+Nay `GridMenuItem` giữ **mã tài nguyên** (`R.string.ctxgrid_*`) thay cho
+`String`: tiếng Anh ở `res/values` (mặc định), tiếng Việt ở `res/values-b+vi` —
+đúng cách phần còn lại của app đang làm. Máy thật đặt `vi-VN` nên nó lấy bản
+tiếng Việt. Tiêu đề và các đầu mục đã sẵn là tài nguyên, chỉ thiếu bản dịch.
+
+**Vì sao có bộ nhãn RIÊNG chứ không dùng lại `action_*` đã có.** Ô chữ của lưới
+rộng **60dp**, cỡ **9sp**, tối đa **2 dòng** rồi bị cắt. Chuỗi `action_*` là câu
+đầy đủ cho bảng chọn — "Cực nhẹ (ppp)", "Ô nhịp đầu tiên" — không vừa. Lý do là
+**độ dài**, không phải nghĩa; đã ghi hẳn điều đó vào `strings.xml` để không ai
+nhét nghĩa mới vào bộ nhãn này.
+
+Ký hiệu cường độ `ppp…fff` giữ nguyên và đánh dấu `translatable="false"`: đó là
+ký hiệu nhạc, không dịch ở ngôn ngữ nào.
+
+**Ba nhãn SAI NGHĨA bắt được khi rà, đã sửa:**
+
+| Nhãn cũ | Trỏ tới lệnh | Đúng ra là |
+|---|---|---|
+| "Hammer" | `TGOpenHarmonicDialogAction` | **Âm bồi** (harmonic, không phải hammer-on) |
+| "Nhân bản" | `TGAddNewTrackAction` | **Thêm bè** (không nhân bản gì cả) |
+| "Dấu nghỉ" | `TGInsertRestBeatAction` | **Dấu lặng** (thuật ngữ nhạc lý đúng của rest) |
+
+Thêm `track_manager_title` tiếng Việt ("Danh sách bè") — hộp thoại danh sách bè
+còn ghi "Track List", thấy khi thử.
+
+### Brief giao việc sai / thiếu ở đâu
+
+1. **"Nốt mới chỉ chồng lên nốt đã có"** — chỉ đúng cho nốt ở mốc thời gian
+   khác hoặc dây khác. Nốt ở **đúng cùng tick + cùng dây** thì engine đã ghi đè
+   từ trước. Xem mục Việc 1 ở trên.
+2. **"Dịch qua tài nguyên chuỗi, không viết cứng chuỗi trong code"** — brief nói
+   như thể chỉ cần sửa bản dịch. Thực tế 69 nhãn **đang** viết cứng; việc thật
+   là đổi `GridMenuItem` sang mã tài nguyên, lớn hơn brief hình dung.
+3. **"Nếu có file `values-en/` thì giữ bản tiếng Anh ở đó"** — dự án **không**
+   có `values-en/`; nó có `values-b+en/` (một bản dịch TuxGuitar cũ, không đầy
+   đủ) còn tiếng Anh thật nằm ở `res/values` mặc định. Để tiếng Anh ở đó là
+   đúng, không phải ở `values-b+en`.
+4. **"T38 với bài NHIỀU BÈ: nếu mép trên rơi vào bè khác thì neo thành ô nhịp
+   của bè đó"** — **không xảy ra được trong app hiện nay**. `TGLayout.
+   DISPLAY_MULTITRACK` **không được đặt ở bất cứ đâu** trong nhánh Android (grep
+   ra đúng các chỗ ĐỌC, không có chỗ ghi), nên `getTrackSelection()` luôn trả về
+   bè của con trỏ và lớp vẽ **chỉ vẽ MỘT bè một lúc**. Bài nhiều bè vẫn chỉ hiện
+   một khuông. Nợ này **không tồn tại**, không phải "chưa kiểm".
+
+### Đã kiểm trên máy (Galaxy Tab R52Y509V2CY, bài thật `50 năm về sau.cg`)
+
+Mọi mốc dưới đây là **ảnh chụp đã tự xem bằng Read tool**.
+
+- **Di chuyển + Ghi đè, nguồn GIAO NHAU với đích** (chọn cả ô nhịp 2, dịch +1
+  phách): cụm nốt `2 0 2 / 0 / 3 / 1` dịch sang phải đúng một phách, **không mất
+  một nốt nào**; ô nhịp 2 mọc thêm hai dấu lặng ở đầu. Trong vùng bóng mờ rơi
+  sang ô nhịp 3, nốt cũ `0` ở mốc đầu ô nhịp 3 **biến mất** đúng như phải thế,
+  còn nốt `1` nằm **ngoài** bóng mờ thì **còn nguyên** — xoá đúng phạm vi.
+- **Nhân bản + Ghi đè, nốt cũ KHÁC DÂY** (phép thử quyết định): chọn `2 2 0` ở
+  ô nhịp 1, bấm ▶ Tiến 2 lần cho bóng mờ phủ lên nốt `3` của ô nhịp 2 — nốt `3`
+  nằm ở **dây khác** với bản sao, nên engine không bao giờ tự xoá nó. Sau khi
+  bấm Xong: ảnh cho thấy `2 2 0` nằm ở chỗ mới và **`3` đã biến mất**, trong khi
+  nốt `1` ở ngay bên phải bóng mờ vẫn còn. Trước T40 chỗ đó sẽ là hai con số
+  chồng nhau.
+- **Hoàn tác và làm lại**, đo bằng **md5 của vùng bản nhạc** (xem BẪY 26 — ảnh
+  chụp cả màn hình không bao giờ trùng vì có đồng hồ):
+  - Di chuyển: sau thao tác `a52d1e9b…`, hoàn tác → ảnh trùng **từng điểm ảnh**
+    với trạng thái trước đó, làm lại → `a52d1e9b…` trùng từng điểm ảnh.
+  - Nhân bản: trước `f88f6b03…`, sau `383ee6f9…`, hoàn tác → `f88f6b03…`, làm
+    lại → `383ee6f9…`. Mỗi cái **đúng một bước** hoàn tác.
+- **Lưới công cụ tiếng Việt**: ảnh cho thấy tiêu đề **"Lưới công cụ"** và các
+  đầu mục **Gần đây · Bài nhạc · Bè · Ô nhịp · Phách · Trường độ · Cường độ ·
+  Hiệu ứng**. Toàn bộ nhãn tiếng Việt, **không còn chữ Anh nào** ngoài ký hiệu
+  cường độ `ppp…fff` (cố ý). Chữ **không chồng, không bị cắt**: nhãn dài nhất
+  ("Tăng nửa cung", "Giảm nửa cung", "Gõ/nhấc ngón", "Nốt đánh nhẹ") tự xuống
+  **2 dòng** và hiện đủ. Hàng nào dài hơn màn thì trượt ngang được như cũ.
+- **T38 trên bài 2 BÈ** (thêm bè bằng chính nút "Thêm bè" vừa dịch): cuộn hai
+  ngón (bơm bằng `misc/testing/gen_multitouch.py`, hai ngón lệch nhau) chạy từ
+  ô nhịp 1–4 sang 2–5 rồi sang 5–12, **không quét chọn, không bật lưới công cụ,
+  không bị ném về con trỏ** (con trỏ vẫn ở ô nhịp 1). **Chụm phóng nhỏ**: mép
+  trái đang ở ô nhịp 1 → sau khi phóng vẫn là ô nhịp 1. **Xoè phóng to**: mép
+  trái đang ở ô nhịp 5 → sau khi phóng ô nhịp 5 **vẫn nằm trong khung nhìn**,
+  lệch vào trong **chưa tới một ô nhịp** (mép trái rơi vào đuôi ô nhịp 4). Không
+  phải triệu chứng của T38 (ném về đầu bài), nhưng cũng **không phải đúng mép** —
+  xem Còn nợ.
+- **Quét chọn ở màn hẹp 360dp** (`wm size 1080x2340` + `density 480` + ép dọc):
+  quét chọn một ngón **chạy đúng**, vùng chọn ôm đúng `2 2 0`. Thanh công cụ
+  hàng chính **6 nút vừa màn**, rộng ~1042/1080px, chữ đủ, không chồng, còn bo
+  góc hai đầu. Hàng đặt chỗ **5 nút** cũng vừa, căn giữa. Đã **trả lại hết**:
+  `wm size` và `wm density` in ra **không còn dòng Override**,
+  `accelerometer_rotation` = 1.
+- Logcat **không có lỗi nào của app** trong suốt phép thử.
+
+### Hai lỗi phép đo lòi ra — ghi lại, CHƯA sửa (việc riêng)
+
+**a. Thanh công cụ vùng chọn ĐÈ LÊN chip chế độ ở 360dp.** T36 đã ngờ chuyện
+này ("có thể nằm dưới chip chế độ... chưa thấy khi thử"). Ở 360dp **thấy rồi**:
+thanh chiếm gần trọn bề ngang nên nó phủ kín chữ `Xem / Soạn / Phát`. Không
+chặn thao tác nào (thanh nằm trên, bấm vào thanh là trúng thanh), nhưng người
+dùng mất chỗ đổi chế độ cho tới khi bỏ chọn. Hướng chữa: khi thanh và chip giao
+nhau thì đẩy thanh **xuống dưới vùng chọn** thay vì lên trên.
+
+**b. Neo khung nhìn khi PHÓNG TO lệch vào trong gần một ô nhịp.** `moveScrollTo`
+chỉ bảo đảm ô nhịp neo **nằm trong** khung nhìn, không bảo đảm nó **sát mép
+trái**. Ở mức phóng nhỏ (T38 đo) sai số này không thấy được; phóng to thì thấy.
+Không phải hồi quy của T40.
+
+### Còn nợ
+
+- Hai lỗi (a) và (b) ngay trên — **việc riêng, chưa làm**.
+- **Chưa làm A/B với bản trước T40.** Bằng chứng "nốt cũ bị xoá" đến từ việc
+  chọn một nốt **khác dây** (engine không bao giờ tự xoá nốt khác dây) chứ
+  không từ việc dựng lại bản cũ rồi so. Đủ chắc, nhưng nói thẳng là chưa A/B.
+- **Chưa thử Ghi đè vắt qua cuối bài** (đường "không đặt được nốt nào thì không
+  xoá gì"): đọc được từ mã nguồn, chưa dựng được tình huống trên máy.
+- **`values-b+en/` vẫn thiếu các chuỗi mới** — không sao, nó rơi về `res/values`
+  (cũng là tiếng Anh). Các ngôn ngữ còn lại cũng vậy: lưới sẽ hiện tiếng Anh.
+- **Dãy cường độ `ppp…fff` dùng CHUNG một `actionName`** (`TGChangeVelocityAction`)
+  nên 8 ô đó không phân biệt được nhau, và danh sách "Gần đây" chỉ nhớ được một
+  ô duy nhất cho cả tám. Lỗi có từ trước T40, không thuộc T40.
+- Ảnh chụp của phiên này còn nằm trong `/sdcard` của máy (`t40_*.png`) và bài
+  thử ở `/data/data/com.jay.chickenguitar/files/t40/` — **đã xoá khi đóng việc**.
+

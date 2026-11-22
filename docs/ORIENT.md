@@ -289,6 +289,43 @@ Cách chữa đang dùng (`TGSelectionActionUtil.insertRoom`): đo mốc thời 
 **sống** của cụm nốt trước và sau khi chèn rồi bù lại. Đã dính ở T37 (Nhân bản +
 Lùi + Chèn ô nhịp đặt bản sao sai chỗ), sửa ở T39.
 
+**BẪY 25 — `TGMeasureManager.addNote` chỉ tự ghi đè ở ĐÚNG CÙNG TICK VÀ CÙNG
+DÂY, và nó ÂM THẦM KHÔNG LÀM GÌ khi trường độ không vừa ô nhịp.** Vòng *"Borro
+lo que haya en la misma posicion"* quét mọi voice nhưng chỉ ở `beat.getStart()`
+và chỉ đúng dây của nốt mới; nốt cũ ở **mốc thời gian khác** hoặc **dây khác**
+trong vùng đến thì còn nguyên — trên tab là hai con số chồng nhau. Đó là lý do
+"Ghi đè" của T36b–T39 không ghi đè thật, và là lý do phép thử phải chọn một nốt
+cũ **khác dây** mới chứng minh được gì. Nửa thứ hai của bẫy là họ hàng của
+BẪY 23: `addNote` gọi `validateDuration`, không vừa thì nó **trả về mà không
+làm gì, không báo gì**. Nên **đừng đếm số nốt đặt được bằng số lần gọi
+`addNote`** — nốt vừa `clone` ra có `voice == null` (`TGNote.clone` không chép
+voice), chỉ khi đặt thật nó mới có voice; hỏi `note.getVoice() != null` mới là
+phép đếm đúng.
+
+Từ T40, "Ghi đè" của Nhân bản và Di chuyển **xoá trước** mọi nốt trong
+`selection.translated(deltaTick, deltaString)` — đúng cái bóng mờ nét đứt người
+dùng đang nhìn — rồi mới đặt. Vùng nguồn giao vùng đích (dịch 1–2 phách) thì
+loại cụm nốt đang chuyển bằng phép so sánh **đồng nhất đối tượng** (`==`;
+`TGNote` không có `equals`). Đường "Chèn ô nhịp" không xoá gì: ô nhịp vừa chèn
+còn rỗng.
+
+**Chỉ MỘT bè được vẽ tại một thời điểm.** `TGLayout.DISPLAY_MULTITRACK` **không
+được đặt ở bất cứ đâu** trong nhánh Android — grep chỉ ra các chỗ ĐỌC. Nên
+`TGSongViewController.getTrackSelection()` luôn trả về bè của con trỏ và
+`paintSong` bỏ qua mọi bè khác. Bài nhiều bè vẫn chỉ hiện một khuông; đổi bè
+bằng hộp thoại danh sách bè. Đừng viết tính năng dựa trên giả định "mép trên có
+thể rơi vào bè khác" — chưa có đường nào sinh ra tình huống đó.
+
+**Lưới công cụ nhấn-giữ chỉ mở ở chế độ SOẠN** (`TGSongViewGestureDetector.
+onLongPress` hỏi `TGModeManager.requireEditable`). Nhấn giữ ở Xem/Phát không ra
+gì — đúng thiết kế, đừng tưởng cử chỉ hỏng. Nhãn của lưới nằm ở
+`res/values*/strings.xml` dưới tên `ctxgrid_*` (T40), **không** viết cứng trong
+`TGContextGridDialogController` nữa.
+
+**Đã biết, chưa sửa:** ở 360dp thanh công cụ vùng chọn chiếm gần trọn bề ngang
+nên nó **đè lên chip chế độ** `Xem/Soạn/Phát`. Không chặn thao tác, nhưng mất
+chỗ đổi chế độ cho tới khi bỏ chọn.
+
 **Từ T36, kéo từ BÊN TRONG vùng chọn đã chốt = di chuyển cả vùng chọn** — phép
 thử này nằm TRƯỚC phép thử trúng nốt trong `begin()`, và thứ tự đó là bắt buộc:
 trong vùng chọn thì phần lớn chỗ có nốt, hỏi nốt trước là di chuyển chỉ chạy ở
@@ -404,6 +441,23 @@ Hai bẫy con của đường này, đọc kỹ trước khi dùng (chép ở đ
   bơm vào mang dấu thời gian lúc đăng ký thiết bị, nên để trễ 1500ms là
   `getDownTime()` chậm 1500ms và `GestureDetector` bắn **nhấn-giữ ngay lập tức**
   (nó hẹn giờ theo `downTime + 500ms`, đã qua từ lâu). Giữ độ trễ ở **250ms**.
+
+**BẪY 26 — md5 của ẢNH CHỤP CẢ MÀN HÌNH không bao giờ trùng nhau.** Thanh trạng
+thái có **đồng hồ**, nên hai ảnh chụp cách nhau một phút đã khác md5 dù bản nhạc
+y hệt. Chứng minh "hoàn tác trả lại đúng từng điểm ảnh" phải **cắt lấy vùng bản
+nhạc** rồi mới băm — ở máy này `(0, 250)–(2304, 1000)` là đủ, cắt bằng Pillow
+(có sẵn trong Python hệ thống, nhưng **đừng chạy `python -I`**: `-I` bỏ
+`site-packages` nên `import PIL` hỏng).
+
+**Mở bài thật bằng Intent: phải chép file vào THƯ MỤC RIÊNG của app.**
+`file:///sdcard/Download/...` trả về `EACCES (Permission denied)` (scoped
+storage), và `/sdcard/Android/data/com.jay.chickenguitar/` cũng không đọc được
+khi file do user `shell` tạo. Đường chạy được, bản debug nên có `run-as`:
+`adb shell 'run-as com.jay.chickenguitar sh -c "mkdir -p /data/data/com.jay.chickenguitar/files/t && cat <nguon> > /data/data/com.jay.chickenguitar/files/t/a.cg"'`
+rồi `am start -a android.intent.action.VIEW -d 'file:///data/data/com.jay.chickenguitar/files/t/a.cg' -t application/x-tuxguitar`.
+
+**Phím Back THOÁT hẳn Activity và mất bài đang soạn.** Không có hộp thoại hỏi
+lại. Đóng hộp thoại thì chạm ra ngoài, đừng `input keyevent 4`.
 
 **BẪY 8 — luôn truyền `-s R52Y509V2CY`.** Có một emulator thứ hai trạng thái
 `unauthorized`; thiếu `-s` là lệnh đi sai máy hoặc báo lỗi mơ hồ.
