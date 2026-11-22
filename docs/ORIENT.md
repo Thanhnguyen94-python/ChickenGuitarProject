@@ -161,20 +161,60 @@ của `moveScrollTo` theo đó thành code chết và đã bị xoá. `scrollToA
 `true`** kể cả khi giá trị cuộn không đổi: vòng vẽ dựa vào đó để nuốt
 `caret.hasChanges()` của đúng lần vẽ ấy, trả `false` là bị ném về con trỏ.
 
-**BẪY 28 — "ô vuông đen nhỏ ở mép trên khi đang phát" KHÔNG phải rác ảnh đệm.**
-Đó là **dấu đoạn lặp A/B**: `TGMeasureImpl.paintLoopMarker` tô một hình vuông
-đặc ở `TGTrackSpacing.POSITION_LOOP_MARKER` (sát mép trên ô nhịp), màu lấy từ
+**BẪY 28 — ĐÃ HẾT (T41 việc 4, 22/11, `05b8b33`).** "Ô vuông đen nhỏ ở mép trên
+khi đang phát" không phải rác ảnh đệm: đó là **dấu đoạn lặp A/B**.
+`TGMeasureImpl.paintLoopMarker` tô một hình vuông đặc ở
+`TGTrackSpacing.POSITION_LOOP_MARKER` (sát mép trên ô nhịp), màu lấy từ
 `TGSongViewStyles.kt` nơi `loopSMarkerColor = loopEMarkerColor = (0,0,0)` — đen,
-thừa kế từ TuxGuitar máy tính. Chỉ hiện khi `pm.isLoop()`, tức sau khi người
-dùng kéo thanh A/B của T31b. **Cách phân biệt chắc chắn:** đổi sang chế độ Xem
-mà ô vuông vẫn còn thì đúng là nó — dấu này không phụ thuộc chế độ. **Chưa sửa.**
+thừa kế từ TuxGuitar máy tính. Nay đầu A là **xanh (102,187,106)** và đầu B là
+**cam (255,179,0)**, hai màu khác nhau nên đọc ra được đâu là chỗ mở đoạn lặp,
+đâu là chỗ đóng.
 
-**BẪY 29 — lưới công cụ nhấn-giữ chạy lệnh bằng `TGActionManager.execute(name)`,
-KHÔNG truyền thuộc tính nào.** Mà `TGActionContextFactoryImpl` đã điền sẵn mọi
-thuộc tính theo **con trỏ hiện tại** (kể cả `ATTRIBUTE_VELOCITY =
-caret.getVelocity()`). Nên mọi ô của lưới cần một **giá trị** mới có nghĩa thì
-đang **đặt lại đúng giá trị cũ — tức không làm gì, im lặng**. Đang dính: cả 8 ô
-cường độ `ppp…fff`. **Chưa sửa**, hướng chữa ở mục T41 trong `TASKS.md`.
+Dấu này **chỉ hiện khi `pm.isLoop()`** (sau khi người dùng kéo thanh A/B của
+T31b) và **không phụ thuộc chế độ** — đổi sang chế độ Xem mà nó vẫn còn thì đúng
+là nó. Đó vẫn là cách phân biệt chắc chắn nó với mọi thứ của chế độ Phát.
+
+**BẪY 29 — ĐÃ HẾT (T41 việc 3, 22/11, `9e2b244`).** Lưới công cụ nhấn-giữ chạy
+lệnh bằng `TGActionManager.execute(name)`, **không truyền thuộc tính nào**. Mà
+`TGActionContextFactoryImpl` đã điền sẵn mọi thuộc tính theo **con trỏ hiện tại**
+(kể cả `ATTRIBUTE_VELOCITY = caret.getVelocity()`). Nên mọi ô của lưới cần một
+**giá trị** mới có nghĩa thì đang **đặt lại đúng giá trị cũ — tức không làm gì,
+im lặng**. Đã dính cả 8 ô cường độ `ppp…fff`.
+
+Nay `GridMenuItem` mang thêm một **túi thuộc tính** và một **khoá riêng** cho mục
+"Gần đây"; `performActualAction` dựng `createActionContext()`, đổ thuộc tính vào
+rồi `execute(name, context)`. **Thêm ô mới cần một giá trị thì dùng
+`GridMenuItem.withAttribute(...)`**, đừng thêm `new GridMenuItem(...)` trơn rồi
+tưởng lệnh tự biết giá trị. Đã soi hết lưới: **không còn ô nào khác cùng bệnh** —
+các lệnh khác chỉ đọc thuộc tính kiểu "đối tượng đang trỏ tới" hoặc tự mang hằng
+số `VALUE` của mình.
+
+**BẪY 31 — mười mục công cụ của NGĂN KÉO là code chết, không có đường vào.**
+`TGMainDrawerToolsListAdapter` dựng đủ mười mục (Sửa · Xem · Bài nhạc · Bè ·
+Ô nhịp · Phách · Trường độ · **Cường độ** · Hiệu ứng · Điều khiển) và
+`TGMainDrawer.attachListeners()` có gọi `attachListeners()` cho nó, **nhưng
+không ai gọi `fillListView` cho nó** — `fillListView` chỉ được gọi cho danh sách
+tệp. Tab `R.id.main_drawer_tools_tab` trong `view_main_drawer.xml` đã bị thay
+bằng trang **quản lý tài khoản** ("Tài khoản"). Nên `TGVelocityMenu`,
+`TGEditMenu`, `TGViewMenu`, `TGCompositionMenu`, `TGTrackMenu`, `TGMeasureMenu`,
+`TGBeatMenu`, `TGDurationMenu`, `TGEffectMenu`, `TGTransportMenu` **không mở
+được từ giao diện**. Hậu quả đắt nhất: `TGVelocityMenu` là **chỗ duy nhất của
+app hiển thị cường độ đang chọn**, nên cường độ hiện là giá trị đặt được mà
+không đọc lại được. Đừng viết phép thử nào dựa vào "mở Ngăn kéo → mục cường độ";
+sổ nhiệm vụ đã từng chỉ sai đường đó. **Chưa sửa.**
+
+**BẪY 32 — chạm vào CON SỐ trên tab dễ trượt lên một dây, và khi đó mọi lệnh
+làm việc trên nốt ÂM THẦM không làm gì.** Khoảng cách dây ở mức phóng mặc định
+trên Galaxy Tab là ~31px; chạm cao hơn tâm con số chừng 18px là con trỏ nhảy lên
+dây trên. Lúc đó `TGCaret.getSelectedNote()` trả **null** → `createActionContext`
+đặt `ATTRIBUTE_NOTE_RANGE = TGNoteRange.empty()` → mọi lệnh đọc `NOTE_RANGE`
+(cường độ, rung dây, thăng/giáng nửa cung, luyến, ngắt tiếng…) **thoát ra mà
+không làm gì, không báo gì**. Nhìn từ ngoài y hệt "lệnh hỏng". Đã mất một lượt
+dài ở T41 việc 3 vì nó: ba ô cường độ được bấm đúng mà bản xuất MIDI vẫn ra
+velocity cũ, chỉ vì con trỏ đang ở dây 3 trong khi nốt nằm ở dây 4.
+Cách đo lại cho chắc: chạm **hơi THẤP hơn** tâm con số một chút, và nếu nghi ngờ
+thì thử vài giá trị y cách nhau ~15px. (Đây cũng là một ví dụ nữa của
+"trả lời không làm được cũng phải nhìn thấy được" trong `CLAUDE.md`.)
 
 **BẪY 16 — `measure.getPosX()/getPosY()` ĐÃ LÀ toạ độ trên MÀN HÌNH**, không phải
 toạ độ tuyệt đối trong bản nhạc: lớp vẽ trừ sẵn giá trị cuộn lúc đặt vị trí (xem

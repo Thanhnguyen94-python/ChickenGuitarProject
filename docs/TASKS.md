@@ -2113,11 +2113,11 @@ Không phải hồi quy của T40.
   thử ở `/data/data/com.jay.chickenguitar/files/t40/` — **đã xoá khi đóng việc**.
 
 
-## T41 — thanh công cụ vùng chọn tránh chip (việc 1, XONG 22/11) và neo khung nhìn khi phóng to (việc 2, XONG 22/11); việc 3 và 4 CHƯA LÀM
+## T41 — bốn việc, TẤT CẢ XONG 22/11 (việc 1 chip · việc 2 neo khung nhìn · việc 3 cường độ · việc 4 dấu A/B)
 
-Commit: `c82e6e0` (việc 1) · `5886c06` (việc 2). **Việc 3 và 4 chưa làm** — nguyên
-nhân gốc và hướng chữa của cả hai đã được truy ra và ghi lại đủ ở dưới để phiên
-sau bắt tay vào ngay, **không phải tra lại từ đầu**.
+Commit: `c82e6e0` (việc 1) · `5886c06` (việc 2) · `9e2b244` (việc 3) ·
+`05b8b33` (việc 4). Cả bốn việc đã làm xong và đã kiểm trên máy thật; chỗ nào
+chưa kiểm được thì ghi rõ ở mục "Còn nợ" cuối T41.
 
 ### Việc 1 — thanh công cụ vùng chọn ĐÈ KÍN chip chế độ ở màn hẹp
 
@@ -2232,60 +2232,113 @@ nhịp bằng mắt, vì vạch nhịp dễ bắt nhầm chân nốt.
   phép đặt giá trị cuộn bằng một phép đặt giá trị cuộn khác, chạy **một lần**
   mỗi cú phóng.
 
-### Việc 3 — dãy cường độ `ppp…fff`: lỗi NẶNG HƠN brief tả, chưa sửa
+### Việc 3 — dãy cường độ `ppp…fff`: XONG 22/11, đã kiểm trên máy
 
-Brief nói 8 ô dùng chung một `actionName` nên mục "Gần đây" chỉ nhớ được một ô.
-Đúng, nhưng đó mới là **triệu chứng nhẹ nhất**. Đọc mã ra chuyện lớn hơn:
+Commit: `9e2b244`.
 
-`TGContextGridDialogController.performActualAction` gọi
-`TGActionManager.execute(actionName)` — **không truyền thuộc tính nào**. Mà
-`TGChangeVelocityAction` đọc `ATTRIBUTE_VELOCITY` từ ngữ cảnh, và
-`TGActionContextFactoryImpl` đã điền sẵn thuộc tính đó bằng
-**`caret.getVelocity()`** (giá trị đang có). Nên bấm bất kỳ ô nào trong tám ô
-`ppp…fff` đều **đặt lại đúng cường độ cũ** — tức là **cả tám ô đều không làm gì**,
-im lặng, không báo gì. Lỗi câm có từ trước T40.
+**Bệnh (đúng như đã truy ra).** `TGContextGridDialogController.performActualAction`
+gọi `TGActionManager.execute(actionName)` — không truyền thuộc tính nào, tức là
+lấy **ngữ cảnh mặc định**, mà `TGActionContextFactoryImpl` đã điền sẵn
+`ATTRIBUTE_VELOCITY = caret.getVelocity()`. Nên cả tám ô đều đặt lại đúng giá
+trị đang có: không làm gì, không báo gì. Mục "Gần đây" nhớ sai cũng từ đây.
 
-**Hướng chữa đã chốt:** `GridMenuItem` cần (a) một **khoá riêng** cho mục "Gần
-đây" (ví dụ `actionName + "#ppp"`) và (b) một **túi thuộc tính** kèm theo mục;
-`performActualAction` dựng `TGActionManager.createActionContext()`, đổ thuộc
-tính của mục vào rồi `execute(name, context)` — vẫn qua interceptor và
-pre/post listener nên bộ hoàn tác và cập nhật giao diện không mất. Tám ô truyền
-`TGVelocities.PIANO_PIANISSIMO … FORTE_FORTISSIMO` đúng như `TGVelocityMenu`
-đang làm. **Cách xem kết quả bằng mắt:** cường độ không vẽ ra trên bản nhạc, nên
-phải mở Ngăn kéo → mục cường độ (`TGVelocityMenu`, nhãn `action_menu_dynamic`),
-nó đánh dấu ô đang được chọn — đó là chỗ duy nhất nhìn thấy được giá trị này.
+**Cách chữa đã làm.** `GridMenuItem` mang thêm một **túi thuộc tính**
+(`getAttributes()`, không bao giờ null) và một **khoá riêng** cho mục "Gần đây"
+(`getRecentKey()`, mặc định = `actionName` nên các ô cũ và các mục đã lưu từ
+trước không hỏng). Tám ô cường độ dựng bằng `GridMenuItem.withAttribute(...)`
+với `TGVelocities.PIANO_PIANISSIMO … FORTE_FORTISSIMO` và hậu tố khoá
+`"#ppp" … "#fff"`. `performActualAction` dựng
+`TGActionManager.createActionContext()`, đổ thuộc tính của ô vào rồi
+`execute(name, context)` — vẫn qua interceptor và pre/post listener nên bộ hoàn
+tác và cập nhật giao diện không mất gì.
 
-### Việc 4 — ô vuông đen ở mép trên khi đang phát: ĐÃ TRUY RA, chưa sửa
+**Danh sách ô khác cùng bệnh: KHÔNG CÓ.** Đã soi `ATTRIBUTE_*` của mọi lệnh
+không-phải-hộp-thoại trong lưới: chúng chỉ đọc các thuộc tính kiểu "đối tượng
+đang trỏ tới" (`TRACK` / `MEASURE` / `HEADER` / `BEAT` / `VOICE` / `NOTE` /
+`NOTE_RANGE` / `DURATION`) hoặc tự mang hằng số `VALUE` của mình
+(`TGSet*DurationAction`). `ATTRIBUTE_VELOCITY` ở `TGChangeTiedNoteAction` và
+`TGChangeDeadNoteAction` là cường độ cho **nốt mới sinh ra** — đúng, không phải
+bệnh. Vậy BẪY 29 hết sau commit này.
 
-**Không phải rác ảnh đệm** (brief nghi vậy, và gợi ý nhìn vào vòng vẽ ảnh đệm /
-`paintPlayMode` / lớp đánh dấu nốt đang phát — **cả ba đều không phải**).
+### Đã kiểm trên máy (Galaxy Tab R52Y509V2CY, bài thật `50 năm về sau.cg`)
 
-Thủ phạm là **dấu đoạn lặp A/B**. `TGMeasureImpl.paintLoopMarker` tô một **hình
-vuông đặc** cạnh `loopMarkerSpacing − 1` (`loopMarkerSpacing = 5` × mức phóng)
-tại `TGTrackSpacing.POSITION_LOOP_MARKER` — vị trí **sát mép trên của ô nhịp**,
-nên ở ô nhịp đầu dòng nó nằm ngay mép trên màn hình. Màu lấy từ
-`TGSongViewStyles.kt`: `loopSMarkerColor = loopEMarkerColor = UIColorModel(0,0,0)`
-— **ĐEN** (giá trị thừa kế từ TuxGuitar máy tính).
+Cường độ **không vẽ ra trên bản nhạc**, nên phép kiểm đi bằng hai đường khác
+nhau, cả hai đều là bằng chứng đọc được:
 
-Nó **chỉ hiện khi `pm.isLoop()`** (`TGSongViewController.isLoopSHeader/EHeader`),
-mà vòng lặp chỉ bật khi người dùng kéo **thanh trượt hai đầu A/B của T31b**
-(`TGPlayDeckView.commitLoop` → `TGTransportLoopUtil.armAndReapply`). Đúng vì sao
-đây là "nợ từ T31/T31b" và vì sao chỉ thấy lúc đang phát.
+- **Xuất MIDI rồi đọc byte velocity.** Đặt `ppp` cho nốt 1, `mf` cho nốt 2,
+  `fff` cho nốt 3 của ô nhịp 1 rồi `Lưu dạng → Export MIDI`, kéo file về và
+  phân tích: ba nốt đó mang **velocity 15 / 79 / 127** đúng bằng
+  `TGVelocities.PIANO_PIANISSIMO / MEZZO_FORTE / FORTE_FORTISSIMO`, mọi nốt
+  khác của bài vẫn 95 (`FORTE`, mặc định). Bản xuất làm **trước** khi bấm ba ô:
+  cả ba nốt đều 95. `MidiSequenceParser.getRealVelocity` đọc thẳng
+  `note.getVelocity()` nên đây là giá trị thật trong mô hình.
+- **Hoàn tác.** Đọc `note.getVelocity()` của nốt 1 qua một bản dựng có log tạm
+  (log đã gỡ trước khi commit): **95 → (bấm ppp) 15 → (bấm hoàn tác) 95**.
+- **Mục "Gần đây".** Sau khi bấm ba ô khác nhau, lưới mở lại hiện **ba mục
+  riêng biệt** `fff · mf · ppp` (ảnh chụp đã tự xem), đứng trước `Thông tin` và
+  `Thêm bè`. Trước bản sửa cả tám ô chung một khoá nên chỉ nhớ được một mục.
 
-**Hướng chữa đề xuất:** đổi hai màu đó sang **màu của hai tay cầm A/B trên bản
-điều khiển** (`TGPlayDeckView.COLOR_ACCENT = 0xFF66BB6A` cho đầu A, cam
-`0xFFFFB300` cho đầu B) để dấu trên bản nhạc và tay cầm trên bản điều khiển đọc
-ra là **cùng một thứ**. Đổi hai dòng trong `TGSongViewStyles.kt`, không đụng
-engine. **Phép thử:** bật A/B rồi chụp — dấu phải đổi màu và nằm đúng ô nhịp đầu
-/ cuối đoạn lặp; tắt A/B thì dấu biến mất hẳn (kể cả ở chế độ Xem — dấu này
-không phụ thuộc chế độ, chỉ phụ thuộc `isLoop()`, và đó là cách phân biệt chắc
-chắn nó với mọi thứ của chế độ Phát).
+### Bản thiết kế sai một chỗ — và một bẫy mới
+
+Mục này trước đây viết: *"Cách xem kết quả bằng mắt: mở Ngăn kéo → mục cường độ
+(`TGVelocityMenu`, nhãn `action_menu_dynamic`), nó đánh dấu ô đang được chọn"*.
+**Không làm được**: `TGMainDrawerToolsListAdapter` được dựng và được
+`attachListeners()`, nhưng **không ai gọi `fillListView` cho nó** — tab
+`R.id.main_drawer_tools_tab` trong `view_main_drawer.xml` đã bị thay bằng trang
+quản lý tài khoản ("Tài khoản"). Nên cả mười mục công cụ của ngăn kéo, trong đó
+có `TGVelocityMenu`, **không có đường nào vào từ giao diện**. Xem BẪY 31.
+
+Và một bẫy đo đạc: **chạm vào con số trên tab dễ trượt lên một dây** — xem BẪY 32.
+
+### Việc 4 — dấu đoạn lặp A/B màu đen: XONG 22/11, đã kiểm trên máy
+
+Commit: `05b8b33`.
+
+**Bệnh.** `TGMeasureImpl.paintLoopMarker` tô một hình vuông đặc cạnh
+`loopMarkerSpacing − 1` tại `TGTrackSpacing.POSITION_LOOP_MARKER` (sát mép trên
+ô nhịp), màu lấy từ `TGSongViewStyles.kt` nơi
+`loopSMarkerColor = loopEMarkerColor = UIColorModel(0,0,0)` — đen, thừa kế từ
+TuxGuitar máy tính. Chỉ hiện khi `pm.isLoop()`.
+
+**Đã làm.** `loopSMarkerColor = UIColorModel(102, 187, 106)` (xanh
+`0xFF66BB6A`, đúng `TGPlayDeckView.COLOR_ACCENT`) và
+`loopEMarkerColor = UIColorModel(255, 179, 0)` (cam `0xFFFFB300`). Chỉ hai hằng
+số màu, không đụng engine.
+
+### Đã kiểm trên máy (Galaxy Tab R52Y509V2CY, bài thật `50 năm về sau.cg`)
+
+- Vào chế độ **Phát**, kéo tay cầm **B** của thanh A/B (T31b) sang trái tới khi
+  bản điều khiển ghi **"Lặp ô 1–3 · bài 35 ô"** và hai nút A, B sáng xanh.
+- Đổi sang chế độ **Xem** rồi chụp (dấu này không phụ thuộc chế độ, đó là cách
+  phân biệt chắc chắn nó với mọi thứ của chế độ Phát). Trên ảnh: một ô vuông
+  **XANH** ~20×14px ở `(39..58, 251..264)` nằm sát mép trên **đầu ô nhịp 1**, và
+  một ô vuông **CAM** ở `(2204..2212, 358..367)` nằm sát mép trên **cuối ô nhịp
+  3** (đúng vạch sang ô nhịp 4). Màu đo trên ảnh là `(123,185,114)` và
+  `(244,182,63)` — chính là hai màu mới sau khi hoà với nền trắng. **Không còn
+  ô vuông đen nào.**
+- Kéo tay cầm B về hết bên phải để tắt đoạn lặp rồi chụp lại: **cả hai dấu biến
+  mất hẳn**, quét lại toàn dải mép trên không còn điểm ảnh xanh hay cam nào.
+
+**Bản thiết kế sai một chỗ nhỏ:** mục này (và lời giao việc) nói hai tay cầm A/B
+trên bản điều khiển là "xanh cho A, cam cho B". Thật ra trên `TGPlayDeckView`
+**cả hai nút A và B đều dùng `COLOR_ACCENT` xanh**; cam `0xFFFFB300` đang dùng
+cho nút nhịp (metronome) và cho nhịp nháy của dòng khoá. Vẫn giữ quyết định
+"A xanh, B cam" vì hai dấu trên bản nhạc **phải phân biệt được đầu với cuối**,
+mà hai ô vuông cùng màu thì không.
 
 ### Còn nợ
 
-- **Việc 3 và 4 chưa làm.** Nguyên nhân gốc và hướng chữa của cả hai đã ghi
-  ở trên — phiên sau vào thẳng, không phải truy lại. Việc 2 còn nợ gì thì ghi
-  riêng ở mục "Còn nợ của việc 2".
+- **Chưa sửa (và không thuộc việc được giao):** mười mục công cụ của ngăn kéo
+  (`TGMainDrawerToolsListAdapter`: Sửa · Xem · Bài nhạc · Bè · Ô nhịp · Phách ·
+  Trường độ · **Cường độ** · Hiệu ứng · Điều khiển) không có đường vào từ giao
+  diện — xem BẪY 31. Đây là chỗ duy nhất của app **nhìn thấy được** cường độ
+  đang chọn, nên nợ này làm cường độ thành một giá trị người dùng đặt được mà
+  không bao giờ đọc lại được.
+- **Chưa thử đoạn lặp ở bố cục nhiều dòng:** mới chụp được ở một dòng. Dấu A
+  nằm ở đầu dòng nên không biết ở dòng thứ hai trở đi nó có bị lề đầu dòng che
+  không.
+- **Không đo lại khung hình:** việc 3 chỉ thêm vài phép đặt thuộc tính trong
+  đường đã có; việc 4 chỉ đổi hai hằng số màu.
 - Việc 1 **chưa thử ở bố cục dọc nhiều dòng**: khi vùng chọn nằm ở dòng cuối màn
   hình thì nhánh "dưới không đủ chỗ → để nguyên ở trên" sẽ chạy, và lúc đó thanh
   vẫn che chip. Đọc được từ mã nguồn, chưa dựng được tình huống trên máy.
