@@ -1603,3 +1603,86 @@ hưởng. Logcat không có lỗi nào của app.
   nhưng chưa đo.
 - Chưa có nút "chấm đôi" trong hàng trường độ (lệnh đã nhận `dotted`, giao diện
   chưa gọi tới).
+
+## T37 — cuộn hai ngón ở Soạn + Nhân bản chọn được chỗ đặt (XONG 22/11, đã kiểm trên máy)
+
+Commit: `4f8050d` (pan hai ngón) · `b4e583a` (bộ bơm đa chạm + BẪY 19 hết)
+· `4487118` (lệnh nhân bản nhận chỗ đặt/kiểu đặt) · `45690bb` (hàng đặt chỗ).
+
+### Việc 1 — cuộn hai ngón ở chế độ Soạn
+
+Nợ từ T35, chưa ai kiểm bao giờ. **Nó hỏng thật**, và lý do truy được từ mã
+nguồn Android chứ không phải đoán: `onScroll` chỉ chạy khi
+`ScaleGestureDetector.isInProgress()` còn false; bộ dò phóng bắt đầu ngay khi
+khoảng cách hai ngón lệch quá `spanSlop` (≈16dp) rồi **ở nguyên trạng thái đó
+tới hết cử chạm**. Tay người không giữ nổi 16dp suốt một cú kéo dài → cuộn hai
+ngón chết giữa đường. Chú thích cũ trong code khẳng định ngược lại — sai, đã thay.
+
+Cách sửa (đã chốt, đừng bàn lại): **bộ pan hai ngón riêng** trong
+`TGSongViewGestureDetector.processTouchEvent`, tính theo tâm các ngón, chạy
+**song song** với bộ phóng to; bỏ hẳn cổng `isInProgress`. Nhấc bớt một ngón thì
+loại ngón đó khỏi phép tính tâm, không loại thì bản nhạc giật một đoạn.
+
+Kèm một lỗi thứ hai lòi ra khi thử: `GestureDetector` hẹn giờ nhấn-giữ ngay ở
+`ACTION_DOWN` và **không tự huỷ khi ngón thứ hai đặt xuống**, nên cuộn hai ngón
+chậm tay bật ra lưới công cụ. Chặn bằng cờ `multiTouchPan`.
+
+**Đã biết, chưa sửa (có từ trước T37):** chốt xong một cú phóng to thì bài tự
+cuộn về đầu — `TGSongViewEventListener` → `resetScroll()`.
+
+### Việc 2 — Nhân bản mở hàng ĐẶT CHỖ
+
+Bấm **Nhân bản** không ghi ngay nữa. Hàng nút đổi tại chỗ thành
+`◀ Lùi · ▶ Tiến · [Chèn ô nhịp ⇄ Ghi đè] · ✓ Xong · ✕ Huỷ`, bóng mờ nét đứt cho
+thấy bản sao sẽ rơi vào đâu.
+
+- **Chưa ghi gì vào bài cho tới khi bấm Xong.** Nên Huỷ không phải hoàn tác gì và
+  lịch sử hoàn tác không có bước rác. Đây là lý do chọn kiểu "xem trước rồi chốt"
+  thay vì "đặt rồi cho kéo".
+- **Dịch theo PHÁCH** (`TGDuration.QUARTER_TIME`) nên không bao giờ rơi vào tick
+  lẻ — đúng cái mà kéo tay của T36 làm hỏng. Giữ mũi tên thì lặp (400ms rồi
+  120ms/bước), **rung nấc `CLOCK_TICK`** mỗi bước, cùng kiểu rung của vòng chọn nốt.
+- **Bản nhạc tự cuộn theo bóng mờ** (`followGhost`). Không có nó thì giữ mũi tên
+  vài giây là bóng mờ chạy khỏi màn hình — mất đúng cái buộc phải thấy.
+- **Thanh công cụ ĐỨNG YÊN trong lúc đặt chỗ.** Đã thử cho nó bám theo bóng mờ:
+  hàng nút nhảy đi ngay lúc vừa bấm, ngón tay mất dấu nút và cú nhấn giữ rơi
+  xuống bản nhạc (mở lưới công cụ). Hàng đặt chỗ có đúng 5 nút như hàng chính nên
+  bề rộng không đổi, giữ nguyên vị trí là đủ.
+- **Chèn ô nhịp** gọi thẳng `TGSongManager.addNewMeasure` **trong** lệnh nhân bản,
+  không lồng `TGAddMeasureAction`: lồng một lệnh có bộ hoàn tác vào lệnh khác
+  cũng có bộ hoàn tác thì một thao tác sinh **hai** bước hoàn tác (BẪY 21). Số ô
+  nhịp chèn = `ceil((độ lệch trong ô nhịp + bề rộng bản sao) / độ dài ô nhịp)` —
+  làm tròn LÊN, thiếu một ô là đuôi bản sao đè lên nhạc cũ mà không ai thấy.
+- Lệnh vẫn là `TGDuplicateSelectionAction` cũ, chỉ thêm hai thuộc tính **có thể bỏ
+  trống**; bỏ trống thì chạy y hệt T36b. Không thêm lệnh mới nên không có rủi ro
+  BẪY 1, và cờ `UNDOABLE_SONG_GENERIC` sẵn có vẫn đúng.
+
+### Đã kiểm trên máy (Galaxy Tab R52Y509V2CY, bài thật `Anh còn nợ em.gp5`)
+
+- **Cuộn hai ngón ở Soạn**: cuộn từ ô nhịp 1 sang 2–7, không quét chọn, không mở
+  lưới công cụ. **Chụm/xoè hai ngón**: vẫn phóng to được. Chạy lại trên đúng bản
+  đã commit: ảnh trùng từng điểm ảnh.
+- Không hồi quy: Xem cuộn một ngón · Soạn quét chọn một ngón · cuộn ngoài khuôn nhạc.
+- **Chèn ô nhịp**: bài 34 ô nhịp → 36 sau khi chèn; **hoàn tác trả về đúng 34**,
+  **làm lại ra đúng 36**, mỗi cái một bước. Ảnh sau hoàn tác trùng nội dung với
+  bài vừa nạp lại từ file.
+- **Ghi đè**: ảnh sau làm lại trùng **từng điểm ảnh** với ảnh sau thao tác.
+- **Huỷ**: bóng mờ biến mất, bản nhạc không đổi một nốt nào.
+- **Giữ mũi tên**: bóng mờ chạy nhiều phách một lượt, bản nhạc cuộn theo.
+- **Màn hẹp 360dp** (`wm size 1080x2340` + `density 480` + ép dọc): cả hàng chính
+  lẫn hàng đặt chỗ vừa màn, chữ "Chèn ô nhịp" tự thu nhỏ cho vừa nút, không chồng
+  chữ, không tràn mép. Đã **trả lại hết** `wm size`/`density`/xoay.
+- Logcat không có lỗi nào của app.
+
+### Còn nợ
+
+- **Mũi tên cho việc DI CHUYỂN (không nhân bản): chưa làm.** Không rẻ như tưởng:
+  hàng chính đã đủ 5 nút và ở 360dp nó đã chiếm ~292/360dp, thêm nút thứ sáu là
+  tràn. Muốn làm thì phải tính lại bố cục hàng nút trước, không phải thêm một nút.
+- **Ghi đè vẫn là "chồng lên", không xoá nốt cũ** ở chỗ đến — nốt mới và nốt cũ
+  nằm chồng nhau trên tab. Có từ T36b. Nay đã có đường tránh (Chèn ô nhịp) nên
+  không còn chặn người dùng, nhưng vẫn chưa đẹp.
+- Chèn ô nhịp luôn chèn vào **bè đang chọn và mọi bè khác** (`addNewMeasure` thêm
+  ô nhịp cho cả bài, đúng theo cấu trúc TuxGuitar). Chưa ai hỏi khác đi.
+- Lưới công cụ nhấn giữ còn lẫn chữ Anh: "Context Menu", "Composition / Track /
+  Measure / Beat" chưa dịch. Không thuộc T37, thấy thì ghi lại.
