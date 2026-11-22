@@ -1782,3 +1782,150 @@ co vào **±10–15%** suốt cú kéo.
   độ đổi cả phối cảnh lẫn bố cục), không thuộc T38. Chưa ai phàn nàn.
 - Chưa đo khung hình lại: T38 không thêm việc gì vào vòng vẽ (chỉ thăm 5 điểm và
   xin vẽ lại ảnh đệm **một lần** mỗi cú phóng), nên không có lý do nghi ngờ.
+
+## T39 — Di chuyển cũng có mũi tên đặt chỗ, hàng nút tính lại, có nút chấm dôi (XONG 22/11, đã kiểm trên máy)
+
+Commit: `d91b322` (lệnh di chuyển nhận chỗ đặt + kiểu đặt, dọn phép chèn ô nhịp
+về dùng chung, sửa lỗi chèn khi đặt LÙI) · `8451e22` (hàng nút dùng ô cố định,
+nút Di chuyển, nút Chấm dôi) · `d5f30ae` (hàng trường độ từ chối âm thầm thì nút
+sáng đỏ, dọn code chết).
+
+T37 làm xong hàng đặt chỗ cho **Nhân bản**; **Di chuyển** trước T39 chỉ dịch
+được bằng cách kéo tay — mà kéo tay thì rơi vào tick lẻ (nợ của T36a). Nay hai
+việc dùng **chung một** bước đặt chỗ.
+
+### Quyết định kiến trúc (đừng bàn lại)
+
+**1. Bề rộng thanh công cụ tính theo hàng DÀI NHẤT, không theo hàng đang hiện.**
+T37 giữ được "thanh đứng yên trong lúc đặt chỗ" nhờ một **sự trùng hợp**: hàng
+chính và hàng đặt chỗ đều đúng 5 nút. T39 phá trùng hợp đó (hàng chính 6, hàng
+trường độ 7, hàng đặt chỗ vẫn 5). Nếu bề rộng chạy theo số nút thì mỗi lần đổi
+hàng là một `requestLayout` — thanh nhảy ngang ngay dưới ngón tay đang giữ mũi
+tên, đúng cái T37 đã phải chữa. Nên: **một bề rộng cho cả ba hàng** (7 ô), hàng
+ít nút hơn thì **căn giữa**. Hệ quả tốt: trong cả lớp này **không còn một lời gọi
+`requestLayout` nào**, nên không có đường nào làm thanh nhảy nữa.
+
+**2. Ô nút tự thu nhỏ, sàn cứng 48dp.** Bề rộng một ô =
+`min(56dp, (bề_rộng_cha − lề − đệm) / 7)`, không bao giờ dưới 48dp. Đo trên máy
+ở 360dp: ô ra **48,57dp**, thanh rộng 1056/1080px — vừa màn, còn bo góc hai đầu.
+Không chia hai hàng (hàng nút hai tầng cao gấp đôi, che mất chính vùng chọn),
+không gộp Thăng–Giáng (hai việc ngược nhau, gộp thành một nút là bắt người dùng
+đoán), không ẩn sau một lớp "thêm" (tính năng không ai thấy thì **bằng không có**).
+
+**3. Nút ✓ Xong mang TÊN việc sắp làm** — "Nhân bản" hoặc "Di chuyển". Hàng đặt
+chỗ dùng chung cho hai việc cho kết quả khác hẳn nhau (một bên thêm bản sao, một
+bên dời đi và để lại dấu lặng), mà bóng mờ nét đứt thì **giống hệt nhau**. Một
+chữ "Xong" trơn là cách chắc chắn để người dùng bấm nhầm.
+
+**4. Chỗ đặt ban đầu của Di chuyển là MỘT PHÁCH về phía trước**, không phải 0.
+Để 0 thì bóng mờ trùng khít vùng chọn — nhìn như không có gì xảy ra — mà dịch 0
+tick thì bấm Xong cũng không làm gì. Hết đường phía trước thì lùi một phách.
+
+**5. Mũi tên chỉ dịch theo THỜI GIAN.** Đổi dây vẫn là việc của cú kéo tay
+(T36a). Thêm cặp mũi tên lên/xuống là thêm hai ô nút nữa, mà "đổi dây" chỉ có
+nghĩa ở khuôn tab chứ không có nghĩa ở khuông nhạc 5 dòng.
+
+**6. Chấm dôi là CÔNG TẮC trong hàng trường độ**, áp cho trường độ bấm ngay sau
+nó. Làm riêng từng nút (Tròn, Tròn-chấm, Trắng, Trắng-chấm…) là 10 nút, không
+hàng nào vừa màn 360dp. Trạng thái công tắc **không ẩn**: nút tô nền màu chủ đạo
+**và** mọi hình nốt trong hàng hiện ra dấu chấm ngay khi bật. Ra khỏi hàng thì
+công tắc tắt hẳn.
+
+**7. Vẫn không thêm lệnh mới.** `TGMoveSelectionAction` chỉ nhận thêm thuộc tính
+`ATTRIBUTE_INSERT_MEASURES` **có thể bỏ trống** và một đường trả kết quả. Lệnh
+mới phải đăng ký ở cả hai chỗ (BẪY 1), sót một chỗ là lỗi câm; cờ
+`UNDOABLE_SONG_GENERIC` sẵn có vẫn đúng cho đường mới.
+
+### Hai lỗi tìm ra khi làm, đều là lỗi câm
+
+**a. Chèn ô nhịp khi đặt LÙI đặt sai chỗ (lỗi của T37, nay đã sửa).**
+`insertRoom` chèn ô nhịp **trước**, rồi `copyNotes` đọc `beat.getStart()` **sau**.
+Mà `TGSongManager.addNewMeasure(song, number)` chèn vào **trước** ô nhịp số
+`number` và dời **mọi** ô nhịp từ đó trở đi — kể cả chính vùng chọn, khi chỗ đặt
+nằm trước nó. Nên `nguồn + độ_dịch` trỏ sang nhạc cũ đã bị đẩy đi chứ không vào
+những ô nhịp vừa chèn. Cách chữa: đo mốc thời gian **sống** của cụm nốt trước và
+sau khi chèn rồi bù đúng bằng độ lệch đó; độ dịch dùng để **chép** khác độ dịch
+người dùng **chọn**, còn vùng chọn mới thì vẫn tính theo độ dịch người dùng chọn.
+Phép chèn nay nằm ở `TGSelectionActionUtil.insertRoom`, dùng chung cho cả hai
+lệnh — hai chỗ tự chèn lấy là "danh sách thứ hai", chắc chắn lệch nhau.
+
+**b. Hàng trường độ từ chối âm thầm.** Chọn một ô nhịp đã đầy rồi bấm "Đen" thì
+**không có gì xảy ra và không có dấu hiệu nào**. Gốc ở engine chứ không ở giao
+diện: `TGMeasureManager.changeDuration` gọi `validateDuration`, không vừa ô nhịp
+thì nó **trả lại trường độ cũ**. Ở ô nhịp đã đầy, mọi phép làm **dài** thêm đều
+bị từ chối; làm **ngắn** lại thì chạy. Có từ T36b, không ai thấy vì T36 chỉ thử
+"Đen" trên một chỗ còn trống. Nay lệnh đếm số phách thật sự đổi được và báo
+ngược qua `Result`, nút "Trường độ" sáng đỏ một nhịp — **đã chụp được ảnh nút đỏ**.
+
+### Brief giao việc sai ở đâu
+
+- Brief ghi `TGSelectionToolbarView.java` nằm ở `.../view/play/`. **Sai**, nó ở
+  `.../view/tablature/`. `view/play/` chỉ có `TGPlayDeckView`.
+- Brief ghi "thêm nút Di chuyển thứ sáu là **tràn** ở 360dp". **Không đúng về số
+  học**: 6 nút × 56dp + đệm = 348dp, vẫn lọt 360dp. Cái tràn thật là **hàng
+  trường độ khi có thêm chấm dôi**: 7 × 56 + 12 = 404dp. Kết luận "phải tính lại
+  bố cục" thì đúng, nhưng lý do brief nêu không phải lý do thật — và nếu chỉ chữa
+  đúng cái brief nói (hàng chính) thì hàng trường độ vẫn tràn.
+- Brief gọi là nút "chấm đôi". Thuộc tính lệnh đang có là `dotted` = **dấu chấm
+  dôi** (một chấm). `TGDuration` có riêng `doubleDotted` (hai chấm) và **chưa có
+  giao diện nào gọi tới**. T39 nối `dotted`, nhãn ghi đúng là "Chấm dôi".
+
+### Đã kiểm trên máy (Galaxy Tab R52Y509V2CY, bài thật `Anh còn nợ em.gp5`)
+
+Mọi mốc dưới đây là **ảnh chụp đã tự xem bằng Read tool**, không phải suy đoán:
+
+- **Hàng chính 6 nút** hiện đúng `Nhân bản · Di chuyển · Xoá · Thăng · Giáng ·
+  Trường độ`, chữ không chồng, hàng căn giữa trong bề rộng 7 ô.
+- **Bấm Di chuyển** mở hàng `◀ Lùi · ▶ Tiến · [Ghi đè] · ✓ Di chuyển · ✕ Huỷ`,
+  bóng mờ nét đứt hiện ở +1 phách. Thanh **không nhúc nhích** khi đổi hàng.
+- **Giữ ▶ Tiến 1,6 giây**: bóng mờ chạy từ ô nhịp 2 tới ô nhịp 6 và **bản nhạc tự
+  cuộn theo** (khung nhìn đổi từ ô nhịp 1–5 sang 2–6).
+- **Huỷ**: bóng mờ biến mất, bản nhạc không đổi một nốt nào; bấm Hoàn tác ngay
+  sau đó **không trả lại gì** (nội dung ô nhịp 1–5 y nguyên) → không có bước hoàn
+  tác rác.
+- **Di chuyển + Ghi đè** (+2 phách): ảnh trước `82c4ca91…`, sau `6053d6a1…`,
+  **hoàn tác → `82c4ca91…` trùng từng điểm ảnh**, **làm lại → `6053d6a1…` trùng
+  từng điểm ảnh**, mỗi cái đúng một bước.
+- **Di chuyển + Chèn ô nhịp**: chèn 2 ô nhịp, nhạc cũ của ô nhịp 3 lùi xuống ô
+  nhịp 5 **nguyên vẹn**, cụm nốt rơi vào chỗ vừa chèn. Sau `ee8f506b…`, hoàn tác
+  → `82c4ca91…`, làm lại → `ee8f506b…`, **trùng từng điểm ảnh**.
+- **Nhân bản + Lùi 6 phách + Chèn ô nhịp** (đường từng sai, mục a ở trên): chèn
+  đúng 1 ô nhịp ở đầu bài, bản sao `2 2 0 / 0` nằm gọn trong ô nhịp 1, bài cũ dời
+  xuống ô nhịp 2–5 **không mất nốt nào**. Sau `91b184dc…`, hoàn tác → `82c4ca91…`,
+  làm lại → `91b184dc…`, trùng từng điểm ảnh.
+- **Chấm dôi**: bật công tắc thì nút tô nền cam **và** cả 5 hình nốt trong hàng
+  mọc dấu chấm. Áp "Kép + chấm dôi" lên 4 phách đã chọn: ảnh cho thấy cả 4 phách
+  thành móc kép có chấm; hoàn tác trả lại đúng ảnh cũ.
+- **Từ chối sáng đỏ**: "Tròn" lên ô nhịp 3/4 đã đầy → **ảnh chụp cho thấy nút
+  "Trường độ" tô nền đỏ**.
+- **Màn hẹp 360dp** (`wm size 1080x2340` + `density 480` + ép dọc): cả **bốn**
+  hàng đều vừa màn, còn bo góc hai đầu (không tràn): hàng chính 6 nút, hàng
+  trường độ 7 nút có Chấm dôi, hàng đặt chỗ của Nhân bản, hàng đặt chỗ của Di
+  chuyển. Đo trên ảnh: thanh rộng **1056/1080px**, một ô **48,57dp** ≥ 48dp.
+  "Chèn ô nhịp" tự thu nhỏ vừa đúng bề ngang nút, không đè sang nút bên. Đã
+  **trả lại hết** `wm size` / `density` / `accelerometer_rotation`.
+- **Không hồi quy**: quét chọn một ngón vẫn chạy (dùng suốt phép thử); **cuộn hai
+  ngón ở Soạn** (bơm bằng `misc/testing/gen_multitouch.py`, hai ngón lệch nhau)
+  cuộn từ ô nhịp 1 sang 3–8, không quét chọn, không bật lưới công cụ; **chụm
+  phóng nhỏ** giữ nguyên ô nhịp ở mép trái (ô nhịp 2 trước và sau) → T38 còn
+  nguyên; xoè phóng to trở lại ra đúng bố cục cũ.
+- Logcat không có lỗi nào của app.
+
+### Còn nợ
+
+- **Rung nấc `CLOCK_TICK` khi giữ mũi tên: chưa kiểm chứng được.** Mã dùng lại
+  đúng đường của T37 (không sửa một dòng nào), nhưng ảnh chụp không thấy được
+  rung và không có cách đọc nó qua adb. Nói thẳng: **chưa kiểm**.
+- **Ghi đè vẫn là "chồng lên", không xoá nốt cũ** ở chỗ đến — nợ từ T36b, T39
+  không đụng tới. Đường tránh vẫn là bật Chèn ô nhịp.
+- **Hàng trường độ không làm dài nốt được trong ô nhịp đã đầy.** Nay đã báo bằng
+  nút đỏ, nhưng người dùng vẫn không có cách nào làm nốt dài ra ngoài việc tự xoá
+  bớt phách. Muốn chữa thật thì phải cho lệnh **nuốt phách sau** như
+  `TGSetDurationAction` làm ở đường một phách — việc riêng, chưa làm.
+- **`doubleDotted` (hai chấm) vẫn chưa có giao diện nào gọi tới.** Thêm một công
+  tắc nữa là ô nút thứ tám, không còn chỗ ở 360dp. Hướng nếu cần: cho công tắc
+  Chấm dôi **ba trạng thái** (không chấm → một chấm → hai chấm).
+- **Chưa thử bài nhiều bè**, và chưa thử chỗ đặt vắt qua đầu/cuối bài bằng tay.
+- Chưa đo lại khung hình: T39 không thêm việc gì vào vòng vẽ.
+- Ảnh chụp cũ của các phiên trước còn nằm trong `/sdcard` của máy (`a*.png`,
+  `q*.png`…). **Không xoá** vì không phải của phiên này.

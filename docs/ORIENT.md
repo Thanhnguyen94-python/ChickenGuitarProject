@@ -250,13 +250,44 @@ Ngoài dải vẽ của ô nhịp (dưới bài, phải ô nhịp cuối) | cu�
 Trúng một nốt | cuộn — **chỗ để dành cho "kéo nốt để di chuyển"**, chưa làm
 Vùng trống trong khuôn nhạc, ở chế độ **Soạn** | quét chọn hình chữ nhật
 
-**Thanh công cụ vùng chọn có BA hàng nút, cùng một View, đổi tại chỗ:** hàng
-chính (`Nhân bản · Xoá · Thăng · Giáng · Trường độ`), hàng trường độ (T36), và
-hàng **đặt chỗ** của nhân bản (T37: `◀ ▶ [Chèn ô nhịp ⇄ Ghi đè] Xong Huỷ`).
-Cả ba đúng 5–6 nút để bề rộng vừa màn 360dp. Trong lúc đặt chỗ, trạng thái nằm ở
-`TGMarqueeController` (`placing` / `placeDelta` / `placeInsert`), **chưa ghi gì
-vào bài hát** — nên Huỷ không phải hoàn tác gì. Bóng mờ nét đứt là
+**Thanh công cụ vùng chọn có BA hàng nút, cùng một View, đổi tại chỗ** (T39):
+
+| Hàng | Nút |
+|---|---|
+Chính | `Nhân bản · Di chuyển · Xoá · Thăng · Giáng · Trường độ` (6)
+Trường độ | `Tròn · Trắng · Đen · Đơn · Kép · Chấm dôi · Quay lại` (7)
+Đặt chỗ | `◀ Lùi · ▶ Tiến · [Chèn ô nhịp ⇄ Ghi đè] · ✓ Xong · ✕ Huỷ` (5)
+
+**Bề rộng thanh tính theo hàng DÀI NHẤT (`MAX_COUNT = 7`) và KHÔNG đổi khi đổi
+hàng**; hàng ít nút hơn thì căn giữa. Vì vậy **không còn `requestLayout` nào**
+trong lớp đó — thanh không thể nhảy ngang dưới ngón tay đang giữ mũi tên (T37 đã
+phải chữa đúng chuyện này). Bề rộng một ô `= min(56dp, (bề_rộng_cha − lề)/7)`,
+sàn cứng 48dp; đo trên máy ở 360dp ra 48,57dp. **Thêm nút mới thì phải nâng
+`MAX_COUNT` và đo lại ở 360dp**, đừng chỉ thêm vào mảng.
+
+Hàng đặt chỗ **dùng chung cho Nhân bản và Di chuyển**; cờ `placeMove` quyết định
+`commitPlacement()` chạy lệnh nào, và nhãn nút ✓ đổi theo (`Nhân bản`/`Di chuyển`)
+vì bóng mờ của hai việc giống hệt nhau. Trong lúc đặt chỗ, trạng thái nằm ở
+`TGMarqueeController` (`placing` / `placeDelta` / `placeInsert` / `placeMove`),
+**chưa ghi gì vào bài hát** — nên Huỷ không phải hoàn tác gì. Bóng mờ nét đứt là
 `destination`, dùng chung với bóng mờ của cú kéo di chuyển T36a.
+
+**BẪY 23 — `TGMeasureManager.changeDuration` ÂM THẦM trả lại trường độ cũ.** Nó
+gọi `validateDuration`; không vừa ô nhịp thì `copyFrom(oldDuration)` và **không
+báo gì cho ai**. Hệ quả: ở một ô nhịp đã đầy, **mọi phép làm nốt DÀI thêm đều
+không xảy ra** (làm ngắn lại thì chạy). Lệnh nào gọi hàm này phải **đếm số phách
+thật sự đổi được** (so trường độ trước/sau) rồi báo ngược cho giao diện, nếu
+không người dùng bấm xong thấy bản nhạc y nguyên mà không hiểu vì sao. Nằm im từ
+T36b tới T39.
+
+**BẪY 24 — `TGSongManager.addNewMeasure(song, number)` chèn vào TRƯỚC ô nhịp số
+`number`, và dời MỌI beat từ đó trở đi** (`moveMeasureHeaders(..., moveComponents
+= true)` → `moveAllBeats`). Nên nếu chỗ chèn nằm **trước** cụm nốt đang xử lý thì
+`beat.getStart()` của chính cụm đó **đã đổi** sau lời gọi. Mọi phép "nguồn +
+độ_dịch" tính trước khi chèn đều sai đúng bằng `số_ô_chèn × độ_dài_ô_nhịp`.
+Cách chữa đang dùng (`TGSelectionActionUtil.insertRoom`): đo mốc thời gian
+**sống** của cụm nốt trước và sau khi chèn rồi bù lại. Đã dính ở T37 (Nhân bản +
+Lùi + Chèn ô nhịp đặt bản sao sai chỗ), sửa ở T39.
 
 **Từ T36, kéo từ BÊN TRONG vùng chọn đã chốt = di chuyển cả vùng chọn** — phép
 thử này nằm TRƯỚC phép thử trúng nốt trong `begin()`, và thứ tự đó là bắt buộc:

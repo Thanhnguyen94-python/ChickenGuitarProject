@@ -553,6 +553,33 @@ Luật: trong `onScaleEnd` **phải hỏi người dùng có thật sự phóng 
 mức phóng lúc `onScaleBegin`, ngưỡng ~2%), đừng coi "có gọi onScaleEnd" là "đã
 phóng". Và đừng dùng `isInProgress()` làm cổng cho đường cuộn.
 
+## Bố cục dựa vào một SỰ TRÙNG HỢP là nợ, không phải là xong
+
+T37 giữ được "thanh công cụ đứng yên khi đổi hàng nút" nhờ hàng chính và hàng
+đặt chỗ **tình cờ** cùng có 5 nút — và ghi hẳn điều đó vào tài liệu như một lý
+do. Lần sửa kế tiếp (T39) thêm một nút là tính chất đó mất ngay, kéo theo cả cái
+bệnh mà T37 đã phải chữa.
+
+Luật: khi một tính chất tốt (không nhảy, không cắt chữ, vừa màn) **phụ thuộc vào
+hai con số bằng nhau**, hãy làm cho nó **không còn phụ thuộc** — ở đây là tính bề
+rộng theo hàng dài nhất rồi căn giữa, thay vì theo hàng đang hiện. Nếu chưa làm
+được thì ít nhất phải viết ra rằng đây là **điều kiện mong manh**, đừng viết như
+thể đó là thiết kế.
+
+Dấu hiệu nhận ra: câu giải thích có chữ "đều đúng N nút", "cùng cỡ nên", "vừa
+khéo". Đó là chỗ sẽ gãy.
+
+## Trả lời "không làm được" cũng phải nhìn thấy được
+
+Một lệnh từ chối làm mà **không nói gì** thì người dùng chỉ thấy app hỏng. Ở dự
+án này engine có sẵn vài chỗ tự lặng lẽ huỷ việc: `changeDuration` trả lại
+trường độ cũ khi không vừa ô nhịp (BẪY 23), `copyNotes` bỏ qua nốt rơi ra ngoài
+cần đàn. Lệnh gọi chúng phải **đếm số thứ thật sự đổi được** rồi báo ngược về
+giao diện — đếm, chứ không tin rằng "gọi xong tức là xong".
+
+Cách báo đã chốt ở dự án: **nút sáng đỏ một nhịp tại chỗ người dùng vừa bấm**.
+Không dùng `Toast` (`setOnFinish` chạy ở luồng nền, Toast ở đó làm app chết thật).
+
 ## Công cụ thử cũng phải được thử
 
 `misc/testing/gen_multitouch.py` có chú thích ngay đầu file bảo giữ độ trễ sau
