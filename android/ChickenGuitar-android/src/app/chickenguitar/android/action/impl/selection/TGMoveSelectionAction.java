@@ -5,8 +5,11 @@ import java.util.List;
 import app.chickenguitar.action.TGActionContext;
 import app.chickenguitar.android.action.TGActionBase;
 import app.chickenguitar.android.mode.TGModeManager;
+import app.chickenguitar.document.TGDocumentContextAttributes;
 import app.chickenguitar.graphics.control.TGScoreSelection;
+import app.chickenguitar.song.managers.TGSongManager;
 import app.chickenguitar.song.models.TGNote;
+import app.chickenguitar.song.models.TGSong;
 import app.chickenguitar.song.models.TGTrack;
 import app.chickenguitar.util.TGContext;
 
@@ -38,6 +41,16 @@ public class TGMoveSelectionAction extends TGActionBase {
 	public static final String ATTRIBUTE_DELTA_TICK = "selectionDeltaTick";
 	/** {@code Integer} - doi bao nhieu day. Duong = xuong day tram hon. */
 	public static final String ATTRIBUTE_DELTA_STRING = "selectionDeltaString";
+	/**
+	 * {@code Boolean}, co the bo trong (T39) - true thi <b>chen o nhip trong</b>
+	 * o cho dat roi doi vao do, day phan nhac phia sau lui lai. Bo trong hoac
+	 * false thi ghi de len cai dang co, y nhu T36a.
+	 *
+	 * <p>Them thuoc tinh vao lenh cu chu khong viet lenh moi: lenh moi phai dang
+	 * ky o CA HAI cho (BAY 1), sot mot cho la loi cam; con co
+	 * {@code UNDOABLE_SONG_GENERIC} dang co thi van dung cho duong moi.
+	 */
+	public static final String ATTRIBUTE_INSERT_MEASURES = "selectionInsertMeasures";
 
 	public TGMoveSelectionAction(TGContext context) {
 		super(context, NAME);
@@ -66,6 +79,34 @@ public class TGMoveSelectionAction extends TGActionBase {
 		if( notes.isEmpty() ) {
 			return;
 		}
-		TGSelectionActionUtil.copyNotes(getSongManager(context), track, notes, deltaTick, deltaString, true);
+		TGSongManager songManager = getSongManager(context);
+		// Do dich dung DE DOI co the khac do dich nguoi dung chon, khi viec chen o
+		// nhip day chinh vung chon lui lai - xem
+		// {@code TGSelectionActionUtil.insertRoom}. Vung chon moi thi van tinh
+		// theo do dich NGUOI DUNG CHON.
+		long moveTick = deltaTick;
+		if( this.readInsertMeasures(context) ) {
+			TGSong song = ((TGSong) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_SONG));
+			Long adjusted = TGSelectionActionUtil.insertRoom(songManager, song, track, selection, notes, deltaTick);
+			if( adjusted == null ) {
+				return;
+			}
+			moveTick = adjusted.longValue();
+		}
+		int placed = TGSelectionActionUtil.copyNotes(songManager, track, notes, moveTick, deltaString, true);
+		// Duong tra ket qua: can cho buoc dat cho cua T39 (vung chon phai NHAY
+		// SANG cho moi, khong thi dai to sang o lai cho da khong con not nao).
+		// Duong keo tay cua T36a khong dat `Result` nen no khong doc gi o day va
+		// van tu lo viec nhay vung chon nhu cu.
+		TGSelectionActionUtil.Result result = TGSelectionActionUtil.getResult(context);
+		if( result != null && placed > 0 ) {
+			result.setDone(true);
+			result.setSelection(selection.translated(deltaTick, deltaString));
+		}
+	}
+
+	private boolean readInsertMeasures(TGActionContext context) {
+		Object value = context.getAttribute(ATTRIBUTE_INSERT_MEASURES);
+		return (value instanceof Boolean && ((Boolean) value).booleanValue());
 	}
 }

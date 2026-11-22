@@ -123,6 +123,73 @@ public final class TGSelectionActionUtil {
 		return selectionSpan(selection, notes);
 	}
 
+	/**
+	 * Chen du o nhip TRONG o cho dat, de cum not dat vao do khong de len gi ca.
+	 *
+	 * <p>Dung chung cho nhan ban (T37) va di chuyen (T39). Hai lenh tu chen lay
+	 * la dung cai {@code CLAUDE.md} goi la "danh sach thu hai": phep tinh so o
+	 * nhip phai chen chac chan lech nhau sau vai thang.
+	 *
+	 * <h3>Chen bao nhieu o nhip</h3>
+	 * Du de cum not nam GON trong vung vua chen, ke ca khi diem dat khong trung
+	 * dau o nhip: {@code ceil((do_lech_trong_o_nhip + do_dai_cum) / do_dai_o_nhip)}.
+	 * Lam tron LEN: thua mot o nhip trong thi nhin thay va xoa duoc, thieu mot o
+	 * thi duoi cum not thoc sang nhac cu va an mat no.
+	 *
+	 * <h3>Vi sao tra ve mot do dich KHAC (loi cua T37, sua o T39)</h3>
+	 * {@code addNewMeasure} day moi o nhip tu cho chen tro di lui lai - ke ca
+	 * chinh VUNG CHON, khi cho dat nam TRUOC no (nguoi dung bam ◀ Lui). Ma
+	 * {@link #copyNotes} doc {@code beat.getStart()} <b>sau</b> khi chen, nen
+	 * {@code nguon + do_dich} se tro sang nhac cu da bi day di, khong vao nhung o
+	 * nhip vua chen. Nen o day do moc thoi gian SONG cua cum not truoc va sau khi
+	 * chen roi bu dung bang do lech do.
+	 *
+	 * @return do dich phai dung cho {@link #copyNotes}, hoac {@code null} neu
+	 *         khong tim duoc cho dat (khi do KHONG chen gi - khong duoc chen o
+	 *         nhip roi bo do, nhu vay la lam ban bai hat)
+	 */
+	public static Long insertRoom(TGSongManager songManager, TGSong song, TGTrack track,
+			TGScoreSelection selection, List<TGNote> notes, long shift) {
+		if( song == null || track == null || selection == null ) {
+			return null;
+		}
+		long destStart = (selection.getStartTick() + shift);
+		TGMeasure destMeasure = songManager.getTrackManager().getMeasureAt(track, destStart);
+		if( destMeasure == null ) {
+			return null;
+		}
+		long measureStart = destMeasure.getStart();
+		long measureLength = destMeasure.getHeader().getLength();
+		if( measureLength <= 0 ) {
+			return null;
+		}
+		long offset = (destStart - measureStart);
+		long span = selectionSpan(selection, notes);
+		if( span <= 0 ) {
+			return null;
+		}
+		int count = (int) (((offset + span) + (measureLength - 1)) / measureLength);
+		if( count <= 0 ) {
+			return null;
+		}
+		int number = destMeasure.getNumber();
+		long before = liveStart(notes);
+		for(int i = 0; i < count; i ++) {
+			songManager.addNewMeasure(song, number);
+		}
+		long after = liveStart(notes);
+		return Long.valueOf(shift - (after - before));
+	}
+
+	/** Moc thoi gian SONG cua cum not - doc lai tu mo hinh, khong tu so da nho. */
+	private static long liveStart(List<TGNote> notes) {
+		long start = Long.MAX_VALUE;
+		for(TGNote note : notes) {
+			start = Math.min(start, note.getVoice().getBeat().getStart());
+		}
+		return (start == Long.MAX_VALUE ? 0 : start);
+	}
+
 	/** Mot not da duoc SAO ra khoi mo hinh, kem cho no se toi. */
 	private static class Entry {
 		private TGNote note;

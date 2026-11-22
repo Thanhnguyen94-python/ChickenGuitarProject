@@ -8,7 +8,6 @@ import app.chickenguitar.android.mode.TGModeManager;
 import app.chickenguitar.document.TGDocumentContextAttributes;
 import app.chickenguitar.graphics.control.TGScoreSelection;
 import app.chickenguitar.song.managers.TGSongManager;
-import app.chickenguitar.song.models.TGMeasure;
 import app.chickenguitar.song.models.TGNote;
 import app.chickenguitar.song.models.TGSong;
 import app.chickenguitar.song.models.TGTrack;
@@ -35,11 +34,11 @@ import app.chickenguitar.util.TGContext;
  * {@code TGSongManager.addNewMeasure} - dung ham ma chinh lenh kia goi, khong
  * phai viet lai phep chen.
  *
- * <h3>Chen bao nhieu o nhip</h3>
- * Du de ca ban sao nam GON trong vung vua chen, ke ca khi diem dat khong trung
- * dau o nhip: {@code ceil((do_lech_trong_o_nhip + do_dai_ban_sao) / do_dai_o_nhip)}.
- * Thieu mot o la duoi ban sao thoc sang nhac cu va an mat no - dung cai dang
- * phai tranh.
+ * <h3>Phep chen o nhip nam o {@code TGSelectionActionUtil} (T39)</h3>
+ * Tu T39 nut Di chuyen cung chen o nhip duoc, nen phep tinh "chen bao nhieu o
+ * nhip" chuyen sang {@link TGSelectionActionUtil#insertRoom} de hai lenh dung
+ * dung mot phep. Ham do cung sua mot loi cua T37: chen o nhip khi cho dat nam
+ * TRUOC vung chon thi ban sao roi sai cho.
  */
 public class TGDuplicateSelectionAction extends TGActionBase {
 
@@ -76,13 +75,20 @@ public class TGDuplicateSelectionAction extends TGActionBase {
 		if( shift == 0 ) {
 			return;
 		}
+		// Do dich dung DE CHEP co the khac do dich nguoi dung chon, khi viec chen
+		// o nhip day chinh vung chon lui lai - xem
+		// {@code TGSelectionActionUtil.insertRoom}. Vung chon moi thi van tinh
+		// theo do dich NGUOI DUNG CHON.
+		long copyShift = shift;
 		if( this.readInsertMeasures(context) ) {
 			TGSong song = ((TGSong) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_SONG));
-			if(!this.insertRoom(songManager, song, track, selection, notes, shift) ) {
+			Long adjusted = TGSelectionActionUtil.insertRoom(songManager, song, track, selection, notes, shift);
+			if( adjusted == null ) {
 				return;
 			}
+			copyShift = adjusted.longValue();
 		}
-		int placed = TGSelectionActionUtil.copyNotes(songManager, track, notes, shift, 0, false);
+		int placed = TGSelectionActionUtil.copyNotes(songManager, track, notes, copyShift, 0, false);
 		TGSelectionActionUtil.Result result = TGSelectionActionUtil.getResult(context);
 		if( result != null && placed > 0 ) {
 			result.setDone(true);
@@ -103,42 +109,4 @@ public class TGDuplicateSelectionAction extends TGActionBase {
 		return (value instanceof Boolean && ((Boolean) value).booleanValue());
 	}
 
-	/**
-	 * Chen du o nhip trong o cho dat, de ban sao khong de len gi ca.
-	 *
-	 * @return false neu khong tim duoc cho dat (khi do lenh khong lam gi het -
-	 *         khong duoc chen o nhip roi bo do, nhu vay la lam ban bai hat)
-	 */
-	private boolean insertRoom(TGSongManager songManager, TGSong song, TGTrack track,
-			TGScoreSelection selection, List<TGNote> notes, long shift) {
-		if( song == null ) {
-			return false;
-		}
-		long destStart = (selection.getStartTick() + shift);
-		TGMeasure destMeasure = songManager.getTrackManager().getMeasureAt(track, destStart);
-		if( destMeasure == null ) {
-			return false;
-		}
-		long measureStart = destMeasure.getStart();
-		long measureLength = destMeasure.getHeader().getLength();
-		if( measureLength <= 0 ) {
-			return false;
-		}
-		long offset = (destStart - measureStart);
-		long span = TGSelectionActionUtil.selectionSpan(selection, notes);
-		if( span <= 0 ) {
-			return false;
-		}
-		// Lam tron LEN: thua mot o nhip trong thi nhin thay va xoa duoc, thieu
-		// mot o nhip thi duoi ban sao de len nhac cu va khong ai thay.
-		int count = (int) (((offset + span) + (measureLength - 1)) / measureLength);
-		if( count <= 0 ) {
-			return false;
-		}
-		int number = destMeasure.getNumber();
-		for(int i = 0; i < count; i ++) {
-			songManager.addNewMeasure(song, number);
-		}
-		return true;
-	}
 }
