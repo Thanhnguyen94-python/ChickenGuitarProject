@@ -93,6 +93,36 @@ public final class TGSelectionActionUtil {
 		return songManager.getTrack(song, selection.getTrackNumber());
 	}
 
+	/**
+	 * Be rong THAT SU cua vung chon theo tick - tu dau phach dau toi HET phach cuoi.
+	 *
+	 * <p>Khong phai {@code endTick - startTick}: khoang do do tu DAU phach dau toi
+	 * DAU phach cuoi, nen cai gi dat sat sau no se de len chinh phach cuoi. Phai
+	 * cong them do dai cua phach cuoi.
+	 *
+	 * <p>O day chu khong o tung lenh: ca "nhan ban dat ngay sau" lan "chen du o
+	 * nhip de chua ban sao" deu hoi dung con so nay. Hai cho tu tinh lay la dung
+	 * cai ma {@code CLAUDE.md} goi la danh sach thu hai - chac chan lech nhau.
+	 */
+	public static long selectionSpan(TGScoreSelection selection, List<TGNote> notes) {
+		long tail = 0;
+		for(TGNote note : notes) {
+			if( note.getVoice().getBeat().getStart() != selection.getEndTick() ) {
+				continue;
+			}
+			tail = Math.max(tail, note.getVoice().getDuration().getTime());
+		}
+		if( tail <= 0 ) {
+			return 0;
+		}
+		return ((selection.getEndTick() - selection.getStartTick()) + tail);
+	}
+
+	/** Cho dat mac dinh cua nut Nhan ban: ngay sau vung chon. */
+	public static long defaultDuplicateShift(TGScoreSelection selection, List<TGNote> notes) {
+		return selectionSpan(selection, notes);
+	}
+
 	/** Mot not da duoc SAO ra khoi mo hinh, kem cho no se toi. */
 	private static class Entry {
 		private TGNote note;
