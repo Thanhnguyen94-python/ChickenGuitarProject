@@ -11,9 +11,12 @@ import app.chickenguitar.ui.resource.UIPainter;
 import app.chickenguitar.ui.resource.UIRectangle;
 import app.chickenguitar.graphics.control.TGBeatImpl;
 import app.chickenguitar.graphics.control.TGMeasureImpl;
+import app.chickenguitar.graphics.control.TGHitPoint;
+import app.chickenguitar.graphics.control.TGHitTester;
 import app.chickenguitar.graphics.control.TGLayout;
 import app.chickenguitar.player.base.MidiPlayer;
 import app.chickenguitar.song.models.TGBeat;
+import app.chickenguitar.song.models.TGMeasure;
 import app.chickenguitar.song.models.TGTrack;
 import app.chickenguitar.util.TGContext;
 import app.chickenguitar.util.TGException;
@@ -56,6 +59,12 @@ public class TGSongView extends View {
 	private static final float DP_PER_MEASURE = 300f;
 	/** So lan tinh lai muc phong, vi be rong o nhip khong ty le tuyet doi voi muc phong. */
 	private static final int AUTO_FIT_PASSES = 2;
+	/**
+	 * T38: so diem tham theo chieu doc khi di tim o nhip o mep khung nhin. Mot
+	 * diem la khong du: o bo cuc doc, mep tren co the roi vao khoang trang giua
+	 * hai dong va khong trung o nhip nao.
+	 */
+	private static final int VIEWPORT_ANCHOR_PROBES = 5;
 
 	private TGContext context;
 	private TGSongViewController controller;
@@ -71,6 +80,18 @@ public class TGSongView extends View {
 	private int autoFitPasses;
 	/** Nguoi dung da tu chum tay chinh muc phong -> khong duoc tu dong de len nua. */
 	private boolean userScaled;
+
+	/**
+	 * T38 - NEO KHUNG NHIN. Truoc khi ban lenh doi muc phong, ghi lai o nhip
+	 * dang nam o mep khung nhin; nap lai bo cuc xong thi keo dung o nhip do ve
+	 * lai mep. Xem {@link #captureViewportAnchor()}.
+	 *
+	 * <p>Luu SO BE + SO O NHIP, khong luu toa do va khong giu con tro toi
+	 * {@code TGMeasureImpl}: nap lai bo cuc tinh lai toan bo toa do.
+	 */
+	private boolean viewportAnchorValid;
+	private int viewportAnchorTrack;
+	private int viewportAnchorMeasure;
 
 	/** Lam toi phan ban nhac ngoai vung dang phat (che do Phat, T24b). */
 	private Paint focusPaint;
@@ -188,6 +209,15 @@ public class TGSongView extends View {
 				this.applyAutoFitScale(area);
 			}
 
+			// T38: bo cuc vua nap lai (doi muc phong) -> keo o nhip da neo ve lai
+			// mep khung nhin. Hoi TRUOC nhanh con tro ben duoi, vi chinh lan nap
+			// lai do cung danh dau con tro "co thay doi" (TGCaret.moveTo ->
+			// setChanges) va neu de nhanh kia chay thi man hinh bi nem ve con tro.
+			boolean viewportRestored = false;
+			if (this.controller.consumeLayoutReloaded()) {
+				viewportRestored = this.restoreViewportAnchor(area);
+			}
+
 			this.playFocusValid = false;
 			if (MidiPlayer.getInstance(this.context).isRunning()) {
 				this.paintTablaturePlayMode(painter, area);
@@ -200,7 +230,12 @@ public class TGSongView extends View {
 				// moveScrollTo
 				this.controller.getCaret().setChanges(false);
 
-				this.moveScrollTo(this.controller.getCaret().getMeasure(), area);
+				// Chi NUOT khi vua giu khung nhin xong. Nguoi dung dich con tro
+				// that (bam mui ten, cham vao not) thi khong co co nao duoc dat,
+				// nen man hinh van chay theo con tro nhu cu.
+				if (!viewportRestored) {
+					this.moveScrollTo(this.controller.getCaret().getMeasure(), area);
+				}
 			}
 
 			// Che do Phat nhung chua bam phat: vung sang om o nhip con tro dang
@@ -500,6 +535,10 @@ public class TGSongView extends View {
 			return;
 		}
 
+		// T38: neo khung nhin TRUOC khi ban lenh - sau khi bo cuc nap lai thi
+		// toa do cu khong con y nghia nua.
+		this.captureViewportAnchor();
+
 		// Di qua action chu khong goi thang controller.scale(): action da duoc dang
 		// ky UPDATE_SONG_CTL nen se tu dung lai bo cuc va ve lai. Goi thang se doi
 		// kieu chu ma khong tinh lai be rong o nhip.
@@ -542,7 +581,85 @@ public class TGSongView extends View {
 		return MidiPlayer.getInstance(this.context).isRunning();
 	}
 
+	/**
+	 * T38 - ghi lai o nhip dang o MEP khung nhin, de giu duoc cho dang xem khi
+	 * bo cuc sap bi nap lai.
+	 *
+	 * <p>Goi NGAY TRUOC khi ban lenh doi muc phong, luc bo cuc cu con nguyen.
+	 * Lenh chay o luong nen nen bo cuc chi doi sau do mot luc; neo giu bang so
+	 * be + so o nhip nen khong so bo cuc doi giua chung.
+	 *
+	 * <p>Do bang {@code TGHitTester} (chinh thu marquee T35 dung), tham tu tren
+	 * xuong vai muc chieu cao: o bo cuc doc, mep tren khung nhin co the roi vao
+	 * khoang trang giua hai dong nen mot diem tham la khong du.
+	 */
+	public void captureViewportAnchor() {
+		this.viewportAnchorValid = false;
+
+		if (this.controller == null || this.controller.isDisposed() || this.controller.getSong() == null) {
+			return;
+		}
+		float width = this.getWidth();
+		float height = this.getHeight();
+		if (width < 1f || height < 1f) {
+			return;
+		}
+		TGLayout layout = this.controller.getLayout();
+		if (layout == null) {
+			return;
+		}
+		// Bo cuc doc: mep trai la le dau dong, chua thuoc o nhip nao - tham vao
+		// sau le mot chut. Bo cuc ngang: mep trai la giua ban nhac, tham thang.
+		float x = (layout.getMode() == TGLayout.MODE_HORIZONTAL ? 2f : (layout.getFirstMeasureSpacing() + 2f));
+		TGHitTester tester = new TGHitTester(layout);
+		for (int i = 0; i < VIEWPORT_ANCHOR_PROBES; i++) {
+			float y = (height * ((i + 1f) / (VIEWPORT_ANCHOR_PROBES + 1f)));
+			TGHitPoint hit = tester.findHitPoint(x, y, this.controller.getCaret().getVoice());
+			TGMeasureImpl measure = (hit != null ? hit.getMeasure() : null);
+			if (measure != null && measure.getTrack() != null) {
+				this.viewportAnchorTrack = measure.getTrack().getNumber();
+				this.viewportAnchorMeasure = measure.getNumber();
+				this.viewportAnchorValid = true;
+				return;
+			}
+		}
+	}
+
+	/**
+	 * T38 - dat o nhip da neo ve lai mep khung nhin, sau khi bo cuc da nap lai.
+	 *
+	 * @return true neu da xu ly cai neo - khi do vong ve KHONG duoc chay theo
+	 *         con tro nua (xem {@link #paintTablature}).
+	 */
+	private boolean restoreViewportAnchor(UIRectangle area) {
+		if (!this.viewportAnchorValid) {
+			return false;
+		}
+		this.viewportAnchorValid = false;
+
+		if (area == null || this.controller.getSong() == null) {
+			return false;
+		}
+		TGTrack track = this.controller.getSongManager().getTrack(this.controller.getSong(), this.viewportAnchorTrack);
+		if (track == null) {
+			return false;
+		}
+		TGMeasure measure = this.controller.getSongManager().getTrackManager().getMeasure(track, this.viewportAnchorMeasure);
+		if (!(measure instanceof TGMeasureImpl)) {
+			return false;
+		}
+		// Ep dat (force): o muc phong moi, o nhip neo van co the dang nam lot
+		// trong khung nhin nen phep thu "chi chinh khi can" cua moveScrollTo se
+		// bo qua - ma cho dang xem thi da troi di roi.
+		this.moveScrollTo((TGMeasureImpl) measure, area, true);
+		return true;
+	}
+
 	public boolean moveScrollTo(TGMeasureImpl measure, UIRectangle area) {
+		return this.moveScrollTo(measure, area, false);
+	}
+
+	public boolean moveScrollTo(TGMeasureImpl measure, UIRectangle area, boolean force) {
 		boolean success = false;
 		if (measure != null && measure.getTs() != null) {
 			int scrollX = getPaintableScrollX();
@@ -558,7 +675,7 @@ public class TGSongView extends View {
 			// Solo se ajusta si es necesario
 			// si el largo del compas es mayor al de la pantalla. nunca se puede
 			// ajustar a la medida.
-			if (mX < 0 || ((mX + mWidth) > area.getWidth() && (area.getWidth() >= mWidth + marginWidth || mX > marginWidth))) {
+			if (force || mX < 0 || ((mX + mWidth) > area.getWidth() && (area.getWidth() >= mWidth + marginWidth || mX > marginWidth))) {
 				this.controller.getScroll().getX().setValue((scrollX + mX) - marginWidth);
 				success = true;
 			}
@@ -566,7 +683,7 @@ public class TGSongView extends View {
 			// Solo se ajusta si es necesario
 			// si el alto del compas es mayor al de la pantalla. nunca se puede
 			// ajustar a la medida.
-			if (mY < 0 || ((mY + mHeight) > area.getHeight() && (area.getHeight() >= mHeight + marginHeight || mY > marginHeight))) {
+			if (force || mY < 0 || ((mY + mHeight) > area.getHeight() && (area.getHeight() >= mHeight + marginHeight || mY > marginHeight))) {
 				this.controller.getScroll().getY().setValue((scrollY + mY) - marginHeight);
 				success = true;
 			}

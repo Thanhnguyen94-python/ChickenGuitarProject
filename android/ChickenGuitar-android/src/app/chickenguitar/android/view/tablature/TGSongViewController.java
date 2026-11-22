@@ -45,6 +45,8 @@ public class TGSongViewController implements TGController {
 	private TGScroll scroll;
 	private TGSongView songView;
 	private float scalePreview;
+	/** T38: bo cuc vua duoc nap lai (doi muc phong) - xem {@link #scale(float)}. */
+	private boolean layoutReloaded;
 
 	public void resetLayout() {
 		this.getLayout().updateSong();
@@ -125,6 +127,21 @@ public class TGSongViewController implements TGController {
 	public void scale(float scale) {
 		this.getLayout().loadStyles(scale);
 		this.setScalePreview(EMPTY_SCALE);
+		// T38: bao cho vong ve biet bo cuc VUA duoc nap lai. Day la CHO DUY NHAT
+		// dat co nay - nho vay lan ve ke tiep phan biet duoc "con tro bi danh dau
+		// doi vi nap lai bo cuc" voi "nguoi dung that su dich con tro".
+		this.layoutReloaded = true;
+	}
+
+	/**
+	 * Bo cuc co vua duoc nap lai khong? Doc MOT lan roi tu xoa - vong ve la
+	 * nguoi doc duy nhat, doc xong thi co phai tat ngay de lan ve sau khong an
+	 * nham.
+	 */
+	public boolean consumeLayoutReloaded() {
+		boolean reloaded = this.layoutReloaded;
+		this.layoutReloaded = false;
+		return reloaded;
 	}
 
 	/** Xin tu can lai muc phong cho ban nhac vua man hinh - xem TGSongView. */

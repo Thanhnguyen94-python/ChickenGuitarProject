@@ -87,6 +87,12 @@ public class TGSongViewScaleGestureDetector implements ScaleGestureDetector.OnSc
 	}
 
 	public void applyScale() {
+		// T38: ghi lai o nhip dang o mep khung nhin TRUOC khi ban lenh. Nap lai
+		// bo cuc xong, vong ve se keo dung o nhip do ve lai mep - vua giu duoc
+		// cho dang xem khi phong to that, vua khong con bi nem ve con tro khi
+		// mot cu keo hai ngon bi hieu nham la phong.
+		this.songView.captureViewportAnchor();
+
 		// Tu day ban nhac KHONG duoc tu can lai muc phong nua: nguoi dung da tu
 		// chon, tu dong de len la cuop quyen dieu khien.
 		this.songView.setUserScaled(true);
