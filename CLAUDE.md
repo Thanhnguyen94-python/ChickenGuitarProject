@@ -537,3 +537,29 @@ Xong **trả lại hết**: `wm size reset; wm density reset; accelerometer_rota
 Bị cắt vì tràn trong `FrameLayout` thì cắt **đều hai đầu** (vì `center_horizontal`),
 và bo góc biến mất. Thấy bảng chạm sát hai mép màn hình, không còn bo góc, là
 tràn chứ không phải "thiết kế sát mép".
+
+## Cử chỉ hai ngón: mọi cú đều kết thúc bằng `onScaleEnd`
+
+`ScaleGestureDetector` bắt đầu ngay khi khoảng cách hai ngón lệch quá `spanSlop`
+(≈16dp) — tay người không giữ nổi trong 16dp suốt một cú kéo. Nên **cử chỉ hai
+ngón nào cũng gọi `onScaleEnd`**, kể cả một cú kéo song song thuần tuý để cuộn.
+
+Hệ quả đã dính hai lần: (1) `isInProgress()` chặn `onScroll` từ giữa cú kéo →
+cuộn hai ngón chết giữa đường; (2) `onScaleEnd` áp mức phóng vô điều kiện →
+nạp lại bố cục → **vị trí cuộn mất**, nhìn từ ngoài là "buông tay thì nhảy về
+chỗ cũ".
+
+Luật: trong `onScaleEnd` **phải hỏi người dùng có thật sự phóng không** (so với
+mức phóng lúc `onScaleBegin`, ngưỡng ~2%), đừng coi "có gọi onScaleEnd" là "đã
+phóng". Và đừng dùng `isInProgress()` làm cổng cho đường cuộn.
+
+## Công cụ thử cũng phải được thử
+
+`misc/testing/gen_multitouch.py` có chú thích ngay đầu file bảo giữ độ trễ sau
+`register` ở 250ms, nhưng code để 1500ms — tự dính đúng cái bẫy nó mô tả. Hậu
+quả: mọi cú bơm đa chạm đều bật ra lưới công cụ, và người đọc sẽ kết luận sai
+rằng tính năng hỏng.
+
+Luật: **chú thích nói một đằng, code làm một nẻo là lỗi**. Khi một file tự ghi
+"phải để giá trị X", grep xem giá trị trong code có đúng X không. Và khi một
+phép thử cho kết quả lạ, nghi công cụ thử trước khi nghi tính năng.
