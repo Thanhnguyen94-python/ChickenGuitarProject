@@ -409,20 +409,6 @@ public class TGMarqueeController {
 		this.runSelectionAction(TGDeleteSelectionAction.NAME, null, null, listener);
 	}
 
-	/**
-	 * Nhan ban vung chon, dat ban sao ngay sau, roi vung chon NHAY SANG ban sao
-	 * (T36b).
-	 *
-	 * <p>Nhay sang la phan chinh cua y tuong: lap mot cau nhac thuong di theo
-	 * chuoi "nhan ban, nhan ban, nhan ban". Neu vung chon o lai cho cu thi cu
-	 * bam thu hai se nhan ban chinh cai cu mot lan nua, de chong len ban sao.
-	 *
-	 * @param listener duoc goi tren luong NEN sau khi lenh chay xong
-	 */
-	public void duplicateSelection(final Runnable listener) {
-		this.runSelectionAction(TGDuplicateSelectionAction.NAME, null, null, listener);
-	}
-
 	/** Chuyen quang ca vung chon mot nua cung (T36b). */
 	public void transposeSelection(boolean up, final Runnable listener) {
 		this.runSelectionAction(TGTransposeSelectionAction.NAME,
@@ -503,10 +489,6 @@ public class TGMarqueeController {
 		this.placeDelta = shift;
 		this.refreshPlacementGhost();
 		return true;
-	}
-
-	public boolean isPlacing() {
-		return this.placing;
 	}
 
 	public boolean isPlaceMove() {

@@ -89,6 +89,7 @@ public class TGSetSelectionDurationAction extends TGActionBase {
 		duration.setValue(durationValue.intValue());
 		duration.setDotted(Boolean.TRUE.equals(dotted));
 
+		int changed = 0;
 		for(Slot slot : slots) {
 			TGBeat beat = measureManager.getBeat(slot.measure, slot.start);
 			if( beat == null ) {
@@ -96,8 +97,21 @@ public class TGSetSelectionDurationAction extends TGActionBase {
 				// doan xem no da thanh phach nao.
 				continue;
 			}
+			TGDuration before = beat.getVoice(slot.voiceIndex).getDuration().clone(songManager.getFactory());
 			measureManager.changeDuration(slot.measure, beat, duration.clone(songManager.getFactory()),
 					slot.voiceIndex, true);
+			if(!beat.getVoice(slot.voiceIndex).getDuration().isEqual(before) ) {
+				changed ++;
+			}
+		}
+		// T39: noi ra khi KHONG doi duoc gi. `changeDuration` tu tra lai truong do
+		// cu khi truong do moi khong vua o nhip (`validateDuration`) - o nhip da
+		// day thi moi phep lam DAI them deu bi tu choi am tham. Truoc T39 nut
+		// Truong do khong co duong bao nguoc nen nguoi dung bam xong thay ban
+		// nhac y nguyen va khong biet vi sao; nay nut sang do mot nhip.
+		TGSelectionActionUtil.Result result = TGSelectionActionUtil.getResult(context);
+		if( result != null && changed > 0 ) {
+			result.setDone(true);
 		}
 	}
 

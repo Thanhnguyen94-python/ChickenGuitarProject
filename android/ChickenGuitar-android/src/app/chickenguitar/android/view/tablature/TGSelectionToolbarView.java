@@ -498,7 +498,9 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 		float x = (centerX - (size * 0.10f));
 		this.rect.set(x - head, glyphY - (head * 0.72f), x + head, glyphY + (head * 0.72f));
 		canvas.drawOval(this.rect, this.glyphPaint);
-		canvas.drawCircle(x + (size * 0.18f), glyphY, (size * 0.055f), this.glyphPaint);
+		// Dau cham phai ROI HAN khoi dau not, neu khong hai hinh dinh lai thanh
+		// mot vet - da thay tren may o ban dau.
+		canvas.drawCircle(x + (size * 0.26f), glyphY, (size * 0.055f), this.glyphPaint);
 		this.drawLabel(canvas, "Chấm dôi", centerX, labelY, ink, size);
 	}
 
@@ -719,10 +721,6 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 		canvas.drawText(text, centerX, baseline, this.labelPaint);
 	}
 
-	private void drawLabel(Canvas canvas, String text, float centerX, float baseline, int color) {
-		this.drawLabel(canvas, text, centerX, baseline, color, 0f);
-	}
-
 	/**
 	 * Nhan cua mot nut. Co {@code buttonSize} thi chu TU THU NHO cho vua be ngang
 	 * nut - "Chen o nhip" dai hon be ngang 56dp o co chu thuong, de nguyen la no
@@ -863,7 +861,10 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 			} else if( index == BTN_BACK ) {
 				this.setDurationRow(false);
 			} else {
-				marquee.setSelectionDuration(DURATION_VALUES[index], this.durationDotted, null);
+				// Hang dong lai ngay, nen nut sang do khi bi tu choi phai la nut
+				// "Truong do" cua hang chinh - cho nguoi dung vua bam vao.
+				marquee.setSelectionDuration(DURATION_VALUES[index], this.durationDotted,
+						this.reportRefusal(marquee, BTN_DURATION));
 				this.setDurationRow(false);
 			}
 			return;
