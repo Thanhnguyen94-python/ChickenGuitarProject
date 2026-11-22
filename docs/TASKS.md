@@ -2112,3 +2112,160 @@ Không phải hồi quy của T40.
 - Ảnh chụp của phiên này còn nằm trong `/sdcard` của máy (`t40_*.png`) và bài
   thử ở `/data/data/com.jay.chickenguitar/files/t40/` — **đã xoá khi đóng việc**.
 
+
+## T41 — thanh công cụ vùng chọn tránh chip chế độ (XONG 22/11, đã kiểm trên máy); ba việc còn lại CHƯA LÀM
+
+Commit: `c82e6e0` (việc 1). **Việc 2, 3, 4 không làm trong phiên này** — hết lượt
+dùng giữa chừng. Xem phần dưới: nguyên nhân gốc của cả ba đã được truy ra và ghi
+lại đủ để phiên sau bắt tay vào ngay, **không phải tra lại từ đầu**.
+
+### Việc 1 — thanh công cụ vùng chọn ĐÈ KÍN chip chế độ ở màn hẹp
+
+Nợ T40 đo được ở 360dp: thanh chiếm gần trọn bề ngang nên phủ kín chip
+`Xem / Soạn / Phát`. Không chặn thao tác nào (bấm vào thanh là trúng thanh),
+nhưng người dùng mất chỗ đổi chế độ cho tới khi bỏ chọn.
+
+**Quyết định kiến trúc (đừng bàn lại):**
+
+1. **Né theo chiều DỌC, không né sang ngang.** Ở 360dp thanh rộng ~1056/1080px
+   nên không còn chỗ trống bên trái hay bên phải để dịch ngang — mọi phương án
+   "đẩy thanh sang bên" đều là ảo tưởng về số học. Đường duy nhất còn lại là
+   **đặt thanh xuống dưới vùng chọn** khi nó giao với chip.
+2. **Chỉ đổi `translationY`, KHÔNG thêm `requestLayout`.** T39 đã bỏ hết lời gọi
+   `requestLayout` trong lớp này để thanh không nhảy ngang dưới ngón tay đang
+   giữ mũi tên; việc này không đưa cái đó trở lại. Hàng đặt chỗ vẫn đi nhánh
+   `placeRow` thoát sớm trong `syncTo` nên vẫn đứng yên tuyệt đối.
+3. **Căn bề ngang TRƯỚC khi quyết định trên/dưới.** Phép thử "có phủ chip không"
+   phải hỏi về đúng chỗ thanh SẼ nằm sau khi đã kẹp vào mép màn, không phải chỗ
+   mong muốn. Thứ tự cũ (quyết định y rồi mới kẹp x) sẽ trả lời sai ở mép màn.
+4. **Hỏi chip bằng `getLeft()/getTop()`, không quy đổi qua toạ độ màn hình.**
+   Chip `R.id.tgModeSwitch` và thanh này là **hai con của cùng một**
+   `FrameLayout` (`main_body`, xem `view_main.xml`), nên toạ độ bố cục của chip
+   đã cùng hệ với `translation` của thanh. Tìm chip **một lần rồi nhớ lại**:
+   hàm này chạy trong vòng vẽ.
+5. **Dưới không đủ chỗ thì THÀ để nguyên ở trên.** Đẩy thanh ra ngoài màn hình
+   là mất hẳn thanh, tệ hơn hẳn việc che chip.
+
+**Đã kiểm trên máy (Galaxy Tab R52Y509V2CY, bài thật `50 năm về sau.cg`).**
+Mọi mốc dưới đây là **ảnh chụp đã tự xem bằng Read tool**:
+
+- **A/B thật ở 360dp** (`wm size 1080x2340` + `density 480` + ép dọc), **cùng
+  một cú quét chọn, cùng một toạ độ**: bản **trước** T41 — thanh nằm đè lên
+  chip, ảnh cho thấy chữ `Xem` và `Phát` bị thanh phủ, chỉ còn viên `Soạn` màu
+  cam ló ra dưới mép bo tròn của thanh. Bản **sau** T41 — thanh nằm **dưới**
+  vùng chọn, chip `Xem / Soạn / Phát` hiện **đủ ba chữ, không bị che**.
+- **Không hồi quy đường "ở trên"**: ở cỡ màn gốc (2304×1440, density 280), quét
+  chọn ở nửa trái bản nhạc → thanh vẫn nằm **TRÊN** vùng chọn như cũ, và chip ở
+  góc phải vẫn đọc được (hai thứ không giao nhau nên nhánh mới không chạy).
+- **Không hồi quy "thanh đứng yên khi đặt chỗ"**: bấm `Di chuyển` → hàng
+  `◀ Lùi · ▶ Tiến · Ghi đè · ✓ Di chuyển · ✕ Huỷ` hiện ra **đúng tại chỗ cũ**;
+  giữ mũi tên 1,8 giây rồi chụp lại → thanh **không nhúc nhích một pixel nào**.
+- Đã **trả lại hết** `wm size` / `wm density` / `accelerometer_rotation`.
+- Logcat không có lỗi nào của app.
+
+### Việc 2 — neo khung nhìn khi PHÓNG TO: ĐÃ TRUY RA NGUYÊN NHÂN, CỐ Ý KHÔNG COMMIT
+
+Bản sửa đã viết xong và **build xanh**, nhưng **chưa kịp kiểm trên máy thật** thì
+hết lượt dùng. Theo luật của dự án ("không bao giờ báo xong nếu chưa chạy thử
+trên máy thật") bản sửa đó đã bị **bỏ hẳn** (`git checkout`) chứ không commit:
+nó đụng vào đúng đường mà T38 phải chữa, đẩy lên mà không ai kiểm lại là rủi ro
+lớn hơn cái lỗi lệch gần một ô nhịp mà nó chữa.
+
+**Brief giao việc SAI mắt xích — ghi lại để lần sau không đi nhầm đường.**
+Brief viết: *"`moveScrollTo` chỉ bảo đảm ô nhịp neo nằm trong khung nhìn, không
+bảo đảm nó sát mép trái"*. **Không đúng.** `restoreViewportAnchor` ĐÃ gọi
+`moveScrollTo(measure, area, force=true)`, và nhánh `force` đặt thẳng
+`scroll = scrollX + mX − marginWidth`, tức là ô nhịp neo **về đúng mép** rồi,
+không có phép thử "chỉ chỉnh khi cần" nào chen vào.
+
+**Nguyên nhân thật (đã đọc mã, chưa đo trên máy):** cái neo của T38 **chỉ lưu SỐ
+Ô NHỊP** (`viewportAnchorMeasure`), đúng như T38 đã chốt. Nên khi phục hồi, nó
+chỉ đưa được **đầu ô nhịp** về mép — **mất phần người dùng đã cuộn VÀO TRONG ô
+nhịp đó**. Sai số đúng bằng phần đã cuộn qua, tối đa một bề rộng ô nhịp. Ở mức
+phóng nhỏ ô nhịp hẹp nên không ai thấy; phóng to thì ô nhịp rộng ra và sai số
+rộng theo — đúng triệu chứng T40 đo được ("mép trái rơi vào đuôi ô nhịp 4" khi
+ô nhịp neo là số 5).
+
+**Cách chữa đã viết ra (dùng lại được, chỉ còn thiếu phép thử trên máy):**
+
+- `captureViewportAnchor()` ghi thêm **TỶ LỆ** phần ô nhịp đã bị cuộn qua:
+  `ratioX = (−measure.getPosX()) / measure.getWidth(layout)` và tương tự cho
+  `ratioY` với `measure.getTs().getSize()`. Dùng **tỷ lệ chứ không phải pixel**,
+  vì tỷ lệ không phụ thuộc mức phóng nên sống được qua lần nạp lại bố cục.
+  (BẪY 16: `getPosX()` đã là toạ độ màn hình nên "mép khung nhìn" chính là 0.)
+- Thêm một đường riêng `scrollToAnchor(measure, area)` đặt
+  `scroll = scrollX + measure.getPosX() − (area.getX() − ratioX × bề_rộng_MỚI)`,
+  kẹp bằng `applyScroll` (đã có sẵn, kẹp vào `[0; maximum]`).
+- **Phải đi đường riêng, không sửa `moveScrollTo`**: đường bình thường (màn hình
+  chạy theo con trỏ người dùng dịch thật) không được đổi một chữ nào. Khi đó
+  tham số `force` của `moveScrollTo` không còn ai truyền `true` → là code chết,
+  xoá đi và trả phép thử "chỉ chỉnh khi cần" về đúng nguyên bản.
+- `scrollToAnchor` phải **luôn trả về `true`** kể cả khi giá trị cuộn không đổi:
+  vòng vẽ dựa vào giá trị đó để **nuốt** `caret.hasChanges()` của đúng lần vẽ ấy
+  (xem T38). Trả `false` là màn hình bị ném về con trỏ.
+- Cờ `layoutReloaded` **vẫn chỉ được đặt ở một chỗ duy nhất**
+  (`TGSongViewController.scale()`) — tính chất đó không được đụng tới.
+
+**Phép thử bắt buộc cho phiên sau:** phóng to **và** phóng nhỏ (bơm cử chỉ bằng
+`misc/testing/gen_multitouch.py`, đọc hai bẫy ở đầu file đó), rồi chứng minh
+không hồi quy T38: cuộn hai ngón **không** bị ném về con trỏ, nhưng bấm mũi tên
+dịch con trỏ thật thì màn hình **vẫn** chạy theo con trỏ.
+
+### Việc 3 — dãy cường độ `ppp…fff`: lỗi NẶNG HƠN brief tả, chưa sửa
+
+Brief nói 8 ô dùng chung một `actionName` nên mục "Gần đây" chỉ nhớ được một ô.
+Đúng, nhưng đó mới là **triệu chứng nhẹ nhất**. Đọc mã ra chuyện lớn hơn:
+
+`TGContextGridDialogController.performActualAction` gọi
+`TGActionManager.execute(actionName)` — **không truyền thuộc tính nào**. Mà
+`TGChangeVelocityAction` đọc `ATTRIBUTE_VELOCITY` từ ngữ cảnh, và
+`TGActionContextFactoryImpl` đã điền sẵn thuộc tính đó bằng
+**`caret.getVelocity()`** (giá trị đang có). Nên bấm bất kỳ ô nào trong tám ô
+`ppp…fff` đều **đặt lại đúng cường độ cũ** — tức là **cả tám ô đều không làm gì**,
+im lặng, không báo gì. Lỗi câm có từ trước T40.
+
+**Hướng chữa đã chốt:** `GridMenuItem` cần (a) một **khoá riêng** cho mục "Gần
+đây" (ví dụ `actionName + "#ppp"`) và (b) một **túi thuộc tính** kèm theo mục;
+`performActualAction` dựng `TGActionManager.createActionContext()`, đổ thuộc
+tính của mục vào rồi `execute(name, context)` — vẫn qua interceptor và
+pre/post listener nên bộ hoàn tác và cập nhật giao diện không mất. Tám ô truyền
+`TGVelocities.PIANO_PIANISSIMO … FORTE_FORTISSIMO` đúng như `TGVelocityMenu`
+đang làm. **Cách xem kết quả bằng mắt:** cường độ không vẽ ra trên bản nhạc, nên
+phải mở Ngăn kéo → mục cường độ (`TGVelocityMenu`, nhãn `action_menu_dynamic`),
+nó đánh dấu ô đang được chọn — đó là chỗ duy nhất nhìn thấy được giá trị này.
+
+### Việc 4 — ô vuông đen ở mép trên khi đang phát: ĐÃ TRUY RA, chưa sửa
+
+**Không phải rác ảnh đệm** (brief nghi vậy, và gợi ý nhìn vào vòng vẽ ảnh đệm /
+`paintPlayMode` / lớp đánh dấu nốt đang phát — **cả ba đều không phải**).
+
+Thủ phạm là **dấu đoạn lặp A/B**. `TGMeasureImpl.paintLoopMarker` tô một **hình
+vuông đặc** cạnh `loopMarkerSpacing − 1` (`loopMarkerSpacing = 5` × mức phóng)
+tại `TGTrackSpacing.POSITION_LOOP_MARKER` — vị trí **sát mép trên của ô nhịp**,
+nên ở ô nhịp đầu dòng nó nằm ngay mép trên màn hình. Màu lấy từ
+`TGSongViewStyles.kt`: `loopSMarkerColor = loopEMarkerColor = UIColorModel(0,0,0)`
+— **ĐEN** (giá trị thừa kế từ TuxGuitar máy tính).
+
+Nó **chỉ hiện khi `pm.isLoop()`** (`TGSongViewController.isLoopSHeader/EHeader`),
+mà vòng lặp chỉ bật khi người dùng kéo **thanh trượt hai đầu A/B của T31b**
+(`TGPlayDeckView.commitLoop` → `TGTransportLoopUtil.armAndReapply`). Đúng vì sao
+đây là "nợ từ T31/T31b" và vì sao chỉ thấy lúc đang phát.
+
+**Hướng chữa đề xuất:** đổi hai màu đó sang **màu của hai tay cầm A/B trên bản
+điều khiển** (`TGPlayDeckView.COLOR_ACCENT = 0xFF66BB6A` cho đầu A, cam
+`0xFFFFB300` cho đầu B) để dấu trên bản nhạc và tay cầm trên bản điều khiển đọc
+ra là **cùng một thứ**. Đổi hai dòng trong `TGSongViewStyles.kt`, không đụng
+engine. **Phép thử:** bật A/B rồi chụp — dấu phải đổi màu và nằm đúng ô nhịp đầu
+/ cuối đoạn lặp; tắt A/B thì dấu biến mất hẳn (kể cả ở chế độ Xem — dấu này
+không phụ thuộc chế độ, chỉ phụ thuộc `isLoop()`, và đó là cách phân biệt chắc
+chắn nó với mọi thứ của chế độ Phát).
+
+### Còn nợ
+
+- **Việc 2, 3, 4 đều chưa làm.** Nguyên nhân gốc và hướng chữa của cả ba đã ghi
+  ở trên — phiên sau vào thẳng, không phải truy lại.
+- Việc 1 **chưa thử ở bố cục dọc nhiều dòng**: khi vùng chọn nằm ở dòng cuối màn
+  hình thì nhánh "dưới không đủ chỗ → để nguyên ở trên" sẽ chạy, và lúc đó thanh
+  vẫn che chip. Đọc được từ mã nguồn, chưa dựng được tình huống trên máy.
+- Việc 1 **chưa đo lại khung hình**: nó chỉ thêm một phép so hình chữ nhật trong
+  đường đã có, và chip được tìm một lần rồi nhớ.

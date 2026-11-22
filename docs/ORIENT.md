@@ -146,6 +146,29 @@ Lần vẽ đó **nuốt** `caret.hasChanges()` — nếu không thì lệnh ph�
 con trỏ. Cờ chỉ được đặt trong `scale()`, nên con trỏ do người dùng dịch thật
 vẫn kéo màn hình chạy theo như cũ.
 
+**BẪY 27 — cái neo khung nhìn của T38 CHỈ lưu SỐ Ô NHỊP, nên nó mất phần đã
+cuộn VÀO TRONG ô nhịp đó.** Phục hồi xong, ô nhịp neo về đúng mép (đường `force`
+của `moveScrollTo` đặt thẳng `scrollX + mX − marginWidth`, **không** phải "chỉ
+chỉnh khi cần" như người ta hay tưởng), nhưng chỗ đang xem thì lùi lại đúng bằng
+phần đã cuộn qua — tối đa một bề rộng ô nhịp. Phóng nhỏ ô nhịp hẹp nên không ai
+thấy; phóng to thì lộ ra. **Chưa sửa**, cách chữa đã viết sẵn ở mục T41 trong
+`TASKS.md` (lưu thêm TỶ LỆ, không lưu pixel).
+
+**BẪY 28 — "ô vuông đen nhỏ ở mép trên khi đang phát" KHÔNG phải rác ảnh đệm.**
+Đó là **dấu đoạn lặp A/B**: `TGMeasureImpl.paintLoopMarker` tô một hình vuông
+đặc ở `TGTrackSpacing.POSITION_LOOP_MARKER` (sát mép trên ô nhịp), màu lấy từ
+`TGSongViewStyles.kt` nơi `loopSMarkerColor = loopEMarkerColor = (0,0,0)` — đen,
+thừa kế từ TuxGuitar máy tính. Chỉ hiện khi `pm.isLoop()`, tức sau khi người
+dùng kéo thanh A/B của T31b. **Cách phân biệt chắc chắn:** đổi sang chế độ Xem
+mà ô vuông vẫn còn thì đúng là nó — dấu này không phụ thuộc chế độ. **Chưa sửa.**
+
+**BẪY 29 — lưới công cụ nhấn-giữ chạy lệnh bằng `TGActionManager.execute(name)`,
+KHÔNG truyền thuộc tính nào.** Mà `TGActionContextFactoryImpl` đã điền sẵn mọi
+thuộc tính theo **con trỏ hiện tại** (kể cả `ATTRIBUTE_VELOCITY =
+caret.getVelocity()`). Nên mọi ô của lưới cần một **giá trị** mới có nghĩa thì
+đang **đặt lại đúng giá trị cũ — tức không làm gì, im lặng**. Đang dính: cả 8 ô
+cường độ `ppp…fff`. **Chưa sửa**, hướng chữa ở mục T41 trong `TASKS.md`.
+
 **BẪY 16 — `measure.getPosX()/getPosY()` ĐÃ LÀ toạ độ trên MÀN HÌNH**, không phải
 toạ độ tuyệt đối trong bản nhạc: lớp vẽ trừ sẵn giá trị cuộn lúc đặt vị trí (xem
 `moveScrollTo`, nó so thẳng `mX` với bề rộng khung nhìn). Trừ thêm giá trị cuộn một
@@ -322,9 +345,13 @@ gì — đúng thiết kế, đừng tưởng cử chỉ hỏng. Nhãn của lư
 `res/values*/strings.xml` dưới tên `ctxgrid_*` (T40), **không** viết cứng trong
 `TGContextGridDialogController` nữa.
 
-**Đã biết, chưa sửa:** ở 360dp thanh công cụ vùng chọn chiếm gần trọn bề ngang
-nên nó **đè lên chip chế độ** `Xem/Soạn/Phát`. Không chặn thao tác, nhưng mất
-chỗ đổi chế độ cho tới khi bỏ chọn.
+**Thanh công cụ vùng chọn tự tránh chip chế độ (T41).** Ở 360dp thanh chiếm gần
+trọn bề ngang nên không né sang ngang được; `syncTo` hỏi chip
+`R.id.tgModeSwitch` bằng `getLeft()/getTop()` (hai view **cùng cha** `main_body`
+nên cùng hệ toạ độ với `translation`), giao nhau thì đặt thanh **xuống dưới**
+vùng chọn. Bề ngang phải kẹp vào mép màn **trước** khi hỏi, không thì hỏi về
+một chỗ thanh không bao giờ nằm. Dưới không đủ chỗ thì để nguyên ở trên. Chỉ
+đổi `translationY` — **vẫn không có `requestLayout` nào** trong lớp đó.
 
 **Từ T36, kéo từ BÊN TRONG vùng chọn đã chốt = di chuyển cả vùng chọn** — phép
 thử này nằm TRƯỚC phép thử trúng nốt trong `begin()`, và thứ tự đó là bắt buộc:
