@@ -1686,3 +1686,99 @@ thấy bản sao sẽ rơi vào đâu.
   ô nhịp cho cả bài, đúng theo cấu trúc TuxGuitar). Chưa ai hỏi khác đi.
 - Lưới công cụ nhấn giữ còn lẫn chữ Anh: "Context Menu", "Composition / Track /
   Measure / Beat" chưa dịch. Không thuộc T37, thấy thì ghi lại.
+
+## T38 — phóng to/cuộn hai ngón không còn ném màn hình về con trỏ (XONG 22/11, đã kiểm trên máy)
+
+Commit: `f291dae` (giữ khung nhìn) · `9775500` (ngưỡng phóng mới) · `aee4ef4`
+(ảnh đệm phải vẽ lại thì toạ độ ô nhịp mới đúng mức phóng mới).
+
+Chủ dự án báo: cuộn hai ngón chỉ thành công ~50%, hỏng thì màn hình **về vị trí
+con trỏ** — ở Soạn thì về chỗ vừa đặt con trỏ (gần), ở Xem con trỏ luôn ở đầu
+bài và không đặt được nên **về đầu sheet**. Chẩn đoán của chủ dự án đúng.
+
+### Chuỗi gây lỗi (đã truy trên mã nguồn, không phải suy đoán)
+
+`onScaleEnd` → `applyScale()` → lệnh `action.view.layout-set-scale`, lệnh này
+mang cờ **`UPDATE_SONG_CTL`** (`TGActionConfigMap:488`) → `TGSongViewEventListener`
+nhánh `SONG_UPDATED` → `updateTablature()` → `TGCaret.update()` → `moveTo()` →
+**`setChanges(true)`** → lần vẽ kế tiếp thấy `hasChanges` và gọi
+`moveScrollTo(caret.getMeasure())`.
+
+**Hai chỗ tài liệu/brief ghi sai, ghi lại để không ai chép lại:**
+- Brief nói `loadStyles()` làm `hasChanges` thành true — **sai mắt xích**:
+  `loadStyles` không đụng tới con trỏ, thủ phạm là `updateTablature()` đi kèm cờ
+  `UPDATE_SONG_CTL`.
+- T37 ghi "phóng to xong bài tự cuộn về đầu — `TGSongViewEventListener` →
+  `resetScroll()`" — **sai**: `resetScroll()` chỉ chạy ở nhánh `SONG_LOADED`
+  (mở file), không liên quan tới phóng to.
+
+### Cách chữa (đã chốt, đừng bàn lại)
+
+**Neo khung nhìn, không nâng ngưỡng.** Trước khi bắn lệnh phóng, ghi lại **số bè
++ số ô nhịp** đang ở mép khung nhìn (`TGHitTester.findHitPoint`, thăm 5 điểm theo
+chiều dọc vì mép trên có thể rơi vào khoảng trắng giữa hai dòng). Nạp lại bố cục
+xong thì `moveScrollTo(measure, area, force=true)` kéo đúng ô nhịp đó về mép, và
+**nuốt** `hasChanges` của đúng lần vẽ đó.
+
+- **Lưu số ô nhịp, không lưu toạ độ và không giữ con trỏ `TGMeasureImpl`** — nạp
+  lại bố cục tính lại toàn bộ toạ độ.
+- **Cờ riêng, không dùng chung**: `layoutReloaded` chỉ được đặt trong
+  `TGSongViewController.scale()`. Người dùng dịch con trỏ thật (mũi tên, chạm
+  vào nốt) không đặt cờ nào nên màn hình **vẫn chạy theo con trỏ** như cũ.
+- **`force=true`** chứ không dùng phép thử "chỉ chỉnh khi cần" của `moveScrollTo`:
+  ở mức phóng mới ô nhịp neo vẫn có thể nằm lọt trong khung nhìn nên phép thử cũ
+  sẽ bỏ qua, mà chỗ đang xem thì đã trôi đi rồi.
+- Chữa luôn bệnh cũ: **phóng to thật cũng giữ được chỗ đang xem** (bệnh có từ
+  trước T37).
+
+**BẪY 22 (mới, trả giá thật trong T38):** `loadStyles()` đổi mức phóng nhưng
+**toạ độ ô nhịp (`setPosX`) chỉ được tính lại trong `paintSong`, mà `paintSong`
+chỉ chạy khi ảnh đệm được đánh dấu vẽ lại** (BẪY 5). Bản sửa đầu tiên đặt lại giá
+trị cuộn ngay trong `scale()` nên trừ nhầm theo toạ độ của **mức phóng cũ** —
+đo trên máy: phóng nhỏ một nửa thì bản nhạc nhảy đi **đúng hai ô nhịp**. Phải
+đợi `updateTablature()` (gọi `updateSong()`) **và** xin `refreshBuffer()` thì lần
+vẽ mang cờ mới có toạ độ đúng.
+
+### Ngưỡng phân biệt PHÓNG với KÉO (việc 2)
+
+Thay ngưỡng 2% cũ bằng **hai điều kiện**: mức phóng đổi ≥ **10%**, VÀ độ đổi
+khoảng cách hai ngón ≥ **40% quãng đường tâm hai ngón đi được**. Lý do: chụm/xoè
+thật thì hai ngón chạy ngược chiều nên tâm gần như đứng yên; kéo để cuộn thì tâm
+đi cả màn hình còn khoảng cách chỉ rung quanh giá trị cũ. Quãng đường tâm **cộng
+dồn từng bước**, không lấy điểm đầu trừ điểm cuối (kéo đi rồi kéo về sẽ ra 0).
+Nâng được 2% lên 10% là nhờ việc 1: một cú phóng bị bỏ sót nay chỉ làm bản nhạc
+giữ nguyên cỡ, không còn ném màn hình đi đâu.
+
+### Việc 3 — chế độ Xem không đặt được con trỏ: GIỮ NGUYÊN luật chế độ
+
+`TGModeManager.canPointAtScore()` không đổi. Sau việc 1 thì chuyện con trỏ nằm ở
+đầu bài không còn gây hại, đã chứng minh bằng phép thử (xem dưới).
+
+### Đã kiểm trên máy (Galaxy Tab R52Y509V2CY, bài thật `50 năm về sau.cg`)
+
+Bơm cử chỉ bằng `misc/testing/gen_multitouch.py`, cú kéo hai ngón **cố ý không
+hoàn hảo**: hai ngón lệch nhau (skew 40–60px) và khoảng cách giữa chúng phình ra
+co vào **±10–15%** suốt cú kéo.
+
+- **A/B trên cùng một cú bơm**: bản trước T38 → màn hình về **ô nhịp 1** (đúng
+  triệu chứng chủ dự án tả); bản sau T38 → dừng ở ô nhịp 3–6, không bị ném đi.
+- **Xem**: 6 cú kéo không hoàn hảo liên tiếp → cuộn tới ô nhịp 12–15, cỡ chữ
+  **không đổi**, không lần nào về đầu bài.
+- **Soạn**: 4 cú kéo không hoàn hảo → cuộn tới ô nhịp 9–13, không quét chọn,
+  không bật lưới công cụ, không về con trỏ (con trỏ vẫn ở ô nhịp 1).
+- **Phóng nhỏ thật**: ô nhịp 2 ở mép trái trước khi phóng → **vẫn là ô nhịp 2 ở
+  mép trái** sau khi phóng.
+- **Phóng to thật**: ô nhịp 5 ở mép trái trước → **ô nhịp 5 ở mép trái** sau.
+- **Không hồi quy con trỏ**: đang ở ô nhịp 9–13, bấm mũi tên phải (con trỏ ở ô
+  nhịp 1) → màn hình **chạy về ô nhịp 1** đúng như trước.
+- Logcat không có lỗi nào của app.
+
+### Còn nợ
+
+- Thăm 5 điểm theo chiều dọc là đủ cho bố cục ngang và dọc đã thử; bài nhiều bè
+  (mỗi bè một khuông) chưa thử — nếu mép trên rơi vào bè khác thì neo sẽ là ô
+  nhịp của bè đó. Không sai về vị trí ngang, chỉ là chưa ai kiểm.
+- Đổi chế độ (Xem ↔ Soạn) vẫn kéo màn hình về con trỏ. Đó là đường khác (đổi chế
+  độ đổi cả phối cảnh lẫn bố cục), không thuộc T38. Chưa ai phàn nàn.
+- Chưa đo khung hình lại: T38 không thêm việc gì vào vòng vẽ (chỉ thăm 5 điểm và
+  xin vẽ lại ảnh đệm **một lần** mỗi cú phóng), nên không có lý do nghi ngờ.

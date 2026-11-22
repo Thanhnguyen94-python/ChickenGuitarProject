@@ -126,6 +126,26 @@ màu trắng của nền bản nhạc — vô hình**, build vẫn chạy, khôn
 ở nốt mờ kéo thả (T23). Mọi chỗ vẽ của engine đều `setBackground` trước khi tô
 đặc; đừng quên.
 
+**BẪY 22 — toạ độ ô nhịp chỉ được tính lại khi ẢNH ĐỆM được vẽ lại.**
+`measure.setPosX/setPosY` chỉ chạy trong `TGLayout*.paintMeasures`, mà
+`TGSongViewLayoutPainter.paint()` **chỉ gọi `paintSong` khi `refreshBuffer`
+đang bật**. Hệ quả: `layout.loadStyles(scale)` đổi mức phóng xong thì
+`measure.getPosX()` vẫn là toạ độ của **mức phóng CŨ** cho tới khi có ai đó xin
+vẽ lại ảnh đệm. Ai tính giá trị cuộn từ `getPosX()` ngay sau khi đổi mức phóng
+sẽ trừ nhầm đúng bằng tỷ lệ phóng — đo trên máy ở T38: phóng nhỏ một nửa thì
+bản nhạc nhảy đi **đúng hai ô nhịp**, build xanh, không log gì. Phải đợi
+`updateTablature()` (gọi `updateSong()`) **và** gọi `refreshBuffer()`.
+
+**Phóng to / cuộn hai ngón giữ nguyên khung nhìn (T38):** trước khi bắn lệnh
+`action.view.layout-set-scale`, `TGSongView.captureViewportAnchor()` ghi lại số
+bè + số ô nhịp ở mép khung nhìn; `TGSongViewController.scale()` bật cờ
+`layoutReloaded`, `updateTablature()` chuyển nó thành `viewportRestorePending`,
+và vòng vẽ `consumeViewportRestore()` rồi `moveScrollTo(measure, area, true)`.
+Lần vẽ đó **nuốt** `caret.hasChanges()` — nếu không thì lệnh phóng (mang cờ
+`UPDATE_SONG_CTL` → `TGCaret.moveTo` → `setChanges(true)`) sẽ kéo màn hình về
+con trỏ. Cờ chỉ được đặt trong `scale()`, nên con trỏ do người dùng dịch thật
+vẫn kéo màn hình chạy theo như cũ.
+
 **BẪY 16 — `measure.getPosX()/getPosY()` ĐÃ LÀ toạ độ trên MÀN HÌNH**, không phải
 toạ độ tuyệt đối trong bản nhạc: lớp vẽ trừ sẵn giá trị cuộn lúc đặt vị trí (xem
 `moveScrollTo`, nó so thẳng `mX` với bề rộng khung nhìn). Trừ thêm giá trị cuộn một
