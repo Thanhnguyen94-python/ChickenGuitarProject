@@ -19,6 +19,15 @@ def getAutoVersionName() {
     return "1.0." + new Date().format('yyMMdd.HHmm')
 }
 
+// Khoa ky ban phat hanh: doc tu file ngoai tam kiem soat cua git.
+// File nay DA DUOC gitignore - dung bao gio commit no.
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystoreProperties = null
+if (keystorePropertiesFile.exists()) {
+	keystoreProperties = new Properties()
+	keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+
 base {
 	archivesName = "ChickenGuitar-" + getAutoVersionName()
 }
@@ -59,12 +68,30 @@ android {
 		versionName getAutoVersionName()
 	}
 
+	// --- Ky ban phat hanh ---
+	//
+	// Truoc 23/11/2026 cho nay ky ban "release" bang ~/.android/debug.keystore.
+	// Cac ban AAB DA day len Play KHONG bi anh huong: chung duoc ky bang khoa
+	// release that qua hop thoai cua Android Studio (da kiem: ca 22 ban trong
+	// _releases/aab deu mang chung thu CN=Jay, van tay CB:5B:98:95...). Nhung
+	// dong cau hinh cu la mot cai bay: ai go `./gradlew bundleRelease` o dong
+	// lenh - dung nhu loi nhac o buildTypes.debug ben duoi - se ra mot ban AAB
+	// ky bang khoa DEBUG, va Play tu choi ban do.
+	//
+	// Nay doc khoa tu file `keystore.properties` o goc build (da gitignore,
+	// KHONG commit). Khong co file do thi ban release de NGUYEN KHONG KY, kem
+	// canh bao ro rang: tha ra mot ban khong ky - nhan ra ngay - hon la ra mot
+	// ban ky sai khoa, vi ban ky sai khoa nhin giong that. Hop thoai "Generate
+	// Signed Bundle" cua Android Studio tu truyen khoa rieng nen duong xuat ban
+	// thuc te cua chu du an khong bi anh huong gi.
 	signingConfigs {
-		release {
-			storeFile file(System.getProperty("user.home") + "/.android/debug.keystore")
-			storePassword "android"
-			keyAlias "androiddebugkey"
-			keyPassword "android"
+		if (keystoreProperties != null) {
+			release {
+				storeFile file(keystoreProperties['storeFile'])
+				storePassword keystoreProperties['storePassword']
+				keyAlias keystoreProperties['keyAlias']
+				keyPassword keystoreProperties['keyPassword']
+			}
 		}
 	}
 
@@ -72,7 +99,15 @@ android {
 		release {
 			// Testing: resource shrinking has been identified as the culprit.
 			// Re-enable it here to confirm. If device list disappears, we'll add resource keep rules.
-			signingConfig signingConfigs.release
+			if (keystoreProperties != null) {
+				signingConfig signingConfigs.release
+			} else {
+				signingConfig null
+				logger.warn("CANH BAO: khong thay " + keystorePropertiesFile.absolutePath
+						+ " -> ban release SE KHONG DUOC KY. Tao file do voi bon dong"
+						+ " storeFile / storePassword / keyAlias / keyPassword, hoac xuat ban"
+						+ " qua hop thoai Generate Signed Bundle cua Android Studio.")
+			}
 			minifyEnabled true
 			shrinkResources true
 			proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
