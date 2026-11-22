@@ -203,15 +203,40 @@ public final class TGSelectionActionUtil {
 	 * {@code deltaString} ve day.
 	 *
 	 * <h3>Doc truoc, xoa sau, dat cuoi</h3>
-	 * Ba pha tach roi, va day KHONG phai cho cau truc: neu xoa dan trong luc dang
+	 * Bon pha tach roi, va day KHONG phai cho cau truc: neu xoa dan trong luc dang
 	 * doc thi {@code removeNote} co the gop/tach beat ngay duoi chan vong lap, va
-	 * nhung not chua doc toi se bi doc sai hoac mat.
+	 * nhung not chua doc toi se bi doc sai hoac mat. Tu T40 co them mot pha DOC
+	 * thu hai (nhung not o cho den) va no cung phai doc XONG truoc khi xoa gi.
 	 *
-	 * @param removeSource true = di chuyen (xoa cho cu), false = nhan ban
-	 * @return so not that su da dat duoc vao cho moi
+	 * <h3>Ghi de = xoa not cu o cho den (T40)</h3>
+	 * Truoc T40, "Ghi de" chi la chong len. {@code TGMeasureManager.addNote} tu
+	 * xoa not nam o <b>dung cung moc thoi gian va cung day</b> (vong "Borro lo
+	 * que haya en la misma posicion"), nhung chi the - moi not cu nam o moc thoi
+	 * gian KHAC ben trong vung den van con nguyen, va tren tab thi hai con so
+	 * nam chong nhau. Nut ten la "Ghi de" thi phai ghi de that.
+	 *
+	 * <p>Pham vi xoa = <b>dung vung chon da dich di</b>
+	 * ({@link TGScoreSelection#translated}), tuc dung cai BONG MO net dut ma
+	 * nguoi dung dang nhin thay truoc khi bam Xong: khoang tick x khoang day,
+	 * khong xoa ca o nhip. Va khong tu dinh nghia lai "nhung not nam trong mot
+	 * vung" - dung lai {@link TGScoreSelection#collectNotes}, la dinh nghia duy
+	 * nhat cua viec do (xem chu thich dau lop do).
+	 *
+	 * <p><b>Nguon giao nhau voi dich</b> (di chuyen 1-2 phach): nhung not da lay
+	 * o pha 1 bi loai khoi danh sach phai xoa bang phep so sanh <b>dong nhat doi
+	 * tuong</b>. Khong loai thi mot cu di chuyen ngan se xoa mat chinh cum not
+	 * dang chuyen - ca thao tac thanh "bam Di chuyen thi nhac bien mat".
+	 *
+	 * @param selection        vung chon NGUON, de suy ra vung den. Bo trong thi
+	 *                         khong xoa gi o cho den
+	 * @param removeSource     true = di chuyen (xoa cho cu), false = nhan ban
+	 * @param clearDestination true = ghi de that (xoa not cu o cho den). Duong
+	 *                         "Chen o nhip" khong can vi o nhip vua chen con rong
+	 * @return so not THAT SU da dat duoc vao cho moi
 	 */
-	public static int copyNotes(TGSongManager songManager, TGTrack track, List<TGNote> notes,
-			long deltaTick, int deltaString, boolean removeSource) {
+	public static int copyNotes(TGSongManager songManager, TGTrack track, TGScoreSelection selection,
+			List<TGNote> notes, long deltaTick, int deltaString, boolean removeSource,
+			boolean clearDestination) {
 		TGMeasureManager measureManager = songManager.getMeasureManager();
 
 		// --- pha 1: sao ra ---
@@ -224,11 +249,21 @@ public final class TGSelectionActionUtil {
 				// do dich, nen duong nay chi la luoi an toan.
 				continue;
 			}
+			long destStart = (note.getVoice().getBeat().getStart() + deltaTick);
+			if( songManager.getTrackManager().getMeasureAt(track, destStart) == null ) {
+				// Ra ngoai bai hat: bo not do. Khong tu them o nhip moi - them o
+				// nhip la mot quyet dinh khac, phai do nguoi dung bam.
+				//
+				// Hoi o DAY chu khong chi o pha dat (T40): neu khong dat duoc not
+				// nao thi cung khong duoc xoa gi ca. Nguoi dung se thay nut sang
+				// do va bai hat con nguyen ven, thay vi mat nhac ma khong duoc gi.
+				continue;
+			}
 			Entry entry = new Entry();
 			entry.note = note.clone(songManager.getFactory());
 			entry.note.setString(destString);
 			entry.duration = note.getVoice().getDuration().clone(songManager.getFactory());
-			entry.destStart = (note.getVoice().getBeat().getStart() + deltaTick);
+			entry.destStart = destStart;
 			entry.voiceIndex = note.getVoice().getIndex();
 			entries.add(entry);
 		}
@@ -236,25 +271,54 @@ public final class TGSelectionActionUtil {
 			return 0;
 		}
 
-		// --- pha 2: xoa cho cu (chi khi di chuyen) ---
+		// --- pha 2: DOC nhung not phai xoa o cho den (chua xoa gi ca) ---
+		List<TGNote> victims = new ArrayList<TGNote>();
+		if( clearDestination && selection != null ) {
+			for(TGNote note : selection.translated(deltaTick, deltaString).collectNotes(track)) {
+				if( isSameObject(notes, note) ) {
+					// Chinh cum not dang chuyen: nguon giao nhau voi dich.
+					continue;
+				}
+				victims.add(note);
+			}
+		}
+
+		// --- pha 3: xoa - cho den truoc, roi cho cu neu la di chuyen ---
+		for(TGNote note : victims) {
+			measureManager.removeNote(note);
+		}
 		if( removeSource ) {
 			for(TGNote note : notes) {
 				measureManager.removeNote(note);
 			}
 		}
 
-		// --- pha 3: dat vao cho moi ---
+		// --- pha 4: dat vao cho moi ---
 		int placed = 0;
 		for(Entry entry : entries) {
 			TGMeasure destMeasure = songManager.getTrackManager().getMeasureAt(track, entry.destStart);
 			if( destMeasure == null ) {
-				// Ra ngoai bai hat: bo not do. Khong tu them o nhip moi - them o
-				// nhip la mot quyet dinh khac, phai do nguoi dung bam.
 				continue;
 			}
 			measureManager.addNote(destMeasure, entry.destStart, entry.note, entry.duration, entry.voiceIndex);
-			placed ++;
+			// KHONG dem theo so lan goi addNote. Ham do goi validateDuration va
+			// neu truong do khong vua o nhip thi no KHONG LAM GI va khong bao gi
+			// cho ai - ho hang cua BAY 23. Not vua clone ra co voice = null, chi
+			// khi duoc dat that su no moi co voice, nen day la phep dem dung.
+			if( entry.note.getVoice() != null ) {
+				placed ++;
+			}
 		}
 		return placed;
+	}
+
+	/** Co phai dung mot trong nhung vat nay khong - so sanh DONG NHAT, khong equals. */
+	private static boolean isSameObject(List<TGNote> notes, TGNote note) {
+		for(TGNote candidate : notes) {
+			if( candidate == note ) {
+				return true;
+			}
+		}
+		return false;
 	}
 }

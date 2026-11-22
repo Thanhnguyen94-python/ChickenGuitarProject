@@ -80,7 +80,8 @@ public class TGDuplicateSelectionAction extends TGActionBase {
 		// {@code TGSelectionActionUtil.insertRoom}. Vung chon moi thi van tinh
 		// theo do dich NGUOI DUNG CHON.
 		long copyShift = shift;
-		if( this.readInsertMeasures(context) ) {
+		boolean insert = this.readInsertMeasures(context);
+		if( insert ) {
 			TGSong song = ((TGSong) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_SONG));
 			Long adjusted = TGSelectionActionUtil.insertRoom(songManager, song, track, selection, notes, shift);
 			if( adjusted == null ) {
@@ -88,7 +89,10 @@ public class TGDuplicateSelectionAction extends TGActionBase {
 			}
 			copyShift = adjusted.longValue();
 		}
-		int placed = TGSelectionActionUtil.copyNotes(songManager, track, notes, copyShift, 0, false);
+		// Ghi de (T40) = xoa not cu o dung vung den roi moi dat ban sao. Duong
+		// "Chen o nhip" khong can xoa gi: o nhip vua chen con rong.
+		int placed = TGSelectionActionUtil.copyNotes(songManager, track, selection, notes,
+				copyShift, 0, false, !insert);
 		TGSelectionActionUtil.Result result = TGSelectionActionUtil.getResult(context);
 		if( result != null && placed > 0 ) {
 			result.setDone(true);

@@ -85,7 +85,8 @@ public class TGMoveSelectionAction extends TGActionBase {
 		// {@code TGSelectionActionUtil.insertRoom}. Vung chon moi thi van tinh
 		// theo do dich NGUOI DUNG CHON.
 		long moveTick = deltaTick;
-		if( this.readInsertMeasures(context) ) {
+		boolean insert = this.readInsertMeasures(context);
+		if( insert ) {
 			TGSong song = ((TGSong) context.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_SONG));
 			Long adjusted = TGSelectionActionUtil.insertRoom(songManager, song, track, selection, notes, deltaTick);
 			if( adjusted == null ) {
@@ -93,7 +94,12 @@ public class TGMoveSelectionAction extends TGActionBase {
 			}
 			moveTick = adjusted.longValue();
 		}
-		int placed = TGSelectionActionUtil.copyNotes(songManager, track, notes, moveTick, deltaString, true);
+		// Ghi de (T40) = xoa not cu o dung vung den roi moi doi cum not vao. Vung
+		// nguon va vung dich GIAO NHAU khi chi dich 1-2 phach, nen phep xoa do
+		// phai loai chinh cum not dang chuyen - xem copyNotes. Duong "Chen o
+		// nhip" khong can xoa gi: o nhip vua chen con rong.
+		int placed = TGSelectionActionUtil.copyNotes(songManager, track, selection, notes,
+				moveTick, deltaString, true, !insert);
 		// Duong tra ket qua: can cho buoc dat cho cua T39 (vung chon phai NHAY
 		// SANG cho moi, khong thi dai to sang o lai cho da khong con not nao).
 		// Duong keo tay cua T36a khong dat `Result` nen no khong doc gi o day va
