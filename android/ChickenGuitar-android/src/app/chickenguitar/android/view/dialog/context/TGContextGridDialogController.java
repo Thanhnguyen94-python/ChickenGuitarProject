@@ -55,9 +55,12 @@ import app.chickenguitar.editor.action.note.*;
 import app.chickenguitar.editor.action.duration.*;
 import app.chickenguitar.editor.action.effect.*;
 import app.chickenguitar.android.manager.ads.AdManager;
+import app.chickenguitar.action.TGActionContext;
+import app.chickenguitar.song.models.TGVelocities;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class TGContextGridDialogController implements TGDialogController {
 
@@ -137,14 +140,30 @@ public class TGContextGridDialogController implements TGDialogController {
         durationItems.add(new GridMenuItem(R.drawable.ic_music_triplet_24dp, R.string.ctxgrid_duration_tuplet, TGOpenDivisionTypeDialogAction.NAME));
 
         // --- Dynamic ---
-        dynamicItems.add(new GridMenuItem(R.drawable.dynamic_ppp, R.string.ctxgrid_dyn_ppp, TGChangeVelocityAction.NAME));
-        dynamicItems.add(new GridMenuItem(R.drawable.dynamic_pp, R.string.ctxgrid_dyn_pp, TGChangeVelocityAction.NAME));
-        dynamicItems.add(new GridMenuItem(R.drawable.dynamic_p, R.string.ctxgrid_dyn_p, TGChangeVelocityAction.NAME));
-        dynamicItems.add(new GridMenuItem(R.drawable.dynamic_mp, R.string.ctxgrid_dyn_mp, TGChangeVelocityAction.NAME));
-        dynamicItems.add(new GridMenuItem(R.drawable.dynamic_mf, R.string.ctxgrid_dyn_mf, TGChangeVelocityAction.NAME));
-        dynamicItems.add(new GridMenuItem(R.drawable.dynamic_f, R.string.ctxgrid_dyn_f, TGChangeVelocityAction.NAME));
-        dynamicItems.add(new GridMenuItem(R.drawable.dynamic_ff, R.string.ctxgrid_dyn_ff, TGChangeVelocityAction.NAME));
-        dynamicItems.add(new GridMenuItem(R.drawable.dynamic_fff, R.string.ctxgrid_dyn_fff, TGChangeVelocityAction.NAME));
+        dynamicItems.add(GridMenuItem.withAttribute(R.drawable.dynamic_ppp, R.string.ctxgrid_dyn_ppp,
+                TGChangeVelocityAction.NAME, "ppp",
+                TGDocumentContextAttributes.ATTRIBUTE_VELOCITY, TGVelocities.PIANO_PIANISSIMO));
+        dynamicItems.add(GridMenuItem.withAttribute(R.drawable.dynamic_pp, R.string.ctxgrid_dyn_pp,
+                TGChangeVelocityAction.NAME, "pp",
+                TGDocumentContextAttributes.ATTRIBUTE_VELOCITY, TGVelocities.PIANISSIMO));
+        dynamicItems.add(GridMenuItem.withAttribute(R.drawable.dynamic_p, R.string.ctxgrid_dyn_p,
+                TGChangeVelocityAction.NAME, "p",
+                TGDocumentContextAttributes.ATTRIBUTE_VELOCITY, TGVelocities.PIANO));
+        dynamicItems.add(GridMenuItem.withAttribute(R.drawable.dynamic_mp, R.string.ctxgrid_dyn_mp,
+                TGChangeVelocityAction.NAME, "mp",
+                TGDocumentContextAttributes.ATTRIBUTE_VELOCITY, TGVelocities.MEZZO_PIANO));
+        dynamicItems.add(GridMenuItem.withAttribute(R.drawable.dynamic_mf, R.string.ctxgrid_dyn_mf,
+                TGChangeVelocityAction.NAME, "mf",
+                TGDocumentContextAttributes.ATTRIBUTE_VELOCITY, TGVelocities.MEZZO_FORTE));
+        dynamicItems.add(GridMenuItem.withAttribute(R.drawable.dynamic_f, R.string.ctxgrid_dyn_f,
+                TGChangeVelocityAction.NAME, "f",
+                TGDocumentContextAttributes.ATTRIBUTE_VELOCITY, TGVelocities.FORTE));
+        dynamicItems.add(GridMenuItem.withAttribute(R.drawable.dynamic_ff, R.string.ctxgrid_dyn_ff,
+                TGChangeVelocityAction.NAME, "ff",
+                TGDocumentContextAttributes.ATTRIBUTE_VELOCITY, TGVelocities.FORTISSIMO));
+        dynamicItems.add(GridMenuItem.withAttribute(R.drawable.dynamic_fff, R.string.ctxgrid_dyn_fff,
+                TGChangeVelocityAction.NAME, "fff",
+                TGDocumentContextAttributes.ATTRIBUTE_VELOCITY, TGVelocities.FORTE_FORTISSIMO));
 
         // --- Effect ---
         effectItems.add(new GridMenuItem(R.drawable.ic_effect_vibrato_24dp, R.string.ctxgrid_vibrato, TGChangeVibratoNoteAction.NAME));
@@ -234,12 +253,14 @@ public class TGContextGridDialogController implements TGDialogController {
             // Áp dụng hiệu ứng nhấn (Scale + Rung + Âm thanh) cho từng ô item
             app.chickenguitar.android.util.ViewExtensionsKt.addClickEffect(cell);
 
-            cell.setOnClickListener(v -> executeAction(activity, item.getActionName()));
+            cell.setOnClickListener(v -> executeAction(activity, item));
             grid.addView(cell);
         }
     }
 
-    private void executeAction(final TGActivity activity, final String actionName) {
+    private void executeAction(final TGActivity activity, final GridMenuItem item) {
+        final String actionName = item.getActionName();
+
         // Dismiss the grid dialog immediately before executing any action
         if (dialog != null && dialog.isShowing()) {
             dialog.dismiss();
@@ -252,11 +273,11 @@ public class TGContextGridDialogController implements TGDialogController {
             AdManager.getInstance(activity).showInterstitialIfAvailable(activity, new Runnable() {
                 @Override
                 public void run() {
-                    performActualAction(activity, actionName);
+                    performActualAction(activity, item);
                 }
             });
         } else {
-            performActualAction(activity, actionName);
+            performActualAction(activity, item);
         }
     }
 
@@ -266,7 +287,8 @@ public class TGContextGridDialogController implements TGDialogController {
                 || actionName.equals(TGOpenTempoDialogAction.NAME);
     }
 
-    private void performActualAction(TGActivity activity, String actionName) {
+    private void performActualAction(TGActivity activity, GridMenuItem item) {
+        String actionName = item.getActionName();
         try {
             // Special handling for ChordDialog (needs custom context with caret attributes)
             if (actionName.equals(TGChordDialogController.class.getName())) {
@@ -293,12 +315,31 @@ public class TGContextGridDialogController implements TGDialogController {
                     e.printStackTrace();
                 }
             } else {
-                // Regular action (non-dialog) – execute via action manager
-                TGActionManager.getInstance(activity.findContext()).execute(actionName);
+                // Lenh thuong (khong phai hop thoai) - chay qua action manager.
+                //
+                // BAY 29: execute(name) tu dung ngu canh MAC DINH, ma ngu canh
+                // mac dinh da dien san moi thuoc tinh theo con tro hien tai (ke
+                // ca ATTRIBUTE_VELOCITY = caret.getVelocity()). O nao can mot
+                // GIA TRI rieng thi phai tu dung ngu canh roi do thuoc tinh cua
+                // minh vao, neu khong no dat lai dung gia tri dang co - im
+                // lang, khong lam gi. Van di qua execute(name, context) nen
+                // interceptor + pre/post listener (hoan tac, cap nhat giao
+                // dien) khong mat gi.
+                TGActionManager tgActionManager = TGActionManager.getInstance(activity.findContext());
+                Map<String, Object> attributes = item.getAttributes();
+                TGActionContext actionContext = attributes.isEmpty() ? null : tgActionManager.createActionContext();
+                if (actionContext == null) {
+                    tgActionManager.execute(actionName);
+                } else {
+                    for (Map.Entry<String, Object> attribute : attributes.entrySet()) {
+                        actionContext.setAttribute(attribute.getKey(), attribute.getValue());
+                    }
+                    tgActionManager.execute(actionName, actionContext);
+                }
             }
 
             // Save the executed action to recent list
-            saveRecentAction(activity, actionName);
+            saveRecentAction(activity, item.getRecentKey());
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -308,10 +349,10 @@ public class TGContextGridDialogController implements TGDialogController {
         SharedPreferences prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         String saved = prefs.getString(RECENT_ACTIONS, "");
         List<GridMenuItem> recent = new ArrayList<>();
-        for (String actionName : saved.split(",")) {
-            if (!actionName.isEmpty()) {
+        for (String recentKey : saved.split(",")) {
+            if (!recentKey.isEmpty()) {
                 for (GridMenuItem item : allItems) {
-                    if (item.getActionName().equals(actionName)) {
+                    if (item.getRecentKey().equals(recentKey)) {
                         recent.add(item);
                         break;
                     }
@@ -321,14 +362,14 @@ public class TGContextGridDialogController implements TGDialogController {
         return recent;
     }
 
-    private void saveRecentAction(TGActivity activity, String actionName) {
+    private void saveRecentAction(TGActivity activity, String recentKey) {
         SharedPreferences prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         String saved = prefs.getString(RECENT_ACTIONS, "");
         List<String> actions = new ArrayList<>();
         for (String a : saved.split(",")) {
-            if (!a.isEmpty() && !a.equals(actionName)) actions.add(a);
+            if (!a.isEmpty() && !a.equals(recentKey)) actions.add(a);
         }
-        actions.add(0, actionName);
+        actions.add(0, recentKey);
         if (actions.size() > MAX_RECENT) actions = actions.subList(0, MAX_RECENT);
 
         StringBuilder sb = new StringBuilder();
