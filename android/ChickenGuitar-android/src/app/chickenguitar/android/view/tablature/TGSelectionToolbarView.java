@@ -221,6 +221,13 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 			this.hideBar();
 			return;
 		}
+		// Dang dat cho (T37): DUNG YEN. Mui ten o hang nay duoc bam lien tiep va
+		// duoc GIU de lap - mot hang nut tu dich di duoi ngon tay dang giu la
+		// hong han thao tac, con ban nhac thi da tu cuon theo bong mo roi.
+		if( this.placeRow ) {
+			this.showBar();
+			return;
+		}
 		UIRectangle bounds = marquee.getSelectionBounds();
 		if( bounds == null ) {
 			this.hideBar();
@@ -755,10 +762,10 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 		this.pressedButton = -1;
 		this.refusedButton = -1;
 		this.stopRepeat();
-		this.requestLayout();
 		this.invalidate();
-		this.appliedX = Float.NaN;
-		this.appliedY = Float.NaN;
+		// KHONG dat lai appliedX/appliedY va KHONG requestLayout: hang dat cho co
+		// dung 5 nut nhu hang chinh nen be rong khong doi, va thanh phai o nguyen
+		// cho khi doi hang - nhay mot cai ngay luc vua bam la mat dau ngon tay.
 	}
 
 	/** To do mot nut mot nhip - dung khi tu choi ngay tai cho, chua chay lenh nao. */

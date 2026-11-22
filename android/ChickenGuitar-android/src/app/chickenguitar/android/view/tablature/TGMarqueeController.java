@@ -545,7 +545,48 @@ public class TGMarqueeController {
 
 	private void refreshPlacementGhost() {
 		this.destination.copyFrom(this.selection.translated(this.placeDelta, 0));
+		this.followGhost();
 		this.controller.redraw();
+	}
+
+	/**
+	 * Cuon ban nhac cho bong mo luon nam trong tam nhin.
+	 *
+	 * <p>Khong co cai nay thi giu mui ten vai giay la bong mo chay ra ngoai man
+	 * hinh, con nguoi dung thi ngoi nhin mot ban nhac dung yen va khong biet ban
+	 * sao dang o dau - dung cai ma buoc dat cho sinh ra de tranh.
+	 */
+	private void followGhost() {
+		if(!this.controller.isScrollActionAvailable() ) {
+			return;
+		}
+		View view = this.controller.getSongView();
+		TGLayout layout = this.controller.getLayout();
+		if( view == null || layout == null || layout.getSong() == null || view.getWidth() <= 0 ) {
+			return;
+		}
+		UIRectangle bounds = new TGHitTester(layout).getSelectionBounds(this.destination);
+		if( bounds == null ) {
+			return;
+		}
+		// Chua mot khoang le ra hai ben: dan bong mo sat mep man hinh thi van la
+		// "khong nhin thay no dang o dau trong bai".
+		float margin = (this.grabPadPx > 0f ? (this.grabPadPx * 4f) : 48f);
+		float right = (bounds.getX() + bounds.getWidth());
+		float overflow = 0f;
+		if( right > (view.getWidth() - margin) ) {
+			overflow = (right - (view.getWidth() - margin));
+		} else if( bounds.getX() < margin ) {
+			overflow = (bounds.getX() - margin);
+		}
+		if( overflow == 0f ) {
+			return;
+		}
+		TGScrollAxis axis = this.controller.getScroll().getX();
+		if(!axis.isEnabled() ) {
+			return;
+		}
+		axis.setValue(Math.max(axis.getMinimum(), Math.min(axis.getValue() + overflow, axis.getMaximum())));
 	}
 
 	/** Cho dat co con nam trong bai hat khong (de con ve duoc bong mo). */
