@@ -27,3 +27,7 @@ chickenguitar-app-*.json
 .idea/
 .cxx/
 *.log
+
+# Python cache cua script thu nghiem trong misc/testing
+__pycache__/
+*.pyc
