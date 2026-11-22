@@ -2113,11 +2113,11 @@ Không phải hồi quy của T40.
   thử ở `/data/data/com.jay.chickenguitar/files/t40/` — **đã xoá khi đóng việc**.
 
 
-## T41 — thanh công cụ vùng chọn tránh chip chế độ (XONG 22/11, đã kiểm trên máy); ba việc còn lại CHƯA LÀM
+## T41 — thanh công cụ vùng chọn tránh chip (việc 1, XONG 22/11) và neo khung nhìn khi phóng to (việc 2, XONG 22/11); việc 3 và 4 CHƯA LÀM
 
-Commit: `c82e6e0` (việc 1). **Việc 2, 3, 4 không làm trong phiên này** — hết lượt
-dùng giữa chừng. Xem phần dưới: nguyên nhân gốc của cả ba đã được truy ra và ghi
-lại đủ để phiên sau bắt tay vào ngay, **không phải tra lại từ đầu**.
+Commit: `c82e6e0` (việc 1) · `5886c06` (việc 2). **Việc 3 và 4 chưa làm** — nguyên
+nhân gốc và hướng chữa của cả hai đã được truy ra và ghi lại đủ ở dưới để phiên
+sau bắt tay vào ngay, **không phải tra lại từ đầu**.
 
 ### Việc 1 — thanh công cụ vùng chọn ĐÈ KÍN chip chế độ ở màn hẹp
 
@@ -2163,53 +2163,74 @@ Mọi mốc dưới đây là **ảnh chụp đã tự xem bằng Read tool**:
 - Đã **trả lại hết** `wm size` / `wm density` / `accelerometer_rotation`.
 - Logcat không có lỗi nào của app.
 
-### Việc 2 — neo khung nhìn khi PHÓNG TO: ĐÃ TRUY RA NGUYÊN NHÂN, CỐ Ý KHÔNG COMMIT
+### Việc 2 — neo khung nhìn khi PHÓNG TO: XONG 22/11, đã kiểm trên máy
 
-Bản sửa đã viết xong và **build xanh**, nhưng **chưa kịp kiểm trên máy thật** thì
-hết lượt dùng. Theo luật của dự án ("không bao giờ báo xong nếu chưa chạy thử
-trên máy thật") bản sửa đó đã bị **bỏ hẳn** (`git checkout`) chứ không commit:
-nó đụng vào đúng đường mà T38 phải chữa, đẩy lên mà không ai kiểm lại là rủi ro
-lớn hơn cái lỗi lệch gần một ô nhịp mà nó chữa.
+Commit: `5886c06`.
 
-**Brief giao việc SAI mắt xích — ghi lại để lần sau không đi nhầm đường.**
-Brief viết: *"`moveScrollTo` chỉ bảo đảm ô nhịp neo nằm trong khung nhìn, không
-bảo đảm nó sát mép trái"*. **Không đúng.** `restoreViewportAnchor` ĐÃ gọi
-`moveScrollTo(measure, area, force=true)`, và nhánh `force` đặt thẳng
-`scroll = scrollX + mX − marginWidth`, tức là ô nhịp neo **về đúng mép** rồi,
-không có phép thử "chỉ chỉnh khi cần" nào chen vào.
+**Bệnh.** Cái neo của T38 chỉ lưu **số ô nhịp** (`viewportAnchorMeasure`), nên khi
+phục hồi nó chỉ đưa được **đầu ô nhịp** về mép và **mất phần người dùng đã cuộn
+VÀO TRONG ô nhịp đó**. Sai số tối đa bằng một bề rộng ô nhịp. Phóng nhỏ ô nhịp
+hẹp nên không ai thấy; phóng to ô nhịp rộng ra nên lộ (BẪY 27).
 
-**Nguyên nhân thật (đã đọc mã, chưa đo trên máy):** cái neo của T38 **chỉ lưu SỐ
-Ô NHỊP** (`viewportAnchorMeasure`), đúng như T38 đã chốt. Nên khi phục hồi, nó
-chỉ đưa được **đầu ô nhịp** về mép — **mất phần người dùng đã cuộn VÀO TRONG ô
-nhịp đó**. Sai số đúng bằng phần đã cuộn qua, tối đa một bề rộng ô nhịp. Ở mức
-phóng nhỏ ô nhịp hẹp nên không ai thấy; phóng to thì ô nhịp rộng ra và sai số
-rộng theo — đúng triệu chứng T40 đo được ("mép trái rơi vào đuôi ô nhịp 4" khi
-ô nhịp neo là số 5).
+**Brief của phiên trước SAI một mắt xích — ghi lại để không ai đi nhầm đường.**
+Brief viết *"`moveScrollTo` chỉ bảo đảm ô nhịp neo nằm trong khung nhìn, không
+bảo đảm nó sát mép trái"*. **Không đúng**: nhánh `force` đặt thẳng
+`scroll = scrollX + mX − marginWidth`, ô nhịp neo **về đúng mép** rồi. Bệnh nằm
+ở chỗ khác: *đầu* ô nhịp về mép mới là sai, vì chỗ đang xem không ở đầu ô nhịp.
 
-**Cách chữa đã viết ra (dùng lại được, chỉ còn thiếu phép thử trên máy):**
+**Cách chữa đã làm (đúng như bản thiết kế đã chốt, không có chỗ nào phải đổi).**
 
-- `captureViewportAnchor()` ghi thêm **TỶ LỆ** phần ô nhịp đã bị cuộn qua:
-  `ratioX = (−measure.getPosX()) / measure.getWidth(layout)` và tương tự cho
-  `ratioY` với `measure.getTs().getSize()`. Dùng **tỷ lệ chứ không phải pixel**,
-  vì tỷ lệ không phụ thuộc mức phóng nên sống được qua lần nạp lại bố cục.
+- `captureViewportAnchor()` ghi thêm **TỶ LỆ**: `ratioX = −posX / width(layout)`,
+  `ratioY = −posY / ts.getSize()`. Lưu **tỷ lệ chứ không phải pixel** — tỷ lệ
+  không phụ thuộc mức phóng nên sống được qua lần nạp lại bố cục.
   (BẪY 16: `getPosX()` đã là toạ độ màn hình nên "mép khung nhìn" chính là 0.)
-- Thêm một đường riêng `scrollToAnchor(measure, area)` đặt
-  `scroll = scrollX + measure.getPosX() − (area.getX() − ratioX × bề_rộng_MỚI)`,
-  kẹp bằng `applyScroll` (đã có sẵn, kẹp vào `[0; maximum]`).
-- **Phải đi đường riêng, không sửa `moveScrollTo`**: đường bình thường (màn hình
-  chạy theo con trỏ người dùng dịch thật) không được đổi một chữ nào. Khi đó
-  tham số `force` của `moveScrollTo` không còn ai truyền `true` → là code chết,
-  xoá đi và trả phép thử "chỉ chỉnh khi cần" về đúng nguyên bản.
-- `scrollToAnchor` phải **luôn trả về `true`** kể cả khi giá trị cuộn không đổi:
-  vòng vẽ dựa vào giá trị đó để **nuốt** `caret.hasChanges()` của đúng lần vẽ ấy
-  (xem T38). Trả `false` là màn hình bị ném về con trỏ.
-- Cờ `layoutReloaded` **vẫn chỉ được đặt ở một chỗ duy nhất**
-  (`TGSongViewController.scale()`) — tính chất đó không được đụng tới.
+- **Tỷ lệ được phép ÂM** và phải để nó âm: ở đầu bài ô nhịp 1 bắt đầu tại
+  `posX = lề đầu dòng > 0`, tỷ lệ âm đó khi phục hồi đưa nó về lại đúng cái lề
+  ấy. Kẹp tỷ lệ vào `[0;1]` là làm hỏng trường hợp này.
+- Đường riêng `scrollToAnchor(measure, area)`:
+  `target = scrollX + posX − (area.getX() − ratioX × bề_rộng_MỚI)`, kẹp bằng
+  `applyScroll` (đã có sẵn, kẹp `[0; maximum]`). Trục Y làm y hệt.
+- **Không sửa `moveScrollTo`.** Tham số `force` thành code chết → đã xoá, phép
+  thử "chỉ chỉnh khi cần" trả về nguyên bản.
+- `scrollToAnchor` **luôn trả `true`** kể cả khi giá trị cuộn không đổi: vòng vẽ
+  dựa vào đó để nuốt `caret.hasChanges()` của đúng lần vẽ ấy.
+- Cờ `layoutReloaded` vẫn chỉ đặt ở `TGSongViewController.scale()`.
 
-**Phép thử bắt buộc cho phiên sau:** phóng to **và** phóng nhỏ (bơm cử chỉ bằng
-`misc/testing/gen_multitouch.py`, đọc hai bẫy ở đầu file đó), rồi chứng minh
-không hồi quy T38: cuộn hai ngón **không** bị ném về con trỏ, nhưng bấm mũi tên
-dịch con trỏ thật thì màn hình **vẫn** chạy theo con trỏ.
+### Đã kiểm trên máy (Galaxy Tab R52Y509V2CY, bài thật `50 năm về sau.cg`)
+
+Cử chỉ hai ngón bơm bằng `misc/testing/gen_multitouch.py`. Chế độ **Soạn** (bản
+nhạc phẳng, không phối cảnh) để đo được bằng pixel. Cách đo: tìm **chữ số ô nhịp
+màu đỏ** trên ảnh chụp bằng Pillow rồi so toạ độ x trước/sau — chắc hơn đếm vạch
+nhịp bằng mắt, vì vạch nhịp dễ bắt nhầm chân nốt.
+
+- **A/B thật, cùng một kịch bản, bản TRƯỚC và bản SAU bản sửa.** Trước khi phóng,
+  mép trái nằm trong **đuôi ô nhịp 6** (số `7` ở x=70, tức gần hết ô nhịp 6 đã
+  cuộn qua). Bản **trước**: phóng to xong **số `6` bị kéo về x=27** — đầu ô nhịp
+  neo nhảy về sát mép, và số `7` đi tới **x=746** trong khi chỗ đáng lẽ của nó là
+  **155** → **lệch 591 px, gần đúng một bề rộng ô nhịp**. Đúng y triệu chứng chủ
+  dự án tả. Bản **sau**: số `7` đi từ **x=120 tới x=268**, đúng bằng
+  `120 × 2,21` (2,21 là hệ số phóng đo được từ khoảng cách giữa các ô nhịp); các
+  số ô nhịp khác (`8`, `9`, `10`) đều khớp trong **3 px**.
+- **Phóng nhỏ**: số ô nhịp 4..7 từ `[16, 566, 1308, 2048]` về
+  `[6, 243, 561, 878]` — đúng bằng nhân `0,4286` cho cả bốn, tức **mép trái màn
+  hình là điểm cố định**, không xê dịch.
+- **Không hồi quy T38 (a)**: ba cú cuộn hai ngón liên tiếp đưa màn hình từ ô nhịp
+  1 tới ô nhịp 4–7 và **đứng yên sau 3 giây** (hai ảnh chụp cách nhau 3 giây cho
+  cùng một bộ toạ độ), trong khi con trỏ vẫn ở ô nhịp 1 — **không bị ném về con
+  trỏ**.
+- **Không hồi quy T38 (b)**: đang xem ô nhịp 7–10, bấm **mũi tên dịch con trỏ
+  thật** → màn hình **chạy về ô nhịp 1** nơi con trỏ đang đứng, đúng như cũ.
+- Logcat không có lỗi nào của app.
+
+### Còn nợ của việc 2
+
+- **Chỉ thử ở bố cục NGANG.** Trục Y đi cùng một công thức và cùng một đường mã,
+  nhưng bố cục dọc (dạng trang) chưa ai dựng được tình huống để chụp.
+- **Chưa thử bài nhiều bè.** Giống T38: nếu mép trên rơi vào bè khác thì neo sẽ
+  là ô nhịp của bè đó.
+- **Chưa đo lại khung hình.** Việc 2 không thêm gì vào vòng vẽ — nó thay một
+  phép đặt giá trị cuộn bằng một phép đặt giá trị cuộn khác, chạy **một lần**
+  mỗi cú phóng.
 
 ### Việc 3 — dãy cường độ `ppp…fff`: lỗi NẶNG HƠN brief tả, chưa sửa
 
@@ -2262,8 +2283,9 @@ chắn nó với mọi thứ của chế độ Phát).
 
 ### Còn nợ
 
-- **Việc 2, 3, 4 đều chưa làm.** Nguyên nhân gốc và hướng chữa của cả ba đã ghi
-  ở trên — phiên sau vào thẳng, không phải truy lại.
+- **Việc 3 và 4 chưa làm.** Nguyên nhân gốc và hướng chữa của cả hai đã ghi
+  ở trên — phiên sau vào thẳng, không phải truy lại. Việc 2 còn nợ gì thì ghi
+  riêng ở mục "Còn nợ của việc 2".
 - Việc 1 **chưa thử ở bố cục dọc nhiều dòng**: khi vùng chọn nằm ở dòng cuối màn
   hình thì nhánh "dưới không đủ chỗ → để nguyên ở trên" sẽ chạy, và lúc đó thanh
   vẫn che chip. Đọc được từ mã nguồn, chưa dựng được tình huống trên máy.

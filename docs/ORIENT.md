@@ -140,19 +140,26 @@ bản nhạc nhảy đi **đúng hai ô nhịp**, build xanh, không log gì. Ph
 `action.view.layout-set-scale`, `TGSongView.captureViewportAnchor()` ghi lại số
 bè + số ô nhịp ở mép khung nhìn; `TGSongViewController.scale()` bật cờ
 `layoutReloaded`, `updateTablature()` chuyển nó thành `viewportRestorePending`,
-và vòng vẽ `consumeViewportRestore()` rồi `moveScrollTo(measure, area, true)`.
+và vòng vẽ `consumeViewportRestore()` rồi `scrollToAnchor(measure, area)`
+(T41 việc 2 đổi từ `moveScrollTo(…, force=true)` sang đường riêng này, xem BẪY 27).
 Lần vẽ đó **nuốt** `caret.hasChanges()` — nếu không thì lệnh phóng (mang cờ
 `UPDATE_SONG_CTL` → `TGCaret.moveTo` → `setChanges(true)`) sẽ kéo màn hình về
 con trỏ. Cờ chỉ được đặt trong `scale()`, nên con trỏ do người dùng dịch thật
 vẫn kéo màn hình chạy theo như cũ.
 
-**BẪY 27 — cái neo khung nhìn của T38 CHỈ lưu SỐ Ô NHỊP, nên nó mất phần đã
-cuộn VÀO TRONG ô nhịp đó.** Phục hồi xong, ô nhịp neo về đúng mép (đường `force`
-của `moveScrollTo` đặt thẳng `scrollX + mX − marginWidth`, **không** phải "chỉ
-chỉnh khi cần" như người ta hay tưởng), nhưng chỗ đang xem thì lùi lại đúng bằng
-phần đã cuộn qua — tối đa một bề rộng ô nhịp. Phóng nhỏ ô nhịp hẹp nên không ai
-thấy; phóng to thì lộ ra. **Chưa sửa**, cách chữa đã viết sẵn ở mục T41 trong
-`TASKS.md` (lưu thêm TỶ LỆ, không lưu pixel).
+**BẪY 27 — ĐÃ HẾT (T41 việc 2, 22/11, `5886c06`).** Cái neo khung nhìn của T38
+chỉ lưu **số ô nhịp**, nên phục hồi xong nó chỉ đưa **đầu ô nhịp** về mép và **mất
+phần đã cuộn VÀO TRONG ô nhịp đó** — sai số tối đa một bề rộng ô nhịp, đo trên máy
+là **591 px** trong một cú phóng to. Phóng nhỏ ô nhịp hẹp nên không ai thấy.
+
+Cách chữa đã làm: `captureViewportAnchor()` ghi thêm **TỶ LỆ** `−posX/width` và
+`−posY/ts.getSize()` (tỷ lệ không phụ thuộc mức phóng nên sống được qua lần nạp lại
+bố cục; **tỷ lệ được phép ÂM** — ở đầu bài ô nhịp 1 bắt đầu tại lề đầu dòng, tỷ lệ
+âm đó đưa nó về lại đúng cái lề ấy, kẹp vào `[0;1]` là hỏng). Phục hồi đi **đường
+riêng** `TGSongView.scrollToAnchor()`, **không** dùng `moveScrollTo` — tham số `force`
+của `moveScrollTo` theo đó thành code chết và đã bị xoá. `scrollToAnchor` **luôn trả
+`true`** kể cả khi giá trị cuộn không đổi: vòng vẽ dựa vào đó để nuốt
+`caret.hasChanges()` của đúng lần vẽ ấy, trả `false` là bị ném về con trỏ.
 
 **BẪY 28 — "ô vuông đen nhỏ ở mép trên khi đang phát" KHÔNG phải rác ảnh đệm.**
 Đó là **dấu đoạn lặp A/B**: `TGMeasureImpl.paintLoopMarker` tô một hình vuông
@@ -490,6 +497,34 @@ storage), và `/sdcard/Android/data/com.jay.chickenguitar/` cũng không đọc 
 khi file do user `shell` tạo. Đường chạy được, bản debug nên có `run-as`:
 `adb shell 'run-as com.jay.chickenguitar sh -c "mkdir -p /data/data/com.jay.chickenguitar/files/t && cat <nguon> > /data/data/com.jay.chickenguitar/files/t/a.cg"'`
 rồi `am start -a android.intent.action.VIEW -d 'file:///data/data/com.jay.chickenguitar/files/t/a.cg' -t application/x-tuxguitar`.
+
+**BẪY 30 — `force-stop` rồi bắn lại Intent thì app mở ra BÀI TRỐNG, không phải bài
+trong Intent.** Đã mất thời gian vì nó (T41 việc 2): mọi ảnh chụp sau đó là một ô
+nhịp rỗng, tempo 120, tên "ChickenGuitar" hay "Chưa có tên." — nhìn từ ngoài y hệt
+"bản sửa làm hỏng việc mở file". Ba chi tiết, cả ba đều cần:
+
+- Thêm `-n com.jay.chickenguitar/…TGActivity` vào lệnh VIEW thì Android **đưa tác vụ
+  cũ lên trước** (`Activity not started, its current task has been brought to the
+  front`) và **bỏ luôn Intent**. Phải bắn `am start -a VIEW -d … -t …` **không có
+  `-n`**, và **về màn hình chính trước** (`input keyevent 3`).
+- Khi đó hiện **hộp "Mở bằng"**, phải chạm biểu tượng ChickenGuitar rồi "Chỉ một
+  lần". Ngay sau một lần `install -r` hoặc `force-stop`, hộp này **không hiện ở lần
+  bắn đầu tiên** — bắn lại lần hai thì hiện.
+- Mở theo đường này, app ra ở **cửa sổ NỔI** của Samsung (chỉ chiếm góc trái màn
+  hình). Phải chạm nút mở rộng toàn màn ở `(533, 88)` trước khi đo bất cứ thứ gì.
+
+**Luôn `screencap` và XEM ảnh để xác nhận đúng bài đã mở trước khi bắt đầu phép thử.**
+
+**Đo vị trí cuộn: dùng CHỮ SỐ Ô NHỊP MÀU ĐỎ, đừng đếm vạch nhịp.** Số ô nhịp là
+thứ duy nhất màu đỏ trên bản nhạc (`r>150, g<90, b<90`), nên tìm bằng Pillow chỉ vài
+dòng và **không bao giờ bắt nhầm**. Dò vạch nhịp bằng "cột tối liền mạch" thì bắt
+nhầm chân nốt và **bỏ sót** vạch thật, đã làm kết luận sai một lượt ở T41 việc 2.
+Dãy toạ độ x của các số ô nhịp trước/sau một cú phóng cho ra **ngay** hệ số phóng
+(tỉ số khoảng cách) lẫn câu trả lời "chỗ đang xem có giữ nguyên không" (so toạ độ
+sau với toạ độ trước nhân hệ số đó).
+
+**Phép đo phải làm ở chế độ Soạn.** Ở Xem và Phát bản nhạc bị **phối cảnh** bóp méo
+theo trục x, nên toạ độ trên ảnh chụp không còn tỉ lệ thẳng với toạ độ bố cục.
 
 **Phím Back THOÁT hẳn Activity và mất bài đang soạn.** Không có hộp thoại hỏi
 lại. Đóng hộp thoại thì chạm ra ngoài, đừng `input keyevent 4`.
