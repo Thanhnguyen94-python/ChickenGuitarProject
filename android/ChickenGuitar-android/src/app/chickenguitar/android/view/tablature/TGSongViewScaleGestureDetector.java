@@ -14,13 +14,41 @@ public class TGSongViewScaleGestureDetector implements ScaleGestureDetector.OnSc
 	private float scaleAtBegin;
 
 	/**
-	 * Duoi nguong nay thi coi nhu nguoi dung khong phong, chi keo. 2% - du rong
-	 * de bo qua do rung tay trong mot cu keo dai, du hep de mot cu chum that
-	 * (thuong doi 20-50%) khong bi bo sot.
+	 * Muc phong phai doi it nhat ngan nay thi moi coi la mot cu phong. 10%:
+	 * mot cu chum that doi 20-50%, con rung tay trong mot cu keo dai thi cac
+	 * buoc phinh ra co vao phan lon tu triet tieu nhau nen hiem khi qua 10%.
+	 *
+	 * <p>Truoc T38 cho nay de 2%. Nang len duoc la nho T38: mot cu phong bi bo
+	 * sot nay chi lam ban nhac giu nguyen co, khong con nem man hinh di dau nua.
 	 */
-	private static final float SCALE_EPSILON = 0.02f;
+	private static final float SCALE_EPSILON = 0.10f;
+
+	/**
+	 * Phep thu thu hai: PHONG hay KEO.
+	 *
+	 * <p>Chi nhin muc phong dau-cuoi thi khong du - mot cu keo dai co the troi
+	 * dan mot chieu va cong don qua 10%. Nen hoi them: trong ca cu chi, khoang
+	 * cach hai ngon doi duoc bao nhieu so voi quang duong TAM hai ngon di duoc?
+	 *
+	 * <ul>
+	 * <li>Chum/xoe that: hai ngon chay nguoc chieu nhau nen tam gan nhu dung
+	 *     yen - khoang cach doi nhieu, quang duong tam be.</li>
+	 * <li>Keo de cuon: hai ngon chay cung chieu nen tam di ca man hinh, con
+	 *     khoang cach chi rung quanh gia tri cu.</li>
+	 * </ul>
+	 *
+	 * Lay 0.4: khoang cach phai doi it nhat 40% quang duong tam da di thi moi
+	 * tinh la phong.
+	 */
+	private static final float SPAN_VS_TRAVEL = 0.4f;
 
 	private float scaleFactor;
+	/** Khoang cach hai ngon luc dat xuong, va quang duong tam hai ngon da di. */
+	private float spanAtBegin;
+	private float lastFocusX;
+	private float lastFocusY;
+	private float focusTravel;
+	private float maxSpanDelta;
 	private ScaleGestureDetector gestureDetector;
 	private TGSongView songView;
 
@@ -47,14 +75,40 @@ public class TGSongViewScaleGestureDetector implements ScaleGestureDetector.OnSc
 	public boolean onScaleBegin(ScaleGestureDetector detector) {
 		this.scaleFactor = this.songView.getController().getLayout().getScale();
 		this.scaleAtBegin = this.scaleFactor;
+		this.spanAtBegin = detector.getCurrentSpan();
+		this.lastFocusX = detector.getFocusX();
+		this.lastFocusY = detector.getFocusY();
+		this.focusTravel = 0f;
+		this.maxSpanDelta = 0f;
 		return true;
 	}
 
 	@Override
 	public boolean onScale(ScaleGestureDetector detector) {
+		// Cong don quang duong TAM hai ngon di duoc (cong tung buoc chu khong
+		// lay diem dau tru diem cuoi: mot cu keo di roi ve se cho ra 0).
+		float focusX = detector.getFocusX();
+		float focusY = detector.getFocusY();
+		this.focusTravel += (float) Math.hypot(focusX - this.lastFocusX, focusY - this.lastFocusY);
+		this.lastFocusX = focusX;
+		this.lastFocusY = focusY;
+		this.maxSpanDelta = Math.max(this.maxSpanDelta, Math.abs(detector.getCurrentSpan() - this.spanAtBegin));
+
         this.scaleFactor = Math.max(this.songView.getMinimumScale(), Math.min(this.scaleFactor * detector.getScaleFactor(), this.songView.getMaximumScale()));
         this.previewScale();
 		return true;
+	}
+
+	/**
+	 * Cu chi vua roi la PHONG hay chi la KEO? Phai dat CA HAI dieu kien: muc
+	 * phong doi du nhieu, VA khoang cach hai ngon doi du nhieu so voi quang
+	 * duong tam hai ngon di duoc (xem {@link #SPAN_VS_TRAVEL}).
+	 */
+	private boolean isRealZoom() {
+		if( Math.abs(this.scaleFactor - this.scaleAtBegin) <= (this.scaleAtBegin * SCALE_EPSILON) ) {
+			return false;
+		}
+		return (this.maxSpanDelta >= (this.focusTravel * SPAN_VS_TRAVEL));
 	}
 
 	/**
@@ -70,7 +124,7 @@ public class TGSongViewScaleGestureDetector implements ScaleGestureDetector.OnSc
 	 */
 	@Override
 	public void onScaleEnd(ScaleGestureDetector detector) {
-		if( Math.abs(this.scaleFactor - this.scaleAtBegin) <= (this.scaleAtBegin * SCALE_EPSILON) ) {
+		if(!this.isRealZoom() ) {
 			// Khong phong gi ca -> tra ban xem ve dung muc phong cu, dung dong
 			// vao bo cuc. Khong tra thi ban nhac giu muc phong xem-truoc lech
 			// mot chut sau moi cu cuon, cong don lai thanh sai han.
