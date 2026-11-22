@@ -778,4 +778,79 @@
 	<string name="browser_empty_title">Thư mục này chưa có bản nhạc nào</string>
 	<string name="browser_empty_message">Mở thư mục đang chứa file .cg, .tg hay .gp của bạn, hoặc tạo một bản nhạc mới rồi lưu vào đây.</string>
 	<string name="browser_empty_action">Tạo bản nhạc mới</string>
+
+	<!-- T40: nhan cua luoi cong cu nhan-giu (dialog_context_grid).
+	     Nhan o day NGAN hon chuoi action_* cung nghia vi o chu rong 60dp,
+	     co 9sp, toi da 2 dong roi bi cat - "Cuc nhe (ppp)" hay "O nhip dau
+	     tien" khong vua. Do la ly do duy nhat de co bo nhan rieng; dung
+	     them nghia moi vao day. -->
+	<string name="ctxgrid_song_info">Thông tin</string>
+	<string name="ctxgrid_tempo">Nhịp độ</string>
+	<string name="ctxgrid_time_signature">Số chỉ nhịp</string>
+	<string name="ctxgrid_clef">Khoá nhạc</string>
+	<string name="ctxgrid_key_signature">Hoá biểu</string>
+	<string name="ctxgrid_repeat_open">Mở lặp</string>
+	<string name="ctxgrid_repeat_close">Đóng lặp</string>
+	<string name="ctxgrid_repeat_alternative">Lặp thay thế</string>
+	<string name="ctxgrid_triplet_feel">Nhịp liên ba</string>
+	<string name="ctxgrid_track_add">Thêm bè</string>
+	<string name="ctxgrid_track_remove">Xoá bè</string>
+	<string name="ctxgrid_track_up">Lên trên</string>
+	<string name="ctxgrid_track_down">Xuống dưới</string>
+	<string name="ctxgrid_lyrics">Lời nhạc</string>
+	<string name="ctxgrid_measure_copy">Sao chép</string>
+	<string name="ctxgrid_measure_paste">Dán</string>
+	<string name="ctxgrid_measure_add">Thêm ô nhịp</string>
+	<string name="ctxgrid_measure_clean">Làm sạch</string>
+	<string name="ctxgrid_measure_remove">Xoá ô nhịp</string>
+	<string name="ctxgrid_tied_note">Nốt luyến</string>
+	<string name="ctxgrid_delete_note">Xoá nốt</string>
+	<string name="ctxgrid_rest">Dấu lặng</string>
+	<string name="ctxgrid_text">Văn bản</string>
+	<string name="ctxgrid_clean_beat">Dọn phách</string>
+	<string name="ctxgrid_stroke">Quạt dây</string>
+	<string name="ctxgrid_semitone_up">Tăng nửa cung</string>
+	<string name="ctxgrid_semitone_down">Giảm nửa cung</string>
+	<string name="ctxgrid_shift_up">Dịch lên</string>
+	<string name="ctxgrid_shift_down">Dịch xuống</string>
+	<string name="ctxgrid_duration_whole">Tròn</string>
+	<string name="ctxgrid_duration_half">Trắng</string>
+	<string name="ctxgrid_duration_quarter">Đen</string>
+	<string name="ctxgrid_duration_eighth">Móc đơn</string>
+	<string name="ctxgrid_duration_sixteenth">Móc kép</string>
+	<string name="ctxgrid_duration_thirtysecond">Móc ba</string>
+	<string name="ctxgrid_duration_sixtyfourth">Móc bốn</string>
+	<string name="ctxgrid_duration_dotted">Chấm dôi</string>
+	<string name="ctxgrid_duration_double_dotted">Hai chấm</string>
+	<string name="ctxgrid_duration_tuplet">Chùm ba</string>
+	<string name="ctxgrid_vibrato">Rung dây</string>
+	<string name="ctxgrid_bend">Nhíu dây</string>
+	<string name="ctxgrid_tremolo_bar">Cần nhún</string>
+	<string name="ctxgrid_slide">Lướt dây</string>
+	<string name="ctxgrid_dead_note">Nốt câm</string>
+	<string name="ctxgrid_hammer">Gõ/nhấc ngón</string>
+	<string name="ctxgrid_ghost_note">Nốt đánh nhẹ</string>
+	<string name="ctxgrid_accentuated">Nốt đánh rõ</string>
+	<string name="ctxgrid_heavy_accentuated">Đánh rất rõ</string>
+	<string name="ctxgrid_let_ring">Ngân dài</string>
+	<string name="ctxgrid_harmonic">Âm bồi</string>
+	<string name="ctxgrid_grace">Nốt chuyển</string>
+	<string name="ctxgrid_trill">Láy rền</string>
+	<string name="ctxgrid_tremolo_picking">Vê một nốt</string>
+	<string name="ctxgrid_palm_mute">Chặt tay</string>
+	<string name="ctxgrid_staccato">Nốt ngắt</string>
+	<string name="ctxgrid_tapping">Chấm ngón</string>
+	<string name="ctxgrid_slapping">Vỏ dây</string>
+	<string name="ctxgrid_popping">Móc dây</string>
+	<string name="ctxgrid_fade_in">To dần</string>
+
+	<!-- T40: tieu de cac muc cua luoi cong cu nhan-giu -->
+	<string name="context_menu_title">Lưới công cụ</string>
+	<string name="composition_title">Bài nhạc</string>
+	<string name="track_title">Bè</string>
+	<string name="measure_title">Ô nhịp</string>
+	<string name="beat_title">Phách</string>
+	<string name="duration_title">Trường độ</string>
+	<string name="dynamic_title">Cường độ</string>
+	<string name="effect_title">Hiệu ứng</string>
 </resources>

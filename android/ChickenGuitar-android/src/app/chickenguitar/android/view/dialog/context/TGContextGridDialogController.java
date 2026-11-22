@@ -85,88 +85,88 @@ public class TGContextGridDialogController implements TGDialogController {
 
     private void initItems() {
         // --- Composition ---
-        compositionItems.add(new GridMenuItem(R.drawable.cg_user_list, "Thông tin", TGOpenSongInfoDialogAction.NAME));
-        compositionItems.add(new GridMenuItem(R.drawable.cg_speedometer, "Tempo", TGOpenTempoDialogAction.NAME));
-        compositionItems.add(new GridMenuItem(R.drawable.ic_time_signature_24dp, "Số chỉ nhịp", TGOpenTimeSignatureDialogAction.NAME));
-        compositionItems.add(new GridMenuItem(R.drawable.cg_g_clef_musical, "Khóa nhạc",TGOpenClefDialogAction.NAME));
-        compositionItems.add(new GridMenuItem(R.drawable.cg_flat_sharp, "Hóa biểu", TGOpenKeySignatureDialogAction.NAME));
-        compositionItems.add(new GridMenuItem(R.drawable.ic_repeat_open_24dp, "Mở lặp", TGRepeatOpenAction.NAME));
-        compositionItems.add(new GridMenuItem(R.drawable.ic_repeat_close_24dp, "Đóng lặp", TGOpenRepeatCloseDialogAction.NAME));
-        compositionItems.add(new GridMenuItem(R.drawable.ic_repeat_alternative_24dp, "Lặp thay thế", TGOpenRepeatAlternativeDialogAction.NAME));
-        compositionItems.add(new GridMenuItem(R.drawable.ic_music_triplet_24dp, "Triplet Feel",  TGOpenTripletFeelDialogAction.NAME));
+        compositionItems.add(new GridMenuItem(R.drawable.cg_user_list, R.string.ctxgrid_song_info, TGOpenSongInfoDialogAction.NAME));
+        compositionItems.add(new GridMenuItem(R.drawable.cg_speedometer, R.string.ctxgrid_tempo, TGOpenTempoDialogAction.NAME));
+        compositionItems.add(new GridMenuItem(R.drawable.ic_time_signature_24dp, R.string.ctxgrid_time_signature, TGOpenTimeSignatureDialogAction.NAME));
+        compositionItems.add(new GridMenuItem(R.drawable.cg_g_clef_musical, R.string.ctxgrid_clef,TGOpenClefDialogAction.NAME));
+        compositionItems.add(new GridMenuItem(R.drawable.cg_flat_sharp, R.string.ctxgrid_key_signature, TGOpenKeySignatureDialogAction.NAME));
+        compositionItems.add(new GridMenuItem(R.drawable.ic_repeat_open_24dp, R.string.ctxgrid_repeat_open, TGRepeatOpenAction.NAME));
+        compositionItems.add(new GridMenuItem(R.drawable.ic_repeat_close_24dp, R.string.ctxgrid_repeat_close, TGOpenRepeatCloseDialogAction.NAME));
+        compositionItems.add(new GridMenuItem(R.drawable.ic_repeat_alternative_24dp, R.string.ctxgrid_repeat_alternative, TGOpenRepeatAlternativeDialogAction.NAME));
+        compositionItems.add(new GridMenuItem(R.drawable.ic_music_triplet_24dp, R.string.ctxgrid_triplet_feel,  TGOpenTripletFeelDialogAction.NAME));
 
         // --- Track ---
-        trackItems.add(new GridMenuItem(R.drawable.cg_stack_plus, "Nhân bản", TGAddNewTrackAction.NAME));
-        trackItems.add(new GridMenuItem(R.drawable.cg_stack_minus, "Xóa Track", TGRemoveTrackAction.NAME));
-        trackItems.add(new GridMenuItem(R.drawable.cg_arrow_line_up, "Lên trên", TGMoveTrackUpAction.NAME));
-        trackItems.add(new GridMenuItem(R.drawable.cg_arrow_line_down, "Xuống dưới", TGMoveTrackDownAction.NAME));
-        trackItems.add(new GridMenuItem(R.drawable.cg_lyrics, "Lời nhạc", TGOpenLyricsDialogAction.NAME));
+        trackItems.add(new GridMenuItem(R.drawable.cg_stack_plus, R.string.ctxgrid_track_add, TGAddNewTrackAction.NAME));
+        trackItems.add(new GridMenuItem(R.drawable.cg_stack_minus, R.string.ctxgrid_track_remove, TGRemoveTrackAction.NAME));
+        trackItems.add(new GridMenuItem(R.drawable.cg_arrow_line_up, R.string.ctxgrid_track_up, TGMoveTrackUpAction.NAME));
+        trackItems.add(new GridMenuItem(R.drawable.cg_arrow_line_down, R.string.ctxgrid_track_down, TGMoveTrackDownAction.NAME));
+        trackItems.add(new GridMenuItem(R.drawable.cg_lyrics, R.string.ctxgrid_lyrics, TGOpenLyricsDialogAction.NAME));
 //        trackItems.add(new GridMenuItem(R.drawable.bass_guitar_image, "Nhạc cụ", TGTrackChannelDialogController.class.getName()));
 //        trackItems.add(new GridMenuItem(R.drawable.tunning_image, "Tuning", TGTrackTuningDialogController.class.getName()));
 //        trackItems.add(new GridMenuItem(R.drawable.string_count_image, "Số dây", TGTrackStringCountDialogController.class.getName()));
 
         // --- Measure ---
-        measureItems.add(new GridMenuItem(R.drawable.cg_copy, "Sao chép", TGOpenMeasureCopyDialogAction.NAME));
-        measureItems.add(new GridMenuItem(R.drawable.cg_paste, "Dán", TGOpenMeasurePasteDialogAction.NAME));
-        measureItems.add(new GridMenuItem(R.drawable.cg_plus, "Thêm ô nhịp", TGOpenMeasureAddDialogAction.NAME));
-        measureItems.add(new GridMenuItem(R.drawable.cg_eraser, "Làm sạch", TGOpenMeasureCleanDialogAction.NAME));
-        measureItems.add(new GridMenuItem(R.drawable.cg_cut, "Xóa ô nhịp", TGOpenMeasureRemoveDialogAction.NAME));
+        measureItems.add(new GridMenuItem(R.drawable.cg_copy, R.string.ctxgrid_measure_copy, TGOpenMeasureCopyDialogAction.NAME));
+        measureItems.add(new GridMenuItem(R.drawable.cg_paste, R.string.ctxgrid_measure_paste, TGOpenMeasurePasteDialogAction.NAME));
+        measureItems.add(new GridMenuItem(R.drawable.cg_plus, R.string.ctxgrid_measure_add, TGOpenMeasureAddDialogAction.NAME));
+        measureItems.add(new GridMenuItem(R.drawable.cg_eraser, R.string.ctxgrid_measure_clean, TGOpenMeasureCleanDialogAction.NAME));
+        measureItems.add(new GridMenuItem(R.drawable.cg_cut, R.string.ctxgrid_measure_remove, TGOpenMeasureRemoveDialogAction.NAME));
 
         // --- Beat ---
-        beatItems.add(new GridMenuItem(R.drawable.ic_tiednote_24dp, "Nối nốt", TGChangeTiedNoteAction.NAME));
-        beatItems.add(new GridMenuItem(R.drawable.ic_delete_note_24dp, "Xóa nốt", TGDeleteNoteOrRestAction.NAME));
-        beatItems.add(new GridMenuItem(R.drawable.cg_rest_quarter, "Dấu nghỉ", TGInsertRestBeatAction.NAME));
-        beatItems.add(new GridMenuItem(R.drawable.cg_text_t, "Văn bản", TGOpenTextDialogAction.NAME));
-        beatItems.add(new GridMenuItem(R.drawable.cg_broom, "Dọn phách", TGCleanBeatAction.NAME));
-        beatItems.add(new GridMenuItem(R.drawable.cg_arrows_down_up, "Stroke", TGOpenStrokeDialogAction.NAME));
-        beatItems.add(new GridMenuItem(R.drawable.ic_3_sharps, "Nâng nốt", TGIncrementNoteSemitoneAction.NAME));
-        beatItems.add(new GridMenuItem(R.drawable.ic_3_flats, "Giáng nốt", TGDecrementNoteSemitoneAction.NAME));
-        beatItems.add(new GridMenuItem(R.drawable.cg_piano_keys, "Lên quãng", TGShiftNoteUpAction.NAME));
-        beatItems.add(new GridMenuItem(R.drawable.cg_piano_keys, "Xuống quãng", TGShiftNoteDownAction.NAME));
+        beatItems.add(new GridMenuItem(R.drawable.ic_tiednote_24dp, R.string.ctxgrid_tied_note, TGChangeTiedNoteAction.NAME));
+        beatItems.add(new GridMenuItem(R.drawable.ic_delete_note_24dp, R.string.ctxgrid_delete_note, TGDeleteNoteOrRestAction.NAME));
+        beatItems.add(new GridMenuItem(R.drawable.cg_rest_quarter, R.string.ctxgrid_rest, TGInsertRestBeatAction.NAME));
+        beatItems.add(new GridMenuItem(R.drawable.cg_text_t, R.string.ctxgrid_text, TGOpenTextDialogAction.NAME));
+        beatItems.add(new GridMenuItem(R.drawable.cg_broom, R.string.ctxgrid_clean_beat, TGCleanBeatAction.NAME));
+        beatItems.add(new GridMenuItem(R.drawable.cg_arrows_down_up, R.string.ctxgrid_stroke, TGOpenStrokeDialogAction.NAME));
+        beatItems.add(new GridMenuItem(R.drawable.ic_3_sharps, R.string.ctxgrid_semitone_up, TGIncrementNoteSemitoneAction.NAME));
+        beatItems.add(new GridMenuItem(R.drawable.ic_3_flats, R.string.ctxgrid_semitone_down, TGDecrementNoteSemitoneAction.NAME));
+        beatItems.add(new GridMenuItem(R.drawable.cg_piano_keys, R.string.ctxgrid_shift_up, TGShiftNoteUpAction.NAME));
+        beatItems.add(new GridMenuItem(R.drawable.cg_piano_keys, R.string.ctxgrid_shift_down, TGShiftNoteDownAction.NAME));
 
         // --- Duration ---
-        durationItems.add(new GridMenuItem(R.drawable.duration_1, "Tròn", TGSetWholeDurationAction.NAME));
-        durationItems.add(new GridMenuItem(R.drawable.duration_2, "Trắng", TGSetHalfDurationAction.NAME));
-        durationItems.add(new GridMenuItem(R.drawable.duration_4, "Đen", TGSetQuarterDurationAction.NAME));
-        durationItems.add(new GridMenuItem(R.drawable.duration_8, "Móc đơn", TGSetEighthDurationAction.NAME));
-        durationItems.add(new GridMenuItem(R.drawable.duration_16, "Móc kép", TGSetSixteenthDurationAction.NAME));
-        durationItems.add(new GridMenuItem(R.drawable.duration_32, "Móc ba", TGSetThirtySecondDurationAction.NAME));
-        durationItems.add(new GridMenuItem(R.drawable.duration_64, "Móc bốn", TGSetSixtyFourthDurationAction.NAME));
-        durationItems.add(new GridMenuItem(R.drawable.cg_dot_bold, "Dấu chấm", TGChangeDottedDurationAction.NAME));
-        durationItems.add(new GridMenuItem(R.drawable.ic_two_dotes, "Hai chấm", TGChangeDoubleDottedDurationAction.NAME));
-        durationItems.add(new GridMenuItem(R.drawable.ic_music_triplet_24dp, "Tuplet", TGOpenDivisionTypeDialogAction.NAME));
+        durationItems.add(new GridMenuItem(R.drawable.duration_1, R.string.ctxgrid_duration_whole, TGSetWholeDurationAction.NAME));
+        durationItems.add(new GridMenuItem(R.drawable.duration_2, R.string.ctxgrid_duration_half, TGSetHalfDurationAction.NAME));
+        durationItems.add(new GridMenuItem(R.drawable.duration_4, R.string.ctxgrid_duration_quarter, TGSetQuarterDurationAction.NAME));
+        durationItems.add(new GridMenuItem(R.drawable.duration_8, R.string.ctxgrid_duration_eighth, TGSetEighthDurationAction.NAME));
+        durationItems.add(new GridMenuItem(R.drawable.duration_16, R.string.ctxgrid_duration_sixteenth, TGSetSixteenthDurationAction.NAME));
+        durationItems.add(new GridMenuItem(R.drawable.duration_32, R.string.ctxgrid_duration_thirtysecond, TGSetThirtySecondDurationAction.NAME));
+        durationItems.add(new GridMenuItem(R.drawable.duration_64, R.string.ctxgrid_duration_sixtyfourth, TGSetSixtyFourthDurationAction.NAME));
+        durationItems.add(new GridMenuItem(R.drawable.cg_dot_bold, R.string.ctxgrid_duration_dotted, TGChangeDottedDurationAction.NAME));
+        durationItems.add(new GridMenuItem(R.drawable.ic_two_dotes, R.string.ctxgrid_duration_double_dotted, TGChangeDoubleDottedDurationAction.NAME));
+        durationItems.add(new GridMenuItem(R.drawable.ic_music_triplet_24dp, R.string.ctxgrid_duration_tuplet, TGOpenDivisionTypeDialogAction.NAME));
 
         // --- Dynamic ---
-        dynamicItems.add(new GridMenuItem(R.drawable.dynamic_ppp, "ppp", TGChangeVelocityAction.NAME));
-        dynamicItems.add(new GridMenuItem(R.drawable.dynamic_pp, "pp", TGChangeVelocityAction.NAME));
-        dynamicItems.add(new GridMenuItem(R.drawable.dynamic_p, "p", TGChangeVelocityAction.NAME));
-        dynamicItems.add(new GridMenuItem(R.drawable.dynamic_mp, "mp", TGChangeVelocityAction.NAME));
-        dynamicItems.add(new GridMenuItem(R.drawable.dynamic_mf, "mf", TGChangeVelocityAction.NAME));
-        dynamicItems.add(new GridMenuItem(R.drawable.dynamic_f, "f", TGChangeVelocityAction.NAME));
-        dynamicItems.add(new GridMenuItem(R.drawable.dynamic_ff, "ff", TGChangeVelocityAction.NAME));
-        dynamicItems.add(new GridMenuItem(R.drawable.dynamic_fff, "fff", TGChangeVelocityAction.NAME));
+        dynamicItems.add(new GridMenuItem(R.drawable.dynamic_ppp, R.string.ctxgrid_dyn_ppp, TGChangeVelocityAction.NAME));
+        dynamicItems.add(new GridMenuItem(R.drawable.dynamic_pp, R.string.ctxgrid_dyn_pp, TGChangeVelocityAction.NAME));
+        dynamicItems.add(new GridMenuItem(R.drawable.dynamic_p, R.string.ctxgrid_dyn_p, TGChangeVelocityAction.NAME));
+        dynamicItems.add(new GridMenuItem(R.drawable.dynamic_mp, R.string.ctxgrid_dyn_mp, TGChangeVelocityAction.NAME));
+        dynamicItems.add(new GridMenuItem(R.drawable.dynamic_mf, R.string.ctxgrid_dyn_mf, TGChangeVelocityAction.NAME));
+        dynamicItems.add(new GridMenuItem(R.drawable.dynamic_f, R.string.ctxgrid_dyn_f, TGChangeVelocityAction.NAME));
+        dynamicItems.add(new GridMenuItem(R.drawable.dynamic_ff, R.string.ctxgrid_dyn_ff, TGChangeVelocityAction.NAME));
+        dynamicItems.add(new GridMenuItem(R.drawable.dynamic_fff, R.string.ctxgrid_dyn_fff, TGChangeVelocityAction.NAME));
 
         // --- Effect ---
-        effectItems.add(new GridMenuItem(R.drawable.ic_effect_vibrato_24dp, "Rung dây", TGChangeVibratoNoteAction.NAME));
-        effectItems.add(new GridMenuItem(R.drawable.ic_effect_bend_24dp, "Bend", TGOpenBendDialogAction.NAME));
-        effectItems.add(new GridMenuItem(R.drawable.ic_effect_tremolo_bar_24dp, "Whammy", TGOpenTremoloBarDialogAction.NAME));
-        effectItems.add(new GridMenuItem(R.drawable.ic_effect_slide_24dp, "Slide", TGChangeSlideNoteAction.NAME));
-        effectItems.add(new GridMenuItem(R.drawable.ic_effect_dead_24dp, "Nốt câm", TGChangeDeadNoteAction.NAME));
-        effectItems.add(new GridMenuItem(R.drawable.ic_effect_hammer_24dp, "H-on/P-off", TGChangeHammerNoteAction.NAME));
-        effectItems.add(new GridMenuItem(R.drawable.ic_effect_ghost_24dp, "Nốt ma", TGChangeGhostNoteAction.NAME));
-        effectItems.add(new GridMenuItem(R.drawable.ic_effect_accentuated_24dp, "Nhấn", TGChangeAccentuatedNoteAction.NAME));
-        effectItems.add(new GridMenuItem(R.drawable.ic_effect_heavy_accentuated_24dp, "Nhấn mạnh", TGChangeHeavyAccentuatedNoteAction.NAME));
-        effectItems.add(new GridMenuItem(R.drawable.cg_let_ring, "Let Ring", TGChangeLetRingAction.NAME));
-        effectItems.add(new GridMenuItem(R.drawable.ic_effect_harmonic_24dp, "Hammer", TGOpenHarmonicDialogAction.NAME));
-        effectItems.add(new GridMenuItem(R.drawable.cg_magic_wand, "Grace", TGOpenGraceDialogAction.NAME));
-        effectItems.add(new GridMenuItem(R.drawable.ic_effect_trill_24dp, "Trill", TGOpenTrillDialogAction.NAME));
-        effectItems.add(new GridMenuItem(R.drawable.ic_effect_tremolo_picking_24dp, "Tremolo", TGOpenTremoloPickingDialogAction.NAME));
-        effectItems.add(new GridMenuItem(R.drawable.ic_effect_palm_mute_24dp, "Palm Mute", TGChangePalmMuteAction.NAME));
-        effectItems.add(new GridMenuItem(R.drawable.ic_effect_staccato_24dp, "Staccato", TGChangeStaccatoAction.NAME));
-        effectItems.add(new GridMenuItem(R.drawable.ic_effect_tapping_24dp, "Tapping", TGChangeTappingAction.NAME));
-        effectItems.add(new GridMenuItem(R.drawable.ic_effect_slapping_24dp, "Slapping", TGChangeSlappingAction.NAME));
-        effectItems.add(new GridMenuItem(R.drawable.ic_effect_popping_24dp, "Popping", TGChangePoppingAction.NAME));
-        effectItems.add(new GridMenuItem(R.drawable.ic_effect_fade_in_24dp, "Fade In", TGChangeFadeInAction.NAME));
+        effectItems.add(new GridMenuItem(R.drawable.ic_effect_vibrato_24dp, R.string.ctxgrid_vibrato, TGChangeVibratoNoteAction.NAME));
+        effectItems.add(new GridMenuItem(R.drawable.ic_effect_bend_24dp, R.string.ctxgrid_bend, TGOpenBendDialogAction.NAME));
+        effectItems.add(new GridMenuItem(R.drawable.ic_effect_tremolo_bar_24dp, R.string.ctxgrid_tremolo_bar, TGOpenTremoloBarDialogAction.NAME));
+        effectItems.add(new GridMenuItem(R.drawable.ic_effect_slide_24dp, R.string.ctxgrid_slide, TGChangeSlideNoteAction.NAME));
+        effectItems.add(new GridMenuItem(R.drawable.ic_effect_dead_24dp, R.string.ctxgrid_dead_note, TGChangeDeadNoteAction.NAME));
+        effectItems.add(new GridMenuItem(R.drawable.ic_effect_hammer_24dp, R.string.ctxgrid_hammer, TGChangeHammerNoteAction.NAME));
+        effectItems.add(new GridMenuItem(R.drawable.ic_effect_ghost_24dp, R.string.ctxgrid_ghost_note, TGChangeGhostNoteAction.NAME));
+        effectItems.add(new GridMenuItem(R.drawable.ic_effect_accentuated_24dp, R.string.ctxgrid_accentuated, TGChangeAccentuatedNoteAction.NAME));
+        effectItems.add(new GridMenuItem(R.drawable.ic_effect_heavy_accentuated_24dp, R.string.ctxgrid_heavy_accentuated, TGChangeHeavyAccentuatedNoteAction.NAME));
+        effectItems.add(new GridMenuItem(R.drawable.cg_let_ring, R.string.ctxgrid_let_ring, TGChangeLetRingAction.NAME));
+        effectItems.add(new GridMenuItem(R.drawable.ic_effect_harmonic_24dp, R.string.ctxgrid_harmonic, TGOpenHarmonicDialogAction.NAME));
+        effectItems.add(new GridMenuItem(R.drawable.cg_magic_wand, R.string.ctxgrid_grace, TGOpenGraceDialogAction.NAME));
+        effectItems.add(new GridMenuItem(R.drawable.ic_effect_trill_24dp, R.string.ctxgrid_trill, TGOpenTrillDialogAction.NAME));
+        effectItems.add(new GridMenuItem(R.drawable.ic_effect_tremolo_picking_24dp, R.string.ctxgrid_tremolo_picking, TGOpenTremoloPickingDialogAction.NAME));
+        effectItems.add(new GridMenuItem(R.drawable.ic_effect_palm_mute_24dp, R.string.ctxgrid_palm_mute, TGChangePalmMuteAction.NAME));
+        effectItems.add(new GridMenuItem(R.drawable.ic_effect_staccato_24dp, R.string.ctxgrid_staccato, TGChangeStaccatoAction.NAME));
+        effectItems.add(new GridMenuItem(R.drawable.ic_effect_tapping_24dp, R.string.ctxgrid_tapping, TGChangeTappingAction.NAME));
+        effectItems.add(new GridMenuItem(R.drawable.ic_effect_slapping_24dp, R.string.ctxgrid_slapping, TGChangeSlappingAction.NAME));
+        effectItems.add(new GridMenuItem(R.drawable.ic_effect_popping_24dp, R.string.ctxgrid_popping, TGChangePoppingAction.NAME));
+        effectItems.add(new GridMenuItem(R.drawable.ic_effect_fade_in_24dp, R.string.ctxgrid_fade_in, TGChangeFadeInAction.NAME));
 
         allItems.addAll(compositionItems);
         allItems.addAll(trackItems);
@@ -229,7 +229,7 @@ public class TGContextGridDialogController implements TGDialogController {
                 icon.clearColorFilter();
             }
 
-            label.setText(item.getLabel());
+            label.setText(item.getLabelResId());
 
             // Áp dụng hiệu ứng nhấn (Scale + Rung + Âm thanh) cho từng ô item
             app.chickenguitar.android.util.ViewExtensionsKt.addClickEffect(cell);

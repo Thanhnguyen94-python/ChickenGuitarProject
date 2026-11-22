@@ -832,4 +832,78 @@
 	<string name="browser_empty_title">No score files here yet</string>
 	<string name="browser_empty_message">Open a folder that holds your .cg, .tg or .gp files, or start a new score and save it here.</string>
 	<string name="browser_empty_action">New score</string>
+
+	<!-- T40: nhan cua luoi cong cu nhan-giu (dialog_context_grid).
+	     Nhan o day NGAN hon chuoi action_* cung nghia vi o chu rong 60dp,
+	     co 9sp, toi da 2 dong roi bi cat - "Cuc nhe (ppp)" hay "O nhip dau
+	     tien" khong vua. Do la ly do duy nhat de co bo nhan rieng; dung
+	     them nghia moi vao day. -->
+	<string name="ctxgrid_song_info">Info</string>
+	<string name="ctxgrid_tempo">Tempo</string>
+	<string name="ctxgrid_time_signature">Time sig.</string>
+	<string name="ctxgrid_clef">Clef</string>
+	<string name="ctxgrid_key_signature">Key sig.</string>
+	<string name="ctxgrid_repeat_open">Repeat open</string>
+	<string name="ctxgrid_repeat_close">Repeat close</string>
+	<string name="ctxgrid_repeat_alternative">Alternative</string>
+	<string name="ctxgrid_triplet_feel">Triplet feel</string>
+	<string name="ctxgrid_track_add">Add track</string>
+	<string name="ctxgrid_track_remove">Remove track</string>
+	<string name="ctxgrid_track_up">Move up</string>
+	<string name="ctxgrid_track_down">Move down</string>
+	<string name="ctxgrid_lyrics">Lyrics</string>
+	<string name="ctxgrid_measure_copy">Copy</string>
+	<string name="ctxgrid_measure_paste">Paste</string>
+	<string name="ctxgrid_measure_add">Add measure</string>
+	<string name="ctxgrid_measure_clean">Clean</string>
+	<string name="ctxgrid_measure_remove">Remove measure</string>
+	<string name="ctxgrid_tied_note">Tie</string>
+	<string name="ctxgrid_delete_note">Delete note</string>
+	<string name="ctxgrid_rest">Rest</string>
+	<string name="ctxgrid_text">Text</string>
+	<string name="ctxgrid_clean_beat">Clean beat</string>
+	<string name="ctxgrid_stroke">Stroke</string>
+	<string name="ctxgrid_semitone_up">Semitone up</string>
+	<string name="ctxgrid_semitone_down">Semitone down</string>
+	<string name="ctxgrid_shift_up">Shift up</string>
+	<string name="ctxgrid_shift_down">Shift down</string>
+	<string name="ctxgrid_duration_whole">Whole</string>
+	<string name="ctxgrid_duration_half">Half</string>
+	<string name="ctxgrid_duration_quarter">Quarter</string>
+	<string name="ctxgrid_duration_eighth">Eighth</string>
+	<string name="ctxgrid_duration_sixteenth">16th</string>
+	<string name="ctxgrid_duration_thirtysecond">32nd</string>
+	<string name="ctxgrid_duration_sixtyfourth">64th</string>
+	<string name="ctxgrid_duration_dotted">Dotted</string>
+	<string name="ctxgrid_duration_double_dotted">Double dot</string>
+	<string name="ctxgrid_duration_tuplet">Tuplet</string>
+	<string name="ctxgrid_vibrato">Vibrato</string>
+	<string name="ctxgrid_bend">Bend</string>
+	<string name="ctxgrid_tremolo_bar">Whammy</string>
+	<string name="ctxgrid_slide">Slide</string>
+	<string name="ctxgrid_dead_note">Dead note</string>
+	<string name="ctxgrid_hammer">H-on/P-off</string>
+	<string name="ctxgrid_ghost_note">Ghost note</string>
+	<string name="ctxgrid_accentuated">Accent</string>
+	<string name="ctxgrid_heavy_accentuated">Heavy accent</string>
+	<string name="ctxgrid_let_ring">Let ring</string>
+	<string name="ctxgrid_harmonic">Harmonic</string>
+	<string name="ctxgrid_grace">Grace</string>
+	<string name="ctxgrid_trill">Trill</string>
+	<string name="ctxgrid_tremolo_picking">Tremolo</string>
+	<string name="ctxgrid_palm_mute">Palm mute</string>
+	<string name="ctxgrid_staccato">Staccato</string>
+	<string name="ctxgrid_tapping">Tapping</string>
+	<string name="ctxgrid_slapping">Slapping</string>
+	<string name="ctxgrid_popping">Popping</string>
+	<string name="ctxgrid_fade_in">Fade in</string>
+	<!-- Ky hieu cuong do: khong dich o bat ky ngon ngu nao. -->
+	<string name="ctxgrid_dyn_ppp" translatable="false">ppp</string>
+	<string name="ctxgrid_dyn_pp" translatable="false">pp</string>
+	<string name="ctxgrid_dyn_p" translatable="false">p</string>
+	<string name="ctxgrid_dyn_mp" translatable="false">mp</string>
+	<string name="ctxgrid_dyn_mf" translatable="false">mf</string>
+	<string name="ctxgrid_dyn_f" translatable="false">f</string>
+	<string name="ctxgrid_dyn_ff" translatable="false">ff</string>
+	<string name="ctxgrid_dyn_fff" translatable="false">fff</string>
 </resources>
