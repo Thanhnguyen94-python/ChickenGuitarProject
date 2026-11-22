@@ -303,6 +303,14 @@ thật sự đổi được** (so trường độ trước/sau) rồi báo ngư�
 không người dùng bấm xong thấy bản nhạc y nguyên mà không hiểu vì sao. Nằm im từ
 T36b tới T39.
 
+**QUYẾT ĐỊNH CỦA CHỦ DỰ ÁN (22/11/2026) — ĐỪNG BÀN LẠI.** Việc từ chối là **đúng
+ý muốn**, không phải nợ cần chữa. Ở ô nhịp đã đầy, kéo dài một nốt chỉ làm được
+nếu **ăn mất các nốt phía sau** — tức xoá nhạc người dùng không yêu cầu xoá. Nên
+cách xử lý chính thức là **nháy đỏ từ chối** và giữ bản nhạc y nguyên. Không ai
+được tự ý đổi sang "tự động nuốt phách sau" hay "tự động chèn ô nhịp" mà không
+hỏi chủ dự án. Cái cần sửa ở BẪY 23 chỉ là **đừng im lặng**, không phải "hãy
+làm cho bằng được".
+
 **BẪY 24 — `TGSongManager.addNewMeasure(song, number)` chèn vào TRƯỚC ô nhịp số
 `number`, và dời MỌI beat từ đó trở đi** (`moveMeasureHeaders(..., moveComponents
 = true)` → `moveAllBeats`). Nên nếu chỗ chèn nằm **trước** cụm nốt đang xử lý thì
