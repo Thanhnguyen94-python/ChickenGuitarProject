@@ -48,7 +48,7 @@ def dly(ms): return json.dumps({"id":1,"command":"delay","duration":ms})
 
 def gesture(paths, step_ms=30, hold_ms=120):
     """paths: list of list[(x,y)] - one list per finger, all same length."""
-    o=[register(),dly(1500)]
+    o=[register(),dly(250)]   # 250ms, KHONG duoc tang: xem BAY 2 o dau file
     n=len(paths); steps=len(paths[0])
     # downs, one finger at a time
     for i in range(n):
