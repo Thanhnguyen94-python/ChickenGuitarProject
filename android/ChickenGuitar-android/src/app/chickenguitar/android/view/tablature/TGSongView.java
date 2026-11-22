@@ -88,10 +88,18 @@ public class TGSongView extends View {
 	 *
 	 * <p>Luu SO BE + SO O NHIP, khong luu toa do va khong giu con tro toi
 	 * {@code TGMeasureImpl}: nap lai bo cuc tinh lai toan bo toa do.
+	 *
+	 * <p>T41 viec 2 - luu THEM TY LE phan o nhip da bi cuon qua. Chi so o nhip
+	 * mot minh chi dua duoc DAU o nhip ve mep, nen mat dung phan nguoi dung da
+	 * cuon VAO TRONG o nhip do: sai so toi da bang mot be rong o nhip, phong
+	 * nho thi khong ai thay, phong to thi lo ra. Luu TY LE chu khong luu pixel,
+	 * vi ty le khong phu thuoc muc phong nen song duoc qua lan nap lai bo cuc.
 	 */
 	private boolean viewportAnchorValid;
 	private int viewportAnchorTrack;
 	private int viewportAnchorMeasure;
+	private float viewportAnchorRatioX;
+	private float viewportAnchorRatioY;
 
 	/** Lam toi phan ban nhac ngoai vung dang phat (che do Phat, T24b). */
 	private Paint focusPaint;
@@ -619,6 +627,14 @@ public class TGSongView extends View {
 			if (measure != null && measure.getTrack() != null) {
 				this.viewportAnchorTrack = measure.getTrack().getNumber();
 				this.viewportAnchorMeasure = measure.getNumber();
+				// BAY 16: getPosX()/getPosY() DA LA toa do tren man hinh, nen
+				// "mep khung nhin" chinh la 0 va phan o nhip da cuon qua la -posX.
+				// Ty le co the AM: o dau bai o nhip 1 bat dau o posX = le dau dong,
+				// luc phuc hoi ty le am do dua no ve lai dung chinh cai le ay.
+				float mWidth = measure.getWidth(layout);
+				float mHeight = (measure.getTs() != null ? measure.getTs().getSize() : 0f);
+				this.viewportAnchorRatioX = (mWidth > 0f ? (-measure.getPosX() / mWidth) : 0f);
+				this.viewportAnchorRatioY = (mHeight > 0f ? (-measure.getPosY() / mHeight) : 0f);
 				this.viewportAnchorValid = true;
 				return;
 			}
@@ -627,6 +643,8 @@ public class TGSongView extends View {
 
 	/**
 	 * T38 - dat o nhip da neo ve lai mep khung nhin, sau khi bo cuc da nap lai.
+	 * T41 viec 2 - keo theo ca TY LE phan da cuon vao trong o nhip do, qua
+	 * {@link #scrollToAnchor}.
 	 *
 	 * @return true neu da xu ly cai neo - khi do vong ve KHONG duoc chay theo
 	 *         con tro nua (xem {@link #paintTablature}).
@@ -648,18 +666,49 @@ public class TGSongView extends View {
 		if (!(measure instanceof TGMeasureImpl)) {
 			return false;
 		}
-		// Ep dat (force): o muc phong moi, o nhip neo van co the dang nam lot
-		// trong khung nhin nen phep thu "chi chinh khi can" cua moveScrollTo se
-		// bo qua - ma cho dang xem thi da troi di roi.
-		this.moveScrollTo((TGMeasureImpl) measure, area, true);
+		return this.scrollToAnchor((TGMeasureImpl) measure, area);
+	}
+
+	/**
+	 * T41 viec 2 - duong RIENG cho cai neo khung nhin. Khong dung
+	 * {@link #moveScrollTo}: duong do la duong binh thuong (man hinh chay theo
+	 * con tro nguoi dung dich that) va khong duoc doi mot chu nao.
+	 *
+	 * <p>Dat gia tri cuon sao cho DUNG CHO dang xem tro lai mep khung nhin: khong
+	 * phai dau o nhip, ma la diem nam sau {@code ty_le x be_rong_MOI} tinh tu dau
+	 * o nhip. Be rong moi doc o muc phong moi, nen cho dang xem duoc giu nguyen
+	 * du phong to hay phong nho.
+	 *
+	 * <p>LUON tra ve {@code true}, ke ca khi gia tri cuon khong doi mot pixel nao:
+	 * vong ve dua vao gia tri nay de NUOT {@code caret.hasChanges()} cua dung lan
+	 * ve ay (xem T38). Tra ve {@code false} la man hinh bi nem ve con tro.
+	 */
+	private boolean scrollToAnchor(TGMeasureImpl measure, UIRectangle area) {
+		if (measure != null && measure.getTs() != null) {
+			boolean changed = false;
+			TGScrollAxis axisX = this.controller.getScroll().getX();
+			TGScrollAxis axisY = this.controller.getScroll().getY();
+			float mWidth = measure.getWidth(this.controller.getLayout());
+			float mHeight = measure.getTs().getSize();
+
+			if (axisX.isEnabled()) {
+				float target = (this.getPaintableScrollX() + measure.getPosX())
+						- (area.getX() - (this.viewportAnchorRatioX * mWidth));
+				changed |= this.applyScroll(axisX, target);
+			}
+			if (axisY.isEnabled()) {
+				float target = (this.getPaintableScrollY() + measure.getPosY())
+						- (area.getY() - (this.viewportAnchorRatioY * mHeight));
+				changed |= this.applyScroll(axisY, target);
+			}
+			if (changed) {
+				this.redraw();
+			}
+		}
 		return true;
 	}
 
 	public boolean moveScrollTo(TGMeasureImpl measure, UIRectangle area) {
-		return this.moveScrollTo(measure, area, false);
-	}
-
-	public boolean moveScrollTo(TGMeasureImpl measure, UIRectangle area, boolean force) {
 		boolean success = false;
 		if (measure != null && measure.getTs() != null) {
 			int scrollX = getPaintableScrollX();
@@ -675,7 +724,7 @@ public class TGSongView extends View {
 			// Solo se ajusta si es necesario
 			// si el largo del compas es mayor al de la pantalla. nunca se puede
 			// ajustar a la medida.
-			if (force || mX < 0 || ((mX + mWidth) > area.getWidth() && (area.getWidth() >= mWidth + marginWidth || mX > marginWidth))) {
+			if (mX < 0 || ((mX + mWidth) > area.getWidth() && (area.getWidth() >= mWidth + marginWidth || mX > marginWidth))) {
 				this.controller.getScroll().getX().setValue((scrollX + mX) - marginWidth);
 				success = true;
 			}
@@ -683,7 +732,7 @@ public class TGSongView extends View {
 			// Solo se ajusta si es necesario
 			// si el alto del compas es mayor al de la pantalla. nunca se puede
 			// ajustar a la medida.
-			if (force || mY < 0 || ((mY + mHeight) > area.getHeight() && (area.getHeight() >= mHeight + marginHeight || mY > marginHeight))) {
+			if (mY < 0 || ((mY + mHeight) > area.getHeight() && (area.getHeight() >= mHeight + marginHeight || mY > marginHeight))) {
 				this.controller.getScroll().getY().setValue((scrollY + mY) - marginHeight);
 				success = true;
 			}
