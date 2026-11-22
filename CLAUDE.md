@@ -21,9 +21,17 @@ trên đĩa, không nằm trong trí nhớ ai. Đọc đủ ba file dưới là 
 
 Rồi mới đọc tiếp file này để nắm luật làm việc.
 
-**Mở phiên mới thì mở ngay trong `D:_PROJECTS\ChickenGuitarpp`**, đừng mở
+**Mở phiên mới thì mở ngay trong `D:\01_PROJECTS\ChickenGuitar\app`**, đừng mở
 ở thư mục cha hay ở home — mở đúng chỗ thì file này tự được nạp, mở sai thì
 không, và phiên mới sẽ làm việc mà không biết một luật nào.
+
+**Viết đường dẫn Windows vào file tài liệu thì phải kiểm lại bằng `cat -v`.**
+Chính dòng ngay trên đã từng bị hỏng: dãy `\01` bị hiểu thành byte điều khiển
+0x01 và `\app` thành 0x07, nên dòng chỉ đường cho phiên mới đọc ra là một
+đường dẫn không tồn tại. Đọc file bình thường thì **không thấy** được lỗi này.
+Nguyên nhân: `perl -pe 's/.../.../'` và `print "..."` đều hiểu dấu gạch chéo
+ngược là mã thoát. Khi cần chèn dấu gạch chéo ngược, dùng `chr(92)` trong perl,
+hoặc viết cả đoạn bằng heredoc trích dẫn (`<<'EOF'`) để không ai dịch mã thoát.
 
 Đổi tài khoản Claude **không** làm mất gì: mã nguồn, lịch sử git và ba file trên
 nằm trên máy, không nằm trong tài khoản.
