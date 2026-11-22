@@ -207,7 +207,7 @@ Hỗ trợ: `common/.../graphics/control/TGHitTester.java` + `TGHitPoint.java` (
 Cử chỉ trên bản nhạc | `view/tablature/TGSongViewGestureDetector.java` |
 Kéo nốt | `view/tablature/TGNoteDragController.java` |
 Quét chọn hình chữ nhật | `view/tablature/TGMarqueeController.java` + `lib/.../TGScoreSelection.java` |
-Thanh công cụ của vùng chọn | `view/tablature/TGSelectionToolbarView.java` (T36) |
+Thanh công cụ của vùng chọn | `view/tablature/TGSelectionToolbarView.java` (T36/T37) |
 Lệnh làm việc trên vùng chọn | `action/impl/selection/` (di chuyển · xoá · nhân bản · thăng/giáng · trường độ) |
 Vòng chọn nốt nửa cung tròn | `view/radial/` (`TGRadialNoteMenuView`, `TGNoteGlyph`, `TGRadialTheme`) |
 Bàn phím số (đường lùi) | `view/keyboard/TGTabKeyboard.java` |
@@ -229,6 +229,14 @@ cử chỉ hệ thống** — lệch là bị hệ thống ăn mất dải chạ
 Ngoài dải vẽ của ô nhịp (dưới bài, phải ô nhịp cuối) | cuộn bản nhạc, như trước T35
 Trúng một nốt | cuộn — **chỗ để dành cho "kéo nốt để di chuyển"**, chưa làm
 Vùng trống trong khuôn nhạc, ở chế độ **Soạn** | quét chọn hình chữ nhật
+
+**Thanh công cụ vùng chọn có BA hàng nút, cùng một View, đổi tại chỗ:** hàng
+chính (`Nhân bản · Xoá · Thăng · Giáng · Trường độ`), hàng trường độ (T36), và
+hàng **đặt chỗ** của nhân bản (T37: `◀ ▶ [Chèn ô nhịp ⇄ Ghi đè] Xong Huỷ`).
+Cả ba đúng 5–6 nút để bề rộng vừa màn 360dp. Trong lúc đặt chỗ, trạng thái nằm ở
+`TGMarqueeController` (`placing` / `placeDelta` / `placeInsert`), **chưa ghi gì
+vào bài hát** — nên Huỷ không phải hoàn tác gì. Bóng mờ nét đứt là
+`destination`, dùng chung với bóng mờ của cú kéo di chuyển T36a.
 
 **Từ T36, kéo từ BÊN TRONG vùng chọn đã chốt = di chuyển cả vùng chọn** — phép
 thử này nằm TRƯỚC phép thử trúng nốt trong `begin()`, và thứ tự đó là bắt buộc:
