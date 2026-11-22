@@ -62,8 +62,14 @@ class TGSongViewStyles : TGLayoutStyles() {
         tabNoteColor = UIColorModel(0, 153, 51)
         
         playNoteColor = UIColorModel(255, 0, 0)
-        loopSMarkerColor = UIColorModel(0, 0, 0)
-        loopEMarkerColor = UIColorModel(0, 0, 0)
+        // Dau doan lap A/B tren ban nhac (TGMeasureImpl.paintLoopMarker) - T41 viec 4.
+        // Truoc day ca hai deu DEN, thua ke tu TuxGuitar may tinh: tren man hinh
+        // no hien ra la mot o vuong den sat mep tren o nhip, nhin y nhu rac anh
+        // dem (BAY 28). Nay lay dung mau cua hai dau A/B tren ban dieu khien
+        // (TGPlayDeckView): xanh 0xFF66BB6A cho dau A, cam 0xFFFFB300 cho dau B.
+        // Hai mau khac nhau nen nhin la biet dau nao mo doan lap, dau nao dong.
+        loopSMarkerColor = UIColorModel(102, 187, 106)
+        loopEMarkerColor = UIColorModel(255, 179, 0)
         measureNumberColor = UIColorModel(255, 0, 0)
     }
 }
