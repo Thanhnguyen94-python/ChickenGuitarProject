@@ -55,6 +55,14 @@ import app.chickenguitar.util.TGContext;
  * ra khoi doan nhac dang chon - dung cai ma thanh nay sinh ra de tranh. Bo
  * truong do lay dung bo cua {@link TGDuration}, cung bo ma luoi cong cu (nhan
  * giu) va vong chon not dang dung.
+ *
+ * <h3>Ba hang nut, MOT be rong (T39)</h3>
+ * Hang chinh 6 nut ({@code Nhan ban · Di chuyen · Xoa · Thang · Giang · Truong do}),
+ * hang truong do 7 ({@code Tron · Trang · Den · Don · Kep · Cham doi · Quay lai}),
+ * hang dat cho 5 ({@code ◀ ▶ [Chen o nhip ⇄ Ghi de] Xong Huy}). Be rong cua
+ * thanh tinh theo hang DAI NHAT va khong doi khi doi hang - xem {@link #MAX_COUNT}.
+ * Be rong mot o thu nho toi san 48dp cho vua man 360dp; khong chia hai hang va
+ * khong an nut nao sau mot lop nua.
  */
 public class TGSelectionToolbarView extends View implements TGModeListener {
 
@@ -72,21 +80,24 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 
 	// --- hang chinh ---
 	private static final int BTN_DUPLICATE = 0;
-	private static final int BTN_DELETE = 1;
-	private static final int BTN_SHARP = 2;
-	private static final int BTN_FLAT = 3;
-	private static final int BTN_DURATION = 4;
-	private static final int MAIN_COUNT = 5;
+	private static final int BTN_MOVE = 1;
+	private static final int BTN_DELETE = 2;
+	private static final int BTN_SHARP = 3;
+	private static final int BTN_FLAT = 4;
+	private static final int BTN_DURATION = 5;
+	private static final int MAIN_COUNT = 6;
 
-	/** Hang truong do: tron, trang, den, moc don, moc kep, quay lai. */
+	/** Hang truong do: tron, trang, den, moc don, moc kep, cham doi, quay lai. */
 	private static final int[] DURATION_VALUES = {
 		TGDuration.WHOLE, TGDuration.HALF, TGDuration.QUARTER,
 		TGDuration.EIGHTH, TGDuration.SIXTEENTH
 	};
 	private static final String[] DURATION_LABELS = {"Tròn", "Trắng", "Đen", "Đơn", "Kép"};
-	private static final int DURATION_COUNT = (DURATION_VALUES.length + 1);
+	/** Cong tac dau cham doi - ap cho cai truong do bam ngay sau no (T39). */
+	private static final int BTN_DOT = DURATION_VALUES.length;
 	/** Nut cuoi cua hang truong do: quay lai hang chinh. */
-	private static final int BTN_BACK = DURATION_VALUES.length;
+	private static final int BTN_BACK = (DURATION_VALUES.length + 1);
+	private static final int DURATION_COUNT = (DURATION_VALUES.length + 2);
 
 	// --- hang DAT CHO cua nhan ban (T37) ---
 	private static final int BTN_PLACE_PREV = 0;
@@ -103,8 +114,27 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 
 	private static final int COLOR_OK = 0xFF66BB6A;
 
-	/** Vung cham mot nut. Khong duoc nho hon 48dp ({@code CLAUDE.md}). */
+	/**
+	 * Be rong mot o nut khi con cho. Thu nho dan toi {@link #BTN_MIN_DP} o man
+	 * hep - khong bao gio nho hon the ({@code CLAUDE.md}: vung cham >= 48dp).
+	 */
 	private static final float BTN_DP = 56f;
+	/** San cung cua be rong mot o. Dung bang luat 48dp, khong duoi. */
+	private static final float BTN_MIN_DP = 48f;
+	/** Le chua ra hai mep man hinh de thanh khong dinh sat canh. */
+	private static final float EDGE_DP = 4f;
+	/**
+	 * So o cua hang DAI NHAT (hang truong do: 5 truong do + cham doi + quay lai).
+	 *
+	 * <h3>Vi sao be rong thanh tinh theo hang dai nhat, khong theo hang dang hien</h3>
+	 * T37 giu duoc "thanh dung yen trong luc dat cho" nho mot su trung hop: hang
+	 * chinh va hang dat cho deu dung 5 nut. T39 pha trung hop do (hang chinh 6
+	 * nut, hang truong do 7). Neu be rong doi theo hang thi moi lan doi hang la
+	 * mot lan {@code requestLayout} - thanh nhay ngang ngay duoi ngon tay dang
+	 * bam, dung cai T37 da phai chua. Nen: <b>be rong co dinh</b>, hang nao it
+	 * nut hon thi can giua trong do. Khong con loi goi {@code requestLayout} nao.
+	 */
+	private static final int MAX_COUNT = (DURATION_VALUES.length + 2);
 	private static final float PAD_DP = 6f;
 	private static final float CORNER_DP = 14f;
 	private static final float GAP_DP = 10f;
@@ -122,8 +152,12 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 	private int pressedButton = -1;
 	/** Dang o hang truong do thay vi hang chinh. */
 	private boolean durationRow;
-	/** Dang o hang dat cho cua nhan ban (T37). */
+	/** Dang o hang dat cho cua nhan ban (T37) / di chuyen (T39). */
 	private boolean placeRow;
+	/** Cong tac dau cham doi cua hang truong do (T39). */
+	private boolean durationDotted;
+	/** Be rong mot o nut da chot o {@code onMeasure}. */
+	private float slotPx;
 	/** Mui ten dang bi giu - de lap buoc dich. -1 = khong giu cai nao. */
 	private int repeatingButton = -1;
 	private Runnable repeatTask;
@@ -192,10 +226,44 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 		return (this.durationRow ? DURATION_COUNT : MAIN_COUNT);
 	}
 
+	/**
+	 * Be rong thanh KHONG phu thuoc hang dang hien - xem {@link #MAX_COUNT}.
+	 *
+	 * <p>Be rong mot o thu nho cho vua be ngang thuc co ({@code widthMeasureSpec}
+	 * la be ngang cha cho phep, khong phai be ngang mong muon), nhung khong bao
+	 * gio xuong duoi {@value #BTN_MIN_DP}dp. O man 360dp: 7 o x 48,6dp + le =
+	 * vua man; o may tinh bang: 7 o x 56dp.
+	 */
 	protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-		float width = (this.dp(BTN_DP) * this.buttonCount()) + (2f * this.dp(PAD_DP));
-		float height = (this.dp(BTN_DP) + (2f * this.dp(PAD_DP)));
+		float pad = this.dp(PAD_DP);
+		float slot = this.dp(BTN_DP);
+		int room = View.MeasureSpec.getSize(widthMeasureSpec);
+		if( room > 0 ) {
+			float usable = (room - (2f * this.dp(EDGE_DP)) - (2f * pad));
+			if( usable > 0f ) {
+				slot = Math.max(this.dp(BTN_MIN_DP), Math.min(slot, (usable / MAX_COUNT)));
+			}
+		}
+		this.slotPx = slot;
+		float width = ((slot * MAX_COUNT) + (2f * pad));
+		// O nut giu hinh VUONG: moi phep ve ben trong (vi tri hinh, duong co so
+		// cua nhan) deu tinh theo mot con so `size` duy nhat.
+		float height = (slot + (2f * pad));
 		this.setMeasuredDimension((int) width, (int) height);
+	}
+
+	/**
+	 * Mep trai cua o dau tien cua hang dang hien. Hang it nut hon hang dai nhat
+	 * thi can GIUA - khoang trong chia deu hai ben doc ra la le, con don ve mot
+	 * ben thi doc ra la "thieu mot nut o day".
+	 */
+	private float rowOffset() {
+		float pad = this.dp(PAD_DP);
+		return (pad + (((MAX_COUNT - this.buttonCount()) * this.slotPx) / 2f));
+	}
+
+	private float slot() {
+		return (this.slotPx > 0f ? this.slotPx : this.dp(BTN_DP));
 	}
 
 	/**
@@ -284,7 +352,8 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 		// buoc dang do, giu lai qua lan chon khac la bat nguoi dung thoat ra.
 		if( this.durationRow ) {
 			this.durationRow = false;
-			this.requestLayout();
+			this.durationDotted = false;
+			this.invalidate();
 		}
 		// Mat vung chon giua chung buoc dat cho -> bo luon buoc do. Chua ghi gi
 		// vao bai hat nen khong co gi phai hoan tac.
@@ -294,7 +363,7 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 			if( this.controller != null && !this.controller.isDisposed() ) {
 				this.controller.getMarqueeController().cancelPlacement();
 			}
-			this.requestLayout();
+			this.invalidate();
 		}
 		this.animate().cancel();
 		this.animate().alpha(0f).setDuration(FADE_MS).withEndAction(new Runnable() {
@@ -313,10 +382,11 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 		this.rect.set(0f, 0f, this.getWidth(), this.getHeight());
 		canvas.drawRoundRect(this.rect, corner, corner, this.backgroundPaint);
 
-		float size = this.dp(BTN_DP);
+		float size = this.slot();
+		float offset = this.rowOffset();
 		int count = this.buttonCount();
 		for(int index = 0; index < count; index ++) {
-			float left = (pad + (index * size));
+			float left = (offset + (index * size));
 			int highlight = 0;
 			if( index == this.refusedButton ) {
 				highlight = COLOR_REFUSED;
@@ -346,6 +416,10 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 		case BTN_DUPLICATE:
 			this.drawCopyGlyph(canvas, centerX, glyphY, size);
 			this.drawLabel(canvas, "Nhân bản", centerX, labelY, COLOR_LABEL, size);
+			break;
+		case BTN_MOVE:
+			this.drawMoveGlyph(canvas, centerX, glyphY, size);
+			this.drawLabel(canvas, "Di chuyển", centerX, labelY, COLOR_LABEL, size);
 			break;
 		case BTN_DELETE:
 			this.drawTrashGlyph(canvas, centerX, glyphY, size);
@@ -377,12 +451,83 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 			this.drawLabel(canvas, "Quay lại", centerX, labelY, COLOR_LABEL, size);
 			return;
 		}
+		if( index == BTN_DOT ) {
+			this.drawDotButton(canvas, left, top, size, centerX, glyphY, labelY);
+			return;
+		}
 		int value = DURATION_VALUES[index];
 		boolean filled = (value >= TGDuration.QUARTER);
 		boolean stem = (value >= TGDuration.HALF);
 		int flags = (value == TGDuration.EIGHTH ? 1 : (value == TGDuration.SIXTEENTH ? 2 : 0));
 		this.drawNoteGlyph(canvas, centerX, glyphY, size, filled, stem, flags);
+		// Cong tac cham doi dang bat -> MOI hinh not trong hang deu mang dau cham.
+		// Khong lam the thi cong tac chi la mot nut sang mau o goc, va nguoi dung
+		// khong noi duoc no dinh toi cai gi.
+		if( this.durationDotted ) {
+			this.drawDurationDot(canvas, centerX, glyphY, size);
+		}
 		this.drawLabel(canvas, DURATION_LABELS[index], centerX, labelY, COLOR_LABEL, size);
+	}
+
+	/**
+	 * Cong tac <b>dau cham doi</b> (T39) - ap cho truong do bam NGAY SAU no.
+	 *
+	 * <h3>Vi sao la cong tac chu khong phai 5 nut cham rieng</h3>
+	 * Mot hang gom "Tron, Tron-cham, Trang, Trang-cham..." la 10 nut, khong hang
+	 * nao vua man 360dp. Cong tac thi them dung MOT o, va trang thai cua no
+	 * khong an: nut to nen mau chu dao, va moi hinh not trong hang deu hien ra
+	 * dau cham ngay khi bat.
+	 */
+	private void drawDotButton(Canvas canvas, float left, float top, float size,
+			float centerX, float glyphY, float labelY) {
+		boolean on = this.durationDotted;
+		float inset = this.dp(3f);
+		float radius = this.dp(CORNER_DP) / 2f;
+		this.rect.set(left + inset, top + inset, left + size - inset, top + size - inset);
+		this.backgroundPaint.setColor(on ? COLOR_ACCENT : 0x33FFFFFF);
+		this.backgroundPaint.setStyle(on ? Paint.Style.FILL : Paint.Style.STROKE);
+		this.backgroundPaint.setStrokeWidth(this.dp(1.5f));
+		canvas.drawRoundRect(this.rect, radius, radius, this.backgroundPaint);
+		this.backgroundPaint.setStyle(Paint.Style.FILL);
+
+		int ink = (on ? 0xFF1C2024 : COLOR_LABEL);
+		// Mot dau not den kem dau cham - dung thu ma nut nay them vao.
+		this.glyphPaint.setColor(ink);
+		this.glyphPaint.setStyle(Paint.Style.FILL);
+		float head = (size * 0.15f);
+		float x = (centerX - (size * 0.10f));
+		this.rect.set(x - head, glyphY - (head * 0.72f), x + head, glyphY + (head * 0.72f));
+		canvas.drawOval(this.rect, this.glyphPaint);
+		canvas.drawCircle(x + (size * 0.18f), glyphY, (size * 0.055f), this.glyphPaint);
+		this.drawLabel(canvas, "Chấm dôi", centerX, labelY, ink, size);
+	}
+
+	/** Dau cham dat sau dau not, dung cho cac hinh not cua hang truong do. */
+	private void drawDurationDot(Canvas canvas, float centerX, float centerY, float size) {
+		this.glyphPaint.setColor(COLOR_ACCENT);
+		this.glyphPaint.setStyle(Paint.Style.FILL);
+		canvas.drawCircle(centerX + (size * 0.26f), (centerY + (size * 0.10f)),
+				(size * 0.055f), this.glyphPaint);
+	}
+
+	/**
+	 * Mui ten hai dau - "doi cho cua cum not nay".
+	 *
+	 * <p>Ve tay chu khong dung ky tu {@code ⇄}: khong co gi bao dam phong chu he
+	 * thong tren may nguoi dung co ky tu do, va thieu thi no ra o vuong rong -
+	 * mot nut khong doc duoc nghia.
+	 */
+	private void drawMoveGlyph(Canvas canvas, float centerX, float centerY, float size) {
+		float w = (size * 0.30f);
+		float head = (size * 0.10f);
+		this.glyphPaint.setColor(COLOR_ACCENT);
+		this.glyphPaint.setStyle(Paint.Style.STROKE);
+		this.glyphPaint.setStrokeWidth(this.dp(2f));
+		canvas.drawLine(centerX - w, centerY, centerX + w, centerY, this.glyphPaint);
+		canvas.drawLine(centerX - w, centerY, centerX - w + head, centerY - head, this.glyphPaint);
+		canvas.drawLine(centerX - w, centerY, centerX - w + head, centerY + head, this.glyphPaint);
+		canvas.drawLine(centerX + w, centerY, centerX + w - head, centerY - head, this.glyphPaint);
+		canvas.drawLine(centerX + w, centerY, centerX + w - head, centerY + head, this.glyphPaint);
 	}
 
 	/**
@@ -413,8 +558,13 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 			this.drawModeButton(canvas, left, top, size, centerX, glyphY, labelY);
 			break;
 		case BTN_PLACE_DONE:
+			// Nhan cua nut Xong noi ra VIEC SAP LAM. Hang dat cho dung chung cho
+			// Nhan ban va Di chuyen (T39), hai viec cho ket qua khac han nhau -
+			// mot chu "Xong" tron khong noi duoc dang dat cho cai gi, va bong mo
+			// net dut thi giong nhau ca hai ben.
 			this.drawCheckGlyph(canvas, centerX, glyphY, size);
-			this.drawLabel(canvas, "Xong", centerX, labelY, COLOR_LABEL, size);
+			this.drawLabel(canvas, (this.isPlaceMove() ? "Di chuyển" : "Nhân bản"),
+					centerX, labelY, COLOR_LABEL, size);
 			break;
 		case BTN_PLACE_CANCEL:
 			this.drawSymbol(canvas, "✕", centerX, glyphY, size * 0.38f, COLOR_DANGER);
@@ -484,6 +634,13 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 		this.glyphPaint.setStrokeWidth(this.dp(2.4f));
 		canvas.drawLine(centerX - w, centerY, centerX - (w * 0.2f), centerY + (w * 0.7f), this.glyphPaint);
 		canvas.drawLine(centerX - (w * 0.2f), centerY + (w * 0.7f), centerX + w, centerY - (w * 0.7f), this.glyphPaint);
+	}
+
+	private boolean isPlaceMove() {
+		if( this.controller == null || this.controller.isDisposed() ) {
+			return false;
+		}
+		return this.controller.getMarqueeController().isPlaceMove();
 	}
 
 	private boolean isPlaceInsert() {
@@ -676,11 +833,15 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 
 	private int findButton(float x, float y) {
 		float pad = this.dp(PAD_DP);
-		float size = this.dp(BTN_DP);
+		float size = this.slot();
 		if( y < pad || y > (pad + size) ) {
 			return -1;
 		}
-		int index = (int) ((x - pad) / size);
+		float offset = this.rowOffset();
+		if( x < offset ) {
+			return -1;
+		}
+		int index = (int) ((x - offset) / size);
 		return (index >= 0 && index < this.buttonCount() ? index : -1);
 	}
 
@@ -694,10 +855,15 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 			return;
 		}
 		if( this.durationRow ) {
-			if( index == BTN_BACK ) {
+			if( index == BTN_DOT ) {
+				// Cong tac: khong ap gi, khong dong hang. Buoc ke tiep moi la
+				// truong do - va luc do no mang theo dau cham.
+				this.durationDotted = !this.durationDotted;
+				this.invalidate();
+			} else if( index == BTN_BACK ) {
 				this.setDurationRow(false);
 			} else {
-				marquee.setSelectionDuration(DURATION_VALUES[index], false, null);
+				marquee.setSelectionDuration(DURATION_VALUES[index], this.durationDotted, null);
 				this.setDurationRow(false);
 			}
 			return;
@@ -706,7 +872,17 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 		case BTN_DUPLICATE:
 			// T37: khong dat ban sao ngay nua - mo hang DAT CHO. Dat ngay roi bat
 			// keo tay la cach cu: not roi vao tick le va de len not co san.
-			if( marquee.beginPlacement() ) {
+			if( marquee.beginPlacement(false) ) {
+				this.setPlaceRow(true);
+			} else {
+				this.flashRefusal(index);
+			}
+			break;
+		case BTN_MOVE:
+			// T39: di chuyen cung di qua dung buoc dat cho do. Truoc T39 di
+			// chuyen chi lam duoc bang cach keo tay - ma keo tay thi diem den roi
+			// vao tick le (no cua T36a).
+			if( marquee.beginPlacement(true) ) {
 				this.setPlaceRow(true);
 			} else {
 				this.flashRefusal(index);
@@ -742,8 +918,11 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 			this.invalidate();
 			break;
 		case BTN_PLACE_DONE:
+			// Doc kieu dat TRUOC khi dong hang: sau khi dong thi trang thai dat
+			// cho da bi xoa, va nut sang do se roi vao sai nut cua hang chinh.
+			int refusal = (marquee.isPlaceMove() ? BTN_MOVE : BTN_DUPLICATE);
 			this.setPlaceRow(false);
-			marquee.commitPlacement(this.reportRefusal(marquee, BTN_DUPLICATE));
+			marquee.commitPlacement(this.reportRefusal(marquee, refusal));
 			break;
 		case BTN_PLACE_CANCEL:
 			marquee.cancelPlacement();
@@ -763,9 +942,10 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 		this.refusedButton = -1;
 		this.stopRepeat();
 		this.invalidate();
-		// KHONG dat lai appliedX/appliedY va KHONG requestLayout: hang dat cho co
-		// dung 5 nut nhu hang chinh nen be rong khong doi, va thanh phai o nguyen
-		// cho khi doi hang - nhay mot cai ngay luc vua bam la mat dau ngon tay.
+		// KHONG dat lai appliedX/appliedY va KHONG requestLayout. Tu T39 be rong
+		// thanh tinh theo hang DAI NHAT (xem MAX_COUNT) nen doi hang khong doi be
+		// rong - thanh o nguyen cho. Nhay mot cai ngay luc vua bam la mat dau
+		// ngon tay dang giu mui ten.
 	}
 
 	/** To do mot nut mot nhip - dung khi tu choi ngay tai cho, chua chay lenh nao. */
@@ -816,13 +996,15 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 		this.durationRow = durationRow;
 		this.pressedButton = -1;
 		this.refusedButton = -1;
-		// So nut doi -> be rong doi. requestLayout o day an toan: dang o luong
-		// giao dien va dang xu ly cu cham, khong phai dang ve.
-		this.requestLayout();
+		// Ra khoi hang truong do thi cong tac cham doi tat han: giu lai qua lan
+		// sau la trang thai an - bam "Den" lai ra not den co cham ma khong hieu
+		// vi sao.
+		if(!durationRow ) {
+			this.durationDotted = false;
+		}
 		this.invalidate();
-		// Vi tri cu duoc tinh theo be rong cu, bat syncTo dat lai o khung sau.
-		this.appliedX = Float.NaN;
-		this.appliedY = Float.NaN;
+		// KHONG requestLayout va KHONG dat lai appliedX/appliedY: tu T39 be rong
+		// thanh co dinh theo hang dai nhat nen doi hang khong doi be rong.
 	}
 
 	public void onModeChanged(TGAppMode mode) {

@@ -137,6 +137,16 @@ public class TGMarqueeController {
 	private long placeDelta;
 	/** true = chen o nhip trong roi dat vao; false = ghi de len cai dang co. */
 	private boolean placeInsert;
+	/**
+	 * true = buoc dat cho nay thuoc nut <b>Di chuyen</b>; false = <b>Nhan ban</b>
+	 * (T39).
+	 *
+	 * <p>Mot co thay vi hai duong rieng: ca hai viec dung y nguyen mot buoc dat
+	 * cho (dich theo phach, bong mo net dut, ban nhac cuon theo, chua ghi gi vao
+	 * bai cho toi khi bam Xong). Chi {@link #commitPlacement} la khac nhau - no
+	 * chay lenh nao.
+	 */
+	private boolean placeMove;
 
 	private Paint dragFillPaint;
 	private Paint dragStrokePaint;
@@ -440,15 +450,23 @@ public class TGMarqueeController {
 	private static final long PLACE_STEP = TGDuration.QUARTER_TIME;
 
 	/**
-	 * Bat dau buoc dat cho cho nut Nhan ban (T37).
+	 * Bat dau buoc dat cho cho nut Nhan ban (T37) hoac nut Di chuyen (T39).
 	 *
-	 * <p>Cho dat ban dau la <b>ngay sau vung chon</b> - dung cho ma T36b dat
-	 * thang vao. Nguoi dung khong doi gi thi bam Xong la ra ket qua cu, nen
-	 * viec hay lam nhat van chi ton mot cham nua.
+	 * <h3>Cho dat ban dau</h3>
+	 * <ul>
+	 * <li><b>Nhan ban</b>: ngay sau vung chon - dung cho ma T36b dat thang vao.
+	 *     Nguoi dung khong doi gi thi bam Xong la ra ket qua cu, nen viec hay lam
+	 *     nhat van chi ton mot cham nua.
+	 * <li><b>Di chuyen</b>: <b>mot phach ve phia truoc</b>. Khong lay 0 (dung tai
+	 *     cho): bong mo se trung khit vung chon nen nhin nhu khong co gi xay ra,
+	 *     ma di chuyen 0 tick thi bam Xong cung khong lam gi. Het duong phia truoc
+	 *     (vung chon o cuoi bai) thi lui lai mot phach.
+	 * </ul>
 	 *
-	 * @return false neu khong co gi de nhan ban
+	 * @param move true = di chuyen; false = nhan ban
+	 * @return false neu khong co gi de lam
 	 */
-	public boolean beginPlacement() {
+	public boolean beginPlacement(boolean move) {
 		if(!this.selection.isActive() || !this.canSelect() ) {
 			return false;
 		}
@@ -460,11 +478,27 @@ public class TGMarqueeController {
 		if( notes.isEmpty() ) {
 			return false;
 		}
-		long shift = TGSelectionActionUtil.defaultDuplicateShift(this.selection, notes);
-		if( shift <= 0 ) {
-			return false;
+		long shift;
+		if( move ) {
+			shift = PLACE_STEP;
+			if(!this.isPlacementInsideSong(shift) ) {
+				shift = -PLACE_STEP;
+				if(!this.isPlacementInsideSong(shift) ) {
+					return false;
+				}
+			}
+		} else {
+			// Nhan ban: KHONG hoi `isPlacementInsideSong` - giu dung hanh vi T37.
+			// Vung chon o cuoi bai thi cho dat mac dinh nam ngoai bai that, va
+			// duong di cua nguoi dung o do la bat "Chen o nhip" chu khong phai bi
+			// nut tu choi ngay tu dau.
+			shift = TGSelectionActionUtil.defaultDuplicateShift(this.selection, notes);
+			if( shift <= 0 ) {
+				return false;
+			}
 		}
 		this.placing = true;
+		this.placeMove = move;
 		this.placeInsert = false;
 		this.placeDelta = shift;
 		this.refreshPlacementGhost();
@@ -473,6 +507,10 @@ public class TGMarqueeController {
 
 	public boolean isPlacing() {
 		return this.placing;
+	}
+
+	public boolean isPlaceMove() {
+		return this.placeMove;
 	}
 
 	public boolean isPlaceInsert() {
@@ -510,15 +548,32 @@ public class TGMarqueeController {
 		return true;
 	}
 
-	/** Chot: chay lenh nhan ban voi cho dat va kieu dat dang chon. */
+	/**
+	 * Chot: chay lenh nhan ban (hoac di chuyen, T39) voi cho dat va kieu dat
+	 * dang chon.
+	 *
+	 * <p>Lenh di chuyen chi nhan do dich theo THOI GIAN o duong nay
+	 * ({@code deltaString = 0}): mui ten chi co tien va lui. Doi day van la viec
+	 * cua cu keo tay (T36a) - mot cap mui ten len/xuong nua la hai o nut nua, va
+	 * doi day chi co nghia o khuon tab chu khong co nghia o khuong nhac 5 dong.
+	 */
 	public void commitPlacement(final Runnable listener) {
 		if(!this.placing ) {
 			return;
 		}
 		long delta = this.placeDelta;
 		boolean insert = this.placeInsert;
+		boolean move = this.placeMove;
 		this.endPlacement();
 		if(!this.selection.isActive() || !this.canSelect() ) {
+			return;
+		}
+		if( move ) {
+			TGActionProcessor processor = this.newSelectionProcessor(TGMoveSelectionAction.NAME, listener);
+			processor.setAttribute(TGMoveSelectionAction.ATTRIBUTE_DELTA_TICK, Long.valueOf(delta));
+			processor.setAttribute(TGMoveSelectionAction.ATTRIBUTE_DELTA_STRING, Integer.valueOf(0));
+			processor.setAttribute(TGMoveSelectionAction.ATTRIBUTE_INSERT_MEASURES, Boolean.valueOf(insert));
+			processor.process();
 			return;
 		}
 		TGActionProcessor processor = this.newSelectionProcessor(TGDuplicateSelectionAction.NAME, listener);
@@ -540,6 +595,7 @@ public class TGMarqueeController {
 		this.placing = false;
 		this.placeDelta = 0;
 		this.placeInsert = false;
+		this.placeMove = false;
 		this.destination.clear();
 	}
 
@@ -686,6 +742,7 @@ public class TGMarqueeController {
 		this.placing = false;
 		this.placeDelta = 0;
 		this.placeInsert = false;
+		this.placeMove = false;
 		this.preview.clear();
 		this.destination.clear();
 		this.selection.clear();
