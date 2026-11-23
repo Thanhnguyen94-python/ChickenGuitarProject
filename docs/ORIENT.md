@@ -534,6 +534,62 @@ cú chạm icon rơi vào xử lý mặc định của AppCompat — icon không
 - Lõi đã hỗ trợ sẵn ~50 thuộc tính hiển thị (màu nền/nốt/khuông, 7 phông chữ) —
   **chưa có UI nối vào**. Đó là T17/T18.
 
+## 7a. Màu — một bảng, hai sắc độ (T45a, 23/11)
+
+**Quy tắc duy nhất: MỘT màu nhấn, HAI sắc độ, chọn theo NỀN.** Nền tối dùng hổ
+phách `#FFB300`, nền sáng dùng hổ phách đậm `#A85C00`. `#FF8F00` và `#FF9800`
+**không bao giờ** được làm màu chữ/biểu tượng trên nền sáng (2,29:1 và 2,15:1,
+chuẩn tối thiểu 4,5:1).
+
+| Thứ | Ở đâu |
+|---|---|
+Bảng màu | `res/values/colors.xml` + `res/values-night/colors.xml` |
+Tên theo vai trò | `wood` `wood_raised` `pine` `wood_light` `amber_on_dark` `amber_on_light` `ivory` `ebony` `steel` `steel_on_wood` |
+Màu tờ nhạc | cùng hai file, tên `song_*` — đọc bởi `TGSongViewStyles.loadColors()` |
+Kiểu hộp thoại dùng chung | `TGDialog.Alert` trong `res/values/styles.xml` |
+Nối vào Material | `AppBaseTheme` trong `res/values/styles.xml` |
+
+**BẪY 37 — khai một `<color name="surface">` KHÔNG làm `?attr/colorSurface` đổi
+theo.** Tên trong `colors.xml` và vai trò của Material là hai thứ khác nhau.
+Trước T45a chỉ `colorPrimary` được gán trong `AppBaseTheme`, nên
+`?attr/colorSurface`, `?attr/colorOnSurface` (**151 chỗ dùng**) và nền cửa sổ
+vẫn lấy bảng mặc định tím nhạt của thư viện (`#FFFBFE` / `#1C1B1F`). Đó chính
+là "màu xanh/tím lạc vào mà grep không ra": nó **không nằm trong dự án**. Nay
+`AppBaseTheme` gán đủ bộ vai trò; thêm màu mới thì nhớ hỏi *"vai trò nào của
+Material đang trỏ vào nó?"*
+
+**BẪY 38 — `android:windowBackground` của theme hộp thoại gần như VÔ NGHĨA.**
+Khoảng **30 controller** gọi
+`dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT))`
+ngay sau khi dựng hộp thoại, nên cái nhìn thấy là **tấm kính do chính file
+layout vẽ** (`@drawable/rounded_dialog_bg_16dp_20per` / `_50per` / `_80per` /
+`_deep`), không phải nền của theme. Muốn đổi "hộp thoại trông thế nào" thì phải
+sửa ở layout + mấy drawable đó (T45b/T47), đặt nền ở theme là được hộp này hỏng
+hộp kia — đã thử thật ở T45a rồi phải gỡ ra.
+
+**BẪY 39 — TỜ GIẤY của bản nhạc được tô ở HAI chỗ, không phải trong
+`TGSongViewStyles`.** `TGSongViewLayoutPainter.paintArea` và
+`TGSongView.paintArea` đều tô nền trước khi vẽ nhạc; trước T45a cả hai ghi cứng
+`createColor(255,255,255)`. Đổi `backgroundColor` trong styles mà quên hai chỗ
+này thì tờ nhạc vẫn trắng. Và vì **phối cảnh** bóp ảnh đệm thành hình thang,
+phần canvas **ngoài** hình thang phải được tô riêng trong `TGSongView.onDraw`
+(`canvas.drawColor`) — nếu không, ở chế độ tối sẽ có một mảng trắng chênh vênh
+bên cạnh bản nhạc. Hồi giấy còn trắng thì không ai thấy lỗi này.
+
+**BẪY 40 — đổi chế độ sáng/tối KHÔNG dựng lại Activity.** Manifest khai
+`android:configChanges="…|uiMode"`, và `TGSongViewController` là singleton theo
+`TGContext` nên sống qua mọi lần đổi chế độ. Giao diện XML tự đổi màu, **bản
+nhạc thì không** — phải có người gọi tay. Đường đó là
+`TGActivity.onConfigurationChanged` → `TGSongViewController.reloadColors()`, và
+hàm đó phải làm đủ ba bước: `songStyles.loadColors` → `layout.loadStyles` (vì
+`TGResources` giữ bản sao của màu) → `resetLayout` (BẪY 5: `redraw()` vẽ lại từ
+ảnh đệm cũ). Thiếu bước nào cũng là "đổi chế độ mà không thấy gì đổi".
+
+**Xuất PDF KHÔNG đi qua đường này.** `PDFSongWriter` dựng `PDFLayoutStyles`
+riêng (đen trên trang trắng) và `TGPrintController` nhận styles từ đó. Nên bản
+in không bao giờ ra nền đen dù máy đang ở chế độ tối — và ngược lại, sửa màu
+cho PDF thì phải sửa `PDFLayoutStyles`, không phải `TGSongViewStyles`.
+
 ## 7b. Tài khoản, tiền và thiết bị — bản đồ nhỏ nhưng đắt
 
 **Khách = `FirebaseAuth.currentUser == null`.** Không có tài khoản ẩn danh
@@ -634,7 +690,13 @@ nhịp rỗng, tempo 120, tên "ChickenGuitar" hay "Chưa có tên." — nhìn t
 
 **Luôn `screencap` và XEM ảnh để xác nhận đúng bài đã mở trước khi bắt đầu phép thử.**
 
-**Đo vị trí cuộn: dùng CHỮ SỐ Ô NHỊP MÀU ĐỎ, đừng đếm vạch nhịp.** Số ô nhịp là
+**HẾT ĐÚNG TỪ T45a (23/11): SỐ Ô NHỊP KHÔNG CÒN MÀU ĐỎ.** Nay nó là sắc thép
+(`@color/song_measure_number` = `#4E5F6B` ở chế độ sáng, `#6E7C88` ở chế độ tối).
+Thứ duy nhất còn đỏ trên bản nhạc là **nốt đang phát**. Muốn dò số ô nhịp bằng màu
+thì lọc theo hai giá trị trên và nhớ chúng đổi theo chế độ; hoặc tạm đặt
+`song_measure_number` về đỏ trong lúc đo. Đoạn dưới giữ lại vì lập luận vẫn đúng.
+
+**Đo vị trí cuộn: dùng CHỮ SỐ Ô NHỊP, đừng đếm vạch nhịp.** Số ô nhịp TỪNG là
 thứ duy nhất màu đỏ trên bản nhạc (`r>150, g<90, b<90`), nên tìm bằng Pillow chỉ vài
 dòng và **không bao giờ bắt nhầm**. Dò vạch nhịp bằng "cột tối liền mạch" thì bắt
 nhầm chân nốt và **bỏ sót** vạch thật, đã làm kết luận sai một lượt ở T41 việc 2.

@@ -50,8 +50,9 @@
     <color name="icon_tint_mute_on">#F2645A</color>
 
     <color name="premium_gold">#FFB300</color>
-    <!-- dim_gray, dark_orange, error_on_dark khong theo che do (hop thoai luon
-         co nen go toi) -> khong ghi lai o day. -->
+    <color name="dim_gray">#8A9BA8</color>
+    <!-- Mau chu nut OK/Huy cua 33 hop thoai -->
+    <color name="dark_orange">#FFB300</color>
 
     <!-- text_color_dark la mau CHU; o che do toi no phai sang len, neu khong
          chu den nam tren go toi va bien mat. -->

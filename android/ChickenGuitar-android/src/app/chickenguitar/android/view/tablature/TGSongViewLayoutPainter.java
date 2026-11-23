@@ -6,6 +6,7 @@ import android.view.View;
 import app.chickenguitar.android.mode.TGModeManager;
 import app.chickenguitar.android.view.dialog.viewoptions.TGDepthPrefs;
 import app.chickenguitar.util.TGContext;
+import app.chickenguitar.ui.resource.UIColorModel;
 import app.chickenguitar.ui.resource.UIImage;
 import app.chickenguitar.ui.resource.UIPainter;
 import app.chickenguitar.ui.resource.UIPosition;
@@ -175,7 +176,12 @@ public class TGSongViewLayoutPainter {
 	}
 
 	private void paintArea(UIPainter painter, UIRectangle area) {
-		painter.setBackground(this.controller.getResourceFactory().createColor(255, 255, 255));
+		// T45a: TRANG GIAY cua ban nhac. Truoc day ghi cung (255,255,255) nen ban
+		// dem ca app toi di ma to nhac van trang loa. Nay lay tu TGSongViewStyles,
+		// ma lop do doc colors.xml/values-night -> tu doi theo che do.
+		// BAY 4b: PATH_FILL to bang mau NEN (setBackground), khong phai setForeground.
+		UIColorModel paper = this.controller.getStyles().getBackgroundColor();
+		painter.setBackground(this.controller.getResourceFactory().createColor(paper.getRed(), paper.getGreen(), paper.getBlue()));
 		painter.initPath(UIPainter.PATH_FILL);
 		painter.addRectangle(area.getX(), area.getY(), area.getWidth(), area.getHeight());
 		painter.closePath();

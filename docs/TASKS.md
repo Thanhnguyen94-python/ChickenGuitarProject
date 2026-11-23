@@ -2574,3 +2574,165 @@ này mở ra.
 7. **BẪY 31 mới hết MỘT PHẦN.** Phần còn lại: mười `TG*Menu` vẫn là mã chết,
    và **`TGVelocityMenu` vẫn là chỗ duy nhất hiện cường độ đang chọn** → vẫn
    chưa có cách đọc lại cường độ. Bốn trình đơn "smart" cũng chưa dọn.
+
+---
+
+## T45a — Bảng màu guitar + gộp kiểu hộp thoại + bản nhạc theo chế độ (23/11)
+
+Chủ dự án than hai việc: *"các hộp thoại đang không đồng bộ mỗi cái một kiểu,
+màu sắc cũng vậy, không có cá tính hoặc style riêng của guitar"* và *"nhiều chỗ
+màu cam sáng làm mắt người nhìn không rõ ở các hộp thoại không có nền tối"*.
+
+**Quy tắc đã chốt — MỘT màu nhấn, HAI sắc độ, chọn theo NỀN.**
+Nền tối dùng hổ phách `#FFB300` (8,8:1 trên gỗ cẩm). Nền sáng dùng hổ phách đậm
+`#A85C00` (5,0:1 trên giấy `#FFFBF5`). **Không bao giờ** dùng `#FF8F00`/`#FF9800`
+làm màu chữ hay biểu tượng trên nền sáng nữa — đo được 2,29:1 và 2,15:1, chuẩn
+tối thiểu cho chữ thường là 4,5:1.
+
+### Đã làm
+
+1. **`res/values/colors.xml` + `res/values-night/colors.xml` viết lại.** Giữ
+   nguyên mọi tên cũ, chỉ đổi giá trị; thêm tên theo vai trò (`wood`,
+   `wood_raised`, `pine`, `wood_light`, `amber_on_dark`, `amber_on_light`,
+   `ivory`, `ebony`, `steel`, `steel_on_wood`, `song_*`). Đã xoá ba dấu backtick
+   lọt vào từ markdown sau `dark_orange` — có ở **cả hai** file, brief chỉ nói
+   file sáng.
+2. **`@color/dark_orange` = `#A85C00` / `#FFB300`.** Đây là đòn bẩy lớn nhất:
+   33 file layout hộp thoại dùng đúng tên này cho **màu chữ nút OK/Huỷ**. Đổi
+   một giá trị là chữa một lượt cả 33 hộp thoại.
+3. **Nối bảng màu vào các vai trò của Material** (`AppBaseTheme`). Trước đây
+   chỉ `colorPrimary` được gán, nên `?attr/colorSurface`, `?attr/colorOnSurface`
+   (**151 chỗ dùng**) và nền cửa sổ vẫn là bảng mặc định tím nhạt của thư viện.
+   Đó chính là "màu lạc từ Material vào" mà grep trong `res/` không bao giờ ra:
+   nó không nằm trong dự án, nó là mặc định của thư viện.
+4. **Gộp ba theme hộp thoại.** `MyCustomAlertDialogTheme` / `_2` / `_3` nay cùng
+   trỏ về `TGDialog.Alert`; `TGDialog.Alert.Primary/.Secondary/.Teal` đã xoá vì
+   không ai tham chiếu. `TGDialog.Alert` nay mang sẵn bo góc 16dp, khoảng cách,
+   **nút cao tối thiểu 48dp**, nút không VIẾT HOA HẾT, và đủ bộ vai trò màu —
+   nên hộp thoại viết mới tự động đúng mà không ai phải nhớ gì.
+5. **Bản nhạc đi theo chế độ tối.** `TGSongViewStyles` nay **đọc màu từ
+   `colors.xml`/`values-night`** (tên `song_*`) thay vì số cứng trong Kotlin —
+   một nguồn duy nhất, Android tự chọn bộ nào. Vì manifest khai
+   `configChanges="…|uiMode"` nên đổi chế độ **không** dựng lại Activity: thêm
+   `TGActivity.onConfigurationChanged` → `TGSongViewController.reloadColors()`
+   (đọc lại màu → `layout.loadStyles` → `resetLayout`, vì BẪY 5).
+6. **Hai chỗ tô trắng ghi cứng mà brief không biết:**
+   `TGSongViewLayoutPainter.paintArea` và `TGSongView.paintArea` đều gọi
+   `createColor(255,255,255)` — đó mới là **tờ giấy** thật sự. Nay lấy từ
+   `getStyles().getBackgroundColor()`.
+7. **Mảng trắng cạnh bản nhạc ở chế độ tối.** Phối cảnh bóp ảnh đệm thành hình
+   thang; phần canvas ngoài hình thang trước đây là màu trắng của cửa sổ nên
+   không ai thấy (giấy cũng trắng). Giấy đổi sang gỗ tối là nó lộ ra ngay. Chữa
+   bằng một lệnh `canvas.drawColor(giấy)` trong `TGSongView.onDraw`, ở tầng
+   tăng tốc phần cứng.
+8. **`color/color_text_light.xml`**: nhánh `enabled` trước đây trỏ vào
+   `@color/lightestColor`, mà ở chế độ sáng màu đó là hổ phách nhạt `#FFECB3`
+   — chữ sáng trên nền sáng. Nay trỏ vào `@color/lightColor`.
+
+### Brief sai ở ba chỗ — nói lại cho rõ
+
+1. **"Mã Java đang gọi tên `_2`, `_3` ở nhiều chỗ".** Thật ra `_2` **không có ai
+   gọi**, `_3` chỉ 2 chỗ (`TGChordDialogController`). Và **ba theme đó vốn đã
+   giống hệt nhau** (`Primary`/`Secondary`/`Teal` đều rỗng) — nên thứ làm hộp
+   thoại "mỗi cái một kiểu" **không phải ba theme**, mà là màu cứng trong từng
+   file layout cộng với lớp kính mỗi hộp một màu.
+2. **"Nền hộp thoại là gỗ cẩm `#2B2119` ở cả hai chế độ".** Đã thử thật rồi phải
+   gỡ ra: khoảng **30 controller** gọi
+   `dialog.getWindow().setBackgroundDrawable(TRANSPARENT)`, nên
+   `android:windowBackground` của theme **không hiện ra** ở những hộp thoại đó —
+   cái nhìn thấy là "tấm kính" do chính file layout vẽ. Ép nền tối ở theme là
+   được hộp thoại này và hỏng hộp thoại kia. Nên theme đi theo chế độ, đúng quy
+   tắc cốt lõi.
+3. **"Dây thép `#8A9BA8` cho chế độ sáng".** Trên giấy `#FFFBF5` nó chỉ đo được
+   **2,8:1** — trượt chính cái chuẩn bảng màu đặt ra. Chế độ sáng dùng `#4E5F6B`
+   (4,9:1); `#8A9BA8` giữ nguyên dưới tên `steel_on_wood` cho nền gỗ tối.
+
+### Đã kiểm bằng mắt trên Galaxy Tab (ảnh đã tự xem)
+
+- Chế độ **sáng**: hộp Thuộc tính (nút OK nay là hổ phách đậm, đọc rõ), hộp
+  Giới thiệu, hộp Keyboard Shortcuts. Tờ nhạc nền kem `#FFFBF5` (đo pixel ra
+  `(254,251,246)`), dòng kẻ xanh thép.
+- Chế độ **tối**: đúng ba hộp thoại đó — thẻ gỗ tối, chữ ngà, nút hổ phách.
+  Tờ nhạc nền gỗ `#2B2119`, không còn mảng trắng nào.
+- **Đổi chế độ giữa lúc chạy** (`cmd uimode night yes/no`): tờ nhạc đổi màu
+  **ngay**, không cần mở lại app; đổi cả hai chiều đều chạy.
+- `logcat` không có `FATAL` / `AndroidRuntime`.
+- Xuất PDF **không dính**: `PDFSongWriter` dùng `PDFLayoutStyles` riêng (đen
+  trên trang trắng) và không bao giờ đi qua `TGSongViewStyles`. Đây là suy từ
+  mã + grep mọi chỗ dùng `TGLayoutStyles`, **chưa xuất một file PDF thật**.
+
+### Còn lệch — chưa sửa, cố ý để lại
+
+- **Số ô nhịp không còn màu đỏ** (nay là thép `#4E5F6B`/`#6E7C88`). Mẹo đo vị
+  trí cuộn "tìm chữ số đỏ" trong `ORIENT.md` **đã hết đúng** — đã sửa ghi chú
+  đó. Nốt đang phát vẫn đỏ.
+- `@color/text_color_white` (74 chỗ) và `@color/title_text_color_white`
+  (33 chỗ) vẫn là trắng tuyệt đối. Ở chế độ sáng, tiêu đề trắng nằm trên tấm
+  kính sáng là **khó đọc** — nhưng đổi chúng là đụng vào lớp kính, tức T47.
+- Thanh công cụ chính `#2C2C2C` và thanh phụ lam `#4db6ac` vẫn ghi cứng → T45b.
+- Hộp "Keyboard Shortcuts" dùng kính **xanh dương** `#4D2196F3` + chữ trắng: ở
+  chế độ tối đọc được, ở chế độ sáng rất khó đọc. T45b/T47.
+
+## T45b — màu ghi cứng trong layout/drawable (chưa làm)
+
+Danh sách đã soi sẵn, phiên sau làm thẳng. **Không** gộp vào T45a theo lệnh.
+
+**Cam lạc bộ (thay bằng `@color/dark_orange` hoặc `?attr/colorPrimary`):**
+
+```
+layout/view_about_dialog.xml:55,78,102,173,198,217    #FF9800
+layout/view_subscription_dialog.xml:45,120            #FF9800
+drawable/button_primary_bg.xml:3                      #FF9800
+drawable/cg_arrow_u_up_left.xml:8                     #FF9800
+drawable/cg_arrow_u_up_right.xml:8                    #FF9800
+drawable/cg_metronome_on.xml:8                        #FF9800
+drawable/ic_delete_note_24dp_organe.xml:8             #FF9800
+drawable/ic_volume_up_white_24dp_orange.xml:14,18     #FF9800
+drawable/cg_play.xml:8                                #FFC107
+drawable/ic_pause_circle_outline_white_32dp.xml:8,12  #FFC107
+drawable/ic_play_circle_outline_white_32dp.xml:12     #FFC107
+drawable/badge_save.xml:3                             #FF6F00
+drawable/subscription_card_bg_premium.xml:5           #FFB74D
+drawable/cg_solo_off.xml:14,19                        #AB6602
+drawable/cg_solo_on.xml:13,18                         #AB6602
+drawable/cg_speaker_high.xml:8                        #AB6602
+drawable/chord_chip_bg_user.xml:6                     #C9962E
+```
+
+**Xanh dương / lam lạc từ Material mặc định vào:**
+
+```
+layout/activity_tg.xml:25                             #2C2C2C  (thanh công cụ chính)
+layout/activity_tg.xml:36                             #4db6ac  (thanh công cụ phụ)
+layout/view_track_tuning_dialog.xml:6                 #009688
+layout/dialog_metronome_select.xml:85,109,110,151,152 #0099FF
+layout/view_about_dialog.xml:246,265                  #2196F3
+drawable/cg_minus_circle.xml:8                        #2196F3
+drawable/cg_plus_circle.xml:8                         #2196F3
+drawable/cg_pen.xml:8                                 #2196F3
+drawable/ic_play_circle_outline_white_32dp.xml:8      #2196F3
+drawable/modern_edittext_bg.xml:8                     #2196F3
+drawable/cg_crown.xml:8                               #03A9F4
+drawable/cg_pause.xml:8                               #03A9F4
+drawable/ic_pause_circle_outline_white_32dp.xml:16    #03A9F4
+drawable/ic_volume_up_white_24dp_orange.xml:8,11      #3F51B5
+```
+
+**Nâu/kem ghi cứng trong hộp hợp âm (đã gần bảng màu, chỉ cần đổi sang tên):**
+
+```
+layout/view_chord_dialog.xml:30,31,32,43,92,105       #F4EBD2 #8A7A60 #D8C39A #A8977B #D9CCB4 #FFF6E7
+drawable/chord_action_btn.xml:4,5                     #8A5A2E / #D8C39A
+drawable/ic_paste.xml:9,14                            #BB8E5F / #EBEBDA
+drawable/ic_delete_note_24dp.xml:13                   #5E3737
+```
+
+**Trắng tuyệt đối dùng làm màu chữ** — `@color/text_color_white` (74 chỗ) và
+`@color/title_text_color_white` (33 chỗ). Chúng đúng khi nền tối, sai khi nền
+sáng. Việc này **dính chặt với lớp kính của T47**
+(`rounded_dialog_bg_16dp_20per` trắng 10%, `_50per` lam nhạt, `_80per` xanh
+dương 30%, `_deep` lục thẫm 90%), nên xử lý cùng lúc, đừng tách ra.
+
+**Lưu ý khi làm T45b:** `#000000` xuất hiện 288 lần nhưng gần hết là đường vẽ
+trong `drawable/*.xml` (icon vector) — chỉ **một** chỗ dùng làm màu chữ
+(`layout/view_about_dialog.xml:275`). Đừng quét đổi hàng loạt `#000000`.

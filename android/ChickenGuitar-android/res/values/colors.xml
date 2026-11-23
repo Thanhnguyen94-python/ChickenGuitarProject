@@ -57,13 +57,14 @@
     <color name="icon_tint_mute_on">#B3261E</color>
 
     <color name="premium_gold">#A85C00</color>
-    <!-- dim_gray chi dung o nut Huy cua hop thoai -> nen la GO TOI, nen phai
-         lay sac day thep sang (5,5:1 tren go cam), khong phai xam trung tinh. -->
-    <color name="dim_gray">#8A9BA8</color>
-    <!-- dark_orange la MAU CHU cua nut OK/Huy o 33 hop thoai, va TAT CA 33 cho
-         do deu nam tren nen GO TOI (xem TGDialog.Alert). Nen no khong theo che
-         do: luon la ho phach #FFB300. Gia tri cu #CC7000 chi do 3,57:1. -->
-    <color name="dark_orange">#FFB300</color>
+    <!-- dim_gray: nut "de sau" cua hop thoai, phai mo hon nut chinh nhung van
+         doc duoc (5,8:1 tren nen sang). -->
+    <color name="dim_gray">#6E6252</color>
+    <!-- dark_orange la MAU CHU cua nut OK/Huy o 33 hop thoai. Gia tri cu
+         #CC7000 chi do 3,57:1 tren nen sang - dung cho chu du an than "mau cam
+         sang lam mat nguoi nhin khong ro o hop thoai khong co nen toi".
+         Doi MOT gia tri o day la chua mot luot ca 33 hop thoai. -->
+    <color name="dark_orange">#A85C00</color>
     <!-- Mau loi dat tren nen toi (hop thoai). @color/error danh cho nen sang. -->
     <color name="error_on_dark">#F2645A</color>
 

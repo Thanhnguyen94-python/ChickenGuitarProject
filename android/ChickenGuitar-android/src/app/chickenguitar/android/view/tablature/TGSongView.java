@@ -7,6 +7,7 @@ import app.chickenguitar.editor.action.TGActionProcessor;
 import app.chickenguitar.android.transport.TGTransport;
 import app.chickenguitar.android.transport.TGTransportCache;
 import app.chickenguitar.editor.TGEditorManager;
+import app.chickenguitar.ui.resource.UIColorModel;
 import app.chickenguitar.ui.resource.UIPainter;
 import app.chickenguitar.ui.resource.UIRectangle;
 import app.chickenguitar.graphics.control.TGBeatImpl;
@@ -194,7 +195,10 @@ public class TGSongView extends View {
 	}
 
 	public void paintArea(UIPainter painter, UIRectangle area) {
-		painter.setBackground(this.controller.getResourceFactory().createColor(255, 255, 255));
+		// T45a: xem chu thich cung ten o TGSongViewLayoutPainter - trang giay
+		// phai theo che do sang/toi, khong duoc ghi cung mau trang.
+		UIColorModel paper = this.controller.getStyles().getBackgroundColor();
+		painter.setBackground(this.controller.getResourceFactory().createColor(paper.getRed(), paper.getGreen(), paper.getBlue()));
 		painter.initPath(UIPainter.PATH_FILL);
 		painter.addRectangle(area.getX(), area.getY(), area.getWidth(), area.getHeight());
 		painter.closePath();
@@ -767,6 +771,15 @@ public class TGSongView extends View {
 			boolean playMode = this.isPlayMode();
 
 			if (this.bufferedBitmap != null) {
+				// T45a: to nen bang dung mau GIAY truoc khi dan anh dem.
+				// Phoi canh (paintPerspective) bop anh dem thanh hinh thang, nen
+				// phan canvas NGOAI hinh thang do khong duoc anh dem phu - truoc
+				// day no la mau trang cua cua so nen khong ai thay (giay cung
+				// trang). Tu khi giay doi theo che do toi, cho do lo ra thanh
+				// mot mang trang chenh venh ben canh to nhac. Mot lenh to nen o
+				// tang tang toc phan cung, khong dang ke ve hieu nang.
+				UIColorModel paper = this.controller.getStyles().getBackgroundColor();
+				canvas.drawColor(android.graphics.Color.rgb(paper.getRed(), paper.getGreen(), paper.getBlue()));
 				// T16 muc B - phoi canh: ap phep bien doi DUNG O DAY, tren lop
 				// ve cuoi cung, vi lop nay duoc tang toc phan cung. Da do tren
 				// may that: lam cung phep do bang Canvas phan mem (cho ve ban
