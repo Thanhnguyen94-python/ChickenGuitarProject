@@ -185,9 +185,27 @@ public abstract class TGLayout {
 	}
 
 	public void updateMeasures() {
+		this.updateLyricBeatIndexes();
 		int measureCount = getSong().countMeasureHeaders();
 		for (int measureIdx = 0; measureIdx < measureCount; measureIdx++) {
 			this.updateMeasureIndex( measureIdx );
+		}
+	}
+
+	/**
+	 * Gan chi so tu cua loi bai hat cho moi o nhip, TRUOC khi tinh be rong.
+	 *
+	 * Mot luot duy nhat tren ca be (O(so o nhip)), nen re. Khong goi la o nhip
+	 * khong biet no mang tu nao va be rong lai tinh thieu cho - dung cai loi
+	 * "hai tu de len nhau" cua T56.
+	 */
+	protected void updateLyricBeatIndexes() {
+		int trackCount = getSong().countTracks();
+		for (int trackIdx = 0; trackIdx < trackCount; trackIdx++) {
+			TGTrackImpl track = (TGTrackImpl) getSong().getTrack(trackIdx);
+			if( track.getLyrics() instanceof TGLyricImpl ) {
+				((TGLyricImpl) track.getLyrics()).assignBeatIndexes(track);
+			}
 		}
 	}
 
@@ -218,6 +236,8 @@ public abstract class TGLayout {
 				return Integer.valueOf(o1.getNumber()).compareTo(Integer.valueOf(o2.getNumber()));
 			}
 		});
+
+		this.updateLyricBeatIndexes();
 
 		for(TGMeasureHeader header : headersToUpdate) {
 			int index = getSongManager().getMeasureHeaderIndex(getSong(), header);
@@ -421,6 +441,27 @@ public abstract class TGLayout {
 		painter.setFont(getResources().getDefaultFont());
 		painter.setForeground(getDarkColor(getResources().getForegroundColor()));
 		painter.setBackground( ( fontStyle ? getLightColor(getResources().getBackgroundColor()) : getDarkColor(getResources().getForegroundColor()) ));
+	}
+
+	/** Lời bài hát có đang được vẽ không. */
+	public boolean isLyricsEnabled(){
+		return ((this.style & DISPLAY_LYRICS) != 0);
+	}
+
+	/**
+	 * Be rong mot tu cua loi bai hat, do bang DUNG phong se dung luc ve
+	 * (xem BAY 5: TGResources giu ban sao cua phong theo muc phong hien tai).
+	 */
+	public float getLyricWidth(String text){
+		if( text == null || text.length() == 0 ){
+			return 0f;
+		}
+		return getComponent().getResourceFactory().getFontWidth(getResources().getLyricFont(), text);
+	}
+
+	/** Khoang trong toi thieu giua hai tu lien nhau cua loi bai hat. */
+	public float getLyricSpacing(){
+		return (4f * getScale());
 	}
 
 	public void setLyricStyle(UIPainter painter,boolean playMode){

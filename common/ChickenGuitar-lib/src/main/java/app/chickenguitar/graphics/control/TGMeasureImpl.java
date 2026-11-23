@@ -319,7 +319,136 @@ public class TGMeasureImpl extends TGMeasure{
 				float minimumSpacing = ((((float)TGDuration.QUARTER_TIME) * chordWidth) / ((float)minimumChordLength));
 				this.quarterSpacing = Math.max(minimumSpacing,this.quarterSpacing);
 			}
+			this.quarterSpacing = Math.max(this.quarterSpacing, calculateLyricQuarterSpacing(layout));
 			this.getHeaderImpl().notifyQuarterSpacing(this.quarterSpacing);
+		} else {
+			this.applyLyricWidthsInCompactMode(layout);
+		}
+	}
+
+	/**
+	 * Cac tu cua loi bai hat thuoc ve o nhip nay, theo dung thu tu beat.
+	 * Tra ve mang dai bang countBeats(), o nao khong mang tu thi la null.
+	 *
+	 * Bang null khi khong co loi, khong bat hien loi, hoac o nhip nay nam truoc
+	 * o nhip bat dau loi - de cho goi THOAT SOM, bai khong loi khong bi dong gi.
+	 */
+	private String[] getLyricsByBeat(TGLayout layout) {
+		if( !layout.isLyricsEnabled() ) {
+			return null;
+		}
+		TGTrackImpl track = getTrackImpl();
+		if( track == null || !(track.getLyrics() instanceof TGLyricImpl) ) {
+			return null;
+		}
+		TGLyricImpl lyric = (TGLyricImpl) track.getLyrics();
+		if( lyric.isEmpty() ) {
+			return null;
+		}
+		int from = getLyricBeatIndex();
+		if( from < 0 ) {
+			return null;
+		}
+		String[] words = lyric.getLyricBeats();
+		if( words == null || from >= words.length ) {
+			return null;
+		}
+		String[] byBeat = new String[countBeats()];
+		int beatIndex = 0;
+		boolean any = false;
+		for(int i = 0; i < countBeats(); i ++){
+			TGBeatImpl beat = (TGBeatImpl)getBeat(i);
+			if( beat.isRestBeat() || lyric.isTiedBeat(beat) ) {
+				continue;
+			}
+			int wordIndex = (from + beatIndex);
+			beatIndex ++;
+			if( wordIndex >= words.length ) {
+				break;
+			}
+			String word = words[wordIndex].trim();
+			if( word.length() > 0 ) {
+				byBeat[i] = word;
+				any = true;
+			}
+		}
+		return (any ? byBeat : null);
+	}
+
+	/** Trường độ ngắn nhất trong một beat, tính bằng thời gian. */
+	private long getMinimumVoiceTime(TGBeatImpl beat) {
+		long time = -1;
+		for(int v = 0; v < TGBeat.MAX_VOICES; v ++){
+			TGVoiceImpl voice = beat.getVoiceImpl(v);
+			if( voice != null && !voice.isEmpty() ){
+				long voiceTime = voice.getDuration().getTime();
+				if( time < 0 || voiceTime < time ){
+					time = voiceTime;
+				}
+			}
+		}
+		return time;
+	}
+
+	/**
+	 * Be rong mot not den PHAI co, de tu dai nhat cua loi bai hat trong o nhip
+	 * nay con doc duoc.
+	 *
+	 * O che do thuong, vi tri moi beat sinh ra tu `getDisplayPosition(start,
+	 * quarterWidth)` - tuc la khoang danh cho mot beat ti le thang voi TRUONG DO
+	 * cua no, khong he biet chu ben duoi rong bao nhieu. Nen cho nay khong the
+	 * noi rong tung beat; phai nang `quarterSpacing` cua CA o nhip len cho du.
+	 * Cung mot cach ma hop am da lam san o tren.
+	 *
+	 * Chi o nhip nao that su mang tu dai moi no ra, vi quarterSpacing nam o
+	 * header CUA TUNG o nhip, khong phai mot gia tri chung ca bai.
+	 */
+	private float calculateLyricQuarterSpacing(TGLayout layout) {
+		String[] byBeat = getLyricsByBeat(layout);
+		if( byBeat == null ) {
+			return 0f;
+		}
+		float required = 0f;
+		float gap = layout.getLyricSpacing();
+		for(int i = 0; i < byBeat.length; i ++){
+			if( byBeat[i] == null ) {
+				continue;
+			}
+			TGBeatImpl beat = (TGBeatImpl)getBeat(i);
+			long time = getMinimumVoiceTime(beat);
+			if( time <= 0 ) {
+				continue;
+			}
+			float textWidth = (layout.getLyricWidth(byBeat[i]) + gap);
+			float needed = ((((float)TGDuration.QUARTER_TIME) * textWidth) / ((float)time));
+			if( needed > required ){
+				required = needed;
+			}
+		}
+		return required;
+	}
+
+	/**
+	 * Che do gon (compact): beat duoc xep lien tiep theo `getMinimumWidth()`,
+	 * nen o day noi rong THANG tung beat la du - khong can dung toi quarterSpacing.
+	 */
+	private void applyLyricWidthsInCompactMode(TGLayout layout) {
+		String[] byBeat = getLyricsByBeat(layout);
+		if( byBeat == null ) {
+			return;
+		}
+		float gap = layout.getLyricSpacing();
+		for(int i = 0; i < byBeat.length; i ++){
+			if( byBeat[i] == null ) {
+				continue;
+			}
+			TGBeatImpl beat = (TGBeatImpl)getBeat(i);
+			float textWidth = (layout.getLyricWidth(byBeat[i]) + gap);
+			if( beat.getMinimumWidth() < textWidth ){
+				this.widthBeats -= beat.getMinimumWidth();
+				beat.setWidth(textWidth);
+				this.widthBeats += beat.getMinimumWidth();
+			}
 		}
 	}
 
