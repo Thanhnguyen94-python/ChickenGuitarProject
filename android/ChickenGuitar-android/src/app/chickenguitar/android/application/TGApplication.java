@@ -11,6 +11,23 @@ import app.chickenguitar.android.manager.ads.PremiumStatusRepository;
 
 public class TGApplication extends MultiDexApplication {
 
+	/**
+	 * Context cua ca ung dung, dat ngay trong attachBaseContext nen co san
+	 * TRUOC moi Activity, moi singleton va moi lenh.
+	 *
+	 * Vi sao can (T45a): TGSongViewStyles doc mau to nhac tu colors.xml de to
+	 * nhac tu doi theo che do sang/toi, nhung no duoc dung trong ham dung cua
+	 * singleton TGSongViewController - cho do khong co Activity nao chac chan
+	 * dang song. Resources cua application context van phan anh dung cau hinh
+	 * hien hanh (ke ca uiMode) nen doc o day la dung.
+	 */
+	private static Context appContext;
+
+	/** Context cua ca ung dung. Chi null neu TGApplication chua duoc tao. */
+	public static Context getAppContext() {
+		return appContext;
+	}
+
 	public TGApplication() {
 		super();
 	}
@@ -41,6 +58,9 @@ public class TGApplication extends MultiDexApplication {
 	@Override
 	protected void attachBaseContext(Context base) {
 		super.attachBaseContext(base);
+		// `base` chu khong phai getApplicationContext(): trong attachBaseContext
+		// thi getApplicationContext() con co the tra null.
+		appContext = base;
 		MultiDex.install(this);
 	}
 }

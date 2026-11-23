@@ -326,30 +326,84 @@
 	<style name="TGDialog.Spacer">
 		<item name="android:layout_height">24dp</item>
 	</style>
-	////////
-	<!-- Custom Alert Themes -->
+	<!-- =========================================================
+	     MOT kieu hop thoai duy nhat cho ca app (T45a).
+
+	     Truoc T45a co BA theme chay song song (Primary / Secondary / Teal) va
+	     ba cai do RONG y het nhau - nen cai lam hop thoai "moi cai mot kieu"
+	     khong phai ba theme, ma la mau ghi cung trong tung file layout. Ba ten
+	     cu van con (MyCustomAlertDialogTheme / _2 / _3) chi de khong phai sua
+	     cho goi, nhung ca ba TRO VE CUNG MOT kieu.
+
+	     VI SAO NEN HOP THOAI LA GO TOI O CA HAI CHE DO: 33 file layout hop
+	     thoai da ve san mot "tam kinh" trong suot (rounded_dialog_bg_16dp_*)
+	     va dung @color/title_text_color_white cho tieu de. Chong kinh trang
+	     10% + chu TRANG len mot nen SANG thi tieu de bien mat - dung cai chu
+	     du an than. Nen hop thoai la mot TAM GO NOI tren ban nhac, no khong
+	     doi theo che do; chi ban nhac ben duoi doi.
+
+	     Moi thu dung chung (bo goc, khoang cach, co nut 48dp, mau nhan) nam o
+	     TGDialog.Alert, nen hop thoai viet moi TU DONG dung ma khong ai phai
+	     nho gi.
+	     ========================================================= -->
 	<style name="TGDialog.Alert" parent="Theme.Material3.DayNight.Dialog.Alert">
+		<!-- Hinh dang va cua so -->
 		<item name="android:windowBackground">@drawable/rounded_dialog_bg_solid</item>
 		<item name="android:windowIsFloating">true</item>
 		<item name="android:backgroundDimAmount">0.55</item>
-	</style>
-
-	<style name="TGDialog.Alert.Primary" />
-
-	/////////
-
-	<style name="TGDialog.Alert.Secondary" parent="TGDialog.Alert"></style>
-
-	<style name="TGDialog.Alert.Teal" parent="TGDialog.Alert"></style>
-
-	<!-- Compatibility Aliases -->
-	<style name="MyCustomAlertDialogTheme" parent="TGDialog.Alert.Primary">
 		<item name="android:windowMinWidthMajor">280dp</item>
 		<item name="android:windowMinWidthMinor">320dp</item>
+		<item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.App.Dialog.Rounded</item>
+
+		<!-- Be mat: go cam, giong nhau o ca hai che do -->
+		<item name="colorSurface">@color/wood</item>
+		<item name="colorSurfaceVariant">@color/wood_raised</item>
+		<item name="colorOnSurface">@color/ivory</item>
+		<item name="colorOnSurfaceVariant">@color/steel_on_wood</item>
+		<item name="android:colorBackground">@color/wood</item>
+		<item name="android:textColorPrimary">@color/ivory</item>
+		<item name="android:textColorSecondary">@color/steel_on_wood</item>
+		<item name="android:textColorHint">@color/steel_on_wood</item>
+
+		<!-- Mau nhan: ho phach cua NEN TOI. Khong lay @color/colorPrimary vi
+		     cai do doi theo che do, con nen hop thoai thi khong doi. -->
+		<item name="colorPrimary">@color/amber_on_dark</item>
+		<item name="colorOnPrimary">@color/ebony</item>
+		<item name="colorSecondary">@color/amber_on_dark</item>
+		<item name="colorOnSecondary">@color/ebony</item>
+		<item name="colorAccent">@color/amber_on_dark</item>
+		<item name="android:colorAccent">@color/amber_on_dark</item>
+		<item name="colorControlActivated">@color/amber_on_dark</item>
+		<item name="colorControlNormal">@color/steel_on_wood</item>
+		<item name="colorError">@color/error_on_dark</item>
+		<item name="colorOnError">@color/ebony</item>
+
+		<!-- Nut: vung cham 48dp, khong VIET HOA HET, chu theo mau nhan -->
+		<item name="android:buttonBarPositiveButtonStyle">@style/TGDialog.Button</item>
+		<item name="android:buttonBarNegativeButtonStyle">@style/TGDialog.Button</item>
+		<item name="android:buttonBarNeutralButtonStyle">@style/TGDialog.Button</item>
+		<item name="android:windowTitleStyle">@style/TGDialog.Title</item>
 	</style>
 
-	<style name="MyCustomAlertDialogTheme_2" parent="TGDialog.Alert.Secondary" />
-	<style name="MyCustomAlertDialogTheme_3" parent="TGDialog.Alert.Teal" />
+	<style name="TGDialog.Button" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+		<item name="android:textColor">@color/amber_on_dark</item>
+		<item name="android:textAllCaps">false</item>
+		<item name="android:textSize">16sp</item>
+		<item name="android:minHeight">48dp</item>
+		<item name="android:minWidth">88dp</item>
+	</style>
+
+	<style name="TGDialog.Title" parent="TextAppearance.AppCompat.Title">
+		<item name="android:textColor">@color/amber_on_dark</item>
+		<item name="android:textSize">20sp</item>
+		<item name="android:textStyle">bold</item>
+	</style>
+
+	<!-- Ba ten goi cu - CUNG MOT kieu. Dung ten nao cung ra ket qua giong nhau;
+	     cho viet moi hay dung @style/MyCustomAlertDialogTheme. -->
+	<style name="MyCustomAlertDialogTheme" parent="TGDialog.Alert" />
+	<style name="MyCustomAlertDialogTheme_2" parent="TGDialog.Alert" />
+	<style name="MyCustomAlertDialogTheme_3" parent="TGDialog.Alert" />
 
 	<!-- ========================================================= -->
 	<!-- [SECTION 9] ADDITIONAL LAYOUT STYLES (if needed)          -->
@@ -360,14 +414,14 @@
 	</style>
 
 	<!-- PREMIUM THEME-DIALOG -->
-	<style name="PremiumUpgradeDialogTheme" parent="TGDialog.Alert.Primary">
-		<item name="colorAccent">@color/premium_gold</item>
+	<!-- Chi khac TGDialog.Alert o mot cho: nut "de sau" bi lam mo di. Mau nhan
+	     lay chung, khong tu dat lai nua (T45a). -->
+	<style name="PremiumUpgradeDialogTheme" parent="TGDialog.Alert">
 		<item name="android:buttonBarNegativeButtonStyle">@style/DimNegativeButtonStyle</item>
 	</style>
 
-	<style name="DimNegativeButtonStyle" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+	<style name="DimNegativeButtonStyle" parent="@style/TGDialog.Button">
 		<item name="android:textColor">@color/dim_gray</item>
-		<item name="android:alpha">0.7</item>
 	</style>
 
 </resources>

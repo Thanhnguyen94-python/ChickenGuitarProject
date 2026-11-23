@@ -105,6 +105,12 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         private set
         
     private var maintainDisplayON = false
+    /**
+     * Che do sang/toi lan truoc (T45a). Configuration doi vi nhieu ly do khac
+     * nhau (xoay, ban phim, font) nen phai so lai chinh bit uiMode, dung lam
+     * to nhac ve lai moi lan co bat ky cau hinh nao doi.
+     */
+    private var nightModeFlags = Configuration.UI_MODE_NIGHT_UNDEFINED
     private var isDialogShowing = false
     private lateinit var adManager: AdManager
     private var chordOverlayPanel: app.chickenguitar.android.view.overlay.TGChordPlaybackOverlayPanel? = null
@@ -496,6 +502,14 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     override fun onConfigurationChanged(configuration: Configuration) {
         super.onConfigurationChanged(configuration)
         drawerManager.onConfigurationChanged(configuration)
+        // T45a: manifest khai configChanges="...|uiMode" nen doi che do sang/toi
+        // KHONG dung lai Activity. Giao dien XML tu doi mau (Android nap lai
+        // theme), nhung to nhac thi khong: mau cua no nam trong mot singleton
+        // song qua ca lan doi che do. Day la cho duy nhat bao cho no biet.
+        if (nightModeFlags != (configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK)) {
+            nightModeFlags = configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+            TGSongViewController.getInstance(findContext()).reloadColors()
+        }
     }
 
     override fun onPrepareOptionsMenu(menu: Menu?): Boolean {

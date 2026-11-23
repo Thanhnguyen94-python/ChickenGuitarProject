@@ -1,50 +1,77 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  BANG MAU CHINH THUC (T45a) - nua TOI. Doc chu thich day du o values/colors.xml.
+  Nen toi dung ho phach #FFB300 lam mau nhan (8,8:1 tren go cam #2B2119).
+  Chi ghi o day nhung ten PHAI DOI theo che do; ten khong co o day thi tu
+  thua ke gia tri cua values/colors.xml.
+-->
 <resources>
     <!-- ==================== MATERIAL 3 CORE (Dark) ==================== -->
-    <!-- Màu chủ đạo (Cam/Vàng) -->
     <color name="colorPrimary">#FFB300</color>
-    <color name="primaryContainer">#FF8F00</color>
-    <color name="onPrimaryContainer">#FFFFFF</color>
+    <color name="onPrimary">#241A12</color>
+    <color name="primaryContainer">#3A2E24</color>
+    <color name="onPrimaryContainer">#F5EDE1</color>
 
-    <!-- Màu phụ -->
-    <color name="secondary">#FFAB40</color>
-    <color name="onSecondary">#1C1B1F</color>
+    <!-- Mau phu -->
+    <color name="secondary">#FFCC80</color>
+    <color name="onSecondary">#241A12</color>
 
-    <!-- Nền và Bề mặt (Dark) -->
-    <color name="background">#121212</color>
-    <color name="onBackground">#E6E1E5</color>
-    <color name="surface">#1C1B1F</color>
-    <color name="onSurface">#E6E1E5</color>
-    <color name="surfaceVariant">#2C2C2C</color>
-    <color name="onSurfaceVariant">#C9C5D0</color>
+    <!-- Nen va Be mat (Dark) - go cam -->
+    <color name="background">#1E1711</color>
+    <color name="onBackground">#F5EDE1</color>
+    <color name="surface">#2B2119</color>
+    <color name="onSurface">#F5EDE1</color>
+    <color name="surfaceVariant">#3A2E24</color>
+    <color name="onSurfaceVariant">#8A9BA8</color>
 
     <!-- AppBar & Toolbar -->
-    <color name="appbar_background">#1C1B1F</color>
-    <color name="secondary_toolbar_background">#2C2C2C</color>
+    <color name="appbar_background">#2B2119</color>
+    <color name="secondary_toolbar_background">#3A2E24</color>
     <color name="toolbar_title_color">#FFB300</color>
-    <color name="toolbar_divider_color">#3C3C3C</color>
+    <color name="toolbar_divider_color">#4A3B2E</color>
 
-    <!-- Ánh xạ tên cũ (Legacy support) -->
-    <color name="darkestColor">#1C1B1F</color>
-    <color name="darkColor">#2C2C2C</color>
+    <!-- Anh xa ten cu -->
+    <color name="darkestColor">#2B2119</color>
+    <color name="darkColor">#3A2E24</color>
     <color name="mediumColor">#FFB300</color>
-    <color name="lightColor">#FFECB3</color>
-    <color name="lightestColor">#FF8F00</color>
+    <color name="lightColor">#F5EDE1</color>
+    <color name="lightestColor">#3A2E24</color>
 
-    <!-- Văn bản & Trạng thái -->
-    <color name="textLightColorSelector">#E6E1E5</color>
-    <color name="error">#F28B82</color>
-    <color name="onError">#410E0B</color>
+    <!-- Van ban & Trang thai -->
+    <color name="textLightColorSelector">#F5EDE1</color>
+    <color name="error">#F2645A</color>
+    <color name="onError">#241A12</color>
 
-    <!-- Icons đặc thù cho app âm nhạc -->
-    <color name="icon_tint_default">#E6E1E5</color>
+    <!-- Icons dac thu cho app am nhac -->
+    <color name="icon_tint_default">#F5EDE1</color>
     <color name="icon_tint_toggle_layout">#FFB300</color>
-    <color name="icon_tint_transport_player">#FFAB40</color>
+    <color name="icon_tint_transport_player">#FFCC80</color>
     <color name="icon_tint_metronome_enabled">#FFB300</color>
-    <color name="icon_tint_mute_on">#F28B82</color>
+    <color name="icon_tint_mute_on">#F2645A</color>
 
     <color name="premium_gold">#FFB300</color>
-    <color name="dim_gray">#9E9E9E</color>
-    <color name="dark_orange">#FFAB40</color> ```
+    <!-- dim_gray, dark_orange, error_on_dark khong theo che do (hop thoai luon
+         co nen go toi) -> khong ghi lai o day. -->
 
+    <!-- text_color_dark la mau CHU; o che do toi no phai sang len, neu khong
+         chu den nam tren go toi va bien mat. -->
+    <color name="text_color_dark">#F5EDE1</color>
+
+    <!-- ==================== TEN THEO VAI TRO ========================== -->
+    <!-- wood / wood_raised / ivory / ebony / amber_on_* la mau TUYET DOI,
+         giong nhau o ca hai che do nen khong ghi lai o day. -->
+    <color name="pine">#1E1711</color>
+    <color name="wood_light">#3A2E24</color>
+    <color name="steel">#6E7C88</color>
+
+    <!-- ==================== BAN NHAC (TGSongViewStyles) ================ -->
+    <color name="song_paper">#2B2119</color>
+    <color name="song_ink">#F5EDE1</color>
+    <color name="song_score_note">#8FB4E8</color>
+    <color name="song_tab_note">#7FCF9B</color>
+    <color name="song_line">#6E7C88</color>
+    <color name="song_measure_number">#6E7C88</color>
+    <color name="song_play_note">#F2645A</color>
+    <!-- song_line_invalid va hai dau doan lap A/B giu nguyen mot gia tri
+         cho ca hai che do -> khong ghi lai o day. -->
 </resources>

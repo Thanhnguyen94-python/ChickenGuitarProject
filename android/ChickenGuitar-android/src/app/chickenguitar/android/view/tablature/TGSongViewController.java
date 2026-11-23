@@ -2,6 +2,7 @@ package app.chickenguitar.android.view.tablature;
 
 import java.util.List;
 
+import app.chickenguitar.android.application.TGApplication;
 import app.chickenguitar.android.graphics.TGResourceFactoryImpl;
 import app.chickenguitar.android.transport.TGTransport;
 import app.chickenguitar.document.TGDocumentManager;
@@ -58,7 +59,7 @@ public class TGSongViewController implements TGController {
 
 	public TGSongViewController(TGContext context) {
 		this.context = context;
-		this.songStyles = new TGSongViewStyles();
+		this.songStyles = new TGSongViewStyles(TGApplication.getAppContext().getResources());
 		this.resourceFactory = new TGResourceFactoryImpl();
 		this.bufferController = new TGSongViewBufferController(this);
 		this.layoutPainter = new TGSongViewLayoutPainter(this);
@@ -144,6 +145,34 @@ public class TGSongViewController implements TGController {
 	public void updateSelection() {
 		this.bufferController.updateSelection();
 		this.layoutPainter.refreshBuffer();
+	}
+
+	/**
+	 * Doc lai mau to nhac theo che do sang/toi dang hien hanh (T45a).
+	 *
+	 * Vi sao phai goi tay: TGActivity khai configChanges="...|uiMode" nen doi
+	 * che do KHONG dung lai Activity, va lop nay la singleton theo TGContext
+	 * nen no song qua moi lan doi che do. Khong co ai goi thi to nhac giu
+	 * nguyen bo mau cu cho tới lan mo app sau.
+	 *
+	 * Ba buoc, thieu buoc nao cung khong thay gi doi:
+	 *  1. songStyles.loadColors  - doc lai gia tri tu colors.xml / values-night
+	 *  2. layout.loadStyles      - TGResources giu ban sao cua mau, phai nap lai
+	 *                              (giu nguyen muc phong va co chu dang dung)
+	 *  3. resetLayout            - BAY 5: redraw() ve lai tu anh dem CU, phai
+	 *                              xin ve lai anh dem moi thay mau moi
+	 */
+	public void reloadColors() {
+		this.songStyles.loadColors(TGApplication.getAppContext().getResources());
+		float scale = this.getLayout().getScale();
+		float fontScale = this.getLayout().getFontScale();
+		// Chua ai nap bo cuc lan nao (scale con 0) thi de lan ve dau tien lo -
+		// nap voi scale 0 la bop moi khoang cach ve 0.
+		if( scale > 0f && fontScale > 0f ) {
+			this.getLayout().loadStyles(scale, fontScale);
+		}
+		this.resetLayout();
+		this.redraw();
 	}
 
 	public void scale(float scale) {

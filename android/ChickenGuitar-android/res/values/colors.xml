@@ -1,54 +1,106 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  BANG MAU CHINH THUC (T45a) - chat lieu: go can dan, ho phach, day thep.
+
+  QUY TAC COT LOI: MOT mau nhan, HAI sac do, chon theo NEN.
+    - nen TOI  -> ho phach      #FFB300  (8,8:1 tren go cam)
+    - nen SANG -> ho phach dam  #A85C00  (5,0:1 tren giay #FFFBF5)
+  KHONG BAO GIO dung #FF8F00 / #FF9800 lam mau CHU hay BIEU TUONG tren nen sang:
+  do duoc 2,29:1 va 2,15:1, chuan toi thieu cho chu thuong la 4,5:1.
+
+  TEN MAU KHONG DUOC DOI (hang tram cho tham chieu). Chi doi GIA TRI.
+  Ten moi theo VAI TRO nam o cuoi file, danh cho cho viet moi.
+-->
 <resources>
     <!-- ==================== MATERIAL 3 CORE (Light) ==================== -->
-    <!-- Màu chủ đạo (Sử dụng sắc độ đậm hơn để nổi bật trên nền trắng) -->
-    <color name="colorPrimary">#FF8F00</color>
-    <color name="primaryContainer">#FFECB3</color>
-    <color name="onPrimaryContainer">#291800</color>
+    <!-- Mau chu dao: ho phach DAM, vi che do sang co nen gan trang -->
+    <color name="colorPrimary">#A85C00</color>
+    <color name="onPrimary">#FFFFFF</color>
+    <color name="primaryContainer">#F4EBD9</color>
+    <color name="onPrimaryContainer">#241A12</color>
 
-    <!-- Màu phụ -->
+    <!-- Mau phu -->
     <color name="secondary">#944B00</color>
     <color name="onSecondary">#FFFFFF</color>
 
-    <!-- Nền và Bề mặt (Light) -->
-    <color name="background">#FFFBFE</color>
-    <color name="onBackground">#1C1B1F</color>
-    <color name="surface">#FFFFFF</color>
-    <color name="onSurface">#1C1B1F</color>
-    <color name="surfaceVariant">#E7E0EC</color>
-    <color name="onSurfaceVariant">#49454F</color>
+    <!-- Nen va Be mat (Light) - mat dan go thong -->
+    <color name="background">#FFFBF5</color>
+    <color name="onBackground">#241A12</color>
+    <color name="surface">#FFFBF5</color>
+    <color name="onSurface">#241A12</color>
+    <color name="surfaceVariant">#F4EBD9</color>
+    <color name="onSurfaceVariant">#4E5F6B</color>
 
     <!-- AppBar & Toolbar -->
-    <color name="appbar_background">#FFFFFF</color>
-    <color name="secondary_toolbar_background">#F5F5F5</color>
-    <color name="toolbar_title_color">#FF8F00</color>
-    <color name="toolbar_divider_color">#E0E0E0</color>
+    <color name="appbar_background">#FFFBF5</color>
+    <color name="secondary_toolbar_background">#F4EBD9</color>
+    <color name="toolbar_title_color">#A85C00</color>
+    <color name="toolbar_divider_color">#E3D7C0</color>
 
-    <!-- Ánh xạ tên cũ (Đã điều chỉnh độ sáng/tối) -->
-    <color name="darkestColor">#FFFFFF</color>           <!-- Lightest surface -->
-    <color name="darkColor">#F5F5F5</color>              <!-- Light surface variant -->
-    <color name="mediumColor">#FF8F00</color>            <!-- Primary action -->
-    <color name="lightColor">#291800</color>             <!-- Text/Contrast color -->
-    <color name="lightestColor">#FFECB3</color>          <!-- Container color -->
+    <!-- Anh xa ten cu -->
+    <color name="darkestColor">#FFFBF5</color>           <!-- be mat chinh -->
+    <color name="darkColor">#F4EBD9</color>              <!-- be mat noi -->
+    <color name="mediumColor">#A85C00</color>            <!-- mau nhan -->
+    <color name="lightColor">#241A12</color>             <!-- chu / doi lap -->
+    <color name="lightestColor">#F4EBD9</color>          <!-- khoang chua -->
 
-    <!-- Văn bản & Trạng thái -->
-    <color name="textLightColorSelector">#1C1B1F</color> <!-- Chuyển sang chữ tối -->
-    <color name="error">#B3261E</color>                  <!-- Đỏ đậm hơn cho nền sáng -->
+    <!-- Van ban & Trang thai -->
+    <color name="textLightColorSelector">#241A12</color>
+    <color name="error">#B3261E</color>
     <color name="onError">#FFFFFF</color>
 
-    <!-- Icons đặc thù cho app âm nhạc -->
-    <color name="icon_tint_default">#49454F</color>
-    <color name="icon_tint_toggle_layout">#FF8F00</color>
+    <!-- Icons dac thu cho app am nhac -->
+    <color name="icon_tint_default">#4E5F6B</color>
+    <color name="icon_tint_toggle_layout">#A85C00</color>
     <color name="icon_tint_transport_player">#944B00</color>
-    <color name="icon_tint_metronome_enabled">#FF8F00</color>
+    <color name="icon_tint_metronome_enabled">#A85C00</color>
     <color name="icon_tint_mute_on">#B3261E</color>
 
-    <color name="premium_gold">#FF8F00</color>
-    <color name="dim_gray">#757575</color>
-    <color name="dark_orange">#CC7000</color> ```
+    <color name="premium_gold">#A85C00</color>
+    <!-- dim_gray chi dung o nut Huy cua hop thoai -> nen la GO TOI, nen phai
+         lay sac day thep sang (5,5:1 tren go cam), khong phai xam trung tinh. -->
+    <color name="dim_gray">#8A9BA8</color>
+    <!-- dark_orange la MAU CHU cua nut OK/Huy o 33 hop thoai, va TAT CA 33 cho
+         do deu nam tren nen GO TOI (xem TGDialog.Alert). Nen no khong theo che
+         do: luon la ho phach #FFB300. Gia tri cu #CC7000 chi do 3,57:1. -->
+    <color name="dark_orange">#FFB300</color>
+    <!-- Mau loi dat tren nen toi (hop thoai). @color/error danh cho nen sang. -->
+    <color name="error_on_dark">#F2645A</color>
 
-    <!-- Dùng cho text luôn sáng -->
+    <!-- Dung cho text luon sang (dat tren nen toi / nen mau dac) -->
     <color name="text_color_white">#FFFFFF</color>
-    <color name="text_color_dark">#1C1B1F</color>
+    <color name="text_color_dark">#241A12</color>
     <color name="title_text_color_white">#FFFFFF</color>
+
+    <!-- ==================== TEN THEO VAI TRO (cho viet moi) ============ -->
+    <color name="wood">#2B2119</color>              <!-- go cam: tam noi tren ban nhac -->
+    <color name="wood_raised">#3A2E24</color>       <!-- go cam nhat: o bam tren go -->
+    <color name="pine">#FFFBF5</color>              <!-- mat dan thong: nen man hinh -->
+    <color name="wood_light">#F4EBD9</color>        <!-- go sang: the noi tren nen sang -->
+    <color name="amber_on_dark">#FFB300</color>     <!-- mau nhan tren nen TOI -->
+    <color name="amber_on_light">#A85C00</color>    <!-- mau nhan tren nen SANG -->
+    <color name="ivory">#F5EDE1</color>             <!-- chu/bieu tuong tren nen toi -->
+    <color name="ebony">#241A12</color>             <!-- chu tren nen sang -->
+    <!-- Day thep: chu phu, duong ke. #8A9BA8 cua bang mau chi dat chuan tren
+         GO TOI (5,5:1); tren giay #FFFBF5 no chi do 2,8:1 nen che do sang phai
+         dung sac tram hon (#4E5F6B = 4,9:1). steel_on_wood giu dung #8A9BA8. -->
+    <color name="steel">#4E5F6B</color>
+    <color name="steel_on_wood">#8A9BA8</color>
+
+    <!-- ==================== BAN NHAC (TGSongViewStyles) ================ -->
+    <!-- Mot nguon duy nhat cho mau to nhac; che do toi o values-night/.
+         KHONG dung cho xuat PDF: PDFLayoutStyles co bo mau rieng (den tren
+         trang trang) va khong bao gio di qua day. -->
+    <color name="song_paper">#FFFBF5</color>
+    <color name="song_ink">#241A12</color>
+    <color name="song_score_note">#1F3A6E</color>
+    <color name="song_tab_note">#1E5A3A</color>
+    <color name="song_line">#4E5F6B</color>
+    <color name="song_line_invalid">#CD0000</color>
+    <color name="song_measure_number">#4E5F6B</color>
+    <color name="song_play_note">#FF0000</color>
+    <!-- Dau doan lap A/B - GIU NGUYEN nhu T41 viec 4, mot gia tri cho ca hai
+         che do: xanh = dau A (mo doan lap), ho phach = dau B (dong). -->
+    <color name="song_loop_marker_start">#66BB6A</color>
+    <color name="song_loop_marker_end">#FFB300</color>
 </resources>

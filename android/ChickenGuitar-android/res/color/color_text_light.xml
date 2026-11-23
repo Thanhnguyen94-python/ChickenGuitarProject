@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  T45a: truoc day enabled tro vao @color/lightestColor, ma o che do SANG mau do
+  la ho phach nhat (#FFECB3) - chu sang tren nen sang, khong doc duoc. Nay tro
+  vao @color/lightColor (vai tro "chu / doi lap": mun o che do sang, nga o che
+  do toi) nen dung ca hai che do.
+-->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-	<item android:state_enabled="true" android:color="@color/lightestColor"/>
-	<item android:state_enabled="false" android:color="@color/mediumColor" />
+	<item android:state_enabled="true" android:color="@color/lightColor"/>
+	<item android:state_enabled="false" android:color="@color/dim_gray" />
 </selector>

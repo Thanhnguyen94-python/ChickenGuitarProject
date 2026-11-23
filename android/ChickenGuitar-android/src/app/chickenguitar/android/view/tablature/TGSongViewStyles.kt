@@ -1,10 +1,35 @@
 package app.chickenguitar.android.view.tablature
 
+import android.content.res.Resources
+import android.graphics.Color
+import androidx.annotation.ColorRes
+import app.chickenguitar.android.R
 import app.chickenguitar.graphics.control.TGLayoutStyles
 import app.chickenguitar.ui.resource.UIColorModel
 import app.chickenguitar.ui.resource.UIFontModel
 
-class TGSongViewStyles : TGLayoutStyles() {
+/**
+ * Kich thuoc + phong chu + MAU cua to nhac tren man hinh.
+ *
+ * T45a: mau khong con ghi cung o day nua. Truoc day `backgroundColor` la
+ * (255,255,255) va `foregroundColor` la (0,0,0) viet thang trong Kotlin, nen
+ * ban dem ca app chuyen sang toi ma to nhac van TRANG LOA giua man hinh.
+ *
+ * Nay moi mau doc tu `res/values/colors.xml` (ten `song_*`), va Android tu lay
+ * ban `res/values-night/` khi may o che do toi - khong co cho nao trong ma
+ * Kotlin phai hoi "dang sang hay toi". Mot nguon duy nhat, khong co danh sach
+ * thu hai de lech nhau.
+ *
+ * Doi che do GIUA LUC CHAY: `TGActivity` khai `android:configChanges=...|uiMode`
+ * nen Activity KHONG bi dung lai, va lop nay la mot phan cua singleton
+ * `TGSongViewController`. Vi vay phai co ai goi lai [loadColors] - duong do la
+ * `TGActivity.onConfigurationChanged` -> `TGSongViewController.reloadColors()`.
+ *
+ * KHONG lien quan toi xuat PDF/in: `PDFSongWriter` dung `PDFLayoutStyles` rieng
+ * (den tren trang trang) va khong bao gio di qua lop nay. Nen ban in khong bao
+ * gio ra nen den du may dang o che do toi.
+ */
+class TGSongViewStyles(resources: Resources) : TGLayoutStyles() {
     init {
         isBufferEnabled = false
 
@@ -51,25 +76,46 @@ class TGSongViewStyles : TGLayoutStyles() {
         graceFont = UIFontModel("sans-serif", 6f, false, false)
         chordFont = UIFontModel("sans-serif", 8f, false, false)
         chordFretFont = UIFontModel("sans-serif", 8f, false, false)
-        
-        foregroundColor = UIColorModel(0, 0, 0)
-        backgroundColor = UIColorModel(255, 255, 255)
-        
-        lineColor = UIColorModel(80, 80, 80)
-        lineColorInvalid = UIColorModel(205, 0, 0)
-        
-        scoreNoteColor = UIColorModel(0, 51, 153)
-        tabNoteColor = UIColorModel(0, 153, 51)
-        
-        playNoteColor = UIColorModel(255, 0, 0)
-        // Dau doan lap A/B tren ban nhac (TGMeasureImpl.paintLoopMarker) - T41 viec 4.
-        // Truoc day ca hai deu DEN, thua ke tu TuxGuitar may tinh: tren man hinh
-        // no hien ra la mot o vuong den sat mep tren o nhip, nhin y nhu rac anh
-        // dem (BAY 28). Nay lay dung mau cua hai dau A/B tren ban dieu khien
-        // (TGPlayDeckView): xanh 0xFF66BB6A cho dau A, cam 0xFFFFB300 cho dau B.
-        // Hai mau khac nhau nen nhin la biet dau nao mo doan lap, dau nao dong.
-        loopSMarkerColor = UIColorModel(102, 187, 106)
-        loopEMarkerColor = UIColorModel(255, 179, 0)
-        measureNumberColor = UIColorModel(255, 0, 0)
+
+        loadColors(resources)
+    }
+
+    /**
+     * Doc lai ca bo mau theo che do dang hien hanh.
+     *
+     * Goi xong thi CHUA du: `TGResources` giu mot ban sao cua cac mau da dung
+     * (xem `TGLayout.loadStyles` -> `TGResources.load`), nen phai nap lai bo cuc
+     * roi xin ve lai anh dem. `TGSongViewController.reloadColors()` lam dung
+     * chuoi do - dung goi thang ham nay tu cho khac.
+     */
+    fun loadColors(resources: Resources) {
+        foregroundColor = color(resources, R.color.song_ink)
+        backgroundColor = color(resources, R.color.song_paper)
+
+        lineColor = color(resources, R.color.song_line)
+        lineColorInvalid = color(resources, R.color.song_line_invalid)
+
+        // Hai mau KHAC NHAU cho not khuong nhac va so ngan tab la quyet dinh cua
+        // chu du an: nhin la phan biet duoc ngay dang doc dong nao.
+        scoreNoteColor = color(resources, R.color.song_score_note)
+        tabNoteColor = color(resources, R.color.song_tab_note)
+
+        playNoteColor = color(resources, R.color.song_play_note)
+
+        // Dau doan lap A/B tren ban nhac (TGMeasureImpl.paintLoopMarker) - T41
+        // viec 4. Truoc day ca hai deu DEN, thua ke tu TuxGuitar may tinh: tren
+        // man hinh no hien ra la mot o vuong den sat mep tren o nhip, nhin y nhu
+        // rac anh dem (BAY 28). Nay dung mau cua hai dau A/B tren ban dieu khien
+        // (TGPlayDeckView): xanh cho dau A, ho phach cho dau B. Hai mau khac
+        // nhau nen nhin la biet dau nao mo doan lap, dau nao dong.
+        loopSMarkerColor = color(resources, R.color.song_loop_marker_start)
+        loopEMarkerColor = color(resources, R.color.song_loop_marker_end)
+
+        measureNumberColor = color(resources, R.color.song_measure_number)
+    }
+
+    private fun color(resources: Resources, @ColorRes id: Int): UIColorModel {
+        val argb = resources.getColor(id, null)
+        return UIColorModel(Color.red(argb), Color.green(argb), Color.blue(argb))
     }
 }
