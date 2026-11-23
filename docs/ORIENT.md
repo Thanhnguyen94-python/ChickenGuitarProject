@@ -574,6 +574,7 @@ Tên theo vai trò | `wood` `wood_raised` `pine` `wood_light` `amber_on_dark` `a
 Màu tờ nhạc | cùng hai file, tên `song_*` — đọc bởi `TGSongViewStyles.loadColors()` |
 Kiểu hộp thoại dùng chung | `TGDialog.Alert` trong `res/values/styles.xml` |
 Nối vào Material | `AppBaseTheme` trong `res/values/styles.xml` |
+Nạp lại màu khi đổi chế độ giữa lúc chạy | `TGActivity.applyThemeColors()` + `TGDrawerManager.reloadThemeColors()` + `TGTabKeyboard.reloadThemeColors()` (T59) — xem BẪY 40/41 |
 
 **BẪY 37 — khai một `<color name="surface">` KHÔNG làm `?attr/colorSurface` đổi
 theo.** Tên trong `colors.xml` và vai trò của Material là hai thứ khác nhau.
@@ -603,36 +604,60 @@ phần canvas **ngoài** hình thang phải được tô riêng trong `TGSongVie
 bên cạnh bản nhạc. Hồi giấy còn trắng thì không ai thấy lỗi này.
 
 **BẪY 40 — đổi chế độ sáng/tối KHÔNG dựng lại Activity.** Manifest khai
-`android:configChanges="…|uiMode"`, và `TGSongViewController` là singleton theo
-`TGContext` nên sống qua mọi lần đổi chế độ. **Bản nhạc không tự đổi màu** —
-phải có người gọi tay. Đường đó là
-`TGActivity.onConfigurationChanged` → `TGSongViewController.reloadColors()`, và
-hàm đó phải làm đủ ba bước: `songStyles.loadColors` → `layout.loadStyles` (vì
-`TGResources` giữ bản sao của màu) → `resetLayout` (BẪY 5: `redraw()` vẽ lại từ
-ảnh đệm cũ). Thiếu bước nào cũng là "đổi chế độ mà không thấy gì đổi".
+`android:configChanges="…|uiMode"`, nên **không ai nạp lại gì cả** khi người dùng
+đổi chế độ giữa lúc chạy. Hai nửa, cả hai đều phải gọi tay, và cả hai **đã được
+nối từ T59 (23/11)** trong `TGActivity.onConfigurationChanged`:
 
-**BẪY 41 — màu đặt trong XML cũng KHÔNG đổi khi đổi chế độ lúc đang chạy.**
-Câu "giao diện XML tự đổi màu" trong bản BẪY 40 cũ là **sai**, đã đo lại ở
-T45b: bật `cmd uimode night yes` khi app đang mở thì tờ nhạc, chip chế độ và
-mọi thứ vẽ bằng `Canvas` đổi **ngay**, còn hai thanh công cụ và mọi
-`android:background="@color/…"` / `android:textColor="@color/…"` **đứng yên**
-cho tới khi app được mở lại. Lý do cùng gốc với BẪY 40: không dựng lại Activity
-thì không có ai nạp lại layout, và màu trong XML chỉ được tra **một lần lúc
-thổi layout**.
+| Nửa | Ai nạp lại |
+|---|---|
+Tờ nhạc (vẽ bằng Canvas, màu nằm trong singleton `TGSongViewController`) | `reloadColors()` — T45a |
+Khung giao diện (màu viết trong XML) | `applyThemeColors()` + `TGDrawerManager.reloadThemeColors()` + `TGTabKeyboard.reloadThemeColors()` — T59 |
 
-Hệ quả khi đi kiểm: **đổi chế độ bằng `cmd uimode night` rồi chụp ngay là ra
-ảnh NỬA VỜI** — nhìn y hệt "token night không có tác dụng". Muốn xem màu XML ở
-chế độ kia thì phải `am force-stop` rồi mở lại. Đã mất một lượt vì chuyện này.
+`reloadColors()` phải làm đủ ba bước: `songStyles.loadColors` →
+`layout.loadStyles` (vì `TGResources` giữ bản sao của màu) → `resetLayout`
+(BẪY 5: `redraw()` vẽ lại từ ảnh đệm cũ). Thiếu bước nào cũng là "đổi chế độ mà
+không thấy gì đổi".
 
-Cách viết không dính bẫy: màu nào được đọc **tại lúc vẽ**
-(`getResources().getColor(res, null)` trong `onDraw`) thì tự đúng ở cả hai chế
-độ mà không cần ai gọi lại — `TGModeSwitchView` và `TGSongView.paintFocusMarker`
-làm đúng kiểu đó.
+**ĐỪNG bỏ `uiMode` khỏi `configChanges` để "làm cho sạch".** Đã cân nhắc và bác
+ở T59: `TGActivity.findContext()` tạo `TGContext` theo **từng Activity**
+(`private var context: TGContext? = null`), nên dựng lại Activity là có một
+`TGContext` mới → `TGDocumentManager` mới → **mất bài đang soạn ngay tại chỗ**,
+cộng thêm mất chế độ đang ở, vị trí cuộn, ô nhịp đang chọn, mức phóng, bàn phím.
+`TGSessionRecoveryManager` (T54) chỉ cứu khi **tiến trình** bị giết, nó không
+phải lưới an toàn cho một lần `recreate()` trong cùng tiến trình.
 
-**Người dùng thật cũng dính:** ai đổi chế độ hệ thống trong lúc app đang mở sẽ
-thấy giao diện nửa sáng nửa tối cho tới khi mở lại app. **Chưa chữa** — chữa
-tử tế là bỏ `uiMode` khỏi `configChanges` (Activity dựng lại, rủi ro mất bài
-đang soạn) hoặc đặt lại từng màu bằng tay trong `onConfigurationChanged`.
+**BẪY 41 — màu đặt trong XML chỉ được tra MỘT LẦN lúc thổi layout.** Đây là lý do
+gốc của nửa thứ hai ở trên: `getResources()` **đã** trả về giá trị của
+`values-night/` ngay sau khi đổi chế độ, nhưng `android:background="@color/…"` /
+`android:textColor="@color/…"` / `app:tint="?attr/…"` đã được tra xong từ lúc thổi
+layout và không ai tra lại.
+
+**Đã chữa cho màn hình chính ở T59 (23/11).** Cách chữa, theo thứ tự ưu tiên:
+
+1. Màu nào đọc **tại lúc vẽ** (`getResources().getColor(res, null)` trong
+   `onDraw`) thì tự đúng ở cả hai chế độ, không cần ai gọi lại —
+   `TGModeSwitchView` và `TGSongView.paintFocusMarker` làm đúng kiểu đó.
+2. Vài view có id → đặt lại trong `TGActivity.applyThemeColors()`. Hàm đó được
+   gọi từ **cả `onCreate`**, cố ý: lệch khỏi XML thì lệch hiện ra ngay lần mở app
+   đầu tiên chứ không âm thầm.
+3. Cả một cụm view con dùng `?attr/…` → **thổi lại cả cụm**. Ngăn kéo và bàn phím
+   số đi đường này, và mỗi cái dùng lại đúng đường thổi lại vốn đã có
+   (`TGDrawerManager.onOpenFragment`, `TGTabKeyboard.switchLayout`).
+
+**Còn hở, biết trước:** các **fragment con** chưa được thổi lại, nên ai đang mở
+một trang con rồi đổi chế độ sẽ thấy trang đó giữ màu cũ (ít gặp vì phần lớn
+đường vào trang con đã mất — BẪY 31).
+
+**Hệ quả khi đi kiểm, VẪN CÒN ĐÚNG cho mọi màn hình chưa được nối:** đổi chế độ
+bằng `cmd uimode night` rồi chụp ngay là ra ảnh nửa vời — nhìn y hệt "token night
+không có tác dụng". Muốn xem màu XML của một trang chưa nối thì `am force-stop`
+rồi mở lại. Đã mất một lượt vì chuyện này.
+
+**Bài học đắt nhất của T59: chỗ hỏng cuối cùng chỉ ẢNH CHỤP mới bắt được.** Sau
+khi chữa xong hai thanh công cụ, bàn phím số ở chế độ tối là **12 con số màu mực
+đen trên 12 phím gỗ tối** (~1,3:1, gần như vô hình). Suy từ mã thì tưởng nó ổn,
+vì **nền** bàn phím *có* đổi — nền đó là tấm kính trong suốt nằm trên nền cửa sổ,
+mà nền cửa sổ đã được đặt lại. Nền đúng + chữ sai = đúng loại lỗi câm.
 
 **Xuất PDF KHÔNG đi qua đường này.** `PDFSongWriter` dựng `PDFLayoutStyles`
 riêng (đen trên trang trắng) và `TGPrintController` nhận styles từ đó. Nên bản
@@ -671,16 +696,21 @@ Sau khi khôi phục, bấm Lưu ra hộp "Lưu thành" — đúng và an toàn.
 file cũ thì phải thêm `takePersistableUriPermission` ở đường mở file trước, đó là
 một việc riêng.
 
-**BẪY 44 — tên file SharedPreferences của trang Cài đặt CÓ CHỨA versionCode, nên
-mọi tuỳ chọn trong `preferences_main.xml` bị RESET sau mỗi lần cập nhật app.**
-`TGSharedPreferencesUtil.getSharedPreferencesName` ghép
-`chickenguitar-<versionCode>.<module>-<resource>`, nên bản mới đọc một file
-*khác* và thấy rỗng → quay về mặc định. Hệ quả khi đi kiểm: muốn bật/tắt một tuỳ
-chọn bằng adb thì phải ghi đúng file
-`shared_prefs/chickenguitar-$(versionCode).chickenguitar-settings.xml`, và nó sẽ
-vô nghĩa ngay sau lần `install -r` kế tiếp. **Chưa chữa** — đây là nợ thật với
-người dùng trên Play (mỗi lần cập nhật là mất hết tuỳ chọn), không phải chuyện
-riêng của phòng thí nghiệm.
+**BẪY 44 — tên file SharedPreferences của trang Cài đặt TỪNG chứa versionCode.
+ĐÃ CHỮA ở T59b (23/11).** `TGSharedPreferencesUtil.getSharedPreferencesName`
+ghép `chickenguitar-<versionCode>.<module>-<resource>`, nên bản mới đọc một file
+*khác* và thấy rỗng → mọi tuỳ chọn quay về mặc định sau mỗi lần cập nhật. Nay tên
+là `chickenguitar.<module>-<resource>`, và chính hàm lấy tên làm luôn việc
+**chuyển dữ liệu** từ các file mang versionCode sang rồi xoá chúng (chạy một lần
+mỗi tiến trình). Hệ quả khi đi kiểm: file cần đọc/ghi bằng adb nay là
+`shared_prefs/chickenguitar.chickenguitar-settings.xml`, và nó **sống qua**
+`install -r`.
+
+**Nhưng đừng xếp BẪY 44 vào nhóm "nợ đang chảy máu":** trang Cài đặt hiện
+**không có đường vào** — `TGPreferencesFragmentController` không được ai tham
+chiếu (cùng họ với BẪY 31), và trên máy thật `shared_prefs` **không hề có file
+settings nào**, tức là chưa ai từng ghi một tuỳ chọn. Bẫy đúng về cơ chế, chưa
+gây thiệt hại thật. Sổ nhiệm vụ từng ghi ngược lại.
 
 **`TGStorageProperties.RESOURCE` = `"settings"` và nó KHÔNG có reader riêng.**
 `TGPropertiesAdapter` chỉ đăng ký reader cho `TGTransportProperties.RESOURCE` —

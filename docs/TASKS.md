@@ -2938,6 +2938,93 @@ không có nó thì nút còn **vô hình**. Đã viết thẳng kích thước 
 trong app hiện ra không chết; mở tiếp trang **Collections** — thấy nút `+` và ba
 nút thùng rác hiện đúng màu ngà trên nền tối. Sau đó đã trả lại SAF provider.
 
+## T59 — đổi chế độ sáng/tối lúc app đang mở (23/11) — XONG, đã kiểm trên máy
+
+**Hiện tượng:** `cmd uimode night yes` lúc app đang mở thì tờ nhạc đổi màu ngay
+còn hai thanh công cụ, ngăn kéo và bàn phím số đứng yên → giao diện nửa sáng nửa
+tối cho tới khi mở lại app. Gốc: manifest khai `configChanges="…|uiMode"` nên
+Android không dựng lại Activity, mà không dựng lại thì **màu viết trong XML chỉ
+được tra đúng một lần lúc thổi layout**. T45a mới chỉ gọi `reloadColors()` cho
+phần vẽ bằng Canvas. (BẪY 40/41 — nay đã sửa lại hai bẫy đó trong ORIENT.)
+
+### Quyết định: KHÔNG bỏ `uiMode` khỏi `configChanges`
+
+Sổ nhiệm vụ nghiêng về việc để Android dựng lại Activity (đường sạch theo chuẩn
+Android), cho rằng T54 đã chặn được rủi ro mất bài. **Đọc mã thì không đúng:**
+`TGActivity.findContext()` tạo `TGContext` theo **từng Activity**
+(`private var context: TGContext? = null`), nên dựng lại Activity là có một
+`TGContext` mới → `TGDocumentManager` mới → **mất bài đang soạn ngay tại chỗ**,
+chưa kể mất chế độ đang ở, vị trí cuộn, ô nhịp đang chọn, mức phóng, bàn phím.
+`TGSessionRecoveryManager` chỉ cứu được khi *tiến trình* bị giết, nó không phải
+là lưới an toàn cho một lần `recreate()` trong cùng tiến trình.
+
+Vì vậy chọn đường (B): giữ `configChanges`, nạp lại màu bằng tay.
+`getResources()` **đã** cập nhật ngay sau khi đổi chế độ — chỉ thiếu người đọc lại.
+
+### Đã làm
+
+| Thứ | Cách |
+|---|---|
+`TGActivity.applyThemeColors()` | Đặt lại nền cửa sổ, nền `AppBarLayout`, nền thanh phụ, màu hình vẽ + ô bấm từng nút, vạch phân cách. **Duyệt** con của hàng nút chứ không liệt kê theo id → thêm/bớt nút trong XML không phải sửa hàm |
+Gọi từ **cả** `onCreate` | Để nếu hàm đó lệch khỏi XML thì lệch hiện ra ngay lần mở app đầu tiên, không âm thầm chờ một lần đổi chế độ (CLAUDE.md: danh sách thứ hai là nguồn lỗi câm) |
+`TGDrawerManager.reloadThemeColors()` | Thổi lại ngăn kéo qua chính `onOpenFragment` — đường vẫn chạy mỗi lần đổi trang |
+`TGTabKeyboard.reloadThemeColors()` | Thổi lại bàn phím qua đúng ba bước của `switchLayout()` — đường vẫn chạy mỗi lần đổi kiểu bàn phím |
+
+Hai cụm sau **không đặt lại từng màu được**: màu của chúng nằm trong `?attr/…`
+của hàng chục view con. Thổi lại cả cụm là rẻ và không có danh sách nào để lệch.
+
+### Bàn phím số: lỗi thứ hai, chỉ ảnh chụp mới bắt được
+
+Sau khi chữa xong hai thanh công cụ, ảnh chụp ở chế độ tối cho thấy **12 con số
+của bàn phím là màu mực đen nằm trên 12 phím gỗ tối** (`?attr/colorOnSurface`
+của chế độ sáng, đo được ~1,3:1 — gần như vô hình), và các phím hổ phách thì
+đang là `#A85C00` trên nền tối. Không suy ra từ mã được, vì nền bàn phím *có*
+đổi (nó là tấm kính trong suốt trên nền cửa sổ, mà nền cửa sổ đã được đặt lại).
+Chữa bằng `reloadThemeColors()` của bàn phím. Sau khi chữa: ngà + `#FFCC80`.
+
+### Đã kiểm bằng mắt (Galaxy Tab, KHÔNG mở lại app)
+
+1. Mở ở chế độ sáng → `night yes` → `night no`: cả hai thanh, chip, tờ nhạc,
+   ngăn kéo, bàn phím đổi **đồng bộ** ở cả hai chiều. `pid` không đổi suốt.
+2. Gõ ba nốt (3-5-7) **chưa lưu** rồi đổi chế độ hai chiều: **ba nốt còn nguyên**,
+   vẫn ở chế độ Soạn, vẫn đúng vị trí cuộn, bàn phím vẫn mở.
+3. Mở ngăn kéo ở cả hai chế độ: đúng màu.
+
+### Còn hở, KHÔNG sửa ở T59
+
+- **Chữ trắng trên thanh tab của ngăn kéo ở chế độ tối** (`Tập tin` / `Tài khoản`
+  trên nền `#FFB300`, ~2,1:1). Đã đối chiếu pixel: **y hệt khi mở app sạch ở chế
+  độ tối**, nên là nợ có sẵn chứ không phải T59 gây ra. → ghi vào T58.
+- Các **fragment con** (không phải trang chính) cũng không được thổi lại. Ai đang
+  mở một trang con rồi đổi chế độ sẽ thấy trang đó giữ màu cũ. Chưa gặp trên
+  thực tế vì hầu hết đường vào trang con đã mất (BẪY 31).
+
+## T59b — bỏ versionCode khỏi tên file SharedPreferences (23/11) — XONG
+
+BẪY 44. Tên cũ `chickenguitar-<versionCode>.<module>-<resource>` → mỗi lần cập
+nhật app là đọc một file khác và thấy rỗng. Nay tên là
+`chickenguitar.<module>-<resource>`, và `getSharedPreferencesName` làm luôn việc
+**chuyển dữ liệu**: quét `shared_prefs`, chép file có versionCode lớn nhất sang
+tên mới (không ghi đè nếu tên mới đã có dữ liệu), rồi xoá hết file cũ.
+
+Đặt việc chuyển trong chính hàm lấy tên vì đó là chỗ duy nhất cả hai đường đọc
+đều đi qua — `TGPreferencesFragment` chỉ **xin tên** rồi tự mở
+(`setSharedPreferencesName`) nên không chen vào sau được.
+**Không** đụng tới `TGStorageProperties.RESOURCE` / `TGTransportProperties.RESOURCE`
+(ghi chú T54).
+
+**Đã kiểm trên máy:** đặt một file `chickenguitar-179543237.chickenguitar-settings.xml`
+có ba mục, mở app → `chickenguitar.chickenguitar-settings.xml` ra đúng ba mục đó
+và file cũ biến mất. Đã dọn sạch file thử sau khi kiểm.
+
+**SỔ NHIỆM VỤ NÓI SAI MỘT CHỖ:** brief gọi đây là "nợ thật với người dùng trên
+Play". Thật ra **trang Cài đặt hiện không có đường vào** —
+`TGPreferencesFragmentController` không được ai tham chiếu (cùng họ với BẪY 31),
+và `shared_prefs` của máy thật **không hề có file settings nào**, tức là chưa ai
+từng ghi một tuỳ chọn. Nên BẪY 44 đúng về cơ chế nhưng **chưa gây thiệt hại cho
+người dùng**. Vẫn nên chữa (rẻ, và là bẫy chờ sẵn cho ngày trang Cài đặt có
+đường vào trở lại), nhưng đừng xếp nó vào nhóm "nợ đang chảy máu".
+
 ## T55 — Ban dieu khien phat che khuat ban nhac
 
 Chu du an quan sat 23/11: o che do Phat, ban dieu khien (TGPlayDeckView) phu len
@@ -2990,3 +3077,11 @@ o che do toi dung nhu nut hop am vua roi.
 BAI HOC (da tra gia hai lan): doi anh bitmap thanh vector thi PHAI them luon
 `android:tint` nhu cac vector anh em - moi thuoc tinh to mau cua hang xom deu da
 bo qua cai nut do tu truoc.
+
+**Thêm ở T59 (23/11):** không gặp ảnh bitmap nào trên đường đổi chế độ — hai
+thanh công cụ và bàn phím số đều là vector có `tint`, nên không có nút nào mất
+màu. Nhưng bắt được **một chỗ tương phản sai, không phải bitmap**: thanh tab của
+ngăn kéo ở chế độ tối là **chữ trắng trên nền hổ phách `#FFB300`** (`Tập tin` /
+`Tài khoản`), đo được ~2,1:1 — dưới chuẩn 4,5:1. Đã đối chiếu pixel: y hệt khi
+mở app sạch ở chế độ tối, nên là nợ có sẵn. Chữa đúng cách là lấy `onPrimary`
+(`#241A12` ở chế độ tối) làm màu chữ cho thanh tab đó, đừng ghi cứng trắng.
