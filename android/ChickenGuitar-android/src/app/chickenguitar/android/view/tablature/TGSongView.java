@@ -111,6 +111,11 @@ public class TGSongView extends View {
 	private boolean focusHorizontal;
 	private float focusFadeLength;
 	private TGPlayDeckView playDeck;
+	/**
+	 * T55: khung nhin SAU KHI tru phan day bi ban dieu khien che. Mot o dung
+	 * lai, khong sinh moi moi khung hinh - ham dung no chay trong vong ve.
+	 */
+	private final UIRectangle unobstructed = new UIRectangle();
 	/** T36a: thanh cong cu ngu canh cua vung chon. Tim mot lan roi nho lai. */
 	private TGSelectionToolbarView selectionToolbar;
 	/** Vung sang cua che do Phat, tinh san luc ve ban nhac. */
@@ -213,7 +218,14 @@ public class TGSongView extends View {
 			// khong doi trong luc keo, lam lai no moi khung se mat 20-25ms va giat.
 			this.controller.getNoteDragController().paint(this.controller.getLayout(), painter);
 
-			this.controller.updateScroll(area);
+			// T55: TRU phan day bi ban dieu khien che. Lam o day la lam mot the
+			// hai viec: maximum cuon Y tang them dung bang phan bi che (neu
+			// khong thi he thong CUOI bai khong bao gio keo len khoi ban duoc),
+			// va moi phep "co nam trong khung nhin khong" ben duoi hoi dung cai
+			// khung NHIN THAY DUOC.
+			UIRectangle visible = this.unobstructedArea(area);
+
+			this.controller.updateScroll(visible);
 
 			// Phai lam o day chu khong phai luc mo file: chi den luc ve moi biet
 			// khung nhin that su rong/cao bao nhieu va o nhip dang rong bao nhieu.
@@ -232,7 +244,7 @@ public class TGSongView extends View {
 
 			this.playFocusValid = false;
 			if (MidiPlayer.getInstance(this.context).isRunning()) {
-				this.paintTablaturePlayMode(painter, area);
+				this.paintTablaturePlayMode(painter, area, visible);
 			}
 			// Si no estoy reproduciendo y hay cambios
 			// muevo el scroll al compas seleccionado
@@ -246,7 +258,7 @@ public class TGSongView extends View {
 				// that (bam mui ten, cham vao not) thi khong co co nao duoc dat,
 				// nen man hinh van chay theo con tro nhu cu.
 				if (!viewportRestored) {
-					this.moveScrollTo(this.controller.getCaret().getMeasure(), area);
+					this.moveScrollTo(this.controller.getCaret().getMeasure(), visible);
 				}
 			}
 
@@ -259,15 +271,19 @@ public class TGSongView extends View {
 		}
 	}
 
-	public void paintTablaturePlayMode(UIPainter painter, UIRectangle area) {
+	/**
+	 * @param area   ca khung nhin - dung de VE (den roi phu kin man hinh).
+	 * @param visible phan con NHIN THAY, da tru ban dieu khien - dung de CUON.
+	 */
+	public void paintTablaturePlayMode(UIPainter painter, UIRectangle area, UIRectangle visible) {
 		TGTransportCache transportCache = TGTransport.getInstance(this.context).getCache();
 		TGMeasureImpl measure = transportCache.getPlayMeasure();
 		TGBeatImpl beat = transportCache.getPlayBeat();
 		if (measure != null && measure.hasTrack(this.controller.getCaret().getTrack().getNumber())) {
 			if ((this.controller.getLayout().getStyle() & TGLayout.CONTINUOUS_SCROLL) != 0) {
-				this.moveScrollToCenter(measure, beat, area);
+				this.moveScrollToCenter(measure, beat, visible);
 			} else {
-				this.moveScrollTo(measure, area);
+				this.moveScrollTo(measure, visible);
 			}
 
 			// Vung sang tinh TAI DAY, tu chinh o nhip/not ma lop ve vua dung.
@@ -910,6 +926,14 @@ public class TGSongView extends View {
 	}
 
 	private void notifyTouchLocked() {
+		TGPlayDeckView deck = this.findPlayDeck();
+		if (deck != null) {
+			deck.pulseLock();
+		}
+	}
+
+	/** Tim mot lan roi nho lai: ham goi no chay trong vong ve. */
+	private TGPlayDeckView findPlayDeck() {
 		if (this.playDeck == null) {
 			View root = this.getRootView();
 			if (root != null) {
@@ -919,9 +943,59 @@ public class TGSongView extends View {
 				}
 			}
 		}
-		if (this.playDeck != null) {
-			this.playDeck.pulseLock();
+		return this.playDeck;
+	}
+
+	/**
+	 * Bao nhieu pixel o DAY khung nhin dang bi ban dieu khien che do Phat che
+	 * mat (T55). Khong o che do Phat thi ban an va ham tra 0.
+	 *
+	 * <p><b>Vi sao hoi bang {@code getTop()}.</b> Ban dieu khien va view nay la
+	 * hai con cua CUNG mot {@code FrameLayout} ({@code main_body}, xem
+	 * {@code view_main.xml}) va view nay {@code match_parent}, nen toa do bo cuc
+	 * cua ban da cung he voi toa do trong view nay - khong phai quy doi qua man
+	 * hinh. Dung lai dung cach T41 viec 1 da dung cho thanh cong cu vung chon ne
+	 * chip che do; day KHONG phai mot co che thu hai.
+	 *
+	 * <p><b>Vi sao KHONG cong {@code translationY}.</b> Luc vao/ra che do Phat
+	 * ban truot len/xuong trong 260ms. Neu lay ca do truot thi phan bi che doi
+	 * moi khung hinh, keo theo gia tri cuon nhay giat suot cu truot. Lay cho
+	 * DUNG YEN cua ban: phan bi che doi dung mot lan, roi ban nhac tu troi toi
+	 * cho moi bang {@code easeTowards} san co.
+	 *
+	 * <p><b>Ban che qua nua khung nhin thi THA DE NGUYEN.</b> Don ban nhac vao
+	 * mot khe hep con te hon bi che - cung ly le voi T41 viec 1 ("duoi khong du
+	 * cho thi tha de nguyen o tren"). Tren may that ban cao ~450px tren khung
+	 * nhin ~1270px nen khong cham han nay.
+	 */
+	private float getPlayDeckInset() {
+		TGPlayDeckView deck = this.findPlayDeck();
+		if (deck == null || deck.getVisibility() != View.VISIBLE || deck.getHeight() <= 0) {
+			return 0f;
 		}
+		float height = this.getHeight();
+		float inset = (height - deck.getTop());
+		if (inset <= 0f || height <= 0f) {
+			return 0f;
+		}
+		return Math.min(inset, (height / 2f));
+	}
+
+	/**
+	 * Khung nhin con NHIN THAY DUOC: {@code area} tru phan bi ban dieu khien
+	 * che (T55). Khong bi che thi tra ve chinh {@code area}, khong dung toi o
+	 * dem - de duong di thuong khong khac gi truoc.
+	 */
+	private UIRectangle unobstructedArea(UIRectangle area) {
+		float inset = this.getPlayDeckInset();
+		if (inset <= 0f || area == null) {
+			return area;
+		}
+		this.unobstructed.getPosition().setX(area.getX());
+		this.unobstructed.getPosition().setY(area.getY());
+		this.unobstructed.getSize().setWidth(area.getWidth());
+		this.unobstructed.getSize().setHeight(Math.max(0f, (area.getHeight() - inset)));
+		return this.unobstructed;
 	}
 
 	/**

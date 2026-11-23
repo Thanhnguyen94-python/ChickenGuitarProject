@@ -382,6 +382,28 @@ Hệ quả khi đi kiểm: `quarterSpacing` nằm ở **header của từng ô n
 một giá trị chung cả bài — nên chỉ ô nhịp nào thật sự mang từ dài mới nở ra, và
 bài **không có lời** không đổi một pixel nào (đã đối chiếu pixel ở T56).
 
+**BẪY 47 — một view ĐÈ LÊN mà không chiếm chỗ bố cục thì vùng vẽ vẫn khai là
+nó nhìn thấy hết, và mọi phép cuộn sẽ tin lời khai đó.** `TGPlayDeckView` đặt
+`layout_gravity=bottom` trong `main_body`, cố ý không ăn chỗ của bản nhạc —
+nhưng `TGSongView` vẫn đưa **cả chiều cao view** cho `updateScroll`,
+`moveScrollTo`, `moveScrollToCenter`. Hậu quả đo trên máy (T55, 24/11): ở chế độ
+Phát bố cục dọc, hệ thống đang phát được ghim vào giữa **cả view** nên nửa dưới
+của nó (hàng tab + hàng lời) nằm sau bảng; và vì `maximum` cuộn Y không cộng
+phần bị che nên **hệ thống cuối bài không bao giờ kéo lên khỏi bảng được**.
+
+Cách chữa đã làm: `TGSongView.getPlayDeckInset()` hỏi bảng bằng `getTop()` (hai
+view là con của cùng `main_body` nên cùng hệ toạ độ — **đúng cơ chế T41 việc 1**,
+không phải cơ chế thứ hai), rồi `unobstructedArea(area)` trả về khung nhìn đã
+trừ phần bị che và **đưa cho cả `updateScroll`** — một chỗ sửa, cả hai bệnh hết.
+Không cộng `translationY` (bảng trượt 260ms lúc vào/ra Phát, cộng vào là giá trị
+cuộn giật theo cả cú trượt), và che quá nửa khung nhìn thì **thôi, để nguyên**.
+
+Luật rút ra, áp cho mọi lớp phủ sau này (bàn phím số, thanh công cụ nổi, bảng
+chọn): **thứ gì đè lên bản nhạc mà không chiếm chỗ bố cục thì phải tự khai phần
+nó che, và mọi phép tính "có nằm trong khung nhìn không" phải hỏi khung nhìn đã
+trừ.** Dấu hiệu nhận ra bệnh: nội dung đúng chỗ về mặt bố cục nhưng người dùng
+vẫn không thấy, và cuộn hết cỡ cũng không lôi nó ra được.
+
 **Hai bố cục, hai hành vi ngắt dòng, đừng kết luận từ một cái.**
 `TGLayoutHorizontal` xếp **tất cả** ô nhịp trên MỘT dòng rồi cuộn ngang — ở đó
 không bao giờ thấy ngắt dòng. Chỉ `TGLayoutVertical` mới ngắt dòng

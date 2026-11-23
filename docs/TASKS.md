@@ -3144,6 +3144,90 @@ Nguyen nhan can tim: be rong o nhip tinh theo TRUONG DO not, khong tinh theo
 be rong CHU loi bai hat. Chu dai hon o nhip thi tran sang o ben canh.
 Cho soi: TGLyricImpl / cach do chu trong TGMeasureImpl.
 
+## T55 — Ban dieu khien phat khong con che ban nhac (24/11) — XONG, da kiem tren may
+
+Commit: xem `git log --grep T55`.
+
+### Nguyen nhan THAT (khong phai "ban dat qua thap")
+`TGPlayDeckView` la mot view ANH EM de len bai nhac, khai `layout_gravity=bottom`
+trong `main_body` va **khong chiem cho bo cuc** — co y tu T24b. Nhung
+`TGSongView.paintTablature` / `paintTablaturePlayMode` lai dua **ca chieu cao
+view** (`UIRectangle area`) cho `updateScroll`, `moveScrollTo` va
+`moveScrollToCenter`. Khong ai biet ~450px day man hinh da bi che, nen:
+
+1. **Ghim giua theo truc Y ghim vao giua CA view**, tuc la thap hon giua vung
+   thuc su nhin thay — nua duoi cua he thong dang phat (hang tab + hang loi) roi
+   vao sau ban. Do tren may: o nhip 6, khung con tro do keo tu y=650 den y=940
+   trong khi ban che tu y=898.
+2. **`maximum` cuon Y khong cong phan bi che**, nen cuoi bai KHONG cach nao keo
+   he thong cuoi len khoi ban — cuon het co thi day ban nhac van trung day view.
+
+Noi cach khac: khong phai ban dat sai cho, ma **khung nhin bi noi doi**.
+
+### Cach chua, va vi sao chon cach nay
+Lam **dung theo tien le T41 viec 1** (thanh cong cu vung chon ne chip che do):
+hoi view anh em bang `getTop()` — ban va `TGSongView` deu la con cua `main_body`
+va `TGSongView` la `match_parent`, nen toa do bo cuc cua ban da cung he voi toa
+do trong `TGSongView`, khong phai quy doi qua man hinh. Tim view **mot lan roi
+nho lai** (ham chay trong vong ve), **khong** `requestLayout`.
+
+Them vao `TGSongView`:
+- `getPlayDeckInset()` — bao nhieu px day khung nhin dang bi che (0 khi khong o
+  che do Phat, vi luc do ban `GONE`).
+- `unobstructedArea(area)` — `area` da tru phan do, dung mot `UIRectangle` dem
+  dung lai; khong bi che thi tra ve **chinh `area`** nen duong di thuong khong
+  doi mot byte nao.
+- `paintTablaturePlayMode` nay nhan hai khung: `area` de VE (den roi van phu kin
+  man hinh) va `visible` de CUON.
+
+Ba quyet dinh, dung ban lai:
+1. **KHONG cong `translationY`.** Luc vao/ra Phat ban truot 260ms; lay ca do
+   truot thi phan bi che doi moi khung hinh va gia tri cuon giat theo suot cu
+   truot. Lay cho dung yen: phan bi che doi dung mot lan, ban nhac tu troi toi
+   cho moi bang `easeTowards` san co.
+2. **Ban che qua NUA khung nhin thi tha de nguyen** (kep `inset <= height/2`).
+   Don ban nhac vao mot khe hep con te hon bi che — cung ly le voi T41 viec 1
+   ("duoi khong du cho thi tha de nguyen o tren"). Tren may that ban cao ~450px
+   tren khung nhin ~1270px nen khong cham han nay.
+3. **Dua `visible` cho `updateScroll` luon**, chu khong chi cho hai ham cuon:
+   mot cho sua thi `maximum` cuon tu dong cong them dung bang phan bi che, nen
+   he thong cuoi bai keo len khoi ban duoc. Day la nua thu hai cua benh.
+
+Khong them lenh moi nen khong dung toi BAY 1.
+
+### Da kiem tren may (Galaxy Tab R52Y509V2CY, bai thu RIENG `t38.cg`)
+Moi moc duoi day deu la **anh chup da tu xem bang Read tool**, cung mot bai,
+cung mot o nhip, cung mot cu bam:
+- **TRUOC/SAU o bo cuc DOC, dang phat o nhip 6**: truoc — khung con tro do keo
+  xuong duoi mep ban, hang tab va ca dong loi "chenh venh kho khan" nam SAU ban.
+  Sau — ca he thong (khuong + tab + loi) nam gon TREN ban, mep duoi dong loi o
+  y=663 con mep tren ban o y=780.
+- **Cuoi bai (lap o 33–35)**: o nhip 35 — o nhip CUOI cung cua bai — hien du ca
+  dong loi "nhau." tren ban. Day la phan `updateScroll`; truoc khi sua thi cuon
+  het co van khong keo duoc no len.
+- **Bo cuc NGANG**: khong hoi quy — ban nhac van o nua tren, he thong dang phat
+  (o nhip 34) hien du ca dong loi tren ban.
+- **Che do TOI**: kiem ca ngang lan doc, hinh hoc y het che do sang.
+- **Muot**: `gfxinfo` trong suot mot luot phat o bo cuc doc: 50th 19ms, 90th
+  24ms — dung bang no T7c da biet (cuon ban nhac 19–20ms/khung), khong them gi.
+  Thay doi nay chi them mot phep doc `getTop()` cua view da nho san moi khung.
+- Logcat khong co loi nao cua app. May da tra ve nguyen trang (`night auto`,
+  `stay_on_while_plugged_in 0`), 13 tep `.cg` cua chu du an con nguyen
+  (`50 năm về sau.cg` 4441 byte, 2026-07-03 19:05).
+
+### Chua chua / con ngo
+- **Ban che theo chieu NGANG thi chua ai lo.** O bo cuc ngang, vi tri dang phat
+  duoc ghim o GIUA man hinh theo truc X — dung cot ma ban nam duoi. Hien khong
+  thay vi ban nhac o nua tren, nhung neu sau nay phong to den muc mot he thong
+  cao hon vung con lai thi se lo ra. Luc do phai ne theo truc X hoac thu ban
+  lai, khong phai sua lai cho nay.
+- **Vao che do Phat ma CHUA bam phat thi khong tu cuon.** Chi khi con tro doi
+  cho (`caret.hasChanges()`) hoac bat dau phat moi co ai goi ham cuon. Dung o
+  dau bai thi khong sao (o nhip 1 o tren cung), nhung neu dang xem o nhip nam
+  sau ban roi moi doi sang Phat thi phai bam phat no moi nhay len.
+- Chua do tren man hep 360dp. Han "che qua nua thi thoi" sinh ra chinh cho do;
+  tren man hep ban cao tuong doi hon nen co the cham han va khong ne nua.
+
 ## T57 — Don lai thanh cong cu
 
 Chu du an quan sat 23/11, hoi thang ba dieu:
