@@ -918,4 +918,18 @@
 	<string name="recovery_restored">Restored your unsaved work</string>
 	<string name="recovery_restored_named">Restored your unsaved work: %1$s</string>
 	<string name="recovery_restored_save_now">Save now</string>
+
+	<!-- T46: mau cac doi tuong tren ban nhac -->
+	<string name="song_colors_entry">Song colors…</string>
+	<string name="song_colors_title">Song colors</string>
+	<string name="song_colors_hint_light">Editing the LIGHT theme. The dark theme keeps its own colors.</string>
+	<string name="song_colors_hint_dark">Editing the DARK theme. The light theme keeps its own colors.</string>
+	<string name="song_colors_default_cell">Original</string>
+	<string name="song_colors_reset">Reset to default</string>
+	<string name="song_color_paper">Paper</string>
+	<string name="song_color_score_note">Staff notes</string>
+	<string name="song_color_tab_note">Tab numbers</string>
+	<string name="song_color_line">Staff lines</string>
+	<string name="song_color_ink">Lyrics and text</string>
+	<string name="song_color_measure_number">Measure numbers</string>
 </resources>

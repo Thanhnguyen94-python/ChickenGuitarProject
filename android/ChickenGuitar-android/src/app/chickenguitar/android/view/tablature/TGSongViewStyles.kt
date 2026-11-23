@@ -4,6 +4,8 @@ import android.content.res.Resources
 import android.graphics.Color
 import androidx.annotation.ColorRes
 import app.chickenguitar.android.R
+import app.chickenguitar.android.application.TGApplication
+import app.chickenguitar.android.view.dialog.viewoptions.TGSongColorPrefs
 import app.chickenguitar.graphics.control.TGLayoutStyles
 import app.chickenguitar.ui.resource.UIColorModel
 import app.chickenguitar.ui.resource.UIFontModel
@@ -89,16 +91,22 @@ class TGSongViewStyles(resources: Resources) : TGLayoutStyles() {
      * chuoi do - dung goi thang ham nay tu cho khac.
      */
     fun loadColors(resources: Resources) {
-        foregroundColor = color(resources, R.color.song_ink)
-        backgroundColor = color(resources, R.color.song_paper)
+        // T46: sau mau duoi day nguoi dung doi duoc (hop thoai "Mau ban nhac").
+        // `userColor` tra ve lua chon cua nguoi dung cho CHE DO DANG HIEN, hoac
+        // gia tri trong colors.xml neu ho chua chon gi. Danh sach cac doi tuong
+        // doi duoc nam o MOT cho: TGSongColorPrefs.ITEMS.
+        foregroundColor = userColor(resources, TGSongColorPrefs.INK)
+        backgroundColor = userColor(resources, TGSongColorPrefs.PAPER)
 
-        lineColor = color(resources, R.color.song_line)
+        lineColor = userColor(resources, TGSongColorPrefs.LINE)
         lineColorInvalid = color(resources, R.color.song_line_invalid)
 
         // Hai mau KHAC NHAU cho not khuong nhac va so ngan tab la quyet dinh cua
-        // chu du an: nhin la phan biet duoc ngay dang doc dong nao.
-        scoreNoteColor = color(resources, R.color.song_score_note)
-        tabNoteColor = color(resources, R.color.song_tab_note)
+        // chu du an: nhin la phan biet duoc ngay dang doc dong nao. Nguoi dung
+        // doi duoc hai mau nay, nhung van la HAI muc rieng - khong co duong nao
+        // gop chung lam mot.
+        scoreNoteColor = userColor(resources, TGSongColorPrefs.SCORE_NOTE)
+        tabNoteColor = userColor(resources, TGSongColorPrefs.TAB_NOTE)
 
         playNoteColor = color(resources, R.color.song_play_note)
 
@@ -111,7 +119,7 @@ class TGSongViewStyles(resources: Resources) : TGLayoutStyles() {
         loopSMarkerColor = color(resources, R.color.song_loop_marker_start)
         loopEMarkerColor = color(resources, R.color.song_loop_marker_end)
 
-        measureNumberColor = color(resources, R.color.song_measure_number)
+        measureNumberColor = userColor(resources, TGSongColorPrefs.MEASURE_NUMBER)
 
         // T45b: o vuong con tro. Truoc day KHONG AI dat mau nay nen con tro ve
         // bang mau mac dinh cua painter (den) - o che do toi no chim han vao
@@ -123,6 +131,22 @@ class TGSongViewStyles(resources: Resources) : TGLayoutStyles() {
 
     private fun color(resources: Resources, @ColorRes id: Int): UIColorModel {
         val argb = resources.getColor(id, null)
+        return UIColorModel(Color.red(argb), Color.green(argb), Color.blue(argb))
+    }
+
+    /**
+     * T46: mau nguoi dung chon cho doi tuong nay, hoac mau trong colors.xml neu
+     * ho chua chon gi.
+     *
+     * Context lay tu `TGApplication` chu khong tu Activity: lop nay la mot phan
+     * cua singleton `TGSongViewController`, no song qua moi Activity. Va bo
+     * Resources truyen vao day CHINH la bo ma `TGSongColorPrefs` hoi "dang sang
+     * hay toi" - mot nguon duy nhat, nen mau mac dinh va mau nguoi dung khong
+     * bao gio den tu hai che do khac nhau.
+     */
+    private fun userColor(resources: Resources, item: TGSongColorPrefs.Item): UIColorModel {
+        val argb = TGSongColorPrefs.getEffectiveColor(
+            TGApplication.getAppContext(), resources, item)
         return UIColorModel(Color.red(argb), Color.green(argb), Color.blue(argb))
     }
 }

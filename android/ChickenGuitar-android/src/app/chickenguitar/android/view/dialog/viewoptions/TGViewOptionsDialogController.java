@@ -307,6 +307,15 @@ public class TGViewOptionsDialogController implements TGDialogController {
             }
         });
 
+        // T46: duong vao hop thoai mau ban nhac. DONG hop nay truoc roi mo hop
+        // kia, khong xep hai hop thoai chong len nhau: TGActivity.isDialogShowing
+        // la mot co DUY NHAT, nen hop con dong lai se bao "khong con hop thoai
+        // nao" trong khi hop cha van mo, va thanh cong cu mo lai khoa dang sai.
+        view.findViewById(R.id.option_song_colors).setOnClickListener(v -> {
+            dialog.dismiss();
+            activity.openDialog(new TGSongColorsDialogController());
+        });
+
         // Đảm bảo khi đóng hoặc chạm ra ngoài Dialog thì trạng thái Dialog của Activity được reset chuẩn chỉnh
         dialog.setOnDismissListener(d -> activity.resetDialogState());
 

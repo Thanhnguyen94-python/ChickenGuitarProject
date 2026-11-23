@@ -3067,6 +3067,64 @@ Nay nhớ lại kết quả, xoá khi lời đổi.
 - Hộp "Thêm ô nhịp" còn nhãn tiếng Anh `Add Count:` và dùng ô chọn số — đúng
   kiểu desktop cũ mà `CLAUDE.md` bảo thay bằng thanh trượt.
 
+## T46 — Người dùng tự chọn màu bản nhạc (24/11) — XONG, đã kiểm trên máy
+
+Đường vào: **Tùy chọn hiển thị → "Màu bản nhạc…"** (hàng đầu tiên). Không dựng
+lại tab trình đơn cũ của Ngăn kéo — BẪY 31 nói rõ 10 trình đơn đó là mã chết, và
+chủ dự án đã bác kiểu đó là "nhìn rối". Học đúng cách T43 đặt "Cài đặt bè" vào
+trong hộp Quản lý bè.
+
+Sáu đối tượng đổi được: nền giấy, nốt khuông nhạc, số ngăn tab, dòng kẻ, lời bài
+hát/chữ, số ô nhịp. Danh sách nằm ở **một chỗ duy nhất** — `TGSongColorPrefs.ITEMS`
+— hộp thoại dựng hàng từ đó, `TGSongViewStyles` tra màu từ đó, nút "Trả về mặc
+định" xoá từ đó.
+
+### Quyết định kiến trúc: MỖI CHẾ ĐỘ MỘT BỘ MÀU RIÊNG
+
+Câu hỏi khó nhất của T46 là "tuỳ chọn của người dùng sống thế nào cùng chế độ
+sáng/tối". Đã chọn: **mỗi chế độ giữ một bộ riêng, lúc chỉnh là chỉnh cho chế độ
+đang hiện**. Khoá prefs mang hậu tố `_light` / `_dark`.
+
+Lý do: một bộ màu chung thì chắc chắn sinh ra chữ tối trên nền tối. Nốt navy
+`#1F3A6E` đẹp trên giấy kem, mang nguyên sang nền gỗ cam `#2B2119` thì được
+1,4:1 — mất nốt. Không có phép biến đổi nào chữa được chuyện đó mà không đổi màu
+người dùng chọn thành một màu khác — và khi đã đổi thì nó không còn là lựa chọn
+của họ nữa.
+
+### Không thể bấm ra màu không đọc được
+
+Bảng màu chia theo **vai trò**: `song_sw_paper_*` (nền) và `song_sw_mark_*` (vết
+vẽ), và cả hai bảng được định nghĩa lại trong `values-night/`. Nên ở chế độ tối
+bảng "giấy" chỉ có món tối, bảng "vết vẽ" chỉ có món sáng. Android tự lấy bộ
+đúng — không có chỗ nào trong mã phải hỏi "đang sáng hay tối" để chọn bảng.
+
+### Không đăng ký lệnh mới — cố ý
+
+Màu tờ nhạc không động vào mô hình bản nhạc: không cần hoàn tác, không cần bị
+chặn theo chế độ, không làm bản nhạc "có việc chưa lưu". Thêm một lệnh ở đây chỉ
+để "cho đúng khuôn" là tự đặt một bẫy: lệnh đó sẽ mang cờ `isDocumentModifier`
+rồi bộ khôi phục (T54) tưởng người dùng vừa sửa nhạc. Đúng như thanh trượt phối
+cảnh và ô chọn bộ giao diện vòng chọn trong cùng hộp thoại này.
+
+### Đã kiểm bằng mắt (Galaxy Tab R52Y509V2CY, ảnh đã tự xem)
+
+1. Chế độ tối: chọn nền `#1C2430` + nốt hồng → bản nhạc **đổi ngay**, hộp thoại
+   vẫn mở.
+2. Tắt hẳn app rồi mở lại → màu vẫn còn (ghi trong `app_prefs`, không mang
+   versionCode nên sống qua mọi lần cập nhật — xem BẪY 44).
+3. Chuyển sang chế độ sáng → **không** thấy bộ màu của chế độ tối; thấy bộ riêng
+   của chế độ sáng. Hai bộ tách rời, kiểm được cả hai chiều.
+4. "Trả về mặc định" ở chế độ sáng → giấy về kem `#FFFBF5`, dòng kẻ về thép.
+   Nút tự mờ đi khi không còn gì để trả về.
+5. "Trả về mặc định" ở chế độ tối → giấy về gỗ `#2B2119`.
+
+Máy đã trả về nguyên trạng: `night=auto`, `stay_on=0`, 13 tệp `.cg` của chủ dự
+án còn nguyên (`50 năm về sau.cg` 4441 byte, 2026-07-03 19:05).
+
+### Thấy được khi làm, CHƯA chữa
+- Hộp **Tùy chọn hiển thị** còn một hàng tiếng Anh: `Show Tablature`. Mọi hàng
+  khác đã tiếng Việt. Gom vào việc dọn chữ chung.
+
 ## T55 — Ban dieu khien phat che khuat ban nhac
 
 Chu du an quan sat 23/11: o che do Phat, ban dieu khien (TGPlayDeckView) phu len

@@ -49,6 +49,24 @@
 <!--                android:layout_marginBottom="12dp"-->
 <!--                android:buttonTint="@color/dark_orange" />-->
 
+            <!-- T46: duong vao hop thoai "Mau ban nhac". Dat o DAY chu khong
+                 dung lai mot tab trinh don moi: BAY 31 noi ro 10 trinh don cua
+                 Ngan keo la ma chet, va chu du an da bac kieu do la "nhin roi".
+                 Hoc dung cach T43 dat "Cai dat be" vao trong hop Quan ly be. -->
+            <Button
+                android:id="@+id/option_song_colors"
+                style="?android:attr/borderlessButtonStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:gravity="center_vertical"
+                android:paddingLeft="0dp"
+                android:text="@string/song_colors_entry"
+                android:textAllCaps="false"
+                android:textSize="15sp"
+                android:textColor="@color/dark_orange"
+                android:layout_marginBottom="4dp" />
+
             <com.google.android.material.materialswitch.MaterialSwitch
                 android:id="@+id/option_show_tablature"
                 android:layout_width="match_parent"

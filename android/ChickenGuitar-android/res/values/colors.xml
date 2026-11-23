@@ -117,6 +117,28 @@
          voi mau chip che do Phat (chip nam tren vien thuoc toi). -->
     <color name="song_play_focus_marker">#1E7A46</color>
 
+    <!-- ===== T46: BANG MAU NGUOI DUNG CHON DUOC CHO TO NHAC ============
+         Hai bang, moi bang 5 mon, CHIA THEO VAI TRO chu khong phai mot bang
+         chung:
+           song_sw_paper_* = mau GIAY. O che do sang moi mon deu la mau SANG.
+           song_sw_mark_*  = mau VET VE (chu, not, dong ke, so o nhip). O che
+                             do sang moi mon deu la mau TOI (>= 4,5:1 tren giay).
+         Nho cach chia nay nguoi dung KHONG THE chon ra "chu toi tren nen toi":
+         bang hien ra chi co nhung mon dung duoc voi nen cua che do dang hien.
+         values-night/ dinh nghia lai dung 10 ten nay bang cac mon toi (giay) va
+         sang (vet ve) - Android tu lay bo dung, khong co cho nao trong ma phai
+         hoi "dang sang hay toi". -->
+    <color name="song_sw_paper_1">#FFFFFF</color>
+    <color name="song_sw_paper_2">#F7F2E4</color>
+    <color name="song_sw_paper_3">#E9F1E8</color>
+    <color name="song_sw_paper_4">#E6EEF7</color>
+    <color name="song_sw_paper_5">#F3E8EE</color>
+    <color name="song_sw_mark_1">#241A12</color>
+    <color name="song_sw_mark_2">#1F3A6E</color>
+    <color name="song_sw_mark_3">#1E5A3A</color>
+    <color name="song_sw_mark_4">#8A1C1C</color>
+    <color name="song_sw_mark_5">#4A2A7A</color>
+
     <!-- ==================== CHIP DOI CHE DO (TGModeSwitchView) ========= -->
     <!-- Ba che do phai phan biet duoc VOI NHAU, va o dang bat phai noi hon hai
          o kia. Cach lam: o dang bat la mot mang MAU DAC sang + chu ebony dam,

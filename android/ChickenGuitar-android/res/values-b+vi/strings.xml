@@ -868,4 +868,18 @@
 	<string name="recovery_restored">Đã khôi phục bài đang soạn dở</string>
 	<string name="recovery_restored_named">Đã khôi phục bài đang soạn dở: %1$s</string>
 	<string name="recovery_restored_save_now">Lưu ngay</string>
+
+	<!-- T46: mau cac doi tuong tren ban nhac -->
+	<string name="song_colors_entry">Màu bản nhạc…</string>
+	<string name="song_colors_title">Màu bản nhạc</string>
+	<string name="song_colors_hint_light">Đang chỉnh cho chế độ SÁNG. Chế độ tối giữ bộ màu riêng.</string>
+	<string name="song_colors_hint_dark">Đang chỉnh cho chế độ TỐI. Chế độ sáng giữ bộ màu riêng.</string>
+	<string name="song_colors_default_cell">Gốc</string>
+	<string name="song_colors_reset">Trả về mặc định</string>
+	<string name="song_color_paper">Nền giấy</string>
+	<string name="song_color_score_note">Nốt khuông nhạc</string>
+	<string name="song_color_tab_note">Số ngăn tab</string>
+	<string name="song_color_line">Dòng kẻ</string>
+	<string name="song_color_ink">Lời bài hát và chữ</string>
+	<string name="song_color_measure_number">Số ô nhịp</string>
 </resources>

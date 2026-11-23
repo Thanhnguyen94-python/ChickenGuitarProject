@@ -87,6 +87,22 @@
     <color name="song_caret_other_voice">#8A9BA8</color>
     <color name="song_play_focus_marker">#6EDC8A</color>
 
+    <!-- T46: bang mau nguoi dung chon duoc. CUNG 10 TEN nhu values/, chi doi
+         gia tri: giay thanh cac mon TOI, vet ve thanh cac mon SANG. Vi vay o
+         che do toi khong the chon ra chu toi tren nen toi, va bo mau nguoi
+         dung chon o che do sang KHONG bi mang sang day (xem TGSongColorPrefs:
+         moi che do mot bo rieng). -->
+    <color name="song_sw_paper_1">#121212</color>
+    <color name="song_sw_paper_2">#332218</color>
+    <color name="song_sw_paper_3">#1A2420</color>
+    <color name="song_sw_paper_4">#1C2430</color>
+    <color name="song_sw_paper_5">#2A2A2A</color>
+    <color name="song_sw_mark_1">#F5EDE1</color>
+    <color name="song_sw_mark_2">#CFE2FF</color>
+    <color name="song_sw_mark_3">#CFF5DF</color>
+    <color name="song_sw_mark_4">#FFCDD2</color>
+    <color name="song_sw_mark_5">#E2D2FF</color>
+
     <!-- Vien thuoc cua chip che do: o che do toi to giay CUNG la go cam
          #2B2119, nen vien thuoc phai la go sang hon mot bac moi tach ra khoi
          nen. O che do sang thi nguoc lai, no la mang toi noi tren giay kem. -->
