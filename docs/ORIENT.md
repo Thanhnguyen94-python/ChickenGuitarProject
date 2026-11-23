@@ -349,6 +349,45 @@ Thêm một lời gọi nữa từ luồng giao diện là lòi ra ngay:
 **Nợ hiệu năng đã biết:** cuộn bản nhạc tốn **19–20ms/khung** (mốc dự án 16ms).
 Gốc: mỗi bước cuộn vẽ lại ảnh đệm cả bản nhạc bằng Canvas phần mềm. Đó là T7c.
 
+### Lời bài hát — ở đâu, và hai bẫy của nó (T56, 23/11)
+
+| Thứ | Ở đâu |
+|---|---|
+Vẽ lời theo từng nốt | `graphics/control/TGLyricImpl.paintCurrentNoteBeats` |
+Cắt lời thành từ | `song/models/TGLyric.getLyricBeats()` (tách theo dấu cách), `TGLyricImpl` **nhớ lại** kết quả |
+Gán từ cho ô nhịp | `TGLyricImpl.setCurrentMeasure` (lúc VẼ) và `TGLyricImpl.assignBeatIndexes` (lúc TÍNH BỀ RỘNG) — cả hai dùng chung `countMeaningfulBeats` |
+Chừa chỗ cho chữ | `TGMeasureImpl.calculateLyricQuarterSpacing` + `applyLyricWidthsInCompactMode` |
+Phông | `lyricFont` trong `TGSongViewStyles.kt` (`sans-serif 8f`), nhân `fontScale` trong `TGResources.initFonts` |
+
+**BẪY 45 — tầng bố cục KHÔNG có `UIPainter`, nên không đo được chữ bằng
+`painter.getFMWidth`.** `TGMeasureImpl.create()` (tính bề rộng) chạy từ
+`TGLayout.updateMeasures`, hoàn toàn ngoài lúc vẽ; painter chỉ tồn tại bên trong
+`paintSong`. Ai cần bề rộng chữ ở tầng bố cục phải đi qua
+`UIResourceFactory.getFontWidth(font, text)` (thêm ở T56) — và bản Android của
+nó phải dựng `Paint` **y hệt** `TGPainterImpl.setFont`, nếu không con số chừa chỗ
+lệch khỏi chữ thật và lỗi quay lại dưới dạng khác. Đây cũng là lý do
+`TGChordImpl.updateName` chỉ đo được tên hợp âm **lúc vẽ**, nên bề rộng ô nhịp
+cho hợp âm phải tính bằng công thức hình học chứ không đo chữ.
+
+**BẪY 46 — ở chế độ thường, KHÔNG nới được bề rộng của một beat riêng lẻ.**
+`TGMeasureImpl.updateComponents` đặt `beat.setPosX` từ
+`getDisplayPosition(beat.getStart(), quarterWidth)` — vị trí là một **hàm của
+trường độ**, nên `beat.setWidth()` ở đó không dời được gì. Muốn một beat có thêm
+chỗ thì phải nâng `quarterSpacing` của **cả ô nhịp** (rồi
+`header.notifyQuarterSpacing`). Hợp âm đã làm đúng kiểu đó từ trước; lời bài hát
+nay đi cùng đường. Chỉ **chế độ gọn** (`DISPLAY_COMPACT`) mới xếp beat liên tiếp
+theo `getMinimumWidth()` và nới thẳng từng beat được.
+
+Hệ quả khi đi kiểm: `quarterSpacing` nằm ở **header của từng ô nhịp**, không phải
+một giá trị chung cả bài — nên chỉ ô nhịp nào thật sự mang từ dài mới nở ra, và
+bài **không có lời** không đổi một pixel nào (đã đối chiếu pixel ở T56).
+
+**Hai bố cục, hai hành vi ngắt dòng, đừng kết luận từ một cái.**
+`TGLayoutHorizontal` xếp **tất cả** ô nhịp trên MỘT dòng rồi cuộn ngang — ở đó
+không bao giờ thấy ngắt dòng. Chỉ `TGLayoutVertical` mới ngắt dòng
+(`getTempLines`). Nút đổi giữa hai cái là `action_toggle_layout` trên thanh công
+cụ. Mất một lượt ở T56 vì tưởng đang ở bố cục dọc.
+
 Phối cảnh: `view/tablature/TGDepthRenderer.java` (`Matrix.setPolyToPoly`),
 tuỳ chọn ở `view/dialog/viewoptions/TGDepthPrefs.java`. Vẽ ở **Xem và Phát**;
 Soạn thì phẳng (toạ độ chạm phải chính xác khi sửa).

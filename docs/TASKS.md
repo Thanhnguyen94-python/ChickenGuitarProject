@@ -3025,6 +3025,48 @@ từng ghi một tuỳ chọn. Nên BẪY 44 đúng về cơ chế nhưng **chư
 người dùng**. Vẫn nên chữa (rẻ, và là bẫy chờ sẵn cho ngày trang Cài đặt có
 đường vào trở lại), nhưng đừng xếp nó vào nhóm "nợ đang chảy máu".
 
+## T56 — Lời bài hát chồng lên nhau (23/11) — XONG, đã kiểm trên máy
+
+Đã dựng lại được hiện tượng rồi mới chữa. Bài trống, bốn nốt đen, lời
+`xuong rong thuong nghieng` → ra `xuongrong  thuongghieng`, đúng y hệt ảnh chủ
+dự án gửi. Ảnh trước/sau của **cùng một bài** nằm trong báo cáo 23/11.
+
+**Nguyên nhân đúng như dự đoán, nhưng dự đoán chỉ đúng một nửa.** Bề rộng dành
+cho mỗi beat sinh ra từ trường độ nốt (`getDisplayPosition` × `quarterSpacing`)
+và không hỏi chữ bên dưới rộng bao nhiêu — đúng. Nhưng **không chữa được bằng
+cách nới từng beat**: ở chế độ thường vị trí beat là một hàm của trường độ, nên
+phải nâng `quarterSpacing` của cả ô nhịp. Các hướng khác đã loại bằng cách đọc
+mã: lời **không** gắn sai phách (phép đếm beat lúc vẽ và lúc tính là **một hàm**,
+`countMeaningfulBeats`), và phông đo trùng với phông vẽ.
+
+**Chốt: `commit c01aa75`.** Ba mảnh:
+
+| Mảnh | Việc |
+|---|---|
+`UIResourceFactory.getFontWidth(font, text)` | Đo bề rộng chữ **ngoài** lúc vẽ. Bắt buộc phải có: tầng bố cục chạy trước, lúc đó **chưa có `UIPainter` nào**. Bản mặc định ước lượng; bản Android đo thật bằng đúng `Typeface`/`textSize` mà `TGPainterImpl.setFont` dùng |
+`TGLayout.updateLyricBeatIndexes()` | Một lượt O(số ô nhịp) gán trước chỉ số từ cho từng ô nhịp, chạy **trước** vòng tính bề rộng |
+`TGMeasureImpl.calculateLyricQuarterSpacing()` | Nâng `quarterSpacing` của **riêng** ô nhịp đó cho đủ chứa từ dài nhất. Đúng y cách hợp âm đã làm sẵn ngay trên nó |
+
+**Bài không có lời thoát sớm ngay ở bước đầu** → bố cục không đổi một pixel nào.
+Đã đối chiếu pixel: ảnh bài bốn nốt không lời của bản cũ và bản mới **giống hệt
+tuyệt đối** (`ImageChops.difference(...).getbbox()` trả `None`).
+
+Đã kiểm trên máy thật: ngắt dòng sang dòng mới vẫn đúng ở bố cục dọc (4 ô nhịp,
+mỗi ô 4 từ dài 20 ký tự → tự tách thành 2 dòng, cả dòng được căn đều lẫn dòng
+cuối không căn đều đều đọc được); cả chế độ sáng lẫn tối.
+
+**Chữa kèm một chỗ tốn kém có sẵn:** `getLyricBeats()` chạy hai `replaceAll` +
+một `split` trên **cả** bài lời, và nó bị gọi cho **từng ô nhịp, mỗi lần vẽ**.
+Nay nhớ lại kết quả, xoá khi lời đổi.
+
+### Thấy được khi làm, CHƯA chữa
+- **Xoá sạch lời trong hộp thoại Lời nhạc thì lời vẫn còn trên bản nhạc.** Gõ
+  rỗng rồi bấm OK: tiêu đề đổi thành "Chưa có tên." (tức lệnh có chạy) nhưng chữ
+  không biến mất. Chưa truy ra, **không liên quan tới T56** (có từ trước, bố cục
+  không dính dáng). Việc riêng.
+- Hộp "Thêm ô nhịp" còn nhãn tiếng Anh `Add Count:` và dùng ô chọn số — đúng
+  kiểu desktop cũ mà `CLAUDE.md` bảo thay bằng thanh trượt.
+
 ## T55 — Ban dieu khien phat che khuat ban nhac
 
 Chu du an quan sat 23/11: o che do Phat, ban dieu khien (TGPlayDeckView) phu len
