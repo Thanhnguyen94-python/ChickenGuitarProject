@@ -3,6 +3,7 @@ package app.chickenguitar.android.manager.ads
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
+import app.chickenguitar.android.BuildConfig
 import app.chickenguitar.android.util.constants.Constants
 import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
@@ -30,7 +31,35 @@ class PremiumStatusRepository private constructor(context: Context) {
     private val db = FirebaseFirestore.getInstance()
     private val _isPremium = MutableStateFlow(false) //// TODO " mặc định" là false khi build bảng Release
 //    private val _isPremium = MutableStateFlow(true) //// TODO khi build để kiểm tra hiển thị quảng cáo thì đổi thành true
-    val isPremium: StateFlow<Boolean> = _isPremium.asStateFlow()
+
+    /**
+     * BAN DEBUG COI NHU DA CO PREMIUM (T43) - cung khuon voi T42 o SaveLimitManager.
+     *
+     * Vi sao: may lap trinh khong co goi Premium, nen moi cho hoi `isPremium` deu
+     * nhan false. Hau qua khi kiem thu: cac hop thoai dinh kem banner quang cao
+     * (Quan ly be, Loi bai hat, Chen chu, Tuy chon hien thi, Dan o nhip) luon bat
+     * banner len, va moi cong Premium that tren duong do se chan.
+     *
+     * Loi kem theo, dang ke: Premium dong nghia KHONG QUANG CAO. Nen ban debug
+     * cang an toan voi AdMob - AdManager cung hoi dung cho nay, nen khong con
+     * duong nao nap banner/interstitial tren may lap trinh.
+     *
+     * Vi sao dung BuildConfig.DEBUG chu khong doi `_isPremium` thanh `true`:
+     * (1) co bat tay thi phai NHO tat truoc khi xuat ban, va thu phai nho thi se
+     * co ngay quen roi lot len Play; (2) doi gia tri khoi tao cua `_isPremium` thi
+     * `loadCachedStatus()` / `refreshFromFirestore()` / `clearForSignedOutUser()`
+     * ghi de ngay sau do - nen duong tranh phai nam o CHO PHAT RA ben ngoai.
+     *
+     * Khong xoa gi: toan bo logic Firestore/RevenueCat ben duoi van chay va van
+     * ghi `_isPremium` nhu cu, khong dung toi logic mua hang. Ban release doc
+     * dung gia tri that.
+     */
+    private val premiumUnlockedForDebugBuild = BuildConfig.DEBUG
+    private val debugPremiumFlow = MutableStateFlow(true)
+
+    val isPremium: StateFlow<Boolean> =
+        if (premiumUnlockedForDebugBuild) debugPremiumFlow.asStateFlow() else _isPremium.asStateFlow()
+
     private val _isPremiumPurchased = MutableStateFlow(false)
     val isPremiumPurchased: StateFlow<Boolean> = _isPremiumPurchased.asStateFlow()
 

@@ -197,6 +197,9 @@ dài, dù nốt ngắn nhìn có vẻ ổn. Đừng lấy nốt ngắn ra làm b
 AdManager.kt             FORCE_TEST_ADS = false
 AdManager.kt             adsEnabled -> ban release luon true (khong can sua)
 PremiumStatusRepository  _isPremium khởi tạo = false
+PremiumStatusRepository  chan Premium con nguyen o ban release
+                         (T43 chi noi o debug qua BuildConfig.DEBUG - kiem lai
+                          dieu kien do van la BuildConfig.DEBUG, khong phai true)
 SaveLimitManager.kt      gioi han 3 lan luu/ngay con nguyen o ban release
                          (T42 chi noi o debug qua BuildConfig.DEBUG — kiem lai
                           dieu kien do van la BuildConfig.DEBUG, khong phai true)
