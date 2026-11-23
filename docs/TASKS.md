@@ -2848,3 +2848,145 @@ dương 30%, `_deep` lục thẫm 90%), nên xử lý cùng lúc, đừng tách 
 **Lưu ý khi làm T45b:** `#000000` xuất hiện 288 lần nhưng gần hết là đường vẽ
 trong `drawable/*.xml` (icon vector) — chỉ **một** chỗ dùng làm màu chữ
 (`layout/view_about_dialog.xml:275`). Đừng quét đổi hàng loạt `#000000`.
+
+---
+
+## T54 — không bao giờ mất bài đang soạn (23/11) — XONG, đã kiểm trên máy
+
+**Vì sao có việc này:** một Agent cài đè bản debug (`install -r`) trong lúc chủ dự
+án đang mở một bài. App mở lại ra bài trống, bài đang soạn mất hẳn. Đây không
+phải lỗi của riêng phòng thí nghiệm: Android giết tiến trình nền khi thiếu bộ
+nhớ, Play tự cập nhật app, người dùng vuốt tắt app — mọi trường hợp đó đều làm
+mất việc đang dở. Trước T54 app **không có bất kỳ cơ chế lưu tự động nào**:
+`onSaveInstanceState` chỉ ghi đúng một `putBoolean("TG_STATE_SAVED", true)`.
+
+**Đã làm:**
+- Mới: `android/.../manager/recovery/TGSessionRecoveryManager.kt`. Ghi bản nhạc đang
+  làm ra `filesDir/recovery/session.cg` + `session.properties`, bằng đúng bộ ghi
+  `.cg` sẵn có (`TGFileFormatManager` + `TGStream.TG_FORMAT`).
+- `TGActivity.kt`: tạo bộ này trong `createModules` (sau
+  `TGActionAdapterManager.initialize`), đăng ký làm post-execution listener;
+  `restorePendingSession()` trong `setupManagers`; `onPause -> flushNow()`;
+  `onDestroy -> gỡ listener + dispose`; `showRecoveryNotice()`.
+- 3 chuỗi mới: `recovery_restored`, `recovery_restored_named`,
+  `recovery_restored_save_now` (cả `values/` lẫn `values-b+vi/`).
+
+**Quyết định đã chốt (đừng bàn lại):**
+
+1. **SỰ TỒN TẠI của file khôi phục = CÒN VIỆC CHƯA LƯU.** Không so mốc thời
+   gian, không băm nội dung. File được tạo khi có lệnh sửa bản nhạc, bị xoá khi
+   `action.song.write` (lưu thật) hoặc `action.song.load` (nạp bài khác). Nhờ vậy
+   lần mở app sau chỉ phải hỏi một câu: file còn không? — và "lưu thật rồi mở lại
+   không hiện thông báo thừa" là hệ quả tự nhiên, không phải một luật riêng.
+2. **Danh sách "lệnh có sửa bản nhạc" KHÔNG viết tay.** Suỷ ra từ
+   `TGModeEditGateInterceptor` (= cờ `isDocumentModifier`, cũng là cái sinh ra cổng
+   chặn chế độ). Thêm lệnh mới vào `TGActionConfigMap` là tự động có lưu tự động.
+3. **Tuyệt đối không đi qua `SaveLimitManager`.** Lưu tự động không phải người dùng
+   bấm Lưu. Đã kiểm bằng chứng: sau trọn kịch bản thử, `save_limit.xml` vẫn là
+   `today_count=3 / last_date=20261122` — đúng như hôm trước, không đổi một đơn vị.
+4. **Khôi phục LUÔN, kèm một câu thông báo; KHÔNG hỏi trước.** Hỏi "có khôi phục
+   không" mỗi lần mở app là đặt một cái bẫy: bấm quen một nút là mất hẳn bản nhạc,
+   không lấy lại được. Thông báo: Snackbar chữ ngà trên nền gỗ `wood_raised`,
+   nút "Lưu ngay" màu hổ phách `amber_on_dark` — nền luôn tối ở cả hai chế độ nên
+   không bao giờ rơi vào trường hợp "hổ phách sáng trên nền sáng" (T45a).
+5. **KHÔNG đặt lại Uri vào `TGSafSession`.** Dự án không gọi
+   `takePersistableUriPermission`, nên quyền ghi vào Uri đó chết theo tiến trình;
+   đặt lại là `SecurityException` đúng lúc người dùng bấm Lưu. Uri + tên file chỉ
+   được lưu để **hiển thị**. Sau khi khôi phục, bấm Lưu sẽ ra "Lưu thành" — đúng
+   và an toàn. *Đây là chỗ brief đề nghị sai: brief bảo lưu đường dẫn file gốc để
+   khôi phục, nhưng chỉ dùng được để nói cho người dùng biết, không dùng được để
+   ghi đè lại.*
+6. Ghi **trên luồng riêng**, gộp các cú sửa liên tiếp trong 1,2s, nhưng không bao
+   giờ để quá 5s kể từ cú sửa đầu tiên mà chưa ghi — nếu chỉ gộp không, ai gõ liên
+   tay sẽ không được ghi lần nào. Ghi file tạm rồi đổi tên, và ghi trong
+   `TGEditorManager.lock()` để không đọc phải mô hình nửa vờ nửa chín.
+
+**Đã kiểm bằng mắt trên Galaxy Tab (ảnh đã tự xem):**
+
+| Bước | Thấy gì |
+|---|---|
+Gõ 3 nốt ở chế độ Soạn, **không lưu** | tab ra `9 5 7` + một dấu lặng; `files/recovery/session.cg` xuất hiện (850 B) |
+`am force-stop` rồi mở lại | **đúng `9 5 7` trở lại**, kèm Snackbar "Đã khôi phục bài đang soạn dở · Lưu ngay" |
+Sửa thành `6 5 7` rồi `install -r` | mở lại ra **`6 5 7`** + thông báo — đúng tình huống đã làm mất bài của chủ dự án |
+Lưu thật (ChickenGuitar 2.0) | `files/recovery/` **rỗng ngay** |
+Mở lại sau khi lưu | bài trống, **không có thông báo khôi phục** |
+
+Logcat sạch, không `AndroidRuntime`/`FATAL` nào trong cả lượt.
+
+**Chưa kiểm được bằng mắt (chỉ suy từ mã):**
+- Android giết tiến trình nền vì thiếu bộ nhớ (không giả lập được; `force-stop`
+  là thứ gần nhất và **khắc nghiệt hơn**: nó không gọi `onPause`).
+- Bài rất lớn: chưa đo thời gian ghi. Bài thử ra file 850–881 B.
+
+## T54b — BẪY 34 còn ba chỗ nữa, nhưng KHÔNG ở trang danh sách kênh (23/11) — XONG
+
+Ghi chú của T45b đoán "còn một `?attr/...Style` rỗng nữa trong
+`view_channel_list_item.xml`". **Đoán sai.** File đó còn hai `?attr/` rỗng
+(`channelListItemStyle`, `channelListItemTextViewStyle`) nhưng **cả hai view đều
+đã có `layout_width`/`layout_height` viết thẳng**, nên không chết. Hai lần
+`FATAL` trong logcat là của bản cài **trước** khi T43 chữa.
+
+Chỗ thật sự còn chết là **màn duyệt file trong app** (hiện ra khi tắt
+"Use SAF provider" trong Cài đặt), ba view không có kích thước nào:
+`view_browser.xml` (`browser_save_button`), `view_browser_collections_dialog.xml`
+(`browser_collections_dlg_add_button`), `view_browser_collections_item.xml`
+(`browser_collections_item_icon`). Style rỗng cũng là chỗ lẽ ra cấp `src`, nên
+không có nó thì nút còn **vô hình**. Đã viết thẳng kích thước 48dp + `src`
+(`cg_save` / `cg_plus` / `cg_trash`) + `tint` theo `@color/icon_tint_default`.
+
+**Đã kiểm bằng mắt:** tắt SAF provider rồi mở **Tập tin → Mở** — màn duyệt file
+trong app hiện ra không chết; mở tiếp trang **Collections** — thấy nút `+` và ba
+nút thùng rác hiện đúng màu ngà trên nền tối. Sau đó đã trả lại SAF provider.
+
+## T55 — Ban dieu khien phat che khuat ban nhac
+
+Chu du an quan sat 23/11: o che do Phat, ban dieu khien (TGPlayDeckView) phu len
+mot phan khuong tab, che mat chinh cai o nhip dang phat. Nguoi dung khong nhin
+duoc not dang keu - dung thu ho mo che do Phat de xem.
+
+Huong: ban dieu khien phai TRANH vung dang phat, khong phai chi "dat o duoi".
+Da co tien le o T41 viec 1 (thanh cong cu tranh chip che do) - doc lai cach lam
+do truoc. Hoac cho thu lai/an bot khi khong cham vao.
+
+## T56 — Loi bai hat chong len nhau
+
+Chu du an quan sat 23/11, co anh: hai tu "xuong" va "rong" de len nhau duoi
+khuong tab. Loi bo tri that, khong phai mau sac.
+
+Nguyen nhan can tim: be rong o nhip tinh theo TRUONG DO not, khong tinh theo
+be rong CHU loi bai hat. Chu dai hon o nhip thi tran sang o ben canh.
+Cho soi: TGLyricImpl / cach do chu trong TGMeasureImpl.
+
+## T57 — Don lai thanh cong cu
+
+Chu du an quan sat 23/11, hoi thang ba dieu:
+1. Copy / Paste / Xoa not - con can tren thanh khong? (T36 da co thanh cong cu
+   ngu canh noi ngay tren vung chon; ba nut nay co the da thua)
+2. Nut metronome dang ganh HAI viec: bam = bat/tat, giu 2 giay = go nhip. Chu du
+   an thay la du thua, muon tach con MOT viec.
+3. Bang phim tat phai duoc cap nhat moi khi them tinh nang moi (hien dang lac
+   hau so voi cac lenh T41-T45).
+
+Va cau hoi lon hon: PHUONG AN TOI UU THANH CONG CU, hoac bo han thanh cong cu
+de MO RONG MAN HINH. Ba phuong an da neu voi chu du an (xem bao cao 23/11):
+thanh tu an khi cuon / thanh theo che do / bo han va dung cu chi + vong chon.
+DA CHOT 23/11: PHUONG AN B - toi uu thanh cong cu theo CHE DO, KHONG bo thanh.
+
+Ly do chu du an dua ra (va la ly do dung): "khong the nao bo duoc vi con nhieu
+chuc nang nhu sheet nhac ngang doc... van dang can". Bo cuc ngang/doc, phoi canh,
+be, loi la nhung thu PHAI NHIN THAY MOI BIET LA CO. Bo thanh di khong phai la mo
+rong man hinh ma la GIAU MAT TINH NANG. Phuong an C (thuan cu chi) LOAI.
+
+Chu du an cung chot thu tu: dong cho xong viec dang do truoc, T57 lam sau.
+
+## T58 — Soi not cac anh bitmap con lai
+
+Con 9 anh PNG dang duoc dung that. Logo (tiktok, youtube, con ga) dung de la
+bitmap. Nhung vai cai la BIEU TUONG dang le phai la vector: tunning_image,
+string_count_image, sample_song, privacy_policy, bass_guitar_image,
+metronome_image_on da xoa... Chung KHONG DOI MAU theo che do duoc, nen se lo ra
+o che do toi dung nhu nut hop am vua roi.
+
+BAI HOC (da tra gia hai lan): doi anh bitmap thanh vector thi PHAI them luon
+`android:tint` nhu cac vector anh em - moi thuoc tinh to mau cua hang xom deu da
+bo qua cai nut do tu truoc.

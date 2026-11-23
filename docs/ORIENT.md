@@ -260,6 +260,29 @@ Cách bắt lại kiểu lỗi này rẻ: `grep '?attr/' res/layout` ra tên sty
 `grep` tên đó trong `res/values*/` xem có dòng **gán** không, không có thì style
 đó là rỗng.
 
+**Đã soi hết một lượt ở T54 (23/11).** Mười style là rỗng:
+`browserSaveImageButtonStyle` · `browserCollectionsDlgImageButtonSubmitStyle` ·
+`browserCollectionsDlgImageButtonDeleteStyle` · `browserElementIconStyle` ·
+`browserElementNameStyle` · `channelListStyle` · `channelListItemStyle` ·
+`channelListItemTextViewStyle` · `channelListItemDividerStyle` ·
+`buttonBarButtonStyle` (cái cuối **không** rỗng thật — AppCompat gán sẵn).
+Nhóm `tabKeyBoard*` thì **có** gán, đừng lo.
+
+Trong mười cái đó, chỉ chỗ nào view **không có `layout_width` viết thẳng** mới
+chết. Ba chỗ như vậy, và **không chỗ nào ở trang danh sách kênh** —
+`view_channel_list_item.xml` nay đã an toàn cả bốn view. Ba chỗ thật là màn
+duyệt file trong app: `view_browser.xml` (`browser_save_button`),
+`view_browser_collections_dialog.xml` (`browser_collections_dlg_add_button`),
+`view_browser_collections_item.xml` (`browser_collections_item_icon`). **Đã chữa
+ở T54** bằng cách viết thẳng 48dp + `src` + `tint`. `view_browser_element.xml`
+có hai style rỗng không kích thước nhưng **không** chết: cha nó là `TableRow`,
+mà `TableRow` tự cấp `LayoutParams` mặc định.
+
+**Hai hậu quả phụ của style rỗng, dễ quên:** (1) style còn là chỗ lẽ ra cấp
+`android:src`, nên nút không chỉ sai kích thước mà còn **vô hình**; (2) lỗi này
+chết **lúc thổi layout**, không phụ thuộc view có `visibility=GONE` hay không —
+nên đừng kết luận "view đó đang ẩn nên không sao".
+
 **BẪY 35 — cửa sổ nổi của Samsung ĂN MẤT cú chạm vào góc trên phải của app.**
 Mở app bằng Intent (BẪY 30) thì app ra ở **cửa sổ nổi**; bấm nút phóng to thì nó
 chiếm cả màn hình nhưng **vẫn là freeform**, và thanh điều khiển cửa sổ (thu nhỏ ·
@@ -616,6 +639,55 @@ riêng (đen trên trang trắng) và `TGPrintController` nhận styles từ đ�
 in không bao giờ ra nền đen dù máy đang ở chế độ tối — và ngược lại, sửa màu
 cho PDF thì phải sửa `PDFLayoutStyles`, không phải `TGSongViewStyles`.
 
+## 7c. Khôi phục bài đang soạn (T54, 23/11)
+
+| Thứ | Ở đâu |
+|---|---|
+Bộ lưu/khôi phục | `android/.../manager/recovery/TGSessionRecoveryManager.kt` |
+Nơi file nằm | `filesDir/recovery/session.cg` + `session.properties` (xem bằng `adb shell run-as com.jay.chickenguitar ls -l files/recovery/`) |
+Đường gọi | `TGActivity.createModules` (tạo + đăng ký listener) · `setupManagers` → `restorePendingSession()` · `onPause` → `flushNow()` · `onDestroy` → gỡ listener |
+Thông báo | `TGActivity.showRecoveryNotice()` — Snackbar, chữ `ivory` trên `wood_raised`, nút `amber_on_dark` |
+
+**Luật duy nhất cần nhớ: SỰ TỒN TẠI của file = CÒN VIỆC CHƯA LƯU.** Không so mốc
+thời gian, không băm nội dung. Tạo khi có lệnh sửa, xoá khi `action.song.write`
+(lưu thật) hoặc `action.song.load` (nạp bài khác). Hệ quả: lưu thật rồi mở lại
+thì **không** có thông báo khôi phục — đó là hệ quả tự nhiên, không phải một
+nhánh `if` riêng. Khi đi kiểm, `ls files/recovery/` rỗng hay không chính là câu
+trả lời, rẻ hơn mọi cách khác.
+
+**BẪY 42 — danh sách "lệnh có sửa bản nhạc" của bộ khôi phục KHÔNG phải một danh
+sách.** Nó hỏi thẳng `TGActionAdapterManager.getModeEditGateInterceptor()
+.containsActionId(id)` — tức là cờ `isDocumentModifier` trong `TGActionConfigMap`,
+cũng là cái sinh ra cổng chặn chế độ. Thêm lệnh sửa nhạc mới vào
+`TGActionConfigMap` là **tự động** có lưu tự động. Đừng thêm danh sách thứ hai ở
+đây: đó đúng loại lỗi câm mục 2 đã nói.
+
+**BẪY 43 — Uri của SAF KHÔNG sống qua tiến trình, nên đừng đặt lại vào
+`TGSafSession` khi khôi phục.** `TGSafOpenHandler`/`TGSafSaveHandler` không gọi
+`takePersistableUriPermission`, nên quyền ghi vào Uri đó mất khi app bị giết.
+Đặt lại Uri cũ là hẹn sẵn một `SecurityException` đúng lúc người dùng bấm Lưu.
+File khôi phục **có** lưu `source.uri` + `source.name` nhưng **chỉ để hiển thị**.
+Sau khi khôi phục, bấm Lưu ra hộp "Lưu thành" — đúng và an toàn. Muốn ghi đè lại
+file cũ thì phải thêm `takePersistableUriPermission` ở đường mở file trước, đó là
+một việc riêng.
+
+**BẪY 44 — tên file SharedPreferences của trang Cài đặt CÓ CHỨA versionCode, nên
+mọi tuỳ chọn trong `preferences_main.xml` bị RESET sau mỗi lần cập nhật app.**
+`TGSharedPreferencesUtil.getSharedPreferencesName` ghép
+`chickenguitar-<versionCode>.<module>-<resource>`, nên bản mới đọc một file
+*khác* và thấy rỗng → quay về mặc định. Hệ quả khi đi kiểm: muốn bật/tắt một tuỳ
+chọn bằng adb thì phải ghi đúng file
+`shared_prefs/chickenguitar-$(versionCode).chickenguitar-settings.xml`, và nó sẽ
+vô nghĩa ngay sau lần `install -r` kế tiếp. **Chưa chữa** — đây là nợ thật với
+người dùng trên Play (mỗi lần cập nhật là mất hết tuỳ chọn), không phải chuyện
+riêng của phòng thí nghiệm.
+
+**`TGStorageProperties.RESOURCE` = `"settings"` và nó KHÔNG có reader riêng.**
+`TGPropertiesAdapter` chỉ đăng ký reader cho `TGTransportProperties.RESOURCE` —
+mà hằng đó cũng bằng `"settings"`, nên hai lớp dùng chung một đường đọc. Trông
+như lỗi, thật ra là cách duy nhất `storage.use.saf.provider` được đọc. Đừng
+"dọn" một trong hai hằng đó.
+
 ## 7b. Tài khoản, tiền và thiết bị — bản đồ nhỏ nhưng đắt
 
 **Khách = `FirebaseAuth.currentUser == null`.** Không có tài khoản ẩn danh
@@ -733,8 +805,11 @@ sau với toạ độ trước nhân hệ số đó).
 **Phép đo phải làm ở chế độ Soạn.** Ở Xem và Phát bản nhạc bị **phối cảnh** bóp méo
 theo trục x, nên toạ độ trên ảnh chụp không còn tỉ lệ thẳng với toạ độ bố cục.
 
-**Phím Back THOÁT hẳn Activity và mất bài đang soạn.** Không có hộp thoại hỏi
-lại. Đóng hộp thoại thì chạm ra ngoài, đừng `input keyevent 4`.
+**Phím Back THOÁT hẳn Activity.** Không có hộp thoại hỏi lại. Đóng hộp thoại thì
+chạm ra ngoài, đừng `input keyevent 4`. Câu cũ ở đây là "và **mất bài đang
+soạn**" — **từ T54 không còn đúng**: `onPause` ghi file khôi phục nên lần mở sau
+bài trở lại (mục 7c). Vẫn nên tránh Back khi đang đo, vì nó làm app mở lại ở chế
+độ Xem và cuộn về đầu bài.
 
 **BẪY 8 — luôn truyền `-s R52Y509V2CY`.** Có một emulator thứ hai trạng thái
 `unauthorized`; thiếu `-s` là lệnh đi sai máy hoặc báo lỗi mơ hồ.
