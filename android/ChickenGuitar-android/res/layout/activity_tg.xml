@@ -259,6 +259,7 @@
                         android:scaleType="fitCenter"
                         style="@style/ModernToolbarIcon"
                         app:iconTint="?attr/colorOnSecondary"
+                        android:tint="@color/toolbar_edit_icon"
                         android:src="@drawable/cg_chord"/>
 
                     <ImageButton
