@@ -22,10 +22,14 @@
                 android:id="@+id/toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="?attr/actionBarSize"
-                android:background="#2C2C2C"
+                android:background="@color/wood"
                 app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
                 app:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
-                app:titleTextColor="?attr/colorPrimary" />
+                app:titleTextColor="@color/amber_on_dark" />
+            <!-- Thanh chinh LUON toi (go cam) o ca hai che do, nen ten bai phai
+                 dung sac ho phach cua NEN TOI. ?attr/colorPrimary o che do sang
+                 la ho phach dam #A85C00 - do tren go cam chi 3,1:1, duoi chuan
+                 chu thuong 4,5:1. amber_on_dark do 8,8:1. -->
 
             <!-- Thanh công cụ phụ. Có id vì chế độ Phát ẩn nó đi (T24b): ở Phát
                  không sửa được gì nên một hàng 17 icon sửa nhạc chỉ là nhiễu. -->
@@ -33,7 +37,7 @@
                 android:id="@+id/toolbar_edit_actions"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:background="#4db6ac"
+                android:background="@color/toolbar_edit_bg"
                 android:scrollbars="none">
 
                 <LinearLayout
@@ -49,7 +53,7 @@
                         android:layout_width="40dp"
                         android:layout_height="40dp"
                         android:layout_marginLeft="8dp"
-                        android:background="@drawable/rounded_icon_bg_2"
+                        android:background="@drawable/toolbar_icon_chip"
                         android:foreground="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="Save"
                         android:padding="8dp"
@@ -58,6 +62,7 @@
                         app:iconTint="?attr/colorOnSecondary"
                         android:clickable="true"
                         android:focusable="true"
+                        android:tint="@color/toolbar_edit_icon"
                         android:src="@drawable/cg_save" />
 
                     <ImageButton
@@ -65,13 +70,14 @@
                         android:layout_width="40dp"
                         android:layout_height="40dp"
                         android:layout_marginLeft="8dp"
-                        android:background="@drawable/rounded_icon_bg_2"
+                        android:background="@drawable/toolbar_icon_chip"
                         android:foreground="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="Copy"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
                         style="@style/ModernToolbarIcon"
                         app:iconTint="?attr/colorOnSecondary"
+                        android:tint="@color/toolbar_edit_icon"
                         android:src="@drawable/cg_copy" />
 
                     <ImageButton
@@ -79,13 +85,14 @@
                         android:layout_width="40dp"
                         android:layout_height="40dp"
                         android:layout_marginLeft="8dp"
-                        android:background="@drawable/rounded_icon_bg_2"
+                        android:background="@drawable/toolbar_icon_chip"
                         android:foreground="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="Paste"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
                         style="@style/ModernToolbarIcon"
                         app:iconTint="?attr/colorOnSecondary"
+                        android:tint="@color/toolbar_edit_icon"
                         android:src="@drawable/cg_paste" />
 
                     <View
@@ -93,45 +100,48 @@
                         android:layout_height="24dp"
                         android:layout_marginLeft="12dp"
                         android:layout_marginRight="12dp"
-                        android:background="#555555" />
+                        android:background="@color/toolbar_divider" />
 
                     <ImageButton
                         android:id="@+id/action_song_info"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="@drawable/rounded_icon_bg_2"
+                        android:background="@drawable/toolbar_icon_chip"
                         android:foreground="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="Properties"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
                         style="@style/ModernToolbarIcon"
                         app:iconTint="?attr/colorOnSecondary"
+                        android:tint="@color/toolbar_edit_icon"
                         android:src="@drawable/cg_user_list" />
 
                     <ImageButton
                         android:id="@+id/action_menu_view"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="@drawable/rounded_icon_bg_2"
+                        android:background="@drawable/toolbar_icon_chip"
                         android:foreground="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="View"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
                         style="@style/ModernToolbarIcon"
                         app:iconTint="?attr/colorOnSecondary"
+                        android:tint="@color/toolbar_edit_icon"
                         android:src="@drawable/cg_desktop" />
 
                     <ImageButton
                         android:id="@+id/action_toggle_layout"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="@drawable/rounded_icon_bg_2"
+                        android:background="@drawable/toolbar_icon_chip"
                         android:foreground="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="Toggle Layout"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
                         style="@style/ModernToolbarIcon"
                         app:iconTint="?attr/colorOnSecondary"
+                        android:tint="@color/toolbar_edit_icon"
                         android:src="@drawable/cg_split_horizontal"/>
 
                     <View
@@ -139,77 +149,82 @@
                         android:layout_height="24dp"
                         android:layout_marginLeft="12dp"
                         android:layout_marginRight="12dp"
-                        android:background="#555555" />
+                        android:background="@color/toolbar_divider" />
 
                     <ImageButton
                         android:id="@+id/action_transport_player"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="@drawable/rounded_icon_bg_2"
+                        android:background="@drawable/toolbar_icon_chip"
                         android:foreground="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="Loop Options"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
                         style="@style/ModernToolbarIcon"
                         app:iconTint="?attr/colorOnSecondary"
+                        android:tint="@color/toolbar_edit_icon"
                         android:src="@drawable/cg_infinity"/>
 
                     <ImageButton
                         android:id="@+id/action_track_list"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="@drawable/rounded_icon_bg_2"
+                        android:background="@drawable/toolbar_icon_chip"
                         android:foreground="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="Track"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
                         style="@style/ModernToolbarIcon"
                         app:iconTint="?attr/colorOnSecondary"
+                        android:tint="@color/toolbar_edit_icon"
                         android:src="@drawable/cg_playlist"/>
 
                     <ImageButton
                         android:id="@+id/action_transport_metronome"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="@drawable/rounded_icon_bg_2"
+                        android:background="@drawable/toolbar_icon_chip"
                         android:foreground="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="Metronom"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
                         app:iconTint="?attr/colorOnSecondary"
                         style="@style/ModernToolbarIcon"
+                        android:tint="@color/toolbar_edit_icon"
                         android:src="@drawable/cg_metronome"/>
                     <View
                         android:layout_width="1dp"
                         android:layout_height="24dp"
                         android:layout_marginLeft="12dp"
                         android:layout_marginRight="12dp"
-                        android:background="#555555" />
+                        android:background="@color/toolbar_divider" />
 
                     <ImageButton
                         android:id="@+id/action_delete_note_or_rest"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="@drawable/rounded_icon_bg_2"
+                        android:background="@drawable/toolbar_icon_chip"
                         android:foreground="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="Delete_note_or_rest"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
                         style="@style/ModernToolbarIcon"
                         app:iconTint="?attr/colorOnSecondary"
+                        android:tint="@color/toolbar_edit_icon"
                         android:src="@drawable/ic_delete_note_24dp"/>
 
                     <ImageButton
                         android:id="@+id/action_track_lyrics"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="@drawable/rounded_icon_bg_2"
+                        android:background="@drawable/toolbar_icon_chip"
                         android:foreground="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="Lyric"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
                         style="@style/ModernToolbarIcon"
                         app:iconTint="?attr/colorOnSecondary"
+                        android:tint="@color/toolbar_edit_icon"
                         android:src="@drawable/cg_lyrics"/>
 
 
@@ -217,26 +232,27 @@
                         android:id="@+id/action_change_text"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="@drawable/rounded_icon_bg_2"
+                        android:background="@drawable/toolbar_icon_chip"
                         android:foreground="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="Text"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
                         style="@style/ModernToolbarIcon"
                         app:iconTint="?attr/colorOnSecondary"
+                        android:tint="@color/toolbar_edit_icon"
                         android:src="@drawable/cg_text"/>
                     <View
                         android:layout_width="1dp"
                         android:layout_height="24dp"
                         android:layout_marginLeft="12dp"
                         android:layout_marginRight="12dp"
-                        android:background="#555555" />
+                        android:background="@color/toolbar_divider" />
 
                     <ImageButton
                         android:id="@+id/add_chord"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="@drawable/rounded_icon_bg_2"
+                        android:background="@drawable/toolbar_icon_chip"
                         android:foreground="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="Chord"
                         android:padding="8dp"
@@ -249,26 +265,28 @@
                         android:id="@+id/action_menu_shortcuts_help"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="@drawable/rounded_icon_bg_2"
+                        android:background="@drawable/toolbar_icon_chip"
                         android:foreground="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="Shortcuts"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
                         style="@style/ModernToolbarIcon"
                         app:iconTint="?attr/colorOnSecondary"
+                        android:tint="@color/toolbar_edit_icon"
                         android:src="@drawable/cg_keyboard"/>
 
                     <ImageButton
                         android:id="@+id/action_menu_about"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="@drawable/rounded_icon_bg_2"
+                        android:background="@drawable/toolbar_icon_chip"
                         android:foreground="?attr/selectableItemBackgroundBorderless"
                         android:contentDescription="About"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
                         style="@style/ModernToolbarIcon"
                         app:iconTint="?attr/colorOnSecondary"
+                        android:tint="@color/toolbar_edit_icon"
                         android:src="@drawable/cg_seal_question" />
 
                 </LinearLayout>

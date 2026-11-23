@@ -130,4 +130,18 @@
     <color name="mode_chip_bg">#F02B2119</color>
     <color name="mode_chip_label_idle">#A99E8F</color>
     <color name="mode_chip_label_active">#241A12</color>
+
+    <!-- ==================== HAI THANH CONG CU (activity_tg.xml) ======== -->
+    <!-- Thanh chinh truoc day la xam trung tinh #2C2C2C, thanh phu la lam
+         #4DB6AC - ca hai deu lac khoi bang mau go/ho phach, va vi la so cung
+         nen khong di theo che do. Thanh chinh giu nguyen tinh chat "luon toi"
+         (chu va bieu tuong tren do la mau sang, do overlay Dark.ActionBar quyet
+         dinh) nen chi doi sang sac go. Thanh phu thi doi theo che do that su:
+         bieu tuong cua no la 14 hinh ve mot mau, nen chi can lat mau hinh ve
+         cung luc voi mau nen la xong. -->
+    <color name="toolbar_edit_bg">#F4EBD9</color>
+    <color name="toolbar_edit_icon">#241A12</color>
+    <color name="toolbar_divider">#33241A12</color>
+    <color name="toolbar_icon_chip_fill">#14241A12</color>
+    <color name="toolbar_icon_chip_stroke">#33241A12</color>
 </resources>

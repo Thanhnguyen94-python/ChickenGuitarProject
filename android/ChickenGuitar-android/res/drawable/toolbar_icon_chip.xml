@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O bam cua thanh cong cu phu (T45b).
+     Tach rieng khoi rounded_icon_bg_2 - cai do con duoc luoi cong cu
+     (grid_menu_item) dung, ma luoi do nam tren mot nen khac han. Mot drawable
+     dung o hai nen nguoc nhau thi khong the chinh cho ca hai. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/toolbar_icon_chip_fill" />
+    <corners android:radius="8dp" />
+    <stroke android:width="1dp" android:color="@color/toolbar_icon_chip_stroke" />
+</shape>
