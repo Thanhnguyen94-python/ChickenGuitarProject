@@ -17,22 +17,22 @@ public enum TGAppMode {
 	 * Doc va tap dan. Cham chi de cuon/phong to. Khong cu chi nao sua duoc ban
 	 * nhac. Phoi canh (T16/T22) chi la mot kieu HIEN THI cua che do nay.
 	 */
-	VIEW(R.string.app_mode_view, R.string.app_mode_view_hint, 0xFF4DB6AC),
+	VIEW(R.string.app_mode_view, R.string.app_mode_view_hint, R.color.mode_view),
 
 	/** Moi cu chi song: vong chon not, luoi cong cu khi giu lau, keo tha not. */
-	EDIT(R.string.app_mode_edit, R.string.app_mode_edit_hint, 0xFFFFB300),
+	EDIT(R.string.app_mode_edit, R.string.app_mode_edit_hint, R.color.mode_edit),
 
 	/** Khoa het tru dieu khien phat. Cuon lien tuc, not dang phat ghim giua. */
-	PLAY(R.string.app_mode_play, R.string.app_mode_play_hint, 0xFF66BB6A);
+	PLAY(R.string.app_mode_play, R.string.app_mode_play_hint, R.color.mode_play);
 
 	private final int labelRes;
 	private final int hintRes;
-	private final int accentColor;
+	private final int accentColorRes;
 
-	private TGAppMode(int labelRes, int hintRes, int accentColor) {
+	private TGAppMode(int labelRes, int hintRes, int accentColorRes) {
 		this.labelRes = labelRes;
 		this.hintRes = hintRes;
-		this.accentColor = accentColor;
+		this.accentColorRes = accentColorRes;
 	}
 
 	public int getLabelRes() {
@@ -43,9 +43,19 @@ public enum TGAppMode {
 		return this.hintRes;
 	}
 
-	/** Mau nhan dien che do - de nhin mot cai la biet dang o dau. */
-	public int getAccentColor() {
-		return this.accentColor;
+	/**
+	 * Mau nhan dien che do - de nhin mot cai la biet dang o dau.
+	 *
+	 * <p>T45b: tra ve <b>ma tai nguyen</b> chu khong con tra ve so ARGB ghi
+	 * cung. Ba mau cu (lam {@code #4DB6AC}, ho phach, xanh la) nam thang trong
+	 * enum nen khong the di theo che do sang/toi, va mau lam thi lac han khoi
+	 * bang mau cua app. Nay chung nam o {@code res/values/colors.xml} cung moi
+	 * mau khac. Noi goi phai tu doi ra mau that bang
+	 * {@code resources.getColor(res, null)} - lam vay thi doi che do la mau
+	 * doi theo ma khong ai phai nho goi lai ai (BAY 40).
+	 */
+	public int getAccentColorRes() {
+		return this.accentColorRes;
 	}
 
 	/** Che do nay co cho sua ban nhac khong? CHI che do Soan duoc sua. */

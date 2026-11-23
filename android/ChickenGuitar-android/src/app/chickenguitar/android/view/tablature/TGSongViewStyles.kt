@@ -112,6 +112,13 @@ class TGSongViewStyles(resources: Resources) : TGLayoutStyles() {
         loopEMarkerColor = color(resources, R.color.song_loop_marker_end)
 
         measureNumberColor = color(resources, R.color.song_measure_number)
+
+        // T45b: o vuong con tro. Truoc day KHONG AI dat mau nay nen con tro ve
+        // bang mau mac dinh cua painter (den) - o che do toi no chim han vao
+        // go cam. Con tro la "cho ban dang dung", nen no dung dung vai tro cua
+        // mau nhan: ho phach. Be khac thi dung sac thep de con phan biet.
+        caretColor = color(resources, R.color.song_caret)
+        caretColorOtherVoice = color(resources, R.color.song_caret_other_voice)
     }
 
     private fun color(resources: Resources, @ColorRes id: Int): UIColorModel {

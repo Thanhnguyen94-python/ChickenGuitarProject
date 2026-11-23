@@ -15,6 +15,7 @@ import android.view.ViewOutlineProvider;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.Toast;
 
+import app.chickenguitar.android.R;
 import app.chickenguitar.android.application.TGApplicationUtil;
 import app.chickenguitar.util.TGContext;
 
@@ -52,9 +53,15 @@ public class TGModeSwitchView extends View implements TGModeListener {
 	/** Mot nhip nhap nhay khi thao tac sua bi tu choi. */
 	private static final int PULSE_MS = 240;
 
-	private static final int COLOR_BACKGROUND = 0xE61C2024;
-	private static final int COLOR_LABEL_IDLE = 0xFFB9C2C9;
-	private static final int COLOR_LABEL_ACTIVE = 0xFF10161A;
+	/*
+	 * T45b: ba mau nay truoc day ghi cung o day (vien thuoc xam lanh
+	 * #1C2024, chu xam lam #B9C2C9). Hai cai dau lac khoi bang mau go/ho phach
+	 * cua app, va vi la so cung nen khong the doi theo che do sang/toi: o che
+	 * do toi to giay CUNG la go cam nen vien thuoc den gan nhu tan vao nen,
+	 * ba o che do nhin ra thanh mot mang mo - dung cai chu du an bao. Nay lay
+	 * tu res/values(-night)/colors.xml, doc tai luc ve nen doi che do la doi
+	 * theo ngay (BAY 40: Activity khong bi dung lai).
+	 */
 
 	private Paint backgroundPaint;
 	private Paint highlightPaint;
@@ -90,7 +97,6 @@ public class TGModeSwitchView extends View implements TGModeListener {
 
 	private void init() {
 		this.backgroundPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-		this.backgroundPaint.setColor(COLOR_BACKGROUND);
 
 		this.highlightPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
@@ -170,6 +176,7 @@ public class TGModeSwitchView extends View implements TGModeListener {
 		float segment = (w / MODES.length);
 
 		this.rect.set(0f, 0f, w, h);
+		this.backgroundPaint.setColor(this.color(R.color.mode_chip_bg));
 		canvas.drawRoundRect(this.rect, radius, radius, this.backgroundPaint);
 
 		// Vien sang cua o dang chon. Mau lay theo che do DANG CHON (khong theo vi
@@ -177,13 +184,15 @@ public class TGModeSwitchView extends View implements TGModeListener {
 		float inset = this.dp(3f);
 		float left = ((this.highlightIndex * segment) + inset);
 		this.rect.set(left, inset, (left + segment - (inset * 2f)), (h - inset));
-		this.highlightPaint.setColor(MODES[this.selected].getAccentColor());
+		this.highlightPaint.setColor(this.color(MODES[this.selected].getAccentColorRes()));
 		canvas.drawRoundRect(this.rect, (radius - inset), (radius - inset), this.highlightPaint);
 
+		int colorActive = this.color(R.color.mode_chip_label_active);
+		int colorIdle = this.color(R.color.mode_chip_label_idle);
 		for(int i = 0; i < MODES.length; i++) {
 			boolean active = (i == this.selected);
 			float centerX = ((i + 0.5f) * segment);
-			int color = (active ? COLOR_LABEL_ACTIVE : COLOR_LABEL_IDLE);
+			int color = (active ? colorActive : colorIdle);
 
 			this.labelPaint.setColor(color);
 			this.glyphPaint.setColor(color);
@@ -197,7 +206,7 @@ public class TGModeSwitchView extends View implements TGModeListener {
 		if( this.pulse > 0f ) {
 			// Nhap nhay o RIA chip: mat nguoi dung bi keo ve dung cho giai thich
 			// vi sao thao tac vua roi khong an.
-			this.pulsePaint.setColor(MODES[this.selected].getAccentColor());
+			this.pulsePaint.setColor(this.color(MODES[this.selected].getAccentColorRes()));
 			this.pulsePaint.setAlpha(Math.round(255f * this.pulse));
 			float p = this.dp(1.5f);
 			this.rect.set(p, p, (w - p), (h - p));
@@ -340,6 +349,16 @@ public class TGModeSwitchView extends View implements TGModeListener {
 	private TGModeManager findManager() {
 		TGContext context = TGApplicationUtil.findContext(this);
 		return (context != null ? TGModeManager.getInstance(context) : null);
+	}
+
+	/**
+	 * Doc mau tai LUC VE, khong nho lai. Doi che do sang/toi khong dung lai
+	 * Activity (BAY 40), nhung {@code Resources} thi da doi roi - nen doc o day
+	 * la tu dung, khong can ai goi lai. Mot lan ve la ba bon lan tra bang,
+	 * khong dang ke.
+	 */
+	private int color(int colorRes) {
+		return this.getResources().getColor(colorRes, null);
 	}
 
 	private float dp(float value) {

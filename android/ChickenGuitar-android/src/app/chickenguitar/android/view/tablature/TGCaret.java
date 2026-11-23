@@ -4,6 +4,7 @@ import app.chickenguitar.android.util.MidiTickUtil;
 import app.chickenguitar.graphics.control.TGBeatImpl;
 import app.chickenguitar.graphics.control.TGLayout;
 import app.chickenguitar.graphics.control.TGMeasureImpl;
+import app.chickenguitar.graphics.control.TGResources;
 import app.chickenguitar.graphics.control.TGTrackImpl;
 import app.chickenguitar.graphics.control.TGTrackSpacing;
 import app.chickenguitar.player.base.MidiPlayer;
@@ -17,7 +18,6 @@ import app.chickenguitar.song.models.TGString;
 import app.chickenguitar.song.models.TGVelocities;
 import app.chickenguitar.song.models.TGVoice;
 import app.chickenguitar.ui.resource.UIColor;
-import app.chickenguitar.ui.resource.UIColorModel;
 import app.chickenguitar.ui.resource.UIPainter;
 import app.chickenguitar.ui.resource.UIResource;
 import app.chickenguitar.util.TGContext;
@@ -41,9 +41,6 @@ public class TGCaret {
 	private int velocity;
 	private boolean restBeat;
 	private boolean changes;
-
-	private UIColor color1;
-	private UIColor color2;
 
 	public TGCaret(TGSongViewController tablature) {
 		this.tablature = tablature;
@@ -159,7 +156,7 @@ public class TGCaret {
 					float yMargin = (height / 2.0f);
 					float x = (this.selectedMeasure.getPosX() + beat.getPosX() + beat.getSpacing(layout) + leftSpacing - xMargin);
 					float y = (this.selectedMeasure.getPosY() + this.selectedMeasure.getTs().getPosition(TGTrackSpacing.POSITION_TABLATURE) + ((this.string * stringSpacing) - stringSpacing) - yMargin);
-					this.setPaintStyle(painter, expectedVoice);
+					this.setPaintStyle(layout, painter, expectedVoice);
 
 					painter.initPath();
 					painter.setAntialias(false);
@@ -174,7 +171,7 @@ public class TGCaret {
 					float x2 = (x1 + layout.getScoreNoteWidth() + xMargin);
 					float y1 = this.selectedMeasure.getPosY() + this.selectedMeasure.getTs().getPosition(TGTrackSpacing.POSITION_TOP) - line;
 					float y2 = this.selectedMeasure.getPosY() + this.selectedMeasure.getTs().getPosition(TGTrackSpacing.POSITION_BOTTOM);
-					this.setPaintStyle(painter, true);
+					this.setPaintStyle(layout, painter, true);
 
 					painter.initPath();
 					painter.moveTo(x1, y1);
@@ -189,8 +186,21 @@ public class TGCaret {
 		}
 	}
 
-	public void setPaintStyle(UIPainter painter, boolean expectedVoice){
-		UIColor foreground = ( expectedVoice ? this.color1 : this.color2 );
+	/**
+	 * Dat mau cho o vuong con tro - T45b.
+	 *
+	 * <p>Truoc day ham nay doc hai bien {@code color1}/{@code color2} ma
+	 * <b>khong ai dat gia tri</b> (hai setter khong co mot cho goi nao trong
+	 * ca du an), nen no khong lam gi ca va con tro ve bang mau mac dinh cua
+	 * painter - mau DEN. Tren to giay trang thi may ma nhin duoc; T45a doi to
+	 * giay sang go cam thi con tro bien mat han. Day la loi chu du an bao.
+	 *
+	 * <p>Nay mau lay tu {@code TGResources}, tuc la di chung duong voi moi mau
+	 * khac cua to nhac va tu doi khi doi che do sang/toi (BAY 40).
+	 */
+	public void setPaintStyle(TGLayout layout, UIPainter painter, boolean expectedVoice){
+		TGResources resources = layout.getResources();
+		UIColor foreground = ( expectedVoice ? resources.getCaretColor() : resources.getCaretColorOtherVoice() );
 		if( foreground != null ){
 			painter.setForeground( foreground );
 		}
@@ -380,24 +390,18 @@ public class TGCaret {
 		return this.restBeat;
 	}
 
-	public void setColor1(UIColorModel cm){
-		this.disposeResource( this.color1 );
-		this.color1 = this.tablature.getResourceFactory().createColor(cm);
-	}
-
-	public void setColor2(UIColorModel cm){
-		this.disposeResource( this.color2 );
-		this.color2 = this.tablature.getResourceFactory().createColor(cm);
-	}
-
 	public void disposeResource(UIResource resource){
 		if( resource != null && !resource.isDisposed() ){
 			resource.dispose();
 		}
 	}
 
+	/**
+	 * Khong con gi de don: tu T45b mau con tro thuoc ve {@code TGResources},
+	 * va chinh no tu don khi nap lai bo cuc. Giu ham nay vi
+	 * {@code TGSongViewController} co goi.
+	 */
 	public void dispose(){
-		this.disposeResource( this.color1 );
-		this.disposeResource( this.color2 );
+		// khong con tai nguyen rieng
 	}
 }

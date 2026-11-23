@@ -53,6 +53,8 @@ public class TGLayoutStyles {
 	private UIColorModel tabNoteColor;
 	private UIColorModel playNoteColor;
 	private UIColorModel selectionColor;
+	private UIColorModel caretColor;
+	private UIColorModel caretColorOtherVoice;
 	private UIColorModel loopSMarkerColor;
 	private UIColorModel loopEMarkerColor;
 	private UIColorModel measureNumberColor;
@@ -442,6 +444,31 @@ public class TGLayoutStyles {
 
 	public UIColorModel getSelectionColor() {
 		return selectionColor;
+	}
+
+	/**
+	 * Mau o vuong con tro khi dang o DUNG be (voice) - T45b.
+	 *
+	 * <p>Truoc T45b mau con tro khong bao gio duoc dat: {@code TGCaret} co doi
+	 * setter {@code setColor1/setColor2} nhung KHONG AI GOI, nen con tro ve
+	 * bang mau nen san cua painter (den). Tren to giay trang thi nhin duoc, con
+	 * o che do toi thi no chim han vao go cam - dung loi chu du an bao.
+	 */
+	public UIColorModel getCaretColor() {
+		return caretColor;
+	}
+
+	public void setCaretColor(UIColorModel caretColor) {
+		this.caretColor = caretColor;
+	}
+
+	/** Mau con tro khi dang o BE KHAC - phai khac mau tren de con phan biet. */
+	public UIColorModel getCaretColorOtherVoice() {
+		return caretColorOtherVoice;
+	}
+
+	public void setCaretColorOtherVoice(UIColorModel caretColorOtherVoice) {
+		this.caretColorOtherVoice = caretColorOtherVoice;
 	}
 
 	public void setSelectionColor(UIColorModel selectionColor) {

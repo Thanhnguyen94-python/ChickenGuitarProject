@@ -34,6 +34,8 @@ public class TGResources {
 	private UIColor tabNoteColor;
 	private UIColor playNoteColor;
 	private UIColor selectionColor;
+	private UIColor caretColor;
+	private UIColor caretColorOtherVoice;
 	private UIColor colorWhite;
 	private UIColor colorBlack;
 	private UIColor loopSMarkerColor;
@@ -124,6 +126,22 @@ public class TGResources {
 	    return this.selectionColor;
     }
 
+	/**
+	 * Mau con tro, da tao san theo che do dang hien hanh (T45b).
+	 *
+	 * <p>Di qua day chu khong giu rieng trong {@code TGCaret} vi doi che do
+	 * sang/toi chay qua chuoi {@code reloadColors -> layout.loadStyles ->
+	 * TGResources.load} (BAY 40) - mau nao nam ngoai chuoi do thi doi che do se
+	 * khong doi theo.
+	 */
+	public UIColor getCaretColor() {
+		return this.caretColor;
+	}
+
+	public UIColor getCaretColorOtherVoice() {
+		return this.caretColorOtherVoice;
+	}
+
 	public UIColor getColorWhite() {
 		return this.colorWhite;
 	}
@@ -166,6 +184,8 @@ public class TGResources {
 		this.tabNoteColor = getColor(style.getTabNoteColor());
 		this.playNoteColor = getColor(style.getPlayNoteColor());
 		this.selectionColor = getColor(style.getSelectionColor());
+		this.caretColor = getColor(style.getCaretColor());
+		this.caretColorOtherVoice = getColor(style.getCaretColorOtherVoice());
 		this.loopSMarkerColor = getColor(style.getLoopSMarkerColor());
 		this.loopEMarkerColor = getColor(style.getLoopEMarkerColor());
 		this.measureNumberColor = getColor(style.getMeasureNumberColor());

@@ -104,4 +104,30 @@
          che do: xanh = dau A (mo doan lap), ho phach = dau B (dong). -->
     <color name="song_loop_marker_start">#66BB6A</color>
     <color name="song_loop_marker_end">#FFB300</color>
+
+    <!-- CON TRO (TGCaret) - T45b. Con tro la "cho ban dang dung", dung dung vai
+         tro cua MAU NHAN: ho phach dam tren giay, ho phach sang tren go (xem
+         values-night). song_caret_other_voice la con tro khi dang o BE KHAC
+         (voice khac) - phai khac mau de con phan biet, nen dung sac thep. -->
+    <color name="song_caret">#A85C00</color>
+    <color name="song_caret_other_voice">#4E5F6B</color>
+
+    <!-- Hai vach ngam o mep man hinh luc phat (TGSongView.paintFocusMarker).
+         No ve TREN TO GIAY nen phai theo nen giay - khong dung chung gia tri
+         voi mau chip che do Phat (chip nam tren vien thuoc toi). -->
+    <color name="song_play_focus_marker">#1E7A46</color>
+
+    <!-- ==================== CHIP DOI CHE DO (TGModeSwitchView) ========= -->
+    <!-- Ba che do phai phan biet duoc VOI NHAU, va o dang bat phai noi hon hai
+         o kia. Cach lam: o dang bat la mot mang MAU DAC sang + chu ebony dam,
+         hai o kia chi la chu mo tren vien thuoc. Ba mau nhan nay luon nam tren
+         vien thuoc TOI o CA HAI che do, nen gia tri khong doi theo che do; thu
+         phai doi la NEN cua vien thuoc (values-night) - o che do toi to giay
+         cung la go cam nen vien thuoc phai sang len mot bac moi noi. -->
+    <color name="mode_view">#C9D6DE</color>         <!-- Xem: thep sang, trung tinh -->
+    <color name="mode_edit">#FFB300</color>         <!-- Soan: ho phach = mau nhan -->
+    <color name="mode_play">#6EDC8A</color>         <!-- Phat: xanh la sang -->
+    <color name="mode_chip_bg">#F02B2119</color>
+    <color name="mode_chip_label_idle">#A99E8F</color>
+    <color name="mode_chip_label_active">#241A12</color>
 </resources>

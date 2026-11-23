@@ -1036,7 +1036,10 @@ public class TGSongView extends View {
 	private void paintFocusMarker(Canvas canvas, float center, boolean horizontal, float width, float height) {
 		float thickness = (this.getDefaultScale() * 3f);
 		float length = (this.getDefaultScale() * 26f);
-		this.markerPaint.setColor(TGAppMode.PLAY.getAccentColor());
+		// T45b: vach ngam ve TREN TO GIAY, nen no theo mau giay chu khong dung
+		// chung mau voi chip che do Phat (chip nam tren vien thuoc toi o ca hai
+		// che do). Doc tai luc ve de doi che do la doi theo (BAY 40).
+		this.markerPaint.setColor(this.getResources().getColor(R.color.song_play_focus_marker, null));
 		if (horizontal) {
 			canvas.drawRect((center - (thickness / 2f)), 0f, (center + (thickness / 2f)), length, this.markerPaint);
 			canvas.drawRect((center - (thickness / 2f)), (height - length), (center + (thickness / 2f)), height, this.markerPaint);

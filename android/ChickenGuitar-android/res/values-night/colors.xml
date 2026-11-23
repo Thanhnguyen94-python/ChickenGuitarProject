@@ -68,11 +68,27 @@
     <!-- ==================== BAN NHAC (TGSongViewStyles) ================ -->
     <color name="song_paper">#2B2119</color>
     <color name="song_ink">#F5EDE1</color>
-    <color name="song_score_note">#8FB4E8</color>
-    <color name="song_tab_note">#7FCF9B</color>
+    <!-- T45b: o che do toi, TRANG moi la mau de nhin nhat (chu du an noi ro).
+         Hai mau cu (#8FB4E8 / #7FCF9B) qua pastel, nhin mo tren go cam. Nay ca
+         hai day len gan trang - chi giu lai mot chut am sac de van phan biet
+         duoc not khuong nhac (hoi xanh duong) voi so ngan tab (hoi xanh la);
+         chu du an da quyet GIU hai mau khac nhau, khong gop lam mot.
+         Do tren go cam #2B2119: 12,0:1 va 13,3:1 (muc ink ivory la 13,6:1). -->
+    <color name="song_score_note">#CFE2FF</color>
+    <color name="song_tab_note">#CFF5DF</color>
     <color name="song_line">#6E7C88</color>
     <color name="song_measure_number">#6E7C88</color>
     <color name="song_play_note">#F2645A</color>
     <!-- song_line_invalid va hai dau doan lap A/B giu nguyen mot gia tri
          cho ca hai che do -> khong ghi lai o day. -->
+
+    <!-- Con tro tren go cam: ho phach sang (8,8:1). Be khac dung thep sang. -->
+    <color name="song_caret">#FFB300</color>
+    <color name="song_caret_other_voice">#8A9BA8</color>
+    <color name="song_play_focus_marker">#6EDC8A</color>
+
+    <!-- Vien thuoc cua chip che do: o che do toi to giay CUNG la go cam
+         #2B2119, nen vien thuoc phai la go sang hon mot bac moi tach ra khoi
+         nen. O che do sang thi nguoc lai, no la mang toi noi tren giay kem. -->
+    <color name="mode_chip_bg">#F03A2E24</color>
 </resources>
