@@ -144,4 +144,12 @@
     <color name="toolbar_divider">#33241A12</color>
     <color name="toolbar_icon_chip_fill">#14241A12</color>
     <color name="toolbar_icon_chip_stroke">#33241A12</color>
+
+    <!-- ==================== HOP HOP AM ================================ -->
+    <!-- Hop hop am ve tren mot TAM KINH TOI o CA HAI che do (lop kinh la
+         viec cua T47), nen ba mau nay la mau tuyet doi - khong co ban night.
+         Chu trong hop do dung thang ivory / steel_on_wood, cung ly do. -->
+    <color name="chord_chip_user_fill">#26A85C00</color>
+    <color name="chord_action_fill">#8A5A2E</color>
+    <color name="chord_action_stroke">#D8C39A</color>
 </resources>

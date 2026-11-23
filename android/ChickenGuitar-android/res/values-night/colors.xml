@@ -100,4 +100,5 @@
     <color name="toolbar_divider">#33F5EDE1</color>
     <color name="toolbar_icon_chip_fill">#1AF5EDE1</color>
     <color name="toolbar_icon_chip_stroke">#33F5EDE1</color>
+
 </resources>

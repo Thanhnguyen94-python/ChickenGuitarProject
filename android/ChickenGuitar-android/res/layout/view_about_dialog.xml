@@ -52,7 +52,7 @@
                     android:text="@string/about_app_name"
                     android:textSize="28sp"
                     android:textStyle="bold"
-                    android:textColor="#FF9800" />
+                    android:textColor="@color/dark_orange" />
 
                 <ImageView
                     android:layout_width="28dp"
@@ -75,7 +75,7 @@
                 android:text="@string/about_why_title"
                 android:textStyle="bold"
                 android:textSize="18sp"
-                android:textColor="#FF9800"
+                android:textColor="@color/dark_orange"
                 android:layout_marginBottom="8dp"/>
 
             <TextView
@@ -99,7 +99,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
                 android:text="@string/about_section1_title"
-                android:textColor="#FF9800"
+                android:textColor="@color/dark_orange"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -170,7 +170,7 @@
                 android:text="@string/about_section2_title"
                 android:textStyle="bold"
                 android:textSize="16sp"
-                android:textColor="#FF9800"
+                android:textColor="@color/dark_orange"
                 android:layout_marginBottom="12dp"/>
 
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
@@ -195,7 +195,7 @@
                 android:text="@string/about_section3_title"
                 android:textStyle="bold"
                 android:textSize="16sp"
-                android:textColor="#FF9800"
+                android:textColor="@color/dark_orange"
                 android:layout_marginBottom="12dp"/>
 
             <TextView
@@ -214,7 +214,7 @@
                 android:text="@string/about_section4_title"
                 android:textStyle="bold"
                 android:textSize="16sp"
-                android:textColor="#FF9800"
+                android:textColor="@color/dark_orange"
                 android:layout_marginBottom="12dp"/>
 
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
@@ -243,7 +243,7 @@
                     android:text="@string/about_support_title"
                     android:textSize="14sp"
                     android:textStyle="bold"
-                    android:textColor="#2196F3" />
+                    android:textColor="@color/dark_orange" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -262,7 +262,7 @@
                 android:text="@string/about_feedback_title"
                 android:textSize="18sp"
                 android:textStyle="bold"
-                android:textColor="#2196F3"
+                android:textColor="@color/dark_orange"
                 android:layout_marginBottom="8dp" />
 
             <EditText
@@ -272,7 +272,7 @@
                 android:minLines="3"
                 android:gravity="top"
                 android:hint="@string/about_feedback_hint"
-                android:textColor="#000000"
+                android:textColor="@color/text_color_dark"
                 android:textColorHint="#999999"
                 android:background="@android:drawable/editbox_background"
                 android:padding="10dp"

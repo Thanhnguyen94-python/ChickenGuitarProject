@@ -10,7 +10,7 @@
   <!-- Thêm dấu X màu đỏ (hoặc trắng tùy bạn) đè lên nốt nhạc -->
   <path
       android:pathData="M7,7 L15,15 M15,7 L7,15"
-      android:strokeColor="#5E3737"
+      android:strokeColor="@color/steel"
       android:strokeWidth="2"
       android:strokeLineCap="round"/>
 </vector>

@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- T45b: nen hop thoai truoc day la lam #009688 ghi cung. Day la nen CA hop
+     thoai, ma chu trong danh sach/spinner lay mau mac dinh theo che do - nen
+     nen cung phai la mot vai tro Material (?attr/colorSurface, T45a da gan du
+     bo), khong phai mot so cung; neu khong se co luc chu toi nam tren nen toi. -->
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	style="?attr/dialogStyle"
 	android:layout_width="match_parent"
 	android:layout_height="match_parent"
-	android:background="#009688">
+	android:background="?attr/colorSurface">
 
 	<Spinner
 		android:id="@+id/track_tuning_dlg_preset_value"

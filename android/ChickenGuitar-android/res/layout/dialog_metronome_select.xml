@@ -82,7 +82,7 @@
                 android:layout_gravity="center_horizontal"
                 app:icon="@drawable/cg_play"
                 app:iconSize="26dp"
-                app:backgroundTint="#0099FF" />
+                app:backgroundTint="@color/dark_orange" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -106,8 +106,8 @@
                     android:layout_weight="1"
                     android:max="200"
                     android:progress="80"
-                    android:progressTint="#0099FF"
-                    android:thumbTint="#0099FF" />
+                    android:progressTint="@color/dark_orange"
+                    android:thumbTint="@color/dark_orange" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_bpm_plus"
@@ -148,8 +148,8 @@
                     android:layout_weight="1"
                     android:max="100"
                     android:progress="100"
-                    android:progressTint="#0099FF"
-                    android:thumbTint="#0099FF" />
+                    android:progressTint="@color/dark_orange"
+                    android:thumbTint="@color/dark_orange" />
 
                 <TextView
                     android:id="@+id/metronome_volume_percent"

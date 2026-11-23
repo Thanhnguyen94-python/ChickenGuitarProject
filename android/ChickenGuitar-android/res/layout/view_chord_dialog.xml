@@ -27,9 +27,9 @@
             android:hint="Tên hợp âm"
             android:inputType="textCapCharacters"
             android:maxLines="1"
-            android:textColor="#F4EBD2"
-            android:textColorHint="#8A7A60"
-            android:backgroundTint="#D8C39A"
+            android:textColor="@color/ivory"
+            android:textColorHint="@color/steel_on_wood"
+            android:backgroundTint="@color/steel_on_wood"
             android:textSize="19sp"
             android:textStyle="bold"
             android:gravity="center"
@@ -40,7 +40,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Thư viện thế bấm — chạm để chọn, giữ lâu để xoá"
-            android:textColor="#A8977B"
+            android:textColor="@color/steel_on_wood"
             android:textSize="11sp"
             android:layout_marginBottom="6dp" />
 
@@ -89,7 +89,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="Ngăn 1–5"
-                android:textColor="#D9CCB4"
+                android:textColor="@color/ivory"
                 android:textSize="12sp" />
 
             <Button
@@ -102,7 +102,7 @@
                 android:background="@drawable/chord_action_btn"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
-                android:textColor="#FFF6E7" />
+                android:textColor="@color/ivory" />
         </LinearLayout>
 
     </LinearLayout>
