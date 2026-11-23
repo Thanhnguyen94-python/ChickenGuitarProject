@@ -27,7 +27,6 @@ import app.chickenguitar.android.menu.util.TGToggleStyledIconHandler;
 import app.chickenguitar.android.mode.TGModeManager;
 import app.chickenguitar.android.view.dialog.info.TGAboutDialogController;
 import app.chickenguitar.android.view.dialog.info.TGShortcutsHelpDialogController;
-import app.chickenguitar.android.view.dialog.metronome.TGMetronomeDialogController;
 import app.chickenguitar.android.menu.util.TGToggleStyledIconHelper;
 import app.chickenguitar.editor.action.edit.TGRedoAction;
 import app.chickenguitar.editor.action.edit.TGUndoAction;
@@ -115,15 +114,13 @@ public class TGMainMenu implements TGMenuController {
 		menu.findItem(R.id.action_tab_keyboard_toggle).setOnMenuItemClickListener(createActionProcessor(TGToggleTabKeyboardAction.NAME));
 		menu.findItem(R.id.action_transport_play).setOnMenuItemClickListener(createActionProcessor(TGTransportPlayAction.NAME));
 
-		// T57 - ba muc tran. Mo thang hop thoai qua Activity: chung khong sua
-		// ban nhac nen khong can di vong qua he lenh, va di thang thi khong
-		// phai dang ky them mot lenh nao (BAY 1).
-		menu.findItem(R.id.action_overflow_metronome_panel).setOnMenuItemClickListener(new MenuItem.OnMenuItemClickListener() {
-			public boolean onMenuItemClick(MenuItem item) {
-				getActivity().openDialog(new TGMetronomeDialogController());
-				return true;
-			}
-		});
+		// T57 - muc tran. Mo thang hop thoai qua Activity: chung khong sua ban
+		// nhac nen khong can di vong qua he lenh, va di thang thi khong phai
+		// dang ky them mot lenh nao (BAY 1).
+		//
+		// T57b - "May go nhip" DA BO khoi day: nut nhip tren thanh cong cu
+		// chung mo thang bang do chi bang MOT cham, nen them mot muc o trinh
+		// don tran la hai duong vao cho cung mot thu.
 		menu.findItem(R.id.action_overflow_shortcuts).setOnMenuItemClickListener(new MenuItem.OnMenuItemClickListener() {
 			public boolean onMenuItemClick(MenuItem item) {
 				getActivity().openDialog(new TGShortcutsHelpDialogController());

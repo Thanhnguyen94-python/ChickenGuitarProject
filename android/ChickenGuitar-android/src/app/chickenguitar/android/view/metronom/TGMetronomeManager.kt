@@ -1,15 +1,36 @@
 package app.chickenguitar.android.view.metronom
 
 import android.widget.ImageButton
-import android.widget.Toast
-import app.chickenguitar.action.TGActionManager
 import app.chickenguitar.android.R
 import app.chickenguitar.android.activity.TGActivity
-
-import app.chickenguitar.editor.action.transport.TGTransportMetronomeAction
-import app.chickenguitar.player.base.MidiPlayer
+import app.chickenguitar.android.view.dialog.metronome.TGMetronomeDialogController
 import app.chickenguitar.util.TGContext
 
+/**
+ * Nut nhip tren thanh cong cu chung.
+ *
+ * <h3>Mot nut MOT viec: mo bang May go nhip</h3>
+ * T57 da bo cu chi "nhan giu 2 giay" (mot nut hai viec, viec thu hai khong co
+ * gi tren man hinh noi la no ton tai). T57b chot NOT cua hai viec do o lai
+ * thanh cong cu:
+ *
+ * - **Bat/tat tieng go nhip CHAY THEO BAI** da co nut rieng trong ban dieu
+ *   khien che do Phat ([app.chickenguitar.android.view.play.TGPlayDeckView],
+ *   nut BTN_METRONOME) - nut do con to sang theo trang thai. Lam them mot nut
+ *   bat/tat nua tren thanh cong cu la hai nut cung mot viec, va hai cho phai
+ *   dong bo trang thai voi nhau.
+ * - Cai thieu o thanh cong cu la **may go nhip RIENG**: nguoi dung bat nhip de
+ *   tap mot thu gi do, khong dinh dang gi toi bai dang mo. Truoc T57 bang do
+ *   chi mo duoc bang cu chi nhan giu ma khong ai bao.
+ *
+ * Nen nut nay bam mot cai la mo thang bang May go nhip (nhip do rieng, so chi
+ * nhip, den bao phach, chon am thanh, am luong, nut phat/dung).
+ *
+ * <h3>Vi sao bieu tuong KHONG doi theo trang thai</h3>
+ * Nut nay khong bat/tat gi ca, no mo mot bang. Bieu tuong doi sang/tat se noi
+ * doi rang bam vao la bat - va noi doi theo trang thai cua MOT THU KHAC (tieng
+ * go nhip cua bai) ma nut nay khong dieu khien.
+ */
 class TGMetronomeManager(
     private val activity: TGActivity,
     private val context: TGContext
@@ -18,35 +39,9 @@ class TGMetronomeManager(
 
     fun setup() {
         metronomeButton = activity.findViewById(R.id.action_transport_metronome)
-        updateIcon()
-
-        // Click bình thường: bật/tắt metronome
+        metronomeButton.setImageResource(R.drawable.cg_metronome)
         metronomeButton.setOnClickListener {
-            TGActionManager.getInstance(context).execute(TGTransportMetronomeAction.NAME)
-            metronomeButton.postDelayed({
-                updateIcon()
-                val isEnabled = MidiPlayer.getInstance(context).isMetronomeEnabled
-                val status = if (isEnabled) activity.getString(R.string.metronome_status_on) else activity.getString(R.string.metronome_status_off)
-                Toast.makeText(activity, activity.getString(R.string.metronome_status_toast, status), Toast.LENGTH_SHORT).show()
-            }, 8)
+            activity.openDialog(TGMetronomeDialogController())
         }
-
-        // T57 - KHONG con nhan giu o day.
-        //
-        // Truoc T57 nut nay ganh hai viec: bam = bat/tat tieng go nhip cua bai,
-        // nhan giu = mo ca bang "May go nhip" (nhip do rieng, so chi nhip, am
-        // thanh, am luong, den bao phach). Mot nut hai viec thi viec thu hai
-        // khong co gi tren man hinh noi la no ton tai - dung kieu "tinh nang
-        // khong ai thay thi bang khong co" ma CLAUDE.md noi toi.
-        //
-        // Nay bang "May go nhip" co hai duong vao NHIN THAY DUOC: trinh don
-        // tran cua thanh chinh (TGMainMenu) va nut trong hop thoai Doi nhip do
-        // (TGTempoDialog) - dung cho no thuoc ve.
-    }
-
-    fun updateIcon() {
-        val isEnabled = MidiPlayer.getInstance(context).isMetronomeEnabled
-        val resId = if (isEnabled) R.drawable.cg_metronome_on else R.drawable.cg_metronome
-        metronomeButton.setImageResource(resId)
     }
 }

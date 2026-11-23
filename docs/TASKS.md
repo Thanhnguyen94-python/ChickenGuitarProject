@@ -3351,6 +3351,43 @@ danh sach lenh da dang ky ma dung. Chua lam vi het luot dung trong tuan —
 dung la hop thoai Doi nhip do, va nen thay luon cai `Spinner` chon nhip do o
 do bang thanh truot (kieu cu, trai voi nguyen tac giao dien trong CLAUDE.md).
 
+## T57b — nút nhịp trên thanh công cụ mở MÁY GÕ NHỊP RIÊNG (24/11) — XONG
+
+Chủ dự án nói lại cho rõ sau T57: **hiểu sai ý ở chỗ máy gõ nhịp.**
+
+- Bật/tắt tiếng gõ nhịp **chạy theo bài** đã có nút riêng trong bảng điều khiển
+  chế độ Phát rồi, và như thế là đủ.
+- Cái người dùng cần ở thanh công cụ là **máy gõ nhịp RIÊNG**: "người dùng đôi
+  khi chỉ muốn bật máy gõ nhịp để tập luyện một cái gì đó, không phải gõ theo
+  sheet nhạc đang mở".
+
+Tức là hai chức năng nhét vào một nút trước đây thì **cái phải giữ lại là cái
+nhấn giữ** (mở bảng Máy gõ nhịp), chứ không phải cái bấm một chạm (bật/tắt theo
+bài). T57 đã giữ nhầm cái kia.
+
+### Đã sửa
+- `TGMetronomeManager`: một chạm mở thẳng `TGMetronomeDialogController`. Không
+  còn gọi `TGTransportMetronomeAction`, không còn Toast báo bật/tắt.
+- Biểu tượng **không đổi theo trạng thái** nữa. Nút không bật/tắt gì cả; biểu
+  tượng sáng/tắt sẽ nói dối rằng bấm vào là bật, mà lại nói dối theo trạng thái
+  của một thứ khác (tiếng gõ nhịp của bài) mà nút này không điều khiển.
+- Bỏ mục "Máy gõ nhịp" khỏi trình đơn tràn (T57 vừa thêm): nay nút trên thanh
+  mở thẳng bảng đó bằng một chạm, để thêm một mục nữa là hai đường vào cho cùng
+  một thứ.
+- Giữ nút mở Máy gõ nhịp trong hộp thoại Đổi nhịp độ — chỗ đó là ngữ cảnh khác
+  (đang chỉnh nhịp độ của bài), không phải đường vào trùng.
+
+### Đã kiểm trên máy (Galaxy Tab, ảnh đã tự xem)
+Chế độ Xem, một chạm vào nút nhịp trên thanh → bảng **Máy gõ nhịp** hiện đủ:
+4/4, 120 BPM, nút phát, thanh trượt nhịp độ, bốn đèn phách, âm lượng, chọn tiếng
+Side Stick. Máy trả nguyên trạng, tệp của chủ dự án không đụng.
+
+### Còn nợ
+- Hộp Máy gõ nhịp còn dùng `Spinner` chọn số chỉ nhịp — kiểu desktop cũ mà
+  `CLAUDE.md` bảo thay bằng cách chạm.
+- Chuỗi `metronome_status*` trong strings.xml nay không còn chỗ gọi; để lại,
+  dọn chung với đợt dọn chuỗi sau.
+
 ## T58 — Soi not cac anh bitmap con lai
 
 Con 9 anh PNG dang duoc dung that. Logo (tiktok, youtube, con ga) dung de la

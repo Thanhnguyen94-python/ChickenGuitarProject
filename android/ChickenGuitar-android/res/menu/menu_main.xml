@@ -29,18 +29,12 @@
         android:title="@string/action_transport_play"
         app:showAsAction="always" />
 
-    <!-- T57 - ba muc TRAN (ba cham). Chung khong sua ban nhac nen song o ca ba
+    <!-- T57 - muc TRAN (ba cham). Chung khong sua ban nhac nen song o ca ba
          che do, va deu la thu chi dung thinh thoang: de thanh bieu tuong tren
          thanh la chiem cho cua nhung thu dung luon.
 
-         "May go nhip" truoc T57 chi mo duoc bang cach NHAN GIU nut nhip tren
-         thanh cong cu - mot cu chi khong co gi bao la co. Xem T57 muc 3. -->
-    <item
-        android:id="@+id/action_overflow_metronome_panel"
-        android:icon="@drawable/cg_metronome"
-        android:title="@string/metronome_dialog_title"
-        app:showAsAction="never" />
-
+         T57b - "May go nhip" DA BO khoi day: nut nhip tren thanh cong cu
+         chung mo thang bang do bang MOT cham. Xem TGMetronomeManager. -->
     <item
         android:id="@+id/action_overflow_shortcuts"
         android:icon="@drawable/cg_keyboard"
