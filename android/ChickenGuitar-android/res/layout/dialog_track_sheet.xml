@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Khung chung cho ba hop thoai thuoc ve be: Nhac cu - Len day - So dong (T43).
+  Cung mot khuon voi dialog_track_settings.xml va cac hop thoai khac cua app:
+  tieu de bo goc tren, than cuon duoc, hai nut o day, nen kinh bo goc 16dp.
+  Phan than (track_sheet_body) do tung hop thoai dien bang ma, vi so dong/so day
+  thay doi theo bai.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:background="@drawable/rounded_dialog_bg_16dp_deep"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minWidth="280dp">
+
+    <TextView
+        android:id="@+id/track_sheet_title"
+        android:background="@drawable/rounded_top_bg"
+        android:padding="10dp"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:textColor="@color/title_text_color_white"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/track_sheet_subtitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingLeft="16dp"
+        android:paddingRight="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="4dp"
+        android:textSize="18sp"
+        android:singleLine="true"
+        android:ellipsize="end"
+        android:textColor="@color/text_color_white" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:paddingLeft="8dp"
+        android:paddingRight="8dp"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:id="@+id/track_sheet_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </ScrollView>
+
+    <LinearLayout
+        android:background="@drawable/rounded_bottom_bg"
+        android:orientation="horizontal"
+        android:gravity="end"
+        android:padding="4dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <Button
+            android:id="@+id/btn_cancel"
+            android:text="@string/global_button_cancel"
+            style="?attr/buttonBarButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:textColor="@color/text_color_white"
+            android:background="?attr/selectableItemBackground" />
+
+        <Button
+            android:id="@+id/btn_ok"
+            android:text="@string/global_button_ok"
+            style="?attr/buttonBarButtonStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginEnd="12dp"
+            android:textColor="@color/text_color_white"
+            android:background="?attr/selectableItemBackground" />
+    </LinearLayout>
+</LinearLayout>

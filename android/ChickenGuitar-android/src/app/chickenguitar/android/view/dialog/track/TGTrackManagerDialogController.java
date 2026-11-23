@@ -18,6 +18,8 @@ import android.widget.CheckedTextView;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.core.content.ContextCompat;
@@ -43,9 +45,15 @@ import app.chickenguitar.document.TGDocumentManager;
 import app.chickenguitar.editor.TGEditorManager;
 import app.chickenguitar.editor.action.TGActionProcessor;
 import app.chickenguitar.editor.action.track.TGAddNewTrackAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTrackChannelDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTrackStringCountDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTrackTuningDialogAction;
 import app.chickenguitar.editor.action.track.TGChangeTrackMuteAction;
+import app.chickenguitar.editor.action.track.TGChangeTrackSoloAction;
+import app.chickenguitar.editor.action.track.TGCloneTrackAction;
 import app.chickenguitar.android.action.impl.track.TGGoToTrackAction;
 import app.chickenguitar.editor.action.track.TGRemoveTrackAction;
+import app.chickenguitar.song.managers.TGSongManager;
 import app.chickenguitar.song.models.TGSong;
 import app.chickenguitar.song.models.TGTrack;
 import app.chickenguitar.util.TGContext;
@@ -136,6 +144,7 @@ public class TGTrackManagerDialogController implements TGDialogController {
 
             final CheckedTextView checkedTextView = holder.checkedTextView;
             final ImageButton muteBtn = holder.muteBtn;
+            final ImageButton soloBtn = holder.soloBtn;
 
             TGTrack currentTrack = TGSongViewController.getInstance(tgContext).getCaret().getTrack();
             boolean isSelected = (currentTrack != null && currentTrack.equals(track));
@@ -150,6 +159,15 @@ public class TGTrackManagerDialogController implements TGDialogController {
                 muteBtn.postDelayed(() -> updateMuteButton(muteBtn, track.isMute()), 50);
             });
 
+            // Nut Solo: KHONG phai nut bam suong, no hien trang thai track.isSolo().
+            updateSoloButton(soloBtn, track.isSolo());
+            soloBtn.setOnClickListener(v -> {
+                TGActionProcessor processor = new TGActionProcessor(tgContext, TGChangeTrackSoloAction.NAME);
+                processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_TRACK, track);
+                processor.processOnCurrentThread();
+                soloBtn.postDelayed(() -> updateSoloButton(soloBtn, track.isSolo()), 50);
+            });
+
             final GestureDetector detector = new GestureDetector(activity, new GestureDetector.SimpleOnGestureListener() {
                 @Override
                 public boolean onDown(MotionEvent e) {
@@ -158,10 +176,15 @@ public class TGTrackManagerDialogController implements TGDialogController {
 
                 @Override
                 public boolean onSingleTapConfirmed(MotionEvent e) {
+                    // Cham vao hang = chon be NAY roi mo trang cai dat cua no.
+                    // Phai chon truoc: ba hop thoai Nhac cu / Len day / So dong
+                    // doc be tu dialog context, ma dialog context mac dinh lay
+                    // be cua con tro.
                     TGActionProcessor processor = new TGActionProcessor(tgContext, TGGoToTrackAction.NAME);
                     processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_TRACK, track);
                     processor.processOnCurrentThread();
                     notifyDataSetChanged();
+                    showTrackSettingsDialog(track);
                     return true;
                 }
 
@@ -181,6 +204,99 @@ public class TGTrackManagerDialogController implements TGDialogController {
 
         private void updateMuteButton(ImageButton btn, boolean isMuted) {
             btn.setImageResource(isMuted ? R.drawable.cg_speaker_slash : R.drawable.cg_speaker_high);
+        }
+
+        /**
+         * Cung khuon voi nut loa: doi HINH giua hai trang thai. Doi ca MAU nua
+         * (cam colorPrimary khi dang solo) vi hai hinh "S trong vong tron" chi
+         * khac nhau o do day net - mau moi la thu doc duoc khi nhin nhanh.
+         */
+        private void updateSoloButton(ImageButton btn, boolean isSolo) {
+            btn.setImageResource(isSolo ? R.drawable.cg_solo_on : R.drawable.cg_solo_off);
+            if (isSolo) {
+                // dark_orange chu khong phai colorPrimary (#FF8F00): cam sang tren nen
+                // sang cua hop thoai lam bieu tuong kho doc.
+                btn.setColorFilter(ContextCompat.getColor(activity, R.color.dark_orange));
+            } else {
+                // Tra ve mau cua theme (app:tint trong layout) de nut Solo tat
+                // trong CUNG MOT mau voi nut loa ben canh.
+                btn.clearColorFilter();
+            }
+        }
+
+        /**
+         * Trang cai dat cua MOT be: Nhac cu - Len day (hoac So dong neu la be
+         * go) - Ten - Nhan doi be.
+         *
+         * Vi sao gom vao day chu khong dung lai tab trinh don cu: nguoi dung da
+         * mo Quan ly be ra de tim be, nen moi thu thuoc ve be nam ngay do la
+         * ngan nhat; va them mot muc vao giao dien chinh thi roi.
+         */
+        private void showTrackSettingsDialog(final TGTrack track) {
+            View view = LayoutInflater.from(activity).inflate(R.layout.dialog_track_settings, null);
+            ((TextView) view.findViewById(R.id.track_settings_track_name)).setText(track.getName());
+
+            TGDocumentManager documentManager = TGDocumentManager.getInstance(tgContext);
+            TGSongManager songManager = documentManager.getSongManager();
+            TGSong song = documentManager.getSong();
+            // Be go khong co chuyen "len day" - no co so DONG tren khuong.
+            // TGTrackMenu cu phan nhanh dung bang cau hoi nay, lam theo.
+            final boolean percussion = (songManager != null && song != null
+                    && songManager.isPercussionChannel(song, track.getChannelId()));
+
+            if (percussion) {
+                ((ImageView) view.findViewById(R.id.track_settings_icon_strings))
+                        .setImageResource(R.drawable.cg_stack);
+                ((TextView) view.findViewById(R.id.track_settings_label_strings))
+                        .setText(R.string.action_track_change_string_count);
+            }
+
+            AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
+            builder.setView(view);
+            builder.setOnDismissListener(d -> activity.resetDialogState());
+            final AlertDialog dialog = builder.create();
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            }
+
+            view.findViewById(R.id.track_settings_tile_channel).setOnClickListener(v -> {
+                dialog.dismiss();
+                openTrackPage(TGOpenTrackChannelDialogAction.NAME, track);
+            });
+            view.findViewById(R.id.track_settings_tile_strings).setOnClickListener(v -> {
+                dialog.dismiss();
+                openTrackPage(percussion
+                        ? TGOpenTrackStringCountDialogAction.NAME
+                        : TGOpenTrackTuningDialogAction.NAME, track);
+            });
+            view.findViewById(R.id.track_settings_tile_name).setOnClickListener(v -> {
+                dialog.dismiss();
+                // Dung lai dung hop thoai cua cu chi nhan dup - mot duong doi ten,
+                // khong hai.
+                showRenameDialog(track);
+            });
+            view.findViewById(R.id.track_settings_tile_clone).setOnClickListener(v -> {
+                dialog.dismiss();
+                TGActionProcessor processor = new TGActionProcessor(tgContext, TGCloneTrackAction.NAME);
+                processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_TRACK, track);
+                processor.processOnCurrentThread();
+                new Handler(Looper.getMainLooper()).postDelayed(this::refreshData, 150);
+            });
+
+            dialog.show();
+            TGDialogUIUtils.applyStandardSize(activity, dialog);
+        }
+
+        /**
+         * Mo mot trong ba hop thoai thuoc ve be. Tu T43 chung la AlertDialog
+         * cung khuon voi app (xem TGTrackSheet), KHONG con la trang toan man
+         * hinh nua, nen GIU hop thoai Quan ly be mo o duoi: dong xong hop thoai
+         * con la ve lai danh sach be, khong bi nem ra ban nhac.
+         */
+        private void openTrackPage(String actionName, TGTrack track) {
+            TGActionProcessor processor = new TGActionProcessor(tgContext, actionName);
+            processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_TRACK, track);
+            processor.processOnCurrentThread();
         }
 
         private void showRenameDialog(final TGTrack track) {
@@ -249,11 +365,13 @@ public class TGTrackManagerDialogController implements TGDialogController {
         static class ViewHolder extends RecyclerView.ViewHolder {
             CheckedTextView checkedTextView;
             ImageButton muteBtn;
+            ImageButton soloBtn;
 
             ViewHolder(View itemView) {
                 super(itemView);
                 checkedTextView = itemView.findViewById(R.id.track_name_checked);
                 muteBtn = itemView.findViewById(R.id.btn_mute_track);
+                soloBtn = itemView.findViewById(R.id.btn_solo_track);
             }
         }
     }

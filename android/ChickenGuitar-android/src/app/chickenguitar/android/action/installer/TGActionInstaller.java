@@ -44,6 +44,9 @@ import app.chickenguitar.android.action.impl.dialog.TGOpenTempoDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTextDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTimeSignatureDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTrackNameDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTrackChannelDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTrackTuningDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTrackStringCountDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTremoloBarDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTremoloPickingDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTrillDialogAction;
@@ -289,6 +292,9 @@ public class TGActionInstaller {
 		installAction(new TGOpenLyricsDialogAction(context));
 		installAction(new TGOpenSongInfoDialogAction(context));
 		installAction(new TGOpenTrackNameDialogAction(context));
+		installAction(new TGOpenTrackChannelDialogAction(context));
+		installAction(new TGOpenTrackTuningDialogAction(context));
+		installAction(new TGOpenTrackStringCountDialogAction(context));
 
 		//measure actions
 		installAction(new TGAddMeasureAction(context));

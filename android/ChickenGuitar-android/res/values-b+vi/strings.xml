@@ -92,16 +92,16 @@
 	<string name="action_track_next">Dải kế</string>
 	<string name="action_track_last">Dải cuối</string>
 	<string name="action_track_add">Thêm dải</string>
-	<string name="action_track_clone">Nhân đôi dải</string>
+	<string name="action_track_clone">Nhân đôi bè</string>
 	<string name="action_track_remove">Xoá dải</string>
 	<string name="action_track_move_up">Đưa dải lên</string>
 	<string name="action_track_move_down">Đưa dải xuống</string>
-	<!-- <string name="action_track_change_solo"></string> -->
+	<string name="action_track_change_solo">Solo bè</string>
 	<!-- <string name="action_track_change_mute"></string> -->
 	<string name="action_track_set_name">Tên</string>
 	<string name="action_track_set_channel">Nhạc cụ</string>
 	<string name="action_track_change_tuning">Lên dây</string>
-	<!-- <string name="action_track_change_string_count"></string> -->
+	<string name="action_track_change_string_count">Số dòng</string>
 
 	<string name="action_measure_first">Ô nhịp đầu tiên</string>
 	<string name="action_measure_previous">Ô nhịp trước</string>
@@ -856,4 +856,12 @@
 
 	<!-- T40: hop thoai danh sach be (TGTrackManagerDialog) -->
 	<string name="track_manager_title">Danh sách bè</string>
+	<string name="solo_track">Solo bè</string>
+	<string name="track_settings_title">Cài đặt bè</string>
+	<string name="track_sheet_string_label">Dây %1$d</string>
+	<string name="track_sheet_string_count_label">Số dây</string>
+	<string name="track_sheet_offset_label">Dịch giọng (capo)</string>
+	<string name="track_sheet_program_label">Tiếng: %1$s</string>
+	<string name="track_sheet_program_title">Chọn tiếng</string>
+	<string name="track_sheet_program_unnamed">Tiếng #%1$d</string>
 </resources>

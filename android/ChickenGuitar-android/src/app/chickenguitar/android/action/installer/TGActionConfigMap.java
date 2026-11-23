@@ -43,6 +43,9 @@ import app.chickenguitar.android.action.impl.dialog.TGOpenTempoDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTextDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTimeSignatureDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTrackNameDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTrackChannelDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTrackTuningDialogAction;
+import app.chickenguitar.android.action.impl.dialog.TGOpenTrackStringCountDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTremoloBarDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTremoloPickingDialogAction;
 import app.chickenguitar.android.action.impl.dialog.TGOpenTrillDialogAction;
@@ -349,6 +352,9 @@ public class TGActionConfigMap extends TGActionMap<TGActionConfig> {
 		this.map(TGSetTrackLyricsAction.NAME, LOCKABLE, UPDATE_SONG_CTL, UNDOABLE_TRACK_GENERIC);
 		this.map(TGOpenLyricsDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
 		this.map(TGOpenTrackNameDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenTrackChannelDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenTrackTuningDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
+		this.map(TGOpenTrackStringCountDialogAction.NAME, LOCKABLE | SYNC_THREAD, UPDATE_ITEMS_CTL);
 
 
 		//measure actions

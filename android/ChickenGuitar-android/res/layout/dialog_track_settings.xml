@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Trang cai dat be (T43) - mo ra khi cham vao hang be trong Quan ly be.
+  CO Y khong lam danh sach chu kieu desktop: bon o cham lon 2x2, moi o mot
+  bieu tuong + mot nhan, cao 104dp nen ngon tay khong truot sang o canh.
+  O thu hai doi theo loai be: "Len day" cho be thuong, "So dong" cho be go.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:background="@drawable/rounded_dialog_bg_16dp_deep"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minWidth="280dp">
+
+    <TextView
+        android:id="@+id/track_settings_title"
+        android:background="@drawable/rounded_top_bg"
+        android:padding="10dp"
+        android:text="@string/track_settings_title"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:textColor="@color/title_text_color_white"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/track_settings_track_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingLeft="16dp"
+        android:paddingRight="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="4dp"
+        android:textSize="18sp"
+        android:singleLine="true"
+        android:ellipsize="end"
+        android:textColor="@color/text_color_white" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingLeft="8dp"
+        android:paddingRight="8dp">
+
+        <LinearLayout
+            android:id="@+id/track_settings_tile_channel"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="104dp"
+            android:layout_margin="6dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="@drawable/rounded_dialog_bg_16dp_20per">
+            <ImageView
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:src="@drawable/cg_piano_keys"
+                android:tint="@color/text_color_white"
+                android:contentDescription="@string/action_track_set_channel" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/action_track_set_channel"
+                android:textSize="14sp"
+                android:textColor="@color/text_color_white" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/track_settings_tile_strings"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="104dp"
+            android:layout_margin="6dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="@drawable/rounded_dialog_bg_16dp_20per">
+            <ImageView
+                android:id="@+id/track_settings_icon_strings"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:src="@drawable/cg_guitar"
+                android:tint="@color/text_color_white"
+                android:contentDescription="@string/action_track_change_tuning" />
+            <TextView
+                android:id="@+id/track_settings_label_strings"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/action_track_change_tuning"
+                android:textSize="14sp"
+                android:textColor="@color/text_color_white" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingLeft="8dp"
+        android:paddingRight="8dp"
+        android:paddingBottom="10dp">
+
+        <LinearLayout
+            android:id="@+id/track_settings_tile_name"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="104dp"
+            android:layout_margin="6dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="@drawable/rounded_dialog_bg_16dp_20per">
+            <ImageView
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:src="@drawable/cg_pen"
+                android:tint="@color/text_color_white"
+                android:contentDescription="@string/action_track_set_name" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/action_track_set_name"
+                android:textSize="14sp"
+                android:textColor="@color/text_color_white" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/track_settings_tile_clone"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="104dp"
+            android:layout_margin="6dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="@drawable/rounded_dialog_bg_16dp_20per">
+            <ImageView
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:src="@drawable/cg_copy"
+                android:tint="@color/text_color_white"
+                android:contentDescription="@string/action_track_clone" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/action_track_clone"
+                android:textSize="14sp"
+                android:textColor="@color/text_color_white" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

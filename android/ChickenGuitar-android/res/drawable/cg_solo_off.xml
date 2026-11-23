@@ -1,0 +1,23 @@
+<!--
+  Nut Solo o hang be (T43) - trang thai TAT.
+  Cung bo doi voi cg_solo_on.xml: chu "S" trong mot vong tron.
+  Tat   = vong mong, net mong.  Bat = vong day, net day (va doi mau o code).
+  Mau o day chi la mau goc, cho goi tinh lai giong cg_speaker_*.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="256"
+    android:viewportHeight="256">
+  <path
+      android:pathData="M20,128 A108,108 0 1,1 236,128 A108,108 0 1,1 20,128 Z"
+      android:strokeColor="#AB6602"
+      android:strokeWidth="14"
+      android:fillColor="@android:color/transparent"/>
+  <path
+      android:pathData="M165.3,76.8 C155.7,68.3 142.9,64 128,64 C104.5,64 90.7,74.7 90.7,91.7 C90.7,107.7 103.5,116.3 128,121.6 C155.7,128 170.7,137.6 170.7,158.9 C170.7,181.3 152.5,192 128,192 C109.9,192 96,187.7 85.3,178.1"
+      android:strokeColor="#AB6602"
+      android:strokeWidth="16"
+      android:strokeLineCap="round"
+      android:fillColor="@android:color/transparent"/>
+</vector>

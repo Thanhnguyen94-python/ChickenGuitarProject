@@ -24,8 +24,19 @@
         android:layout_below="@+id/channel_item_name"
         android:max="127" />
 
+    <!--
+      T43: PHAI co layout_width/layout_height ngay o day.
+      `?attr/channelListItemDividerStyle` chi duoc KHAI BAO trong attrs.xml, khong
+      theme nao gan gia tri cho no, nen style tra ve 0 va View khong co kich thuoc
+      -> `UnsupportedOperationException: You must supply a layout_width attribute`
+      -> CHET APP ngay khi mo trang danh sach kenh. Loi nam im vi trang nay khong
+      con duong vao ke tu khi 10 trinh don Ngan keo thanh ma chet (BAY 31).
+    -->
     <View
         style="?attr/channelListItemDividerStyle"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="#33000000"
         android:layout_alignParentLeft="true"
         android:layout_alignParentRight="true"
         android:layout_below="@+id/channel_item_volume_value" />

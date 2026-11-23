@@ -92,6 +92,14 @@
 	<string name="action_track_first">First Track</string>
 	<string name="track_manager_title">Track List</string>
 	<string name="mute_track">Mute Track</string>
+	<string name="solo_track">Solo Track</string>
+	<string name="track_settings_title">Track settings</string>
+	<string name="track_sheet_string_label">String %1$d</string>
+	<string name="track_sheet_string_count_label">String count</string>
+	<string name="track_sheet_offset_label">Transpose (capo)</string>
+	<string name="track_sheet_program_label">Sound: %1$s</string>
+	<string name="track_sheet_program_title">Choose sound</string>
+	<string name="track_sheet_program_unnamed">Sound #%1$d</string>
 	<string name="action_track_previous">Previous Track</string>
 	<string name="action_track_next">Next Track</string>
 	<string name="action_track_last">Last Track</string>
