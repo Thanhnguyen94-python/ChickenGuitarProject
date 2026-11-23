@@ -323,8 +323,8 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             R.id.action_track_lyrics, R.id.action_change_text, R.id.action_song_info,
             R.id.action_delete_note_or_rest, R.id.btn_quick_save, R.id.action_copy,
             R.id.action_paste, R.id.action_menu_view, R.id.action_transport_player,
-            R.id.action_menu_shortcuts_help, R.id.action_track_list, R.id.add_chord,
-            R.id.action_menu_about, R.id.action_transport_metronome, R.id.action_toggle_layout
+            R.id.action_track_list, R.id.add_chord,
+            R.id.action_transport_metronome, R.id.action_toggle_layout
         )
 
         buttonIds.forEach { id ->
@@ -362,9 +362,6 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
 //            TGTransportOptionsDialogController().showDialog(this, null)
             adManager.showInterstitialIfAvailable(this){TGTransportOptionsDialogController().showDialog(this, null)}
         }
-        findViewById<ImageButton>(R.id.action_menu_shortcuts_help).setOnClickListener {
-            openDialog(TGShortcutsHelpDialogController())
-        }
         findViewById<ImageButton>(R.id.action_track_list).setOnClickListener {
 //            openDialog(TGTrackManagerDialogController())
             adManager.showInterstitialIfAvailable(this){openDialog(TGTrackManagerDialogController())}
@@ -374,9 +371,11 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
                 openAddChordDialog()
             }
         }
-        findViewById<ImageButton>(R.id.action_menu_about).setOnClickListener {
-            openDialog(TGAboutDialogController())
-        }
+        // T57: "Phim tat" va "Gioi thieu" khong con la nut tren thanh. Chung
+        // khong lien quan gi toi viec sua nhac ma lai chiem cho ngang hang voi
+        // cac nut sua, va o Xem/Phat (thanh phu an di) thi mat han duong vao.
+        // Nay chung nam trong trinh don tran (ba cham) cua thanh chinh - luon
+        // voi toi duoc o ca ba che do. Xem TGMainMenu.
     }
     private fun setupManagers(savedInstanceState: Bundle?) {
         registerForContextMenu(findViewById(R.id.root_layout))
@@ -440,13 +439,21 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     }
 
     /**
-     * Vo giao dien doi theo che do (T24b).
+     * Vo giao dien doi theo che do (T24b, mo rong o T57).
      *
-     * O che do Phat: an han hang 17 icon sua nhac. Khong phai de cho dep - o
-     * Phat moi nut trong hang do deu bi cong che do tu choi, nen de no lai la
-     * bay: nguoi dung bam vao mot nut khong bao gio an. An di con lam Phat khac
-     * han Xem ngay tu cai liec dau tien, dung cai chu du an keu la "xem voi phat
-     * nhin giong nhau".
+     * Thanh cong cu SUA NHAC (`toolbar_edit_actions`) chi hien o che do SOAN.
+     * Khong phai de cho dep - moi nut con lai trong hang do deu di toi mot lenh
+     * bi `TGModeEditGateInterceptor` tu choi khi ra ngoai Soan, nen de no lai la
+     * bay: nguoi dung bam vao mot nut khong bao gio an. An di thi o Xem va Phat
+     * ban nhac cao them 48dp THAT - dung muc tieu "mo rong man hinh" cua chu du
+     * an. Nhung nut KHONG sua nhac (bo cuc ngang/doc, tuy chon hien thi, be,
+     * lap A-B, nhip, luu) da duoc chuyen len hang nut chung cua thanh chinh,
+     * nen chung van con o ca ba che do ma khong ton them mot pixel nao.
+     *
+     * Ba muc trinh don cua thanh chinh (Hoan tac - Lam lai - Ban phim so) cung
+     * la lenh sua nhac, nen cung an theo che do. Chung la MenuItem chu khong
+     * phai View nen phai di qua `invalidateOptionsMenu()`; cho dat lai o
+     * `TGMainMenu.applyMode`.
      */
     private fun setupModeChrome() {
         val manager = TGModeManager.getInstance(findContext())
@@ -465,8 +472,15 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     }
 
     private fun applyModeChrome(mode: app.chickenguitar.android.mode.TGAppMode) {
+        // Muc trinh don cua thanh chinh: goi lai moi lan doi che do. Re - chi
+        // la mot lan thoi lai 4 muc - va la duong duy nhat de MenuItem doi
+        // trang thai (chung khong phai View nen khong tu dat lai duoc).
+        invalidateOptionsMenu()
+
         val bar: View = findViewById(R.id.toolbar_edit_actions) ?: return
-        val wanted = (mode != app.chickenguitar.android.mode.TGAppMode.PLAY)
+        // Hoi chinh che do, dung so sanh ten: `isEditable()` la cho duy nhat
+        // tra loi "che do nay co sua duoc khong" trong ca app.
+        val wanted = mode.isEditable
         if (wanted == (bar.visibility == View.VISIBLE)) {
             return
         }

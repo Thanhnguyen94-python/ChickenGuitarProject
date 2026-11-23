@@ -167,6 +167,13 @@
     <color name="toolbar_icon_chip_fill">#14241A12</color>
     <color name="toolbar_icon_chip_stroke">#33241A12</color>
 
+    <!-- Hang nut chung tren THANH CHINH (T57). Thanh chinh la @color/wood -
+         mau tuyet doi, toi o ca hai che do - nen hai mau nay KHONG co ban
+         values-night. Dat ban night cho chung la lam hong dung cai tinh chat
+         khien chung dung duoc. -->
+    <color name="toolbar_main_chip_fill">#1AF5EDE1</color>
+    <color name="toolbar_main_chip_stroke">#33F5EDE1</color>
+
     <!-- ==================== HOP HOP AM ================================ -->
     <!-- Hop hop am ve tren mot TAM KINH TOI o CA HAI che do (lop kinh la
          viec cua T47), nen ba mau nay la mau tuyet doi - khong co ban night.

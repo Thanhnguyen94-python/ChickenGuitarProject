@@ -25,14 +25,133 @@
                 android:background="@color/wood"
                 app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
                 app:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
-                app:titleTextColor="@color/amber_on_dark" />
+                app:titleTextColor="@color/amber_on_dark">
+
+                <!-- T57 - HANG NUT CHUNG, nam ngay tren thanh chinh.
+                     Day la nhung nut KHONG sua ban nhac, nen dung duoc o ca ba
+                     che do. Dat o thanh chinh (hang von DA ton tai) thay vi o
+                     thanh phu 48dp: o Xem va Phat thanh phu bien mat han va ban
+                     nhac duoc them 48dp chieu cao THAT - do moi la "mo rong man
+                     hinh". Bot nut trong mot hang cuon ngang khong them mot
+                     pixel nao.
+
+                     Mau o day la mau TUYET DOI (ivory tren go cam), khong phai
+                     @color/toolbar_edit_icon: thanh chinh luon toi o CA HAI che
+                     do sang/toi nen khong duoc doi mau theo che do. Vi vay
+                     `applyThemeColors()` cung KHONG dat lai hang nay (BAY 41
+                     khong ap o day - khong co gi phai tra lai). -->
+                <LinearLayout
+                    android:id="@+id/toolbar_global_actions"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_gravity="end"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <ImageButton
+                        android:id="@+id/action_toggle_layout"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginLeft="6dp"
+                        android:background="@drawable/toolbar_main_icon_chip"
+                        android:foreground="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Toggle Layout"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:tint="@color/ivory"
+                        android:src="@drawable/cg_split_horizontal" />
+
+                    <ImageButton
+                        android:id="@+id/action_menu_view"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginLeft="6dp"
+                        android:background="@drawable/toolbar_main_icon_chip"
+                        android:foreground="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="View"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:tint="@color/ivory"
+                        android:src="@drawable/cg_desktop" />
+
+                    <ImageButton
+                        android:id="@+id/action_track_list"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginLeft="6dp"
+                        android:background="@drawable/toolbar_main_icon_chip"
+                        android:foreground="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Track"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:tint="@color/ivory"
+                        android:src="@drawable/cg_playlist" />
+
+                    <ImageButton
+                        android:id="@+id/action_transport_player"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginLeft="6dp"
+                        android:background="@drawable/toolbar_main_icon_chip"
+                        android:foreground="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Loop Options"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:tint="@color/ivory"
+                        android:src="@drawable/cg_infinity" />
+
+                    <ImageButton
+                        android:id="@+id/action_transport_metronome"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginLeft="6dp"
+                        android:background="@drawable/toolbar_main_icon_chip"
+                        android:foreground="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Metronom"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:tint="@color/ivory"
+                        android:src="@drawable/cg_metronome" />
+
+                    <ImageButton
+                        android:id="@+id/btn_quick_save"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginLeft="6dp"
+                        android:layout_marginRight="4dp"
+                        android:background="@drawable/toolbar_main_icon_chip"
+                        android:foreground="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Save"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:tint="@color/ivory"
+                        android:src="@drawable/cg_save" />
+
+                </LinearLayout>
+
+            </androidx.appcompat.widget.Toolbar>
             <!-- Thanh chinh LUON toi (go cam) o ca hai che do, nen ten bai phai
                  dung sac ho phach cua NEN TOI. ?attr/colorPrimary o che do sang
                  la ho phach dam #A85C00 - do tren go cam chi 3,1:1, duoi chuan
                  chu thuong 4,5:1. amber_on_dark do 8,8:1. -->
 
-            <!-- Thanh công cụ phụ. Có id vì chế độ Phát ẩn nó đi (T24b): ở Phát
-                 không sửa được gì nên một hàng 17 icon sửa nhạc chỉ là nhiễu. -->
+            <!-- Thanh cong cu SUA NHAC. Tu T57 no chi con nhung nut thuoc ve
+                 viec sua ban nhac, va chi hien o che do SOAN: moi nut o day deu
+                 bi TGModeEditGateInterceptor tu choi khi ra ngoai Soan (tru
+                 Copy - xem T57 muc 2), nen de lai la bay. O Xem va Phat ca
+                 thanh nay GONE. -->
             <HorizontalScrollView
                 android:id="@+id/toolbar_edit_actions"
                 android:layout_width="match_parent"
@@ -47,23 +166,6 @@
                     android:paddingLeft="8dp"
                     android:paddingRight="8dp"
                     android:gravity="center_vertical">
-
-                    <ImageButton
-                        android:id="@+id/btn_quick_save"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:layout_marginLeft="8dp"
-                        android:background="@drawable/toolbar_icon_chip"
-                        android:foreground="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Save"
-                        android:padding="8dp"
-                        android:scaleType="fitCenter"
-                        style="@style/ModernToolbarIcon"
-                        app:iconTint="?attr/colorOnSecondary"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:tint="@color/toolbar_edit_icon"
-                        android:src="@drawable/cg_save" />
 
                     <ImageButton
                         android:id="@+id/action_copy"
@@ -103,103 +205,6 @@
                         android:background="@color/toolbar_divider" />
 
                     <ImageButton
-                        android:id="@+id/action_song_info"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/toolbar_icon_chip"
-                        android:foreground="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Properties"
-                        android:padding="8dp"
-                        android:scaleType="fitCenter"
-                        style="@style/ModernToolbarIcon"
-                        app:iconTint="?attr/colorOnSecondary"
-                        android:tint="@color/toolbar_edit_icon"
-                        android:src="@drawable/cg_user_list" />
-
-                    <ImageButton
-                        android:id="@+id/action_menu_view"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/toolbar_icon_chip"
-                        android:foreground="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="View"
-                        android:padding="8dp"
-                        android:scaleType="fitCenter"
-                        style="@style/ModernToolbarIcon"
-                        app:iconTint="?attr/colorOnSecondary"
-                        android:tint="@color/toolbar_edit_icon"
-                        android:src="@drawable/cg_desktop" />
-
-                    <ImageButton
-                        android:id="@+id/action_toggle_layout"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/toolbar_icon_chip"
-                        android:foreground="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Toggle Layout"
-                        android:padding="8dp"
-                        android:scaleType="fitCenter"
-                        style="@style/ModernToolbarIcon"
-                        app:iconTint="?attr/colorOnSecondary"
-                        android:tint="@color/toolbar_edit_icon"
-                        android:src="@drawable/cg_split_horizontal"/>
-
-                    <View
-                        android:layout_width="1dp"
-                        android:layout_height="24dp"
-                        android:layout_marginLeft="12dp"
-                        android:layout_marginRight="12dp"
-                        android:background="@color/toolbar_divider" />
-
-                    <ImageButton
-                        android:id="@+id/action_transport_player"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/toolbar_icon_chip"
-                        android:foreground="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Loop Options"
-                        android:padding="8dp"
-                        android:scaleType="fitCenter"
-                        style="@style/ModernToolbarIcon"
-                        app:iconTint="?attr/colorOnSecondary"
-                        android:tint="@color/toolbar_edit_icon"
-                        android:src="@drawable/cg_infinity"/>
-
-                    <ImageButton
-                        android:id="@+id/action_track_list"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/toolbar_icon_chip"
-                        android:foreground="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Track"
-                        android:padding="8dp"
-                        android:scaleType="fitCenter"
-                        style="@style/ModernToolbarIcon"
-                        app:iconTint="?attr/colorOnSecondary"
-                        android:tint="@color/toolbar_edit_icon"
-                        android:src="@drawable/cg_playlist"/>
-
-                    <ImageButton
-                        android:id="@+id/action_transport_metronome"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/toolbar_icon_chip"
-                        android:foreground="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Metronom"
-                        android:padding="8dp"
-                        android:scaleType="fitCenter"
-                        app:iconTint="?attr/colorOnSecondary"
-                        style="@style/ModernToolbarIcon"
-                        android:tint="@color/toolbar_edit_icon"
-                        android:src="@drawable/cg_metronome"/>
-                    <View
-                        android:layout_width="1dp"
-                        android:layout_height="24dp"
-                        android:layout_marginLeft="12dp"
-                        android:layout_marginRight="12dp"
-                        android:background="@color/toolbar_divider" />
-
-                    <ImageButton
                         android:id="@+id/action_delete_note_or_rest"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
@@ -212,41 +217,6 @@
                         app:iconTint="?attr/colorOnSecondary"
                         android:tint="@color/toolbar_edit_icon"
                         android:src="@drawable/ic_delete_note_24dp"/>
-
-                    <ImageButton
-                        android:id="@+id/action_track_lyrics"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/toolbar_icon_chip"
-                        android:foreground="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Lyric"
-                        android:padding="8dp"
-                        android:scaleType="fitCenter"
-                        style="@style/ModernToolbarIcon"
-                        app:iconTint="?attr/colorOnSecondary"
-                        android:tint="@color/toolbar_edit_icon"
-                        android:src="@drawable/cg_lyrics"/>
-
-
-                    <ImageButton
-                        android:id="@+id/action_change_text"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/toolbar_icon_chip"
-                        android:foreground="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Text"
-                        android:padding="8dp"
-                        android:scaleType="fitCenter"
-                        style="@style/ModernToolbarIcon"
-                        app:iconTint="?attr/colorOnSecondary"
-                        android:tint="@color/toolbar_edit_icon"
-                        android:src="@drawable/cg_text"/>
-                    <View
-                        android:layout_width="1dp"
-                        android:layout_height="24dp"
-                        android:layout_marginLeft="12dp"
-                        android:layout_marginRight="12dp"
-                        android:background="@color/toolbar_divider" />
 
                     <ImageButton
                         android:id="@+id/add_chord"
@@ -262,33 +232,55 @@
                         android:tint="@color/toolbar_edit_icon"
                         android:src="@drawable/cg_chord"/>
 
-                    <ImageButton
-                        android:id="@+id/action_menu_shortcuts_help"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/toolbar_icon_chip"
-                        android:foreground="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Shortcuts"
-                        android:padding="8dp"
-                        android:scaleType="fitCenter"
-                        style="@style/ModernToolbarIcon"
-                        app:iconTint="?attr/colorOnSecondary"
-                        android:tint="@color/toolbar_edit_icon"
-                        android:src="@drawable/cg_keyboard"/>
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="24dp"
+                        android:layout_marginLeft="12dp"
+                        android:layout_marginRight="12dp"
+                        android:background="@color/toolbar_divider" />
 
                     <ImageButton
-                        android:id="@+id/action_menu_about"
+                        android:id="@+id/action_track_lyrics"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
                         android:background="@drawable/toolbar_icon_chip"
                         android:foreground="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="About"
+                        android:contentDescription="Lyric"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
                         style="@style/ModernToolbarIcon"
                         app:iconTint="?attr/colorOnSecondary"
                         android:tint="@color/toolbar_edit_icon"
-                        android:src="@drawable/cg_seal_question" />
+                        android:src="@drawable/cg_lyrics"/>
+
+                    <ImageButton
+                        android:id="@+id/action_change_text"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="@drawable/toolbar_icon_chip"
+                        android:foreground="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Text"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        style="@style/ModernToolbarIcon"
+                        app:iconTint="?attr/colorOnSecondary"
+                        android:tint="@color/toolbar_edit_icon"
+                        android:src="@drawable/cg_text"/>
+
+                    <ImageButton
+                        android:id="@+id/action_song_info"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginLeft="12dp"
+                        android:background="@drawable/toolbar_icon_chip"
+                        android:foreground="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="Properties"
+                        android:padding="8dp"
+                        android:scaleType="fitCenter"
+                        style="@style/ModernToolbarIcon"
+                        app:iconTint="?attr/colorOnSecondary"
+                        android:tint="@color/toolbar_edit_icon"
+                        android:src="@drawable/cg_user_list" />
 
                 </LinearLayout>
             </HorizontalScrollView>

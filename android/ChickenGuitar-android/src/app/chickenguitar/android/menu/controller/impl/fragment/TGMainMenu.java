@@ -24,6 +24,10 @@ import app.chickenguitar.android.menu.controller.impl.contextual.TGMeasureMenu;
 import app.chickenguitar.android.menu.controller.impl.contextual.TGTrackMenu;
 import app.chickenguitar.android.menu.controller.impl.contextual.TGVelocityMenu;
 import app.chickenguitar.android.menu.util.TGToggleStyledIconHandler;
+import app.chickenguitar.android.mode.TGModeManager;
+import app.chickenguitar.android.view.dialog.info.TGAboutDialogController;
+import app.chickenguitar.android.view.dialog.info.TGShortcutsHelpDialogController;
+import app.chickenguitar.android.view.dialog.metronome.TGMetronomeDialogController;
 import app.chickenguitar.android.menu.util.TGToggleStyledIconHelper;
 import app.chickenguitar.editor.action.edit.TGRedoAction;
 import app.chickenguitar.editor.action.edit.TGUndoAction;
@@ -50,6 +54,37 @@ public class TGMainMenu implements TGMenuController {
 
 		// Ép hiển thị Icon và xóa bỏ Tinting ngay sau khi inflate
 		this.forceShowIcons(menu);
+
+		this.applyMode(menu);
+	}
+
+	/**
+	 * T57 - ba muc SUA NHAC cua thanh chinh chi song o che do Soan.
+	 *
+	 * <p>Hoan tac / Lam lai / Ban phim so deu dan toi mot lenh mang co "sua tai
+	 * lieu", nen o Xem va Phat chung bi {@code TGModeEditGateInterceptor} tu
+	 * choi - bam vao chi lam chip che do nhap nhay. Mot nut khong bao gio an
+	 * duoc thi khong nen chiem cho.
+	 *
+	 * <p>Cau tra loi "che do nay co sua duoc khong" lay tu
+	 * {@code TGAppMode.isEditable()} - cho duy nhat tra loi cau do trong app.
+	 * O day KHONG viet danh sach che do.
+	 *
+	 * <p>Ham chay lai moi lan {@code invalidateOptionsMenu()} duoc goi;
+	 * {@code TGActivity.applyModeChrome} goi no o moi lan doi che do.
+	 */
+	private void applyMode(Menu menu) {
+		boolean editable = TGModeManager.getInstance(this.context).getMode().isEditable();
+		this.setVisibleIfPresent(menu, R.id.action_undo, editable);
+		this.setVisibleIfPresent(menu, R.id.action_redo, editable);
+		this.setVisibleIfPresent(menu, R.id.action_tab_keyboard_toggle, editable);
+	}
+
+	private void setVisibleIfPresent(Menu menu, int itemId, boolean visible) {
+		MenuItem item = menu.findItem(itemId);
+		if( item != null ) {
+			item.setVisible(visible);
+		}
 	}
 
 	private void forceShowIcons(Menu menu) {
@@ -80,6 +115,27 @@ public class TGMainMenu implements TGMenuController {
 		menu.findItem(R.id.action_tab_keyboard_toggle).setOnMenuItemClickListener(createActionProcessor(TGToggleTabKeyboardAction.NAME));
 		menu.findItem(R.id.action_transport_play).setOnMenuItemClickListener(createActionProcessor(TGTransportPlayAction.NAME));
 
+		// T57 - ba muc tran. Mo thang hop thoai qua Activity: chung khong sua
+		// ban nhac nen khong can di vong qua he lenh, va di thang thi khong
+		// phai dang ky them mot lenh nao (BAY 1).
+		menu.findItem(R.id.action_overflow_metronome_panel).setOnMenuItemClickListener(new MenuItem.OnMenuItemClickListener() {
+			public boolean onMenuItemClick(MenuItem item) {
+				getActivity().openDialog(new TGMetronomeDialogController());
+				return true;
+			}
+		});
+		menu.findItem(R.id.action_overflow_shortcuts).setOnMenuItemClickListener(new MenuItem.OnMenuItemClickListener() {
+			public boolean onMenuItemClick(MenuItem item) {
+				getActivity().openDialog(new TGShortcutsHelpDialogController());
+				return true;
+			}
+		});
+		menu.findItem(R.id.action_overflow_about).setOnMenuItemClickListener(new MenuItem.OnMenuItemClickListener() {
+			public boolean onMenuItemClick(MenuItem item) {
+				getActivity().openDialog(new TGAboutDialogController());
+				return true;
+			}
+		});
 	}
 
 	public void fillStyledIconHandlers() {
