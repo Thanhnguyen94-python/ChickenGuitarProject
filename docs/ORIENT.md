@@ -618,6 +618,47 @@ cú chạm icon rơi vào xử lý mặc định của AppCompat — icon không
 - Lõi đã hỗ trợ sẵn ~50 thuộc tính hiển thị (màu nền/nốt/khuông, 7 phông chữ) —
   **chưa có UI nối vào**. Đó là T17/T18.
 
+### Hai thanh công cụ — chia theo BẢN CHẤT, không theo sở thích (T57, 24/11)
+
+| Thứ | Ở đâu | Hiện ở chế độ nào |
+|---|---|---|
+| Hàng nút chung (bố cục ngang/dọc · tuỳ chọn hiển thị · bè · lặp A-B · nhịp · lưu) | `toolbar_global_actions`, nằm **trong `<Toolbar>`** của `activity_tg.xml` | Cả ba |
+| Thanh sửa nhạc (copy · paste · xoá nốt · hợp âm · lời · chữ · thông tin bài) | `toolbar_edit_actions` (48dp) | **Chỉ Soạn** |
+| Hoàn tác · Làm lại · Bàn phím số | `menu_main.xml`, `TGMainMenu` | **Chỉ Soạn** |
+| Phím tắt · Giới thiệu · Máy gõ nhịp | trình đơn tràn (ba chấm) của `menu_main.xml` | Cả ba |
+
+Chỗ quyết định: `TGActivity.applyModeChrome()` (thanh phụ) và
+`TGMainMenu.applyMode()` (ba mục trình đơn). Cả hai chỉ hỏi
+`TGAppMode.isEditable()` — **không có danh sách liệt kê nào**.
+
+**BẪY 48 — bớt nút trong một hàng cuộn ngang KHÔNG làm màn hình rộng ra.**
+`toolbar_edit_actions` là `HorizontalScrollView` cao **cố định 48dp**: bỏ 8
+trong 15 nút thì hàng vẫn cao đúng 48dp, bản nhạc không được thêm một pixel
+nào. Muốn thêm chỗ thật thì phải **bỏ cả HÀNG** đi. Vì vậy T57 không
+"dọn bớt nút" mà chuyển nhóm nút không-sửa-nhạc **lên thanh chính** (hàng vốn
+đã tồn tại, còn trống ở giữa, tốn 0 pixel) rồi cho thanh 48dp biến mất hẳn ở
+Xem và Phát. Khi ai đó nói "ẩn bớt cho rộng màn hình", hỏi ngay: *thứ bị ẩn có
+đang chiếm chiều cao không?*
+
+**BẪY 49 — `MenuItem` không phải `View`, nên không đặt lại trực tiếp được.**
+Đường duy nhất để đổi trạng thái một mục trình đơn lúc chạy là
+`invalidateOptionsMenu()` rồi đặt lại trong lần thổi menu kế tiếp
+(`TGMainMenu.inflate` → `applyMode`). Đặt `setVisible` một lần lúc `onCreate`
+rồi mong nó theo chế độ là không bao giờ chạy. (Cùng họ với BẪY 41 nhưng không
+phải chuyện màu.)
+
+**Hàng nút trên thanh chính dùng MÀU TUYỆT ĐỐI.** Thanh chính là `@color/wood`
+— tối ở **cả hai** chế độ sáng/tối. Nên hàng nút đó dùng `@color/ivory` và
+`@drawable/toolbar_main_icon_chip` (hai màu riêng, **không có bản
+`values-night`**), không dùng lại `toolbar_icon_chip` / `toolbar_edit_icon` của
+thanh phụ — mấy cái đó lật màu theo chế độ nên ở chế độ sáng sẽ thành mực tối
+trên nền tối. Vì là màu tuyệt đối nên `applyThemeColors()` cố ý **không** động
+tới hàng này.
+
+**Máy gõ nhịp — KHÔNG còn ở nhấn giữ nút nhịp (T57).** Hai đường vào nay là:
+trình đơn tràn, và nút trong hộp thoại **Đổi nhịp độ** (`TGTempoDialog`). Trong
+dự án **không có tap tempo** — đừng đi tìm, tài liệu cũ nói sai.
+
 ## 7a. Màu — một bảng, hai sắc độ (T45a, 23/11)
 
 **Quy tắc duy nhất: MỘT màu nhấn, HAI sắc độ, chọn theo NỀN.** Nền tối dùng hổ

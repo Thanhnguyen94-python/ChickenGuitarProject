@@ -3228,27 +3228,128 @@ cung mot o nhip, cung mot cu bam:
 - Chua do tren man hep 360dp. Han "che qua nua thi thoi" sinh ra chinh cho do;
   tren man hep ban cao tuong doi hon nen co the cham han va khong ne nua.
 
-## T57 — Don lai thanh cong cu
+## T57 — Don lai thanh cong cu (24/11) — XONG, da kiem tren may
 
-Chu du an quan sat 23/11, hoi thang ba dieu:
-1. Copy / Paste / Xoa not - con can tren thanh khong? (T36 da co thanh cong cu
-   ngu canh noi ngay tren vung chon; ba nut nay co the da thua)
-2. Nut metronome dang ganh HAI viec: bam = bat/tat, giu 2 giay = go nhip. Chu du
-   an thay la du thua, muon tach con MOT viec.
-3. Bang phim tat phai duoc cap nhat moi khi them tinh nang moi (hien dang lac
-   hau so voi cac lenh T41-T45).
+Commit: `9be2824` (viec 3) · `7e48cab` (viec 1).
 
-Va cau hoi lon hon: PHUONG AN TOI UU THANH CONG CU, hoac bo han thanh cong cu
-de MO RONG MAN HINH. Ba phuong an da neu voi chu du an (xem bao cao 23/11):
-thanh tu an khi cuon / thanh theo che do / bo han va dung cu chi + vong chon.
-DA CHOT 23/11: PHUONG AN B - toi uu thanh cong cu theo CHE DO, KHONG bo thanh.
+### Quyet dinh phuong an (chot 23/11, giu nguyen, dung ban lai)
 
-Ly do chu du an dua ra (va la ly do dung): "khong the nao bo duoc vi con nhieu
-chuc nang nhu sheet nhac ngang doc... van dang can". Bo cuc ngang/doc, phoi canh,
-be, loi la nhung thu PHAI NHIN THAY MOI BIET LA CO. Bo thanh di khong phai la mo
-rong man hinh ma la GIAU MAT TINH NANG. Phuong an C (thuan cu chi) LOAI.
+**PHUONG AN B — toi uu thanh cong cu theo CHE DO, KHONG bo thanh.**
+Ly do chu du an dua ra va la ly do dung: *"khong the nao bo duoc vi con nhieu
+chuc nang nhu sheet nhac ngang doc... van dang can"*. Bo cuc ngang/doc, phoi
+canh, be, loi la nhung thu PHAI NHIN THAY MOI BIET LA CO. Bo thanh di khong
+phai la mo rong man hinh ma la GIAU MAT TINH NANG. Phuong an C (thuan cu chi)
+LOAI. Phuong an A (tu an khi cuon) khong chon.
 
-Chu du an cung chot thu tu: dong cho xong viec dang do truoc, T57 lam sau.
+### Viec 1 — thanh cong cu theo che do (XONG)
+
+**Phat hien quan trong khi bat tay vao:** bot nut trong mot hang cuon ngang
+cao 48dp **khong them mot pixel nao** cho ban nhac. Ma muc tieu chu du an neu
+ra la *mo rong man hinh nhin ban nhac*. Nen cach chua khong phai "an bot nut"
+ma la **chia theo BAN CHAT cua nut**, de ca mot HANG bien mat:
+
+| Nhom | O dau | Hien o che do nao |
+|---|---|---|
+| Khong sua ban nhac: bo cuc ngang/doc · tuy chon hien thi · be · lap A-B · nhip · luu | **Hang nut chung tren THANH CHINH** (`toolbar_global_actions`) | Ca ba |
+| Sua ban nhac: copy · paste · xoa not · hop am · loi · chu · thong tin bai | Thanh phu 48dp (`toolbar_edit_actions`) | **Chi Soan** |
+| Hoan tac · Lam lai · Ban phim so (MenuItem) | Trinh don thanh chinh | **Chi Soan** |
+| Phim tat · Gioi thieu · May go nhip | Trinh don tran (ba cham) | Ca ba |
+
+Thanh chinh von da ton tai va con trong o giua, nen 6 nut chuyen len do ton
+**0 pixel**. Doi lai, o **Xem va Phat thanh phu bien mat han**: ban nhac cao
+them **48dp that**.
+
+**Khong co danh sach "che do nao hien nut nao".** Ca hai cho (thanh phu va
+ba muc trinh don) deu chi hoi `TGAppMode.isEditable()` — cho duy nhat tra loi
+"che do nay co sua duoc khong" trong app.
+
+**Quyet dinh kien truc (dung ban lai):**
+
+1. **Hang nut chung la ImageButton THAT nam trong `<Toolbar>`, khong phai
+   MenuItem.** Giu nguyen id nen `TGLayoutManager` (doi bieu tuong ngang/doc)
+   va `TGMetronomeManager` (doi bieu tuong bat/tat) **khong phai sua mot dong
+   nao**; `addClickEffect()` cung con. Lam bang MenuItem la phai viet lai ca
+   hai cho do de doi `setIcon`.
+2. **Mau hang nut chung la mau TUYET DOI** (`@color/ivory` tren `@color/wood`),
+   va o bam dung drawable rieng `toolbar_main_icon_chip`. Thanh chinh **toi o
+   ca hai che do sang/toi**, nen dung lai `toolbar_icon_chip` cua thanh phu
+   (cai do lat mau theo che do) se cho ra o bam toi tren nen toi o che do sang.
+   Vi la mau tuyet doi nen `applyThemeColors()` **khong** dat lai hang nay.
+3. **MenuItem phai di qua `invalidateOptionsMenu()`.** MenuItem khong phai View
+   nen khong co duong nao dat lai truc tiep. `applyModeChrome` goi
+   `invalidateOptionsMenu()` moi lan doi che do; `TGMainMenu.applyMode` dat lai
+   `setVisible`. Re: mot lan thoi lai 7 muc.
+
+### Viec 2 — copy / paste / xoa con can khong? **CON CAN. Giu lai.**
+
+Chu du an hoi "T36a da co thanh cong cu ngu canh roi, ba nut nay thua chua?".
+Da doi chieu ma nguon: **khong trung lap**, ba cap lenh khac nhau han.
+
+| Tren thanh | Thuc chat | Tren thanh ngu canh T36a |
+|---|---|---|
+| Copy | `TGMeasureCopyDialogController` — chep **CA O NHIP** vao clipboard, co hop thoai chon khoang | khong co gi tuong duong (thanh ngu canh khong dung clipboard) |
+| Paste | `TGMeasurePasteDialogController` — dan o nhip, co tuy chon | khong co |
+| Xoa not | `TGDeleteNoteOrRestAction` — xoa tai **CON TRO**, khong can quet chon | `Xoa` chi chay tren **vung da quet chon** |
+
+Thanh ngu canh T36a co dung sau nut: `Nhan ban · Di chuyen · Xoa · Thang ·
+Giang · Truong do` (`TGSelectionToolbarView`, dong 434-454). "Nhan ban" la
+nhan doi tai cho tren ban nhac, **khong phai** chep vao clipboard de dan sang
+cho khac. Va muon dung bat ky nut nao cua no thi phai quet chon truoc.
+
+Nen: **giu**. Doi lai, tu T57 ba nut do chi con hien o Soan — dung cho duy
+nhat dung duoc chung.
+
+### Viec 3 — nut nhip chi con MOT viec (XONG)
+
+**Brief giao viec noi SAI mot cho, ghi lai de khong ai chep lai:** brief viet
+nhan giu nut nhip la *"go nhip (tap tempo)"*. **Khong dung** — grep ca du an
+khong co tap tempo o dau. Nhan giu mo `TGMetronomeDialogController`, tuc la ca
+mot bang **May go nhip** doc lap: nhip do rieng, so chi nhip, den bao phach,
+chon am thanh (Side Stick/Woodblock/Cowbell/Agogo/Triangle), am luong, nut
+phat/dung.
+
+Van de chu du an neu ra **van dung**: mot nut hai viec, va viec thu hai khong
+co gi tren man hinh noi la no ton tai.
+
+Da lam: bo `setOnLongClickListener`. Nut chi con bat/tat tieng go nhip cua bai.
+Bang "May go nhip" co **hai duong vao nhin thay duoc**: nut trong hop thoai
+**Doi nhip do** (dung cho no thuoc ve) va muc **May go nhip** trong trinh don
+tran.
+
+### Da kiem tren may (Galaxy Tab R52Y509V2CY)
+
+Anh chup truoc/sau o ca ba che do, da tu xem bang Read tool:
+
+- **Truoc**, Xem: hang 15 nut day du, trong do 7 nut dan toi lenh bi chan o
+  Xem; them Hoan tac/Lam lai/Ban phim so tren thanh chinh cung bi chan.
+- **Truoc**, Phat: thanh phu da an (T24b) nhung Hoan tac/Lam lai/Ban phim so
+  **van con** tren thanh chinh.
+- **Sau**, Xem: thanh phu bien mat, hang nut chung 6 nut tren thanh chinh,
+  khong con muc sua nhac nao.
+- **Sau**, Soan: thanh phu hien lai voi dung 7 nut sua nhac; Hoan tac/Lam
+  lai/Ban phim so tro lai.
+- **Sau**, Phat: nhu Xem, cong ban dieu khien phat.
+- Che do **toi** + bo cuc **doc**: hang nut chung van sang ro tren go cam.
+- **Doi che do qua lai 10 luot** roi chup: khong ket sai trang thai.
+- Trinh don tran co du ba muc; bam **May go nhip** mo dung bang.
+- Logcat khong co loi nao cua app.
+
+### Con no (viec 4 — CHUA LAM, co y)
+
+**Sinh danh sach phim tat tu cac lenh da dang ky.** Hop thoai
+`TGShortcutsHelpDialogController` dang **viet tay** nen luon lac hau sau moi
+dot them tinh nang (hien da lac hau so voi T41-T45). Dung bai hoc "danh sach
+thu hai la nguon loi cam" cua CLAUDE.md: danh sach do phai **suy ra** tu
+`TGActionConfigMap` / `TGActionInstaller` chu khong duoc liet ke tay.
+
+Huong lam cho phien sau: dat ten hien thi + to hop phim ngay canh cho dang ky
+lenh (hoac mot bang tra cuu lay `actionId` lam khoa), roi hop thoai chi duyet
+danh sach lenh da dang ky ma dung. Chua lam vi het luot dung trong tuan —
+**khong lam do dang** la quyet dinh co y, khong phai bo quen.
+
+**Tap tempo that su** (go may cai de ra nhip do) van chua co. Neu lam thi cho
+dung la hop thoai Doi nhip do, va nen thay luon cai `Spinner` chon nhip do o
+do bang thanh truot (kieu cu, trai voi nguyen tac giao dien trong CLAUDE.md).
 
 ## T58 — Soi not cac anh bitmap con lai
 
