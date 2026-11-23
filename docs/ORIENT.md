@@ -216,6 +216,28 @@ Cách đo lại cho chắc: chạm **hơi THẤP hơn** tâm con số một chú
 thì thử vài giá trị y cách nhau ~15px. (Đây cũng là một ví dụ nữa của
 "trả lời không làm được cũng phải nhìn thấy được" trong `CLAUDE.md`.)
 
+**BẪY 33 — bản DEBUG không còn chặn "3 lần lưu mỗi ngày", nên ĐỪNG dùng bản
+debug để kiểm thử chính cái giới hạn đó.** Từ T42, `SaveLimitManager` có một
+đường tránh `if (BuildConfig.DEBUG) return true` trong `canSaveNonPremium()` và
+một `if (BuildConfig.DEBUG) return` trong `incrementSaveCount()`. Hệ quả cần nhớ:
+bấm Lưu bao nhiêu lần trên bản debug cũng **không bao giờ** thấy hộp thoại
+"Hết lượt lưu trong ngày", và bộ đếm
+`/data/data/com.jay.chickenguitar/shared_prefs/save_limit.xml` **không hề đổi**
+(đọc bằng `adb shell run-as com.jay.chickenguitar cat …`). Đó là cố ý, không
+phải hỏng. Muốn nhìn thấy hộp thoại thì phải đọc mã hoặc tạm đảo điều kiện tại
+chỗ, **đừng dựng bản release để xem**.
+
+Hai điều liên quan, cùng ghi ở đây cho khỏi phải dò lại:
+
+- Cả hai lệnh `action.storage.save-document` và `action.storage.save-document-as`
+  (`TGSaveDocumentAction` / `TGSaveDocumentAsAction`) đều hỏi **cùng một**
+  `SaveLimitManager`. Sửa ở manager là sửa cả hai; sửa ở một action là lệch.
+- Module thư viện `ChickenGuitar-android` **nay đã có `BuildConfig`**
+  (`buildFeatures.buildConfig true`, T42) — câu "module library không có
+  BuildConfig" trong các ghi chép cũ đã hết đúng. Vì nó là project dependency
+  của `:apk`, Gradle lấy đúng biến thể: `:apk` debug kéo thư viện debug
+  (`DEBUG=true`), `:apk` release kéo thư viện release (`DEBUG=false`).
+
 **BẪY 16 — `measure.getPosX()/getPosY()` ĐÃ LÀ toạ độ trên MÀN HÌNH**, không phải
 toạ độ tuyệt đối trong bản nhạc: lớp vẽ trừ sẵn giá trị cuộn lúc đặt vị trí (xem
 `moveScrollTo`, nó so thẳng `mX` với bề rộng khung nhìn). Trừ thêm giá trị cuộn một

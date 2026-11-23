@@ -118,8 +118,10 @@ Sửa **tại chỗ gọi**, đừng sửa `TGPainterImpl` — lớp vẽ đó d
   `apk/build/generated/chickenguitar-android-apk-src/share/META-INF/services/app.chickenguitar.util.plugin.TGPlugin`
 - **`main` từng không build được** suốt 3 commit vì `TGActivity.kt` tham chiếu class
   chưa commit. Luôn build thử trước khi coi là xong.
-- **Không có `BuildConfig`** trong module library (chưa bật `buildFeatures.buildConfig`).
-  Muốn biết đang là bản debug thì dùng `ApplicationInfo.FLAG_DEBUGGABLE` lúc chạy.
+- **Module library `ChickenGuitar-android` NAY ĐÃ CÓ `BuildConfig`** (bật từ T42,
+  23/11). Dùng `app.chickenguitar.android.BuildConfig.DEBUG` để biết đang là bản
+  debug. Vài chỗ cũ vẫn dùng `ApplicationInfo.FLAG_DEBUGGABLE` lúc chạy — cả hai
+  đều đúng, đừng ngạc nhiên khi thấy lẫn lộn.
 - **Bản release ký bằng `debug.keystore`** (`~/.android/debug.keystore`). Đó là
   upload key của app trên Play. Mất file = không cập nhật được app nữa. Đã sao lưu
   ở `_secrets/keystore-backup/`.
@@ -195,6 +197,9 @@ dài, dù nốt ngắn nhìn có vẻ ổn. Đừng lấy nốt ngắn ra làm b
 AdManager.kt             FORCE_TEST_ADS = false
 AdManager.kt             adsEnabled -> ban release luon true (khong can sua)
 PremiumStatusRepository  _isPremium khởi tạo = false
+SaveLimitManager.kt      gioi han 3 lan luu/ngay con nguyen o ban release
+                         (T42 chi noi o debug qua BuildConfig.DEBUG — kiem lai
+                          dieu kien do van la BuildConfig.DEBUG, khong phai true)
 ```
 
 Build `bundleRelease`, kiểm tra versionName tăng, rồi upload.

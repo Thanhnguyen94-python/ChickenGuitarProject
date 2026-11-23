@@ -19,6 +19,12 @@ android {
 
 	buildFeatures {
 		viewBinding true
+		// Bat BuildConfig cho module nay de co app.chickenguitar.android.BuildConfig.DEBUG.
+		// Can cho SaveLimitManager: no phai biet dang la ban debug hay release ma
+		// KHONG duoc dua vao mot co bat tay. Module nay la project dependency cua
+		// :apk, nen Gradle lay dung bien the: :apk debug -> thu vien debug (DEBUG=true),
+		// :apk release -> thu vien release (DEBUG=false).
+		buildConfig true
 	}
 
 	defaultConfig {

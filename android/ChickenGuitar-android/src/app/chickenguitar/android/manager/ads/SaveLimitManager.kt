@@ -2,10 +2,25 @@ package app.chickenguitar.android.manager.ads
 
 import android.content.Context
 import android.content.SharedPreferences
+import app.chickenguitar.android.BuildConfig
 import java.util.Calendar
 
 class SaveLimitManager private constructor(context: Context) {
     private val prefs: SharedPreferences = context.getSharedPreferences("save_limit", Context.MODE_PRIVATE)
+
+    /**
+     * BAN DEBUG BO GIOI HAN LUU (T42).
+     *
+     * Vi sao chi noi o debug: gioi han 3 lan luu moi ngay chan chinh viec kiem thu
+     * (mot lan thu la het luot, phai doi sang ngay mai). Ban phat hanh PHAI giu
+     * nguyen gioi han vi do la cho ban goi Premium.
+     *
+     * Vi sao dung BuildConfig.DEBUG chu khong dung mot co rieng: co bat tay la thu
+     * phai NHO tat truoc khi xuat ban, va thu phai nho thi se co ngay quen roi lot
+     * len Play. BuildConfig.DEBUG sinh ra tu loai ban dung, khong ai phai nho gi:
+     * `assembleDebug`/`installDebug` -> true, `bundleRelease` -> false.
+     */
+    private val unlimitedSavesForDebugBuild = BuildConfig.DEBUG
 
     companion object {
         @Volatile
@@ -42,11 +57,17 @@ class SaveLimitManager private constructor(context: Context) {
 
     /** Kiểm tra xem còn được lưu thêm trong ngày không */
     fun canSaveNonPremium(): Boolean {
+        // Duong tranh cua ban debug (xem unlimitedSavesForDebugBuild o tren).
+        // Khong xoa gi ben duoi: ban release van di tiep xuong doan dem cu.
+        if (unlimitedSavesForDebugBuild) return true
         return getTodaySaveCount() < MAX_SAVES_PER_DAY
     }
 
     /** Tăng số lần lưu của ngày hôm nay (gọi khi lưu thành công) */
     fun incrementSaveCount() {
+        // Ban debug khong ghi vao bo dem that, de so lan luu cua may chu du an
+        // khong bi cac lan luu thu lam ban.
+        if (unlimitedSavesForDebugBuild) return
         val current = getTodaySaveCount()
         if (current < MAX_SAVES_PER_DAY) {
             prefs.edit().putInt(KEY_TODAY_COUNT, current + 1).apply()

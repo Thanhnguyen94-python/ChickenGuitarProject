@@ -2344,3 +2344,89 @@ mà hai ô vuông cùng màu thì không.
   vẫn che chip. Đọc được từ mã nguồn, chưa dựng được tình huống trên máy.
 - Việc 1 **chưa đo lại khung hình**: nó chỉ thêm một phép so hình chữ nhật trong
   đường đã có, và chip được tìm một lần rồi nhớ.
+
+---
+
+## T42 — bỏ giới hạn "3 lần lưu mỗi ngày" ở bản DEBUG (23/11) — XONG
+
+**Vì sao:** giới hạn 3 lần lưu/ngày chặn chính việc kiểm thử; một Agent đêm
+trước bị chặn giữa lúc đang kiểm. Chủ dự án chốt: **bản debug bỏ giới hạn, bản
+release giữ nguyên.**
+
+### Đã làm (2 file, 27 dòng thêm, không xoá dòng nào)
+
+- `android/ChickenGuitar-android/build.gradle` — bật `buildFeatures.buildConfig
+  true` để module thư viện có `app.chickenguitar.android.BuildConfig.DEBUG`.
+  (Ghi chép cũ nói module library "không có BuildConfig" — nay đã hết đúng.)
+- `.../manager/ads/SaveLimitManager.kt` — thêm
+  `private val unlimitedSavesForDebugBuild = BuildConfig.DEBUG`, rồi
+  `canSaveNonPremium()` trả `true` sớm và `incrementSaveCount()` thoát sớm khi
+  cờ đó bật. **Không xoá** mã kiểm tra giới hạn, **không xoá** hộp thoại, không
+  đụng logic Premium nào khác.
+
+**Chọn sửa ở manager chứ không ở hai action:** cả
+`action.storage.save-document` và `action.storage.save-document-as` đều hỏi
+cùng một `SaveLimitManager`. Một đường tránh ở đó là đủ cho cả hai; sửa ở từng
+action thì hai chỗ sẽ lệch nhau.
+
+**Bộ đếm thật không bị làm bẩn:** `incrementSaveCount()` thoát trước khi ghi, và
+`canSaveNonPremium()` trả về trước khi gọi `getTodaySaveCount()` nên cũng không
+kích hoạt `resetIfNewDay()`. Bản debug không chạm một byte nào vào
+`shared_prefs/save_limit.xml`.
+
+### Đã kiểm trên máy thật (Galaxy Tab R52Y509V2CY)
+
+Dựng `:apk:assembleDebug` **xanh**, cài, mở app, **lưu 5 lần liên tiếp**:
+
+- Lần 1: nút Lưu → bảng chọn định dạng → "ChickenGuitar 2.0" → hộp chọn file
+  của hệ thống → đặt tên `t42-luu.cg` → LƯU. File sinh ra thật: **792 byte,
+  07:05**.
+- Lần 2–5: mỗi lần bấm nút Lưu, file **được ghi lại thật**, mốc thời gian nhích
+  từng lần: `07:05:47` → `07:05:52` → `07:05:57` → `07:06:01`.
+- **Thấy gì trên ảnh:** cả 5 ảnh chụp sau mỗi lần lưu **giống hệt nhau từng
+  byte** (md5 `acec42a4…`) và đều là màn soạn nhạc bình thường — thanh tiêu đề
+  "Chưa có tên.", thanh công cụ xanh ngọc, một ô nhịp rỗng, bộ ba Xem/Soạn/Phát
+  ở góc phải. **Không có hộp thoại "Hết lượt lưu trong ngày" nào ở bất kỳ lần
+  nào.** (Với giới hạn cũ thì lần thứ 4 đã phải hiện hộp thoại.)
+- Bộ đếm trước và sau phép thử **y nguyên**: `today_count=3`,
+  `last_date=20261122` — đúng như thiết kế, bản debug không đọc cũng không ghi.
+- Bài thật `/sdcard/Download/50 năm về sau.cg` còn nguyên: **4441 byte,
+  2026-07-03 19:05:50**. File thử đã xoá, `stay_on_while_plugged_in` trả về `0`.
+
+### Bản release KHÔNG bị nới — kiểm bằng ĐỌC MÃ, không kiểm trên máy
+
+**Vì sao không kiểm trên máy:** dựng và chạy bản release trên máy lập trình làm
+quảng cáo thật chạy → AdMob tính là lưu lượng gian lận → khoá tài khoản. Luật
+tuyệt đối của dự án.
+
+Lập luận: điều kiện duy nhất là `BuildConfig.DEBUG`, đọc một lần vào
+`unlimitedSavesForDebugBuild` (`private val`, `grep` ra đúng 4 dòng: 1 dòng gán,
+2 dòng đọc, 1 dòng trong bình luận — **không ai ghi lại nó**). `BuildConfig` do
+Gradle sinh theo biến thể; bản debug sinh ra tại
+`ChickenGuitar-android/build/generated/source/buildConfig/debug/app/chickenguitar/android/BuildConfig.java`
+với `DEBUG = Boolean.parseBoolean("true")`, bản release sinh file tương ứng với
+`false`. Module này là `project(':chickenguitar-android')` của `:apk`, nên
+Gradle nối đúng biến thể: `:apk:bundleRelease` kéo thư viện release. Không có
+cờ tay, không có `SharedPreferences`, không có biến môi trường nào xen vào
+được.
+
+**NHẮC TRƯỚC KHI XUẤT BẢN: phải kiểm lại giới hạn lưu còn nguyên ở bản
+release** — thêm vào checklist cùng chỗ với `FORCE_TEST_ADS = false`.
+
+### Các giới hạn KHÁC đang chặn việc test — chưa nới, chờ chủ dự án quyết
+
+Tất cả đều đi qua `PremiumStatusRepository.isPremium` (**khác đường mã** với
+giới hạn lưu), nên không tự nới:
+
+| Chỗ | Chuyện gì xảy ra với người chưa Premium |
+|---|---|
+| `TGOpenDocumentAction` | Mỗi lần **mở file** đều hiện hộp mời nâng cấp; bấm "Để sau" thì vẫn mở được, nhưng phải xem quảng cáo xen giữa |
+| `TGTrackManagerDialogController` | **Quản lý bè** bị chặn |
+| `TGLyricsDialogController` | **Lời bài hát** bị chặn |
+| `TGTextDialogController` | **Chèn chữ** bị chặn |
+| `TGMeasurePasteDialogController` | **Dán ô nhịp** bị chặn |
+| `TGViewOptionsDialogController` | **Tuỳ chọn hiển thị** bị chặn |
+| `TGStorageLoadSettingsAction` | Đi qua `requirePremiumFeature` — chặn cứng, lại còn phải có tài khoản Firebase |
+
+Không thấy giới hạn số lần **xuất file** riêng: xuất file đi qua chính
+`save-document-as`, nên nó đã được nới cùng lúc.
