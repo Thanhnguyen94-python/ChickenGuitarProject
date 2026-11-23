@@ -39,6 +39,7 @@ import app.chickenguitar.android.fragment.impl.TGMainFragmentController
 import app.chickenguitar.android.manager.layout.TGLayoutManager
 import app.chickenguitar.android.mode.TGModeManager
 import app.chickenguitar.android.manager.premium.PremiumFeatureManager
+import app.chickenguitar.android.manager.recovery.TGSessionRecoveryManager
 import app.chickenguitar.android.manager.result.TGActivityResultManager
 import app.chickenguitar.android.manager.shortcut.TGShortcutManager
 import app.chickenguitar.android.menu.controller.TGMenuContextualInflater
@@ -115,6 +116,12 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     private lateinit var adManager: AdManager
     private var chordOverlayPanel: app.chickenguitar.android.view.overlay.TGChordPlaybackOverlayPanel? = null
     private var modeChromeListener: app.chickenguitar.android.mode.TGModeListener? = null
+
+    /**
+     * T54: bo luu/khoi phuc bai dang soan. Tao trong `createModules`, nghe moi
+     * lenh sua ban nhac, va la thu duy nhat dung giua "app bi giet" va "mat bai".
+     */
+    private var recoveryManager: TGSessionRecoveryManager? = null
 
     fun openPremiumDialog(controller: TGDialogController, featureName: String) {
         premiumManager.requirePremiumFeature(featureName) {
@@ -397,9 +404,19 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             e.printStackTrace()
         }
 
+        // T54. Khoi phuc bai dang soan do cua lan truoc, NEU lan truoc bi dung giua
+        // duong ma chua luu. Dat truoc ca hai nhanh duoi vi no phai thang bai mau
+        // (khong ai muon mat viec dang do de nhan lai bai gioi thieu).
+        //
+        // Khong khoi phuc khi mo app bang Intent VIEW: luc do nguoi dung dang doi
+        // hoi mot file cu the, dua bai khac len la sai y ho.
+        val restoredPendingSession = (savedInstanceState == null
+                && Intent.ACTION_VIEW != intent?.action
+                && restorePendingSession())
+
         if (savedInstanceState == null && TGDocumentManager.getInstance(findContext()).song == null) {
             loadDefaultSong()
-        } else if (savedInstanceState == null && Intent.ACTION_VIEW != intent?.action && consumeFirstRunFlag()) {
+        } else if (!restoredPendingSession && savedInstanceState == null && Intent.ACTION_VIEW != intent?.action && consumeFirstRunFlag()) {
             // T30 buoc 2. Luu y cho nguoi doc sau: nhanh tren KHONG BAO GIO chay.
             // `TGDocumentManager` tao san mot ban nhac trong ngay trong ham dung,
             // nen `song` khong bao gio null, nen `loadDefaultSong()` la code chet
@@ -460,8 +477,27 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         }
     }
 
+    /**
+     * T54. `onPause` la moc cuoi cung Android CHAC CHAN cho chay truoc khi tien
+     * trinh co the bi giet (vuot tat app, chuyen app khac roi bi thu hoi bo nho,
+     * Play cap nhat app). Ghi dong bo ngay o day, khong hen gio.
+     *
+     * Ghi dinh ky o `TGSessionRecoveryManager` van can thiet: `install -r` va cu
+     * giet tien trinh lanh KHONG goi `onPause`.
+     */
+    override fun onPause() {
+        super.onPause()
+        recoveryManager?.flushNow()
+    }
+
     override fun onDestroy() {
         super.onDestroy()
+        recoveryManager?.let {
+            TGActionManager.getInstance(findContext()).removePostExecutionListener(it)
+            it.flushNow()
+            it.dispose()
+            recoveryManager = null
+        }
         modeChromeListener?.let {
             TGModeManager.getInstance(findContext()).removeListener(it)
             modeChromeListener = null
@@ -566,6 +602,14 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         editorManager.lockControl = TGLock(context)
         
         TGActionAdapterManager.getInstance(context).initialize(this)
+
+        // T54. Phai dat SAU `TGActionAdapterManager.initialize`: bo khoi phuc hoi
+        // chinh interceptor cua che do de biet lenh nao sua ban nhac, va danh sach
+        // do chi day du khi moi lenh da duoc cai dat.
+        val recovery = TGSessionRecoveryManager(context, applicationContext)
+        recoveryManager = recovery
+        TGActionManager.getInstance(context).addPostExecutionListener(recovery)
+
         TGVarAdapter.initialize(context)
         TGPropertiesAdapter.initialize(context, this)
         TGTransportAdapter.getInstance(context).initialize()
@@ -710,6 +754,79 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             // man hinh trang.
             e.printStackTrace()
             TGActionProcessor(findContext(), TGLoadTemplateAction.NAME).process()
+        }
+    }
+
+    /**
+     * T54 buoc KHOI PHUC.
+     *
+     * Tra `true` nghia la "da nhan viec khoi phuc", de nguoi goi khong nap bai mau
+     * de len. Doc file truoc khi dung den he lenh: file hong thi coi nhu khong co
+     * va app mo len binh thuong.
+     *
+     * Nap qua chinh `action.song.load` nhu `loadWelcomeSong` - khong goi thang
+     * `TGDocumentManager.setSong` - de bo cap nhat giao dien chay day du.
+     */
+    private fun restorePendingSession(): Boolean {
+        val recovery = recoveryManager ?: return false
+        if (!recovery.hasRecovery()) {
+            return false
+        }
+        val song = recovery.readRecoveredSong() ?: return false
+        val songName = recovery.readRecoveredSongName()
+
+        // `action.song.load` chinh la tin hieu "bo file khoi phuc" (nguoi dung mo
+        // bai khac). Lan nap NAY thi khong duoc bo: viec van chua luu.
+        recovery.setRestoring(true)
+
+        val processor = TGActionProcessor(
+            findContext(), app.chickenguitar.editor.action.file.TGLoadSongAction.NAME
+        )
+        processor.setAttribute(
+            app.chickenguitar.document.TGDocumentContextAttributes.ATTRIBUTE_SONG, song
+        )
+        processor.setOnFinish {
+            recovery.setRestoring(false)
+            // BAY: setOnFinish chay tren LUONG NEN. Moi thu cham vao giao dien
+            // phai day qua luong chinh, neu khong Toast/Snackbar lam app chet that.
+            runOnUiThread { showRecoveryNotice(songName) }
+        }
+        processor.process()
+        return true
+    }
+
+    /**
+     * Noi ro da khoi phuc cai gi.
+     *
+     * Vi sao thong bao chu khong hoi truoc: muc dich cua ca tinh nang la khong mat
+     * viec. Hoi "co khoi phuc khong" moi lan mo app la dat mot cai bay - bam quen
+     * mot nut la mat han ban nhac, khong lay lai duoc. Khoi phuc luon, roi noi ro
+     * mot cau, la cach khong co duong nao dan ton mat du lieu.
+     *
+     * Mau: chu ho phach #FFB300 tren nen go toi (T45). Vi nen cua dai thong bao
+     * duoc dat cung la mau go toi o CA HAI che do sang/toi, nen day luon la
+     * "ho phach tren nen toi" - khong bao gio ra truong hop ho phach tren nen sang.
+     */
+    private fun showRecoveryNotice(songName: String) {
+        try {
+            val root: View = findViewById(R.id.root_layout) ?: return
+            val text = if (songName.isNotBlank()) {
+                getString(R.string.recovery_restored_named, songName)
+            } else {
+                getString(R.string.recovery_restored)
+            }
+            val bar = com.google.android.material.snackbar.Snackbar.make(
+                root, text, com.google.android.material.snackbar.Snackbar.LENGTH_LONG
+            )
+            bar.setBackgroundTint(resources.getColor(R.color.wood_raised, null))
+            bar.setTextColor(resources.getColor(R.color.ivory, null))
+            bar.setActionTextColor(resources.getColor(R.color.amber_on_dark, null))
+            bar.setAction(R.string.recovery_restored_save_now) {
+                TGActionProcessor(findContext(), TGSaveDocumentAction.NAME).process()
+            }
+            bar.show()
+        } catch (e: Throwable) {
+            e.printStackTrace()
         }
     }
 

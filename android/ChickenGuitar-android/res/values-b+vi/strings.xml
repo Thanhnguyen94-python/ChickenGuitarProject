@@ -864,4 +864,8 @@
 	<string name="track_sheet_program_label">Tiếng: %1$s</string>
 	<string name="track_sheet_program_title">Chọn tiếng</string>
 	<string name="track_sheet_program_unnamed">Tiếng #%1$d</string>
+	<!-- T54: khoi phuc bai dang soan do -->
+	<string name="recovery_restored">Đã khôi phục bài đang soạn dở</string>
+	<string name="recovery_restored_named">Đã khôi phục bài đang soạn dở: %1$s</string>
+	<string name="recovery_restored_save_now">Lưu ngay</string>
 </resources>

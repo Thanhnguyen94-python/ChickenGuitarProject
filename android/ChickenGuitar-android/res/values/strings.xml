@@ -914,4 +914,8 @@
 	<string name="ctxgrid_dyn_f" translatable="false">f</string>
 	<string name="ctxgrid_dyn_ff" translatable="false">ff</string>
 	<string name="ctxgrid_dyn_fff" translatable="false">fff</string>
+	<!-- T54: khoi phuc bai dang soan do -->
+	<string name="recovery_restored">Restored your unsaved work</string>
+	<string name="recovery_restored_named">Restored your unsaved work: %1$s</string>
+	<string name="recovery_restored_save_now">Save now</string>
 </resources>
