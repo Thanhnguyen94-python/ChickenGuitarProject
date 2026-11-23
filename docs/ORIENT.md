@@ -201,7 +201,14 @@ bằng trang **quản lý tài khoản** ("Tài khoản"). Nên `TGVelocityMenu`
 được từ giao diện**. Hậu quả đắt nhất: `TGVelocityMenu` là **chỗ duy nhất của
 app hiển thị cường độ đang chọn**, nên cường độ hiện là giá trị đặt được mà
 không đọc lại được. Đừng viết phép thử nào dựa vào "mở Ngăn kéo → mục cường độ";
-sổ nhiệm vụ đã từng chỉ sai đường đó. **Chưa sửa.**
+sổ nhiệm vụ đã từng chỉ sai đường đó.
+
+**Hết MỘT PHẦN từ T43 (23/11):** ba thứ thuộc về **bè** đã có cửa vào mới, nằm
+trong **hộp thoại Quản lý bè** chứ không dựng lại tab cũ — chạm vào một hàng bè
+mở ra trang "Cài đặt bè" (Nhạc cụ · Lên dây hoặc Số dòng · Tên · Nhân đôi bè),
+và hàng bè có thêm nút **Solo**. Mười `TG*Menu` **vẫn là mã chết**, và
+`TGVelocityMenu` vẫn là chỗ duy nhất hiện cường độ đang chọn — **phần đó chưa
+sửa**.
 
 **BẪY 32 — chạm vào CON SỐ trên tab dễ trượt lên một dây, và khi đó mọi lệnh
 làm việc trên nốt ÂM THẦM không làm gì.** Khoảng cách dây ở mức phóng mặc định
@@ -237,6 +244,55 @@ Hai điều liên quan, cùng ghi ở đây cho khỏi phải dò lại:
   BuildConfig" trong các ghi chép cũ đã hết đúng. Vì nó là project dependency
   của `:apk`, Gradle lấy đúng biến thể: `:apk` debug kéo thư viện debug
   (`DEBUG=true`), `:apk` release kéo thư viện release (`DEBUG=false`).
+
+**BẪY 34 — một `style="?attr/..."` KHÔNG ĐƯỢC GÁN trong theme thì bằng KHÔNG CÓ,
+và nếu layout trông cậy vào nó để lấy `layout_width` thì APP CHẾT.**
+`res/values/attrs.xml` khai báo `channelListItemStyle`, `channelListItemTextViewStyle`,
+`channelListItemImageButtonStyle`, `channelListItemDividerStyle` — **không theme
+nào gán giá trị cho cả bốn**. Ba cái đầu vô hại vì view có kích thước viết thẳng
+trong XML; cái thứ tư thì `<View style="?attr/channelListItemDividerStyle">` không
+có `layout_width` nào khác →
+`UnsupportedOperationException: You must supply a layout_width attribute`
+→ **chết app** ngay khi mở trang danh sách kênh. Lỗi nằm im từ lâu vì trang đó
+mất đường vào cùng với 10 trình đơn Ngăn kéo (BẪY 31). Đã sửa ở T43 bằng cách
+viết thẳng `layout_width`/`layout_height` vào view đó.
+Cách bắt lại kiểu lỗi này rẻ: `grep '?attr/' res/layout` ra tên style nào thì
+`grep` tên đó trong `res/values*/` xem có dòng **gán** không, không có thì style
+đó là rỗng.
+
+**BẪY 35 — cửa sổ nổi của Samsung ĂN MẤT cú chạm vào góc trên phải của app.**
+Mở app bằng Intent (BẪY 30) thì app ra ở **cửa sổ nổi**; bấm nút phóng to thì nó
+chiếm cả màn hình nhưng **vẫn là freeform**, và thanh điều khiển cửa sổ (thu nhỏ ·
+khôi phục · đóng) **vô hình mà vẫn nhận chạm** ở dải trên cùng bên phải — đúng
+chỗ nút OK / nút cài đặt trên thanh tác vụ của các trang fragment. Đã mất hai lượt
+ở T43: `input tap 2171 55` không mở trang danh sách kênh mà **thu nhỏ rồi đóng app**,
+mất cả bài đang mở.
+Cách chữa đã dùng, chạy được: **đừng phóng to, hãy RESIZE tác vụ** để chừa dải
+cho thanh cửa sổ:
+```
+TID=$(adb -s $DEV shell am stack list | grep chickenguitar | sed -E 's/.*taskId=([0-9]+).*/\1/')
+adb -s $DEV shell am task resize $TID 0 110 2304 1440
+```
+Khi đó thanh cửa sổ nằm **trên** app chứ không đè lên, và thanh tác vụ của app
+tụt xuống `y ≈ 235` (thay vì 55). `am start --windowingMode 1`,
+`am stack remove`, `am stack move-task … 2 true` đều **không** kéo được tác vụ ra
+khỏi freeform — đừng mất thời gian thử lại.
+
+**BẪY 36 — bản DEBUG coi như ĐÃ CÓ PREMIUM, nên đừng dùng nó để kiểm cổng Premium
+hay để xem quảng cáo.** Từ T43, `PremiumStatusRepository.isPremium` phát ra một
+flow hằng `true` khi `BuildConfig.DEBUG`. Hệ quả: mọi hộp thoại **không còn nạp
+banner**, `AdManager` thoát sớm ở mọi đường, và `TGOpenDocumentAction` mở file
+thẳng không chèn quảng cáo. Cố ý, không phải hỏng. `isPremiumPurchased` **không**
+bị nới (giới hạn lưu đã có đường riêng của T42).
+
+Kèm theo, sửa luôn một hiểu nhầm đã chép qua hai tài liệu: **năm hộp thoại
+"bị chặn vì chưa Premium" trong bảng của T42 thật ra KHÔNG bị chặn.**
+`TGTrackManagerDialogController`, `TGLyricsDialogController`, `TGTextDialogController`,
+`TGViewOptionsDialogController`, `TGMeasurePasteDialogController` chỉ hỏi
+`isPremium()` để quyết định **có nạp banner hay không**, không có `return` nào.
+Chỗ duy nhất thật sự đi qua cổng Premium là `TGStorageLoadSettingsAction`
+(`requirePremiumFeature`), và `TGOpenDocumentAction` thì chỉ chèn quảng cáo
+xen giữa (BẪY 11).
 
 **BẪY 16 — `measure.getPosX()/getPosY()` ĐÃ LÀ toạ độ trên MÀN HÌNH**, không phải
 toạ độ tuyệt đối trong bản nhạc: lớp vẽ trừ sẵn giá trị cuộn lúc đặt vị trí (xem
@@ -325,6 +381,7 @@ Vòng chọn nốt nửa cung tròn | `view/radial/` (`TGRadialNoteMenuView`, `T
 Bàn phím số (đường lùi) | `view/keyboard/TGTabKeyboard.java` |
 Bản điều khiển chế độ Phát | `view/play/TGPlayDeckView.java` |
 Lưới công cụ (nhấn giữ) | `TGContextGridDialogController` |
+Mọi thứ thuộc về **bè** | `view/dialog/track/` — `TGTrackManagerDialogController` (danh sách bè + nút Solo + trang "Cài đặt bè") và `TGTrackSheet` (khung chung cho Nhạc cụ · Lên dây · Số dòng, T43) |
 
 Hướng đã chốt: **vòng chọn "đặt cái gì", bản nhạc chọn "đặt ở đâu".** Bàn phím
 số giữ làm đường lùi, không phát triển thêm.

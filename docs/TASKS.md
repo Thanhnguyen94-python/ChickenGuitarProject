@@ -2430,3 +2430,147 @@ giới hạn lưu), nên không tự nới:
 
 Không thấy giới hạn số lần **xuất file** riêng: xuất file đi qua chính
 `save-document-as`, nên nó đã được nới cùng lúc.
+
+## T43 — Quản lý bè thành nhà của mọi thứ thuộc bè (23/11) — XONG phần chính
+
+**Vì sao:** 10 trình đơn Ngăn kéo chết (BẪY 31) đã lấy mất ba thứ cơ bản: đổi
+**nhạc cụ MIDI** của bè, **lên dây**, và **solo bè**. Ba hộp thoại lõi vẫn còn
+trong mã nhưng không còn cửa vào.
+
+**Quyết định kiến trúc (chủ dự án chốt, đừng bàn lại):** KHÔNG dựng lại tab
+trình đơn cũ. Mọi thứ thuộc về **bè** về **hộp thoại Quản lý bè**. Không thêm
+mục nào vào giao diện chính.
+
+### Việc 0 — bản DEBUG coi như đã có Premium
+
+`PremiumStatusRepository.kt`: thêm `premiumUnlockedForDebugBuild = BuildConfig.DEBUG`
+và `isPremium` phát ra một flow hằng `true` khi cờ đó bật. **Một chỗ duy nhất** —
+cùng khuôn T42. Không xoá logic Firestore/RevenueCat, không đụng mua hàng.
+Thêm vào checklist upload Play trong `CLAUDE.md`.
+
+**BRIEF SAI, và đây là chỗ đáng nói:** brief (và bảng trong T42) viết rằng
+`TGTrackManagerDialogController`, `TGLyricsDialogController`, `TGTextDialogController`,
+`TGViewOptionsDialogController`, `TGMeasurePasteDialogController` **"bị chặn"**
+với người chưa Premium. **Không đúng.** Đọc mã: cả năm chỗ chỉ dùng
+`isPremium()` để quyết định **có nạp banner quảng cáo trong hộp thoại hay không**
+— `if (!isPremium) { nạp banner } else { bannerContainer.GONE }`. Không có
+`return`, không có hộp mời nâng cấp. Hộp thoại **vẫn mở được** với người chưa
+Premium từ trước tới giờ. Đã kiểm trên máy: mở Quản lý bè bằng nút thanh công cụ
+→ ra ngay, không hộp mời nào. Cái thật sự đi qua cổng Premium chỉ có
+`TGStorageLoadSettingsAction` (`requirePremiumFeature`).
+
+Nới vẫn đáng làm, nhưng lý do thật là: **Premium = không quảng cáo**, nên bản
+debug nay không còn đường nào nạp banner/interstitial thật trên máy lập trình.
+
+### Việc 1 — những gì đã làm
+
+**(a) Nút Solo** cạnh nút loa trong `item_track_manager.xml`. Hai hình mới
+`cg_solo_on` / `cg_solo_off` (chữ S trong vòng tròn, bản bật nét dày hơn), và
+**màu** đổi theo trạng thái: `dark_orange #CC7000` khi đang solo, màu theme khi
+tắt. Nút **hiện trạng thái** `track.isSolo()`, không phải nút bấm suông.
+Hàng bè nay cao 48dp, hai nút 44dp.
+
+**(b) Trang "Cài đặt bè"** (`dialog_track_settings.xml`): chạm vào hàng bè mở ra
+một thẻ 2×2 — **Nhạc cụ · Lên dây · Tên · Nhân đôi bè** — mỗi ô 104dp, biểu
+tượng + nhãn. Bè gõ thì ô thứ hai đổi thành **Số dòng** (hỏi
+`songManager.isPercussionChannel(song, track.getChannelId())`, đúng cách
+`TGTrackMenu` cũ làm). Cử chỉ nhấn đúp để đổi tên **vẫn còn**.
+
+**(c) Ba lệnh mới**, đăng ký đủ **CẢ HAI** nơi (`TGActionInstaller.installAction`
++ `TGActionConfigMap.map`, cờ `LOCKABLE | SYNC_THREAD`, `UPDATE_ITEMS_CTL` —
+giống `TGOpenTrackNameDialogAction`):
+`action.open.trackchannel.dialog` · `action.open.tracktuning.dialog` ·
+`action.open.trackstringcount.dialog`.
+
+Ba lệnh này **không** dùng `activity.openDialog(...)`. Lý do: `openDialog` đặt
+`isDialogShowing = true` và **tắt thanh công cụ**, rồi trông chờ
+`AlertDialog.setOnDismissListener` gọi `resetDialogState()` để bật lại. Chúng tự
+dựng `TGDialogContext` từ chính `TGActionContext` rồi gọi `showDialog` — nhờ vậy
+`ATTRIBUTE_TRACK` người gọi truyền vào **đi tới được** hộp thoại.
+
+**(d) Ba hộp thoại viết lại cho đúng khuôn của app.** Bản gốc TuxGuitar là
+`TGModalFragment` — chúng **THAY cả bản nhạc** bằng một TRANG toàn màn hình kiểu
+máy tính. Chủ dự án nhìn thấy và bác: *"không phải hộp thoại"*. Nay có
+`TGTrackSheet` (khung chung: `MyCustomAlertDialogTheme` + nền trong suốt để lộ bo
+góc + `TGDialogUIUtils.applyStandardSize`) và ba lớp dùng nó:
+
+| Mới | Thay cho | Nội dung |
+|---|---|---|
+| `TGTrackChannelSheetController` | `TGTrackChannelDialogController` | danh sách kênh (ô 56dp, dấu ✓) + một dòng **"Tiếng: …"** mở bảng 128 tiếng |
+| `TGTrackTuningSheetController` | `TGTrackTuningDialogController` | **Số dây** · một dòng **−/+** cho từng dây · **Dịch giọng (capo)** |
+| `TGTrackStringCountSheetController` | `TGTrackStringCountDialogController` | một dòng **−/+** |
+
+Không dùng Spinner, không ô nhập số: mọi thứ là nút bấm 44–56dp.
+**Ba lớp fragment cũ vẫn còn nguyên** (`TGTrackMenu` chết vẫn trỏ vào chúng),
+chỉ không còn ai gọi từ đường sống.
+
+**(e) Sửa một lỗi LÀM CHẾT APP nằm im trong `view_channel_list_item.xml`** — xem
+BẪY 34. Bắt buộc phải sửa vì trang danh sách kênh nằm trên đúng đường mà việc
+này mở ra.
+
+### Đã thấy gì trên ảnh (máy thật Galaxy Tab R52Y509V2CY, bài `50 năm về sau`)
+
+- **Quản lý bè** mở từ nút thanh công cụ: hộp thoại kính bo góc, một hàng
+  `track 1`, nút tròn cam chọn bè, chữ **S** trong vòng tròn, loa. **Không có
+  banner quảng cáo** (vùng banner GONE vì debug = Premium), **không có hộp mời
+  nâng cấp**.
+- **Solo**: bấm S → vòng tròn và chữ S chuyển **cam đậm, nét dày**. Đóng hộp
+  thoại rồi mở lại: **vẫn cam** → `track.isSolo()` thật sự đổi. Bấm Hoàn tác →
+  S trở lại **trắng mảnh**.
+- **Cài đặt bè**: thẻ nền xanh đen đậm, tiêu đề "Cài đặt bè", dòng tên
+  `track 1`, bốn ô vuông bo góc với biểu tượng phím đàn / đàn ghi-ta / bút /
+  hai tờ chồng nhau.
+- **Nhạc cụ** (hộp thoại mới): tiêu đề "Nhạc cụ", hai dòng kênh
+  `Unnamed 1` (có ✓) và `instrument.drumkit 1`, dòng `Tiếng: Tiếng #25`, hai nút
+  `Thôi` / `OK`. Chạm dòng "Tiếng" → hộp "Chọn tiếng" cuộn được, 128 dòng.
+  Chọn `Tiếng #0` → OK → **mở lại hộp thoại thấy `Tiếng: Tiếng #0`** (đọc lại từ
+  mô hình). Hoàn tác → quay về `#25`.
+- **Đổi kênh sang `instrument.drumkit 1`** → bản nhạc **vẽ lại thành ký âm bộ
+  gõ** (mất khoá Sol, nốt dồn về một dòng), và mở lại Cài đặt bè thì ô thứ hai
+  **đổi từ "Lên dây" sang "Số dòng"**. Hoàn tác → trở lại như cũ.
+- **Lên dây** (hộp thoại mới): `Số dây − 6 +`, `Dây 1 − E5 +`, `Dây 2 B4`,
+  `Dây 3 G4`, `Dây 4 D4`, `Dây 5 A3`, cuộn tiếp tới `Dây 6` và
+  `Dịch giọng (capo)`. Bấm `−` hai lần ở Dây 1 → `D5`; OK; **mở lại vẫn là
+  `D5`**.
+- **Số dòng** (hộp thoại mới): một dòng `Số dòng − 6 +`. Bấm `+` ba lần → OK →
+  **khuông tab trên bản nhạc từ 6 dòng thành 9 dòng** (đếm trên ảnh cắt). Hoàn
+  tác → về 6 dòng.
+- **Nhân đôi bè**: danh sách từ **1 hàng thành 2 hàng**, cả hai tên `track 1`.
+- **Ba vùng chạm**: bấm S ở hàng 2 → chỉ hàng 2 đổi; bấm loa hàng 2 → loa gạch
+  chéo, **không** mở trang cài đặt; bấm vùng tên hàng 2 → mở trang cài đặt **và**
+  chuyển bè đang chọn sang hàng 2. Không lẫn lần nào.
+- **Tên**: mở hộp đổi tên cũ (dùng chung với cử chỉ nhấn đúp), đổi thành
+  `Be thu 2` → danh sách hiện tên mới ngay.
+
+### Chưa làm được / còn lệch — phiên sau đọc kỹ chỗ này
+
+1. **Tên tiếng MIDI là con số, không phải "Acoustic Guitar".**
+   `MidiPlayer.getInstruments()` trên máy này trả mảng **rỗng**, nên bảng chọn
+   lui về `Tiếng #0 … Tiếng #127`. Chọn được và **đổi tiếng thật**, chỉ là không
+   đọc được tên. Đây cũng là lý do trang sửa kênh cũ có Spinner "Program"
+   **trống trơn** (`createInstrumentPrograms()` lấy `count = instruments.length`
+   = 0 rồi dựng danh sách rỗng, **không** rơi vào nhánh `createUnamedPrograms()`
+   vì nhánh đó chỉ chạy khi mảng `null`). Chỗ cần sửa: đổi điều kiện thành
+   `instruments != null && instruments.length > 0`, và/hoặc tìm xem vì sao
+   soundbank không trả tên.
+2. **Trang danh sách kênh và trang sửa kênh vẫn là fragment toàn màn hình kiểu
+   cũ** — chưa đưa về khuôn hộp thoại. Nay chúng **không còn nằm trên đường đi
+   nào của người dùng** (hộp thoại "Nhạc cụ" mới làm hết việc), nên để lại cho
+   việc làm lại hệ màu/kiểu hộp thoại của cả app.
+3. **Hộp đổi tên bè (`view_track_name_dialog.xml`) có nút OK màu cam sáng trên
+   nền sáng** — đúng cái chủ dự án than khó đọc. Chưa sửa, thuộc việc làm lại hệ
+   màu.
+4. **Một quan sát chưa giải thích được:** sau khi bật solo cho bè 2 rồi đổi tên
+   bè đó, mở lại danh sách thì nút S của bè 2 **về trạng thái tắt** (nút tắt
+   tiếng thì vẫn giữ). Solo của bè 1 trước đó đã được kiểm là **giữ đúng** qua
+   đóng/mở hộp thoại. Chưa rõ do `TGSetTrackSoloAction` hay do đường đổi tên
+   ghi thẳng `track.setName()` + `updateSong()`. **Cần kiểm lại**.
+5. **Không có bản xuất MIDI để nghe thử.** Bằng chứng "đổi nhạc cụ" ở đây là
+   **đọc lại mô hình** (hộp thoại mở lại thấy giá trị mới) và **bản nhạc vẽ lại
+   theo bộ gõ**, chưa phải byte program change trong file MIDI.
+6. **Bản release chưa dựng thử** — luật dự án cấm. Chứng minh bằng đọc mã:
+   điều kiện duy nhất là `BuildConfig.DEBUG`, đọc một lần vào
+   `premiumUnlockedForDebugBuild` (`private val`, không ai ghi lại).
+7. **BẪY 31 mới hết MỘT PHẦN.** Phần còn lại: mười `TG*Menu` vẫn là mã chết,
+   và **`TGVelocityMenu` vẫn là chỗ duy nhất hiện cường độ đang chọn** → vẫn
+   chưa có cách đọc lại cường độ. Bốn trình đơn "smart" cũng chưa dọn.
