@@ -35,9 +35,24 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content" />
 
+        <!--
+          T54 (BAY 34, lan 2). `?attr/browserSaveImageButtonStyle` chi duoc KHAI
+          BAO trong attrs.xml, khong theme nao gan gia tri - nen style rong, view
+          khong co kich thuoc NAO -> UnsupportedOperationException: You must supply
+          a layout_width attribute -> CHET APP ngay khi mo man duyet file trong app
+          (bat bang cach tat "Use SAF provider" trong Cai dat). Style do cung la cho
+          le ra cap `src`, nen khong co no thi nut cung VO HINH. Viet thang ca hai
+          vao day, khong trong cho theme nua.
+        -->
         <ImageView
             android:id="@+id/browser_save_button"
             style="?attr/browserSaveImageButtonStyle"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/cg_save"
+            android:tint="@color/icon_tint_default"
             android:contentDescription="@string/browser_save_label" />
     </LinearLayout>
 

@@ -12,9 +12,18 @@
         android:layout_weight="1"
         android:singleLine="true" />
 
+    <!-- T54 (BAY 34): style nay khong theme nao gan -> khong co kich thuoc
+         -> chet app khi danh sach bo suu tap ve dong dau tien. -->
     <ImageButton
         android:id="@+id/browser_collections_item_icon"
         android:contentDescription="@string/browser_remove_collection"
-        style="?attr/browserCollectionsDlgImageButtonDeleteStyle"/>
+        style="?attr/browserCollectionsDlgImageButtonDeleteStyle"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:padding="8dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/cg_trash"
+        android:tint="@color/icon_tint_default"
+        android:background="?attr/selectableItemBackgroundBorderless"/>
 
 </LinearLayout>
