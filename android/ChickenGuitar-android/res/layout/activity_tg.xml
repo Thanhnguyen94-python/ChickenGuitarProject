@@ -259,7 +259,7 @@
                         android:scaleType="fitCenter"
                         style="@style/ModernToolbarIcon"
                         app:iconTint="?attr/colorOnSecondary"
-                        android:src="@drawable/chord_image"/>
+                        android:src="@drawable/cg_chord"/>
 
                     <ImageButton
                         android:id="@+id/action_menu_shortcuts_help"
