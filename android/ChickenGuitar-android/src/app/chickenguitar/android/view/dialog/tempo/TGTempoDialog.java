@@ -5,13 +5,17 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
+import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
 
 import app.chickenguitar.android.R;
+import app.chickenguitar.android.activity.TGActivity;
+import app.chickenguitar.android.activity.TGActivityController;
 import app.chickenguitar.android.view.dialog.fragment.TGModalFragment;
+import app.chickenguitar.android.view.dialog.metronome.TGMetronomeDialogController;
 import app.chickenguitar.document.TGDocumentContextAttributes;
 import app.chickenguitar.editor.action.TGActionProcessor;
 import app.chickenguitar.editor.action.composition.TGChangeTempoRangeAction;
@@ -49,6 +53,20 @@ public class TGTempoDialog extends TGModalFragment {
 
 	@SuppressLint("InflateParams")
 	public void onPostInflateView() {
+		// T57 - nut mo bang "May go nhip". Xem chu thich trong
+		// view_tempo_dialog.xml va TGMetronomeManager.
+		View metronomeButton = this.getView().findViewById(R.id.tempo_dlg_metronome);
+		if( metronomeButton != null ) {
+			metronomeButton.setOnClickListener(new View.OnClickListener() {
+				public void onClick(View v) {
+					TGActivity activity = TGActivityController.getInstance(findContext()).getActivity();
+					if( activity != null ) {
+						activity.openDialog(new TGMetronomeDialogController());
+					}
+				}
+			});
+		}
+
 		TGTempo tempo = this.getHeader().getTempo();
 
 		final RadioButton[] tempoBaseButton = new RadioButton[tempoBase.length];

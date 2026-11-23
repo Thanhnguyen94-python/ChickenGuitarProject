@@ -108,6 +108,20 @@
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content">
 
+		<!-- T57 - duong vao NHIN THAY DUOC cho bang "May go nhip".
+		     Truoc day no chi mo duoc bang cach nhan giu nut nhip tren thanh
+		     cong cu - mot cu chi khong co gi bao la co. Dat o day vi go nhip
+		     thuoc ve viec chinh nhip do: nguoi dung dang o dung cho phan van
+		     "bai nay nen danh nhanh cham the nao" thi go thu may nhip la biet. -->
+		<Button
+			android:id="@+id/tempo_dlg_metronome"
+			android:text="@string/metronome_dialog_title"
+			style="?attr/buttonBarButtonStyle"
+			android:minHeight="48dp"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:textColor="@color/dark_orange"/>
+
 		<Button
 			android:id="@+id/btn_ok"
 			android:text="@string/global_button_ok"
