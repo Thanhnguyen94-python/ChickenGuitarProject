@@ -131,6 +131,25 @@ public class TGTabKeyboard extends FrameLayout implements TGModeListener {
 		this.addListeners();
 	}
 
+	/**
+	 * T59 - thoi lai ban phim de no lay bo mau cua che do moi.
+	 *
+	 * Moi phim la mot {@code ImageButton} lay mau hinh ve tu
+	 * {@code app:tint="?attr/colorOnSurface"} / {@code ?attr/colorSecondary}.
+	 * Mau trong XML chi duoc tra MOT lan luc thoi layout, ma Activity khong bi
+	 * dung lai khi doi che do sang/toi, nen khong co ai thoi lai thi o che do toi
+	 * ban phim la 12 con so MAU MUC DEN nam tren 12 phim MAU GO TOI - do duoc
+	 * 1,3:1, gan nhu khong nhin thay. Da nhin thay that bang anh chup o T59.
+	 *
+	 * Dung dung ba buoc cua {@link #switchLayout()} - duong do nguoi dung van
+	 * chay moi lan doi kieu ban phim, nen no la duong da duoc chay thu nhieu.
+	 */
+	public void reloadThemeColors() {
+		this.removeAllViews();
+		this.inflateInnerLayout();
+		this.addListeners();
+	}
+
 	public void addListeners() {
 		TGContext context = this.findContext();
 		View btn0 = findViewById(R.id.tab_kb_button_number_0);

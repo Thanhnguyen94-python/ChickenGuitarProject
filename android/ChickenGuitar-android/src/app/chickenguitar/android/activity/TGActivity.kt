@@ -231,6 +231,11 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         metronomeManager.setup()
         setupToolbar()
         setupButtons()
+        // T59: cung mot duong voi onConfigurationChanged. Chay o day de neu ham
+        // do lech khoi XML thi lech hien ra ngay lan mo app dau tien, khong phai
+        // doi tai mot lan doi che do moi lo.
+        nightModeFlags = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        applyThemeColors()
         setupManagers(savedInstanceState)
 
         premiumManager.checkAndNotifySubscriptionStatus()
@@ -539,13 +544,103 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         super.onConfigurationChanged(configuration)
         drawerManager.onConfigurationChanged(configuration)
         // T45a: manifest khai configChanges="...|uiMode" nen doi che do sang/toi
-        // KHONG dung lai Activity. Giao dien XML tu doi mau (Android nap lai
-        // theme), nhung to nhac thi khong: mau cua no nam trong mot singleton
-        // song qua ca lan doi che do. Day la cho duy nhat bao cho no biet.
+        // KHONG dung lai Activity. Khong dung lai Activity thi KHONG AI nap lai
+        // layout, nen ca hai nua deu phai goi tay:
+        //  - to nhac   -> reloadColors()     (mau nam trong mot singleton)
+        //  - khung XML -> applyThemeColors()  (mau trong XML chi duoc tra MOT lan
+        //    luc thoi layout; T59)
+        // Truoc T59 chi co nua dau, nen doi che do giua luc chay ra giao dien
+        // nua sang nua toi (BAY 41).
         if (nightModeFlags != (configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK)) {
             nightModeFlags = configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
             TGSongViewController.getInstance(findContext()).reloadColors()
+            applyThemeColors()
+            drawerManager.reloadThemeColors()
+            // Ban phim so va ngan keo khong dat lai tung mau duoc: mau cua chung
+            // nam trong `?attr/...` cua hang chuc view con. Thoi lai ca cum -
+            // ca hai deu la View tu dung lai noi dung cua minh, va deu da co san
+            // duong thoi lai duoc chay thu (doi kieu ban phim / doi trang).
+            findViewById<app.chickenguitar.android.view.keyboard.TGTabKeyboard>(
+                R.id.tgTabKeyboard
+            )?.reloadThemeColors()
         }
+    }
+
+    /**
+     * T59 - dat lai moi mau LAY TU `colors.xml` cho phan khung cua `activity_tg.xml`.
+     *
+     * Vi sao can: `configChanges` co `uiMode` nen Activity khong bi dung lai khi
+     * nguoi dung doi che do sang/toi. `getResources()` thi DA cap nhat ngay (tra
+     * ve gia tri cua `values-night/` sau khi doi), nhung mau trong XML da duoc
+     * tra xong luc thoi layout va khong ai tra lai lan hai. Day la nguoi tra lai.
+     *
+     * **Ham nay duoc goi tu CA `onCreate` VA `onConfigurationChanged`** - co y.
+     * Neu chi goi luc doi che do thi no la mot "danh sach thu hai" am tham lech
+     * khoi XML sau vai lan sua layout (xem CLAUDE.md). Goi tu ca hai cho thi no
+     * la duong duy nhat luc chay: lech la thay ngay o lan mo app dau tien.
+     *
+     * Khong dat lai: thanh chinh (`@color/wood`) va ten bai
+     * (`@color/amber_on_dark`) - hai mau tuyet doi, giong nhau o ca hai che do -
+     * va moi thu ve bang Canvas (`TGModeSwitchView`, `TGSongView`,
+     * `TGTabKeyboard`, `TGPlayDeckView`) vi chung doc mau LUC VE.
+     *
+     * Hang nut cua thanh phu khong duoc liet ke theo id: duyet thang con cua
+     * hang. `ImageButton` -> o bam + mau hinh ve; con lai (`View` 1dp) -> vach
+     * phan cach. Them/bo mot nut trong XML khong phai sua ham nay.
+     */
+    private fun applyThemeColors() {
+        // Nen cua so: `root_layout` to bang mot tam kinh TRONG SUOT 10%, nen nen
+        // cua so an ra toi ca dai duoi thanh dieu huong. Nen do duoc theme gan
+        // luc dung cua so -> cung dung yen khi doi che do.
+        window.setBackgroundDrawable(
+            android.graphics.drawable.ColorDrawable(resolveThemeColor(android.R.attr.colorBackground))
+        )
+
+        val toolbar: Toolbar? = findViewById(R.id.toolbar)
+        // AppBarLayout khong co id: no la cha cua thanh chinh. Phan nhin thay la
+        // dai dem cao bang thanh trang thai (xem listener insets o onCreate).
+        (toolbar?.parent as? View)?.setBackgroundColor(
+            resolveThemeColor(com.google.android.material.R.attr.colorSurface)
+        )
+
+        val editBar: ViewGroup? = findViewById(R.id.toolbar_edit_actions)
+        if (editBar != null) {
+            editBar.setBackgroundColor(themeColor(R.color.toolbar_edit_bg))
+            val row = editBar.getChildAt(0) as? ViewGroup
+            if (row != null) {
+                val iconTint = android.content.res.ColorStateList
+                    .valueOf(themeColor(R.color.toolbar_edit_icon))
+                val dividerColor = themeColor(R.color.toolbar_divider)
+                for (i in 0 until row.childCount) {
+                    val child = row.getChildAt(i)
+                    if (child is ImageButton) {
+                        child.imageTintList = iconTint
+                        child.setBackgroundResource(R.drawable.toolbar_icon_chip)
+                    } else {
+                        child.setBackgroundColor(dividerColor)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun themeColor(id: Int): Int = resources.getColor(id, null)
+
+    /**
+     * Lay mau cua mot vai tro theme (`?attr/...`).
+     *
+     * Co y di qua `resourceId` roi doc lai bang `resources` chu khong dung thang
+     * `TypedValue.data`: cai sau la gia tri da tra san trong `Theme`, ma `Theme`
+     * co the con giu ban cu sau khi doi che do. TEN tai nguyen (`@color/surface`)
+     * thi khong doi theo che do, chi GIA TRI cua no doi - nen doc lai qua
+     * `resources` la chac dung.
+     */
+    private fun resolveThemeColor(attr: Int): Int {
+        val value = android.util.TypedValue()
+        if (!theme.resolveAttribute(attr, value, true)) {
+            return 0
+        }
+        return if (value.resourceId != 0) themeColor(value.resourceId) else value.data
     }
 
     override fun onPrepareOptionsMenu(menu: Menu?): Boolean {

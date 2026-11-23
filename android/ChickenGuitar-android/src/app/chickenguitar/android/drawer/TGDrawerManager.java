@@ -9,6 +9,7 @@ import app.chickenguitar.action.TGActionManager;
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.fragment.TGFragmentController;
+import app.chickenguitar.android.navigation.TGNavigationFragment;
 import app.chickenguitar.util.TGContext;
 
 import androidx.appcompat.app.ActionBarDrawerToggle;
@@ -142,6 +143,29 @@ public class TGDrawerManager {
 		// Du co ngan keo hay khong, khoa van la LOCKED_CLOSED: khac nhau o cho co
 		// hien icon hay khong, vi icon moi la duong mo.
 		this.lockEdgeSwipe();
+	}
+
+	/**
+	 * T59 - thoi lai ngan keo de no lay bo mau cua che do moi.
+	 *
+	 * `view_main_drawer.xml` dung `?attr/colorOnSurface` va mot loat style cua
+	 * theme, ma mau trong XML chi duoc tra MOT lan luc thoi layout. Activity
+	 * khong bi dung lai khi doi che do sang/toi (`configChanges` co `uiMode`),
+	 * nen ngan keo da thoi tu luc mo app se giu nguyen mau cu - mo ra la thay
+	 * mot tam go sang nam trong mot app dang o che do toi.
+	 *
+	 * Thoi lai duoc vi `TGMainDrawer` la mot View tu dung lai noi dung cua minh
+	 * trong `onFinishInflate`, va day dung la duong {@link #onOpenFragment} da
+	 * chay moi lan doi trang - khong co trang thai nao song ngoai no.
+	 */
+	public void reloadThemeColors() {
+		if( this.drawerView == null ) {
+			return;
+		}
+		TGNavigationFragment current = this.activity.getNavigationManager().getCurrentFragment();
+		if( current != null ) {
+			this.onOpenFragment(current.getController());
+		}
 	}
 
 	public void onVisibilityChanged() {
