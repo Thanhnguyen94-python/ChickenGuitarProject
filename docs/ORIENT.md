@@ -544,6 +544,9 @@ chuẩn tối thiểu 4,5:1).
 | Thứ | Ở đâu |
 |---|---|
 Bảng màu | `res/values/colors.xml` + `res/values-night/colors.xml` |
+Màu con trỏ | cùng hai file, `song_caret` / `song_caret_other_voice` (T45b) |
+Màu ba chế độ | cùng hai file, `mode_view` `mode_edit` `mode_play` `mode_chip_bg` (T45b) |
+Màu hai thanh công cụ | cùng hai file, `toolbar_edit_bg` `toolbar_edit_icon` `toolbar_divider` `toolbar_icon_chip_*` (T45b) |
 Tên theo vai trò | `wood` `wood_raised` `pine` `wood_light` `amber_on_dark` `amber_on_light` `ivory` `ebony` `steel` `steel_on_wood` |
 Màu tờ nhạc | cùng hai file, tên `song_*` — đọc bởi `TGSongViewStyles.loadColors()` |
 Kiểu hộp thoại dùng chung | `TGDialog.Alert` trong `res/values/styles.xml` |
@@ -578,12 +581,35 @@ bên cạnh bản nhạc. Hồi giấy còn trắng thì không ai thấy lỗi 
 
 **BẪY 40 — đổi chế độ sáng/tối KHÔNG dựng lại Activity.** Manifest khai
 `android:configChanges="…|uiMode"`, và `TGSongViewController` là singleton theo
-`TGContext` nên sống qua mọi lần đổi chế độ. Giao diện XML tự đổi màu, **bản
-nhạc thì không** — phải có người gọi tay. Đường đó là
+`TGContext` nên sống qua mọi lần đổi chế độ. **Bản nhạc không tự đổi màu** —
+phải có người gọi tay. Đường đó là
 `TGActivity.onConfigurationChanged` → `TGSongViewController.reloadColors()`, và
 hàm đó phải làm đủ ba bước: `songStyles.loadColors` → `layout.loadStyles` (vì
 `TGResources` giữ bản sao của màu) → `resetLayout` (BẪY 5: `redraw()` vẽ lại từ
 ảnh đệm cũ). Thiếu bước nào cũng là "đổi chế độ mà không thấy gì đổi".
+
+**BẪY 41 — màu đặt trong XML cũng KHÔNG đổi khi đổi chế độ lúc đang chạy.**
+Câu "giao diện XML tự đổi màu" trong bản BẪY 40 cũ là **sai**, đã đo lại ở
+T45b: bật `cmd uimode night yes` khi app đang mở thì tờ nhạc, chip chế độ và
+mọi thứ vẽ bằng `Canvas` đổi **ngay**, còn hai thanh công cụ và mọi
+`android:background="@color/…"` / `android:textColor="@color/…"` **đứng yên**
+cho tới khi app được mở lại. Lý do cùng gốc với BẪY 40: không dựng lại Activity
+thì không có ai nạp lại layout, và màu trong XML chỉ được tra **một lần lúc
+thổi layout**.
+
+Hệ quả khi đi kiểm: **đổi chế độ bằng `cmd uimode night` rồi chụp ngay là ra
+ảnh NỬA VỜI** — nhìn y hệt "token night không có tác dụng". Muốn xem màu XML ở
+chế độ kia thì phải `am force-stop` rồi mở lại. Đã mất một lượt vì chuyện này.
+
+Cách viết không dính bẫy: màu nào được đọc **tại lúc vẽ**
+(`getResources().getColor(res, null)` trong `onDraw`) thì tự đúng ở cả hai chế
+độ mà không cần ai gọi lại — `TGModeSwitchView` và `TGSongView.paintFocusMarker`
+làm đúng kiểu đó.
+
+**Người dùng thật cũng dính:** ai đổi chế độ hệ thống trong lúc app đang mở sẽ
+thấy giao diện nửa sáng nửa tối cho tới khi mở lại app. **Chưa chữa** — chữa
+tử tế là bỏ `uiMode` khỏi `configChanges` (Activity dựng lại, rủi ro mất bài
+đang soạn) hoặc đặt lại từng màu bằng tay trong `onConfigurationChanged`.
 
 **Xuất PDF KHÔNG đi qua đường này.** `PDFSongWriter` dựng `PDFLayoutStyles`
 riêng (đen trên trang trắng) và `TGPrintController` nhận styles từ đó. Nên bản

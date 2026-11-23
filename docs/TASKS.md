@@ -2673,9 +2673,121 @@ tối thiểu cho chữ thường là 4,5:1.
 - Hộp "Keyboard Shortcuts" dùng kính **xanh dương** `#4D2196F3` + chữ trắng: ở
   chế độ tối đọc được, ở chế độ sáng rất khó đọc. T45b/T47.
 
-## T45b — màu ghi cứng trong layout/drawable (chưa làm)
+## T45b — chữa ba chỗ T45a làm hỏng + màu ghi cứng trong layout (23/11, XONG phần A)
 
-Danh sách đã soi sẵn, phiên sau làm thẳng. **Không** gộp vào T45a theo lệnh.
+Chủ dự án mở app ở chế độ tối và chỉ ra **ba chỗ hỏng**. Cả ba đã chữa và đã
+kiểm bằng mắt trên máy thật ở cả hai chế độ.
+
+### A1 — nốt nhạc ở chế độ tối quá nhạt
+
+Chủ dự án nói rõ: *"ở chế độ tối thì màu trắng là màu nổi bật và dễ nhìn
+nhất."* Hai màu cũ `#8FB4E8` / `#7FCF9B` quá pastel. Nay:
+
+| | cũ | mới | độ tương phản trên gỗ cầm `#2B2119` |
+|---|---|---|---|
+| `song_score_note` (tối) | `#8FB4E8` | `#CFE2FF` | 12,0:1 |
+| `song_tab_note` (tối) | `#7FCF9B` | `#CFF5DF` | 13,3:1 |
+
+Mốc so sánh: chữ ngà của tờ nhạc đo 13,6:1. Tức là hai màu này **ngang mức
+trắng**, chỉ còn một chút ám sắc xanh dương / xanh lá để vẫn phân biệt được
+nốt khuông nhạc với số ngăn tab — giữ đúng quyết định cũ là KHÔNG gộp hai màu
+làm một. Chế độ sáng không đụng tới.
+
+### A2 — con trỏ chìm vào nền tối. **Brief đoán sai nguyên nhân.**
+
+Brief bảo "con trỏ vẽ bằng `color1`/`color2`, truy ngược xem `cm` lấy từ đâu".
+Thực tế: **`setColor1`/`setColor2` KHÔNG CÓ MỘT CHỖ GỌI NÀO trong cả dự án.**
+Nên `color1`/`color2` luôn `null`, `setPaintStyle` không làm gì, và con trỏ vẽ
+bằng màu mặc định còn sót lại của painter — màu **đen**. Hồi tờ giấy còn trắng
+thì may mà nhìn được; T45a đổi giấy sang gỗ cầm là nó biến mất.
+
+Chữa: màu con trỏ đi qua `TGLayoutStyles` → `TGResources` như mọi màu khác của
+tờ nhạc, nên nó tự đổi theo chế độ (BẪY 40). Hai tên mới `song_caret` và
+`song_caret_other_voice`. Con trỏ dùng **màu nhấn** (`#A85C00` trên giấy,
+`#FFB300` trên gỗ) — đúng đề nghị của brief; bè khác dùng sắc thép.
+Hai setter chết đã xoá.
+
+### A3 — ba chế độ Xem/Soạn/Phát mờ nhạt
+
+Không chỉ ba màu trong enum. **Cả viền thuốc của chip cũng ghi cứng**
+(`0xE61C2024`, xám lạnh) và chữ ô không bật cũng vậy (`#B9C2C9`). Ở chế độ tối
+tờ giấy **cũng** là màu tối, nên cả cái chip gần như tan vào nền — đó mới là
+cái chủ dự án thấy là "mờ nhạt".
+
+- `TGAppMode.getAccentColor()` → `getAccentColorRes()`, trả về **mã tài nguyên**.
+  Nơi gọi tự đổi ra màu thật lúc vẽ → đổi chế độ là đổi theo.
+- `mode_view` `#C9D6DE` (thép sáng, trung tính) · `mode_edit` `#FFB300` (hổ
+  phách) · `mode_play` `#6EDC8A` (xanh lá sáng). Ba sắc độ tách hẳn nhau, cả
+  ba đều sáng nên ô đang bật (mảng màu đặc + chữ ebony đậm, 9,5–11,5:1) nổi
+  hẳn so với hai ô kia (chữ mờ 5,0:1).
+- `mode_chip_bg` đi theo chế độ: gỗ cầm `#F02B2119` trên giấy kem, gỗ sáng hơn
+  một bậc `#F03A2E24` trên giấy tối.
+- Hai vạch ngắm lúc phát (`TGSongView.paintFocusMarker`) trước đây dùng chung
+  màu với chip Phát. Nó vẽ **trên tờ giấy** chứ không nằm trên viền thuốc, nên
+  tách thành `song_play_focus_marker` và theo màu giấy.
+
+### Phần B — màu ghi cứng trong layout/drawable (làm được phần lớn)
+
+Quy tắc áp thẳng: mọi màu cam/lam lạc bộ đều là **cùng một vai trò** ("chỗ
+đang được chú ý"), nên về chung một tên `@color/dark_orange`. 11 mã màu khác
+nhau gom còn 1.
+
+**Đã làm:**
+- `activity_tg.xml`: thanh chính `#2C2C2C` → `@color/wood` (vẫn luôn tối ở cả
+  hai chế độ); tên bài `?attr/colorPrimary` → `@color/amber_on_dark` (trên gỗ
+  cầm, `#A85C00` chỉ đo 3,1:1). Thanh phụ `#4db6ac` → `toolbar_edit_bg`, **đi
+  theo chế độ thật sự**: lật được là vì 14 biểu tượng của nó đều là hình vẽ
+  một màu, thêm `android:tint` theo cùng cặp token là chúng lật cùng lúc. Nút
+  hợp âm dùng ảnh PNG nhiều màu nên không tint.
+- Ô bấm quanh biểu tượng tách thành `toolbar_icon_chip` riêng, **không** sửa
+  `rounded_icon_bg_2` — cái đó còn được `grid_menu_item` dùng trên một nền khác.
+- 18 drawable: `button_primary_bg` `badge_save` `subscription_card_bg_premium`
+  `chord_chip_bg_user` `chord_action_btn` `ic_paste` `ic_delete_note_24dp`
+  `cg_metronome_on` `cg_play` `cg_pause` `cg_pen` `cg_crown` `cg_plus_circle`
+  `cg_minus_circle` `cg_solo_on` `cg_solo_off` `cg_speaker_high`
+  `ic_play_circle_outline_white_32dp`.
+- 5 layout: `view_about_dialog` (9 chỗ) · `view_subscription_dialog` (2) ·
+  `dialog_metronome_select` (5) · `view_chord_dialog` (6) ·
+  `view_track_tuning_dialog` (nền `#009688` → `?attr/colorSurface`, **không**
+  phải một màu cứng: đó là nền cả hộp thoại mà chữ trong danh sách/spinner lấy
+  màu mặc định theo chế độ).
+
+**CÒN SÓT — phiên sau làm:**
+- `modern_edittext_bg.xml` (`#2196F3`, `#F8F9FA`, `#F1F3F4`, `#DADCE0`) —
+  **không ai dùng**. Cùng nhóm tài nguyên chết: `cg_arrow_u_up_left`,
+  `cg_arrow_u_up_right`, `ic_delete_note_24dp_organe`,
+  `ic_volume_up_white_24dp_orange`, `ic_pause_circle_outline_white_32dp`. Sáu
+  file này có trong danh sách soi của T45a nhưng grep trong `res/layout` và
+  `src` **không ra một chỗ dùng nào**. Nên xoá ở một việc dọn riêng chứ không
+  phải tô lại màu cho chúng.
+- `view_about_dialog.xml` còn một kính **xanh dương** `#4D2196F3` (hộp Keyboard
+  Shortcuts) — thuộc lớp kính, để cùng T47.
+- `@color/text_color_white` (74 chỗ) và `title_text_color_white` (33 chỗ):
+  **chưa đụng, cố ý** — dính chặt với lớp kính của T47.
+- `#000000` 288 chỗ: **chưa đụng, cố ý** — gần hết là nét vẽ icon.
+
+**Chưa kiểm được bằng mắt trong lượt này:** hộp Đăng ký, Quản lý bè, hộp chọn
+Metronome, hộp Lên dây. Bốn hộp này chỉ suy từ mã, chưa mở ra nhìn.
+
+### Một thứ ORIENT.md ghi SAI, đã sửa — xem BẪY 41
+
+T45a viết "đổi chế độ thì giao diện XML tự đổi màu, bản nhạc thì không". **Nửa
+đầu sai.** Đo thật: `cmd uimode night yes` lúc app đang chạy thì bản nhạc, chip
+chế độ và mọi thứ vẽ bằng `Canvas` đổi ngay, còn **thanh công cụ và mọi màu
+đặt trong XML thì đứng yên** cho tới khi mở lại app. Lý do ở BẪY 41.
+
+### Thấy trong logcat, KHÔNG phải do T45b — cần xem lại
+
+Logcat còn hai lần `FATAL EXCEPTION` của `com.jay.chickenguitar` lúc 14:29 và
+14:36 (giờ máy), **trước** lần cài đầu tiên của T45b (15:12), đúng hình dạng
+BẪY 34: `view_channel_list_item` dòng 31, *"You must supply a layout_width
+attribute"*. Mà file đó đã có chú thích của T43 nói là đã chữa. Nghĩa là còn
+một `?attr/...Style` rỗng nữa trong file đó, hoặc bản cài lúc ấy là bản cũ.
+Đáng kiểm lại trước khi ai đó mở lại trang danh sách kênh.
+
+## T45b — danh sách màu ghi cứng (bản soi của T45a, giữ để đối chiếu)
+
+Danh sách đã soi sẵn. **Không** gộp vào T45a theo lệnh.
 
 **Cam lạc bộ (thay bằng `@color/dark_orange` hoặc `?attr/colorPrimary`):**
 
