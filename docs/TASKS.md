@@ -1,23 +1,59 @@
 # Sổ nhiệm vụ ChickenGuitar
 
-Cập nhật: 14/11/2026. Chủ dự án bổ sung nhiệm vụ trong quá trình làm việc.
+Cập nhật: 29/11/2026. Chủ dự án bổ sung nhiệm vụ trong quá trình làm việc.
 Claude giữ sổ này, giao việc cho tối đa **2 Agent** cùng lúc, và review kết quả
 trước khi báo lại.
+
+## NỢ ĐANG CHỜ
+
+**LUẬT:** một nhiệm vụ **chưa được coi là đóng** cho tới khi mọi món nợ của nó có
+mặt trong danh sách này; **chữa xong một món thì xoá nó khỏi đây trong cùng
+commit**. Đây là thứ **duy nhất** một phiên mới đọc để biết còn gì chưa làm —
+đừng chôn nợ trong thân tệp (3.400 dòng, không ai đọc tới).
+
+Gom ngày 29/11/2026 (T61) từ toàn bộ thân tệp + `ORIENT.md`. Mỗi món **đã kiểm
+lại trên mã nguồn hoặc đối chiếu nhiệm vụ sau**; những món nhiệm vụ sau đã chữa
+rồi thì **không chép vào đây**.
+
+### Cao — người dùng gặp phải, hoặc đụng dữ liệu / tiền / tài khoản
+
+| Món nợ | Từ đâu | Vì sao chưa làm / chặn ở đâu |
+|---|---|---|
+| Thư viện xuất PDF `itextpdf 5.5.13.3` mang giấy phép **AGPL** trong một app có bán gói trả phí | Tồn đọng kỹ thuật, `BRIEF.md` | Phải thay thư viện hoặc mua giấy phép — đụng tiền nên **chỉ chủ dự án quyết được**. Làm cùng T5 (xuất PDF) |
+| Trước khi phát hành phải kiểm lại **ba cờ của bản debug**: `FORCE_TEST_ADS=false`, giới hạn 3 lần lưu còn nguyên, Premium không tự mở | T42, T43 | Hai `BuildConfig.DEBUG` đang nới giới hạn lưu và mở Premium. Lọt lên bản release là mất tiền thật. Chưa có checklist chạy được, chỉ là ghi chú rải trong sổ |
+| Đường Premium của người **đã đăng nhập** chưa ai kiểm nổi: đăng xuất, giới hạn 2 máy, `DEVICE_LIMIT_REACHED`, `DEVICE_DISABLED` | T30 | Máy thử không có tài khoản thật và không có mật khẩu để đăng nhập |
+| Nhập tệp `.gp5` **xoá lặng 4 dòng lời** (định dạng chứa 5 dòng, app lấy 1 rồi vứt 4). Mở ra lưu lại là mất vĩnh viễn, không báo gì | T12 | Đã kiểm còn đúng (`GP5InputStream.readLyrics`, vòng `for i<4` đọc rồi bỏ). Phải sửa từ tầng dữ liệu (`TGTrack` chứa **danh sách** `TGLyric`) + định dạng `.cg` → việc riêng, chưa mở |
+| **CẦN XÁC MINH** — nghi mất chữ Việt **hai dấu** khi nhập `.gp5`: tên bài ra "ANH CÒN N EM" (mất Ợ), tác giả "Anh Bng" (mất ằ); chữ một dấu (Ò) bình thường | chủ dự án 28/11 | Nghi bảng mã lúc đọc GP5. Đã tra: `GTPSettings` mặc định lấy `System.getProperty("file.encoding")`, và `readString` nhận **độ dài theo byte** — chữ Việt hai dấu là 3 byte UTF-8, chữ một dấu 2 byte, khớp với triệu chứng. **Chưa dựng lại được**, và trang Cài đặt (`KEY_CHARSET`) **không có đường vào** (xem mức Vừa) |
+| Lỗi đua nhau `TGTransportCache.getPlayBeat()` → hộp thoại "Error: TGBeat.countVoices() on a null object" đập vào mặt **giữa lúc đang phát nhạc** | T32, BẪY 17 | Đã kiểm: trong tệp **không có một chữ `synchronized` nào**. Bên trong lại chờ khoá của luồng phát → thêm một monitor nữa là công thức deadlock. Phải làm riêng, cẩn thận |
+| Cuộn và phát tốn **19–20 ms/khung** (~50 fps), mốc dự án là 16 ms. `BRIEF.md`: tụt dưới 60 fps là **lỗi**, không phải "tạm chấp nhận" | T7c, ORIENT mục 4 | Mỗi bước cuộn vẽ lại ảnh đệm cả bản nhạc bằng Canvas phần mềm. Cách chữa đã nghĩ ra (ảnh đệm rộng hơn màn hình ~25%) nhưng tốn 12–18 MB và sai toạ độ một chút là **mất trắng bản nhạc** → phải là commit riêng, lùi được độc lập |
+| Bỏ **làm mờ nền toàn màn hình** khi mở hộp thoại, và **đẩy hộp thoại "áp dụng tại chỗ" ra mép màn hình** để còn thấy bản nhạc | T21 (chủ dự án nêu 15/11) | Nằm im hai tuần vì bị gộp vào một đợt không bao giờ chạy. Đợt hộp thoại đang chạy (Agent khác) chỉ gộp kiểu kính — **phần đẩy ra mép vẫn còn nợ kể cả sau đợt đó** |
+| Chữ trắng trên nền hổ phách ở chế độ tối: nút OK hộp Máy gõ nhịp **1,79:1** (BẪY 52) và thanh tab ngăn kéo `Tập tin`/`Tài khoản` ~**2,1:1** | T47, T58, T59 | Cả hai là nợ **có sẵn từ T45a**, không phải T47 gây ra. Cách chữa đã đo sẵn: một token `@color/onPrimary` (6,43:1 / 9,50:1). **Đừng** dùng `wood`/`ebony` — hỏng ở chế độ sáng |
+| Xoá sạch lời trong hộp thoại **Lời nhạc** thì lời **vẫn còn** trên bản nhạc | T56 | Chưa truy ra gốc. Có từ trước T56 và không liên quan bố cục → việc riêng, chưa ai nhận |
+| Bốn chuỗi **chữ Anh** người dùng gặp: `Count In` + `Highlight Played Beat` (hộp Chế độ phát), `Show Tablature` (Tuỳ chọn hiển thị), `Add Count:` (Thêm ô nhịp) | T37, T46, T56 | Đã kiểm: `values-b+vi` chỉ có **dòng chú thích rỗng** cho đúng bốn khoá này. Tiếng Việt là ngôn ngữ ưu tiên số một (`BRIEF.md`) |
+| Trang giới thiệu CH Play **thiếu tiếng Việt và tiếng Trung** (`fastlane/` chỉ có 6 thứ tiếng châu Âu: de, en-US, es, fr, it, pl) | `BRIEF.md` 28/11 | Mô tả tiếng Việt đang điền tay vào Play Console. Việc nhỏ, không đụng mã, nhưng **đụng trang bán hàng nên phải hỏi trước khi đẩy lên Play** |
+| Lệch giữa lời trên store ("LƯU TRỮ KHÔNG GIỚI HẠN") và mã đang chặn **3 lần lưu mỗi ngày** | `BRIEF.md` | **Chủ dự án CHƯA QUYẾT**, đang chờ số liệu RevenueCat / Play Console. Tới khi có quyết định: **không ai được tự đổi `SaveLimitManager`** |
+
+<!-- T61-MARK -->
 
 ## Đang làm
 
 | # | Nhiệm vụ | Trạng thái | Ghi chú |
 |---|---|---|---|
-| T1 | **Sơ đồ hợp âm trên tab sheet** — hiện hình ảnh thế bấm hợp âm trên bản nhạc | **Đã chốt hướng** | Branch `feature/chord-diagram-library`. Đã có `ChordDiagramView`, `TGChordPlaybackOverlayPanel`, `ChordLibraryRepository`. Nhánh này **bật lại** checkbox chord mà commit 32 đã tắt |
-| T2 | **Rà soát UI/UX** — giao diện đã tối ưu chưa, đề xuất hiện đại hoá, bố trí lại | Mới | Agent đang khảo sát |
-| T3 | **Review code cũ** — code do chủ dự án + Copilot viết, chưa từng chạy lint | Mới | Agent đang khảo sát |
-| T4 | **Viết nốt bằng bút cảm ứng** trên máy tính bảng | Chờ | Chủ dự án chốt: **làm sau khi T1 xong** |
-| T5 | **Xuất PDF**: sửa lỗi chồng đè bản nhạc + cho người dùng chọn thông tin cần xuất thay vì xuất mặc định | Mới | Liên quan trực tiếp tới việc thay thư viện iText (giấy phép AGPL) — nên làm cùng một lần |
-| T6 | **Nhiều kiểu đánh dấu nốt đang phát** — hiện chỉ có khung đỏ. Thêm tuỳ chọn: người que di chuyển qua từng nốt, chấm tròn, đèn rọi… | Mới (15/11) | Engine vẽ qua `TGLayout.paintPlayMode()` + `TGLayoutStyles` |
-| T7 | **Cuộn liên tục khi phát**, nốt đang phát ghim giữa màn hình | Mới (15/11) | `moveScrollTo()` hiện chỉ cuộn khi ô nhịp ra khỏi màn hình → nhảy giật. Cờ `CONTINUOUS_SCROLL` **có khai báo nhưng chưa ai dùng** |
-| T19 | **Vòng chọn nốt: xoay được + thẩm mỹ** | **Xong (16/11)** | Hai vòng xoay được (đã có sẵn từ b5716a3), bộ giao diện nối vào + chọn được trong cài đặt, đủ 15 món vòng 2 đã thử trên máy |
-| T24 | **Ba chế độ Xem / Soạn / Phát** | **Xong (16/11)** | Chip chế độ thường trú góc trên phải. T22 gộp vào đây, `TGDepthGuard` đã xoá |
-| T8 | **Thiết kế lại cửa sổ chèn hợp âm** + thư viện thế bấm cơ bản + cho người dùng tự thêm | Mới (15/11) | Bản hiện tại dựng tay bằng View xếp chồng, không giống cần đàn. Engine **KHÔNG** có sẵn bộ sinh hợp âm — khác với T1. Nhánh WIP đã có `ChordLibraryRepository` (lưu JSON) |
+| T47 | **Kính hộp thoại + chữ đi theo chế độ sáng/tối** | **Xong 28/11** | Thi hành QĐ1. 6 commit `ec232f7` → `9aeffde` (xem cuối tệp). Còn BẪY 52 — đã ghi ở *NỢ ĐANG CHỜ* |
+| — | **Đồng nhất hộp thoại + bỏ làm mờ nền** | **Đang chạy song song** | Một **Agent khác** đang làm. Agent đó sở hữu `android/` và `docs/ORIENT.md` — **đừng đụng vào**. Phần "đẩy hộp thoại ra mép" (T21) **không** thuộc đợt này |
+| T61 | **Dựng mục `## NỢ ĐANG CHỜ`** ở đầu sổ | Đang làm 29/11 | Chính mục ngay trên. Chỉ ghi `docs/TASKS.md` |
+
+**Bảng này trước đây đứng yên từ 16/11** (chỉ nhắc T1–T8, T19, T24) trong khi việc
+đã chạy tới T59 — đó là lý do sinh ra mục *NỢ ĐANG CHỜ*. Từ nay: bảng này chỉ nói
+**việc đang chạy ngay lúc này**; mọi thứ chưa làm nằm ở *NỢ ĐANG CHỜ*; nhiệm vụ đã
+đóng giữ nguyên ghi chép trong thân tệp theo số T.
+
+**Việc lớn đã chốt hướng nhưng CHƯA ai mở lại** (hướng và bẫy giữ nguyên trong
+thân tệp, đọc trước khi bắt tay): T1 sơ đồ hợp âm · T4 bút cảm ứng · T5 xuất PDF ·
+T6 kiểu đánh dấu nốt đang phát · T8 cửa sổ hợp âm · T12 nhiều dòng lời · T13 gợi ý
+nốt · T16/T17/T18/T20 phông–màu–màn cài đặt có xem trước · T23 cử chỉ thay bàn
+phím · T25/T26 soạn trên khuông nhạc + tầng cao độ · T27 soạn hai tay · T28 ký hiệu
+quãng tám · T29 phân tích bài hát · T30 bước 3–5 dẫn dắt người mới · T33 uốn cong.
 
 ## T1 — hướng đã chốt (14/11)
 
