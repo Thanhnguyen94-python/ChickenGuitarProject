@@ -14,6 +14,7 @@ import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
+import app.chickenguitar.android.view.util.TGGlassWindow;
 import app.chickenguitar.android.view.util.TGDialogUIUtils;
 import app.chickenguitar.android.view.util.TGSelectableItem;
 import app.chickenguitar.document.TGDocumentContextAttributes;
@@ -111,5 +112,8 @@ public class TGMeasureRemoveDialogController implements TGDialogController {
 
 		dialog.show();
 		TGDialogUIUtils.applyStandardSize(activity, dialog);
+		// CHAN THAO TAC: xoa han o nhip khoi bai - viec kho dao nguoc. T60: mac dinh cua app la
+		// KHONG lam mo nen; day la mot trong nam hop thoai xin lai.
+		TGGlassWindow.applyBlocking(activity, dialog);
 	}
 }

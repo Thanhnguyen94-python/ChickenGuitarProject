@@ -44,12 +44,19 @@ public class TGDialogUIUtils {
         params.height = WindowManager.LayoutParams.WRAP_CONTENT;
         window.setAttributes(params);
 
-        // 2b. Chat kinh: lam MO THAT cai dang o phia sau hop thoai. Dat o day
-        //     chu khong o tung hop thoai - moi hop thoai cua app deu di qua
-        //     ham nay nen mot cho duy nhat la du. TGGlassWindow tu lo phuong an
-        //     du phong cho may duoi Android 12 va cho luc he thong tat lam mo,
-        //     va tu dat do phu toi (vi vay khong con dat dimAmount o day).
-        TGGlassWindow.apply(activity, dialog);
+        // 2b. T60 - KHONG lam mo, KHONG phu toi nen. Day la mac dinh cua moi
+        //     hop thoai di qua ham nay.
+        //
+        //     Truoc T60 cho nay goi TGGlassWindow.apply() nen ca 33 hop thoai
+        //     deu lam mo toan man hinh. Chu du an bac: "lam mo nen khi mo hop
+        //     thoai la khong can thiet, doi khi con te vi mo sheet nhac. Co
+        //     nhung hop thoai mo thao tac thi sheet nhac cung cap nhat ngay, vi
+        //     bi mo nen nguoi dung khong nhin thay su thay doi."
+        //
+        //     Hop thoai CO Y chan thao tac (xac nhan xoa, dang xuat, go may,
+        //     hop dung toi tien) thi tu goi TGGlassWindow.applyBlocking() tai
+        //     chinh no. Dat o day la ap cho tat ca - dung cai vua phai bo.
+        TGGlassWindow.applyPlain(dialog);
 
         // 3. Giới hạn Chiều cao tối đa (Max Height)
         final int maxHeightPx = (int) (screenHeight * 0.70);

@@ -59,7 +59,7 @@ public class TGAboutDialogController implements TGDialogController {
 			display.getSize(size);
 			params.width = (int) (size.x * 0.8f);
 			params.height = WindowManager.LayoutParams.WRAP_CONTENT;
-			params.dimAmount = 0.55f; // độ tối nền phía sau
+			// T60: KHONG phu toi nen - xem chu thich o duoi.
 			dialog.getWindow().setAttributes(params);
 		}
 
@@ -89,9 +89,9 @@ public class TGAboutDialogController implements TGDialogController {
 			// Giữ chiều cao tự co dãn theo nội dung
 			params.height = WindowManager.LayoutParams.WRAP_CONTENT;
 
-			// Thiết lập độ mờ cho nền phía sau
-			params.dimAmount = 0.55f;
-
+			// T60: KHONG phu toi nen. Hop nay khong chan thao tac gi, va phu
+			// toi thi che mat ban nhac phia sau. Theme da tat
+			// backgroundDimEnabled nen dat dimAmount o day la ma chet.
 			dialog.getWindow().setAttributes(params);
 		}
 	}

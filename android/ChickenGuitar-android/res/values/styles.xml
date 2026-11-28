@@ -378,7 +378,14 @@
 		<!-- Hinh dang va cua so -->
 		<item name="android:windowBackground">@drawable/rounded_dialog_bg_solid</item>
 		<item name="android:windowIsFloating">true</item>
-		<item name="android:backgroundDimAmount">0.55</item>
+		<!-- T60: KHONG phu toi nen theo mac dinh. Theme la chokepoint thu nhat
+		     (no cap FLAG_DIM_BEHIND cho moi hop thoai thua ke no), con
+		     TGDialogUIUtils.applyStandardSize -> TGGlassWindow.applyPlain() la
+		     chokepoint thu hai. Phu toi lam mat cai nguoi dung can thay: nhieu
+		     hop thoai doi ban nhac NGAY luc gat cong tac.
+		     Hop CO Y chan thao tac tu xin lai bang TGGlassWindow.applyBlocking()
+		     - ham do dat lai ca co va do phu toi, nen KHONG can gia tri o day. -->
+		<item name="android:backgroundDimEnabled">false</item>
 		<item name="android:windowMinWidthMajor">280dp</item>
 		<item name="android:windowMinWidthMinor">320dp</item>
 		<item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.App.Dialog.Rounded</item>

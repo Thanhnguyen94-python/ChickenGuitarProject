@@ -60,6 +60,24 @@ import java.util.function.Consumer;
  *
  * Chi chup VA nhoe MOT LAN luc hop thoai mo ra, khong lam lai moi khung hinh:
  * cai dang o phia sau dung yen trong suot thoi gian hop thoai mo.
+ *
+ * <h3>T60: KHONG con la mac dinh. Phai XIN moi co.</h3>
+ *
+ * Truoc T60 moi hop thoai di qua {@link TGDialogUIUtils#applyStandardSize} deu
+ * duoc lam mo + phu toi. Chu du an bac: <i>"lam mo nen khi mo hop thoai la
+ * khong can thiet, doi khi con te vi mo sheet nhac. Co nhung hop thoai mo thao
+ * tac thi sheet nhac cung cap nhat ngay, vi bi mo nen nguoi dung khong nhin
+ * thay su thay doi."</i> Dung: hop <b>Tuy chon hien thi</b> doi mau/phong ban
+ * nhac ngay luc gat cong tac, ma cai can nhin thi dang bi nhoe tam lan.
+ *
+ * Nen tu T60 quan he dao lai: <b>mac dinh KHONG lam mo, khong phu toi</b>. Chi
+ * hop thoai <b>CO Y BAT NGUOI DUNG DUNG LAI</b> moi goi
+ * {@link #applyBlocking(Activity, Dialog)} - va goi ngay tai chinh no, khong
+ * co danh sach trung tam nao de lech.
+ *
+ * Mot cau de quyet: <i>"hop nay co dang bat nguoi dung dung lai truoc mot viec
+ * kho dao nguoc (xoa, dang xuat, go may) hay truoc tien khong?"</i> Khong thi
+ * dung goi gi ca. Xem muc "Chuan hop thoai" trong docs/ORIENT.md.
  */
 public final class TGGlassWindow {
 
@@ -84,12 +102,41 @@ public final class TGGlassWindow {
 	}
 
 	/**
-	 * Ap chat kinh cho mot hop thoai.
+	 * Mac dinh cua moi hop thoai (T60): <b>khong</b> lam mo, <b>khong</b> phu
+	 * toi - de nguyen ban nhac phia sau cho nguoi dung thay no doi theo.
+	 *
+	 * Van phai goi tay du theme da tat {@code backgroundDimEnabled}: co
+	 * {@code FLAG_DIM_BEHIND} con duoc dat tu nhieu duong khac (theme cha cua
+	 * thu vien, lenh goi tay trong tung controller), va mot hop thoai bi phu
+	 * toi vi mot dong o tep khac dung la loai loi cam du an nay da dinh nhieu
+	 * lan. Xoa co tai cho thi doc duoc ngay tai cho.
+	 */
+	public static void applyPlain(Dialog dialog) {
+		if( dialog == null ) {
+			return;
+		}
+		Window window = dialog.getWindow();
+		if( window == null ) {
+			return;
+		}
+		window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+		WindowManager.LayoutParams params = window.getAttributes();
+		params.dimAmount = 0f;
+		window.setAttributes(params);
+	}
+
+	/**
+	 * Ap chat kinh cho mot hop thoai <b>co y chan thao tac</b>: xac nhan mot
+	 * viec kho dao nguoc, hoac mot hop dung toi tien. Lam mo + phu toi o day
+	 * la CO ICH - no noi rang "dung lai tra loi cau nay truoc da".
+	 *
+	 * Hop thoai chi doi cai nguoi dung dang nhin (tuy chon hien thi, mau ban
+	 * nhac, phong, nhip do) thi <b>dung goi ham nay</b> - xem chu thich dau lop.
 	 *
 	 * @param activity man hinh dang o phia sau; null thi chi dung duoc lam mo
 	 *                 cua he thong.
 	 */
-	public static void apply(Activity activity, Dialog dialog) {
+	public static void applyBlocking(Activity activity, Dialog dialog) {
 		if( dialog == null ) {
 			return;
 		}

@@ -16,6 +16,7 @@ import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
+import app.chickenguitar.android.view.util.TGGlassWindow;
 import app.chickenguitar.android.view.util.TGSelectableItem;
 import app.chickenguitar.document.TGDocumentContextAttributes;
 import app.chickenguitar.editor.action.TGActionProcessor;
@@ -117,11 +118,10 @@ public class TGMeasureCleanDialogController implements TGDialogController {
 
 		dialog.show();
 
-		// Dim background
-		if (dialog.getWindow() != null) {
-			WindowManager.LayoutParams params = dialog.getWindow().getAttributes();
-			params.dimAmount = 0.55f;
-			dialog.getWindow().setAttributes(params);
-		}
+		// CHAN THAO TAC: xoa noi dung ca mot dai o nhip. Lam mo + phu toi o
+		// day la CO ICH - no bat nguoi dung dung lai doc lai dai so o nhip
+		// truoc khi bam. (T60: mac dinh cua app nay la KHONG lam mo; day la
+		// mot trong nam hop thoai xin lai. Xem TGGlassWindow.)
+		TGGlassWindow.applyBlocking(activity, dialog);
 	}
 }

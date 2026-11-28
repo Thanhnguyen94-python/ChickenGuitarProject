@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import app.chickenguitar.android.R;
+import app.chickenguitar.android.view.util.TGGlassWindow;
 import app.chickenguitar.android.view.util.TGDialogUIUtils;
 
 public class DeviceManagementDialog extends DialogFragment {
@@ -74,6 +75,9 @@ public class DeviceManagementDialog extends DialogFragment {
 
         dialog.show();
         TGDialogUIUtils.applyStandardSize(activity, dialog);
+        // CHAN THAO TAC: go may khoi tai khoan - dung toi tai khoan, kho dao nguoc. T60: mac dinh cua app la
+        // KHONG lam mo nen; day la mot trong nam hop thoai xin lai.
+        TGGlassWindow.applyBlocking(activity, dialog);
 
         return dialog;
     }

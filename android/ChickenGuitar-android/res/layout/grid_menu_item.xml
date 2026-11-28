@@ -9,6 +9,14 @@
     android:focusable="true"
     android:background="?attr/selectableItemBackground">
 
+    <!-- T60 - android:tint cua ImageView ben duoi: 63 bieu tuong cua luoi deu
+         la vector MOT MAU #000000 (da doi chieu tung tep), va khong mot
+         GridMenuItem nao truyen mau rieng (grep: 63 lan dung, 0 lan co mau)
+         nen clearColorFilter() luon chay va tint la thu duy nhat quyet dinh
+         mau. Khong co tint thi o che do TOI la bieu tuong DEN tren o go
+         rgb(94,76,58) - do 2,2:1, da nhin thay tren anh chup may that.
+         Token di theo che do: muc go #241A12 o sang (10,55:1), trang o toi
+         (8,17:1). -->
     <ImageView
         android:id="@+id/icon"
         android:layout_width="45dp"
@@ -16,7 +24,8 @@
         android:padding="4dp"
         android:background="@drawable/rounded_icon_bg_2"
         android:foreground="?attr/selectableItemBackgroundBorderless"
-        android:scaleType="fitCenter" />
+        android:scaleType="fitCenter"
+        android:tint="@color/text_color_white" />
 
     <TextView
         android:id="@+id/label"

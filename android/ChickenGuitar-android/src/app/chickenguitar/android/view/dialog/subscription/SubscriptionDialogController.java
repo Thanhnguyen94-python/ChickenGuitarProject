@@ -17,6 +17,7 @@ import app.chickenguitar.android.manager.billing.RevenueCatManager;
 import app.chickenguitar.android.util.constants.Constants;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
+import app.chickenguitar.android.view.util.TGGlassWindow;
 import app.chickenguitar.android.view.util.TGDialogUIUtils;
 
 import com.revenuecat.purchases.Offering;
@@ -97,6 +98,9 @@ public class SubscriptionDialogController implements TGDialogController {
 
         dialog.show();
         TGDialogUIUtils.applyStandardSize(activity, dialog);
+        // CHAN THAO TAC: hop dung toi TIEN (mua goi). T60: mac dinh cua app la
+        // KHONG lam mo nen; day la mot trong nam hop thoai xin lai.
+        TGGlassWindow.applyBlocking(activity, dialog);
 
     }
 

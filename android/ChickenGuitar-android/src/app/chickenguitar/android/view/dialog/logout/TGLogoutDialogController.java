@@ -16,6 +16,7 @@ import app.chickenguitar.android.manager.ads.PremiumStatusRepository;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
+import app.chickenguitar.android.view.util.TGGlassWindow;
 import app.chickenguitar.android.view.util.TGDialogUIUtils;
 
 public class TGLogoutDialogController implements TGDialogController {
@@ -42,7 +43,10 @@ public class TGLogoutDialogController implements TGDialogController {
             display.getSize(size);
             params.width = (int) (size.x * 0.8f);
             params.height = WindowManager.LayoutParams.WRAP_CONTENT;
-            params.dimAmount = 0.55f;
+            // Do phu toi KHONG dat o day: TGGlassWindow.applyBlocking() ngay
+            // duoi dat ca co FLAG_DIM_BEHIND lan do phu toi. Truoc T60 dong
+            // dimAmount = 0.55f o day la MA CHET - applyStandardSize chay SAU
+            // va ghi de len no.
             dialog.getWindow().setAttributes(params);
         }
         confirmButton.setOnClickListener(v -> {
@@ -62,5 +66,8 @@ public class TGLogoutDialogController implements TGDialogController {
 
         dialog.show();
         TGDialogUIUtils.applyStandardSize(activity, dialog);
+        // CHAN THAO TAC: dang xuat la viec kho dao nguoc (mat goi trong cache,
+        // mo lai TGActivity). Dung lai tra loi truoc da - xem TGGlassWindow.
+        TGGlassWindow.applyBlocking(activity, dialog);
     }
 }
