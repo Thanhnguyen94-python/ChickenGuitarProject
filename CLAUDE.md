@@ -469,7 +469,7 @@ Hết lượt dùng Claude, tắt máy, hết phiên — đã xảy ra và sẽ 
 khởi động **nguội**, không nhớ gì về Agent trước. Nên mọi thứ quan trọng phải
 nằm **trên đĩa**, không nằm trong ngữ cảnh của ai.
 
-### Ba việc bắt buộc
+### Bốn việc bắt buộc
 
 **1. Đọc `docs/ORIENT.md` trước khi grep.** Nó là bản đồ địa hình: mốc ở đâu,
 bẫy gì. Dự án 1.250 file / 150.000 dòng — dò lại mỗi lần là đốt token vô ích.
@@ -487,6 +487,25 @@ commit dở còn hơn hẳn việc chưa commit.
 đang làm · **bước tiếp theo** (cụ thể đủ để người khác bắt tay vào) · quyết định
 đã chốt kèm lý do (để không ai bàn lại) · đã kiểm chứng gì trên máy · chưa thử gì.
 Dưới 50 dòng. Nhiệm vụ xong thì xoá file.
+
+**4. Nợ phải nổi lên ĐẦU `docs/TASKS.md`, không được chôn trong thân tệp.**
+Mục `## NỢ ĐANG CHỜ` ở ngay đầu sổ nhiệm vụ là **thứ duy nhất** một phiên mới
+đọc để biết còn gì chưa làm. Một nhiệm vụ **chưa được coi là đóng** cho tới khi
+mọi dòng "còn nợ / chưa sửa / chưa kiểm" của nó đã có mặt trong danh sách đó.
+Chữa xong một món thì **xoá khỏi danh sách** trong cùng commit.
+
+Vì sao có luật này (đo ngày 28/11/2026): `TASKS.md` lúc đó có **53 chỗ** ghi
+"còn nợ / chưa sửa / chưa làm" nằm rải khắp 3.409 dòng, trong khi bảng tóm tắt
+ở đầu tệp vẫn chỉ nhắc T1–T8, T19, T24 — **đứng yên từ 16/11 trong lúc việc đã
+chạy tới T59**. Phiên mới mở ra đọc được bức tranh của hai tuần trước.
+
+Thiệt hại có thật, không phải giả định: **T21** (bỏ làm mờ nền hộp thoại) do
+chính chủ dự án nêu ngày 15/11, Claude ghi nhận rồi gộp vào một đợt không bao
+giờ chạy — nằm im hai tuần tới khi **chủ dự án phải tự nêu lại**. Hệ quả thứ
+hai, đắt hơn: nợ "làm hộp thoại cho đồng nhất" chìm xuống đáy tệp, nên mỗi phiên
+sau lại dựng một kiểu kính riêng — tới 28/11 là **5 kiểu nền hộp thoại khác
+nhau**. Chủ dự án nhìn ra và nói "nhìn rất rối". **Sổ nhiệm vụ rò thì thiết kế
+trôi.**
 
 ### Khi hai Agent cùng chạy
 
