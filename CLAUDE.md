@@ -122,9 +122,22 @@ Sửa **tại chỗ gọi**, đừng sửa `TGPainterImpl` — lớp vẽ đó d
   23/11). Dùng `app.chickenguitar.android.BuildConfig.DEBUG` để biết đang là bản
   debug. Vài chỗ cũ vẫn dùng `ApplicationInfo.FLAG_DEBUGGABLE` lúc chạy — cả hai
   đều đúng, đừng ngạc nhiên khi thấy lẫn lộn.
-- **Bản release ký bằng `debug.keystore`** (`~/.android/debug.keystore`). Đó là
-  upload key của app trên Play. Mất file = không cập nhật được app nữa. Đã sao lưu
-  ở `_secrets/keystore-backup/`.
+- **KHOÁ KÝ — câu cũ ở đây SAI, đã kiểm lại 29/11/2026.** Bản release **không**
+  ký bằng `debug.keystore`. Khoá thật là **`E:\Key_store\Jay_android_key.jks`**
+  (chủ dự án xác nhận; khớp chứng thư `CN=Jay`). Ba điều phải nhớ:
+  1. **Khoá đó nằm NGOÀI dự án và KHÔNG được sao lưu ở đâu khác.** Thứ duy nhất
+     trong `_secrets/keystore-backup/` là `debug.keystore`, đã kiểm chứng thư:
+     `CN=Android Debug` — khoá gỡ lỗi mặc định, **không phải** khoá phát hành.
+     **Ổ E hỏng hoặc mất là app không bao giờ cập nhật được trên CH Play nữa.**
+  2. **`keystore.properties` hiện KHÔNG tồn tại**, mà `apk/build.gradle` (từ
+     23/11) đọc khoá từ đó. Thiếu nó thì `bundleRelease` ra bản **không được
+     ký** — chỉ `logger.warn`, **không báo lỗi**, build vẫn xanh. Đúng loại lỗi
+     câm dự án hay dính. Trước khi phát hành phải tạo tệp đó ở gốc Gradle
+     (`android/build-scripts/chickenguitar-android/`), trỏ `storeFile` sang khoá
+     trên ổ E. Tệp đó **đã bị gitignore — không bao giờ commit nó**.
+  3. Cạnh khoá có `My_key.PNG`, nhiều khả năng là ảnh chụp mật khẩu. **Đừng mở
+     khi không cần.** Để mật khẩu cùng thư mục với khoá nghĩa là mất một là mất
+     cả hai — đã nêu với chủ dự án.
 - **`setOnFinish` của `TGActionProcessor` chạy trên LUỒNG NỀN**, không phải luồng
   giao diện (`TGPooledThreadHandler`). Vẽ lại thì chịu được, nhưng **`Toast`
   tạo ở đó làm app chết thật** (`Can't toast on a thread that has not called

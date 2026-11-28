@@ -175,17 +175,16 @@ Những thứ này **không được đổi, không được "tối ưu" đi**:
 9. **Vẫn phải dừng lại hỏi** trước việc khó đảo ngược hoặc đụng tới tiền/tài
    khoản: xoá dữ liệu, `push --force`, gỡ app khỏi máy, mua hàng thật, phát hành
    lên CH Play.
-10. **Khoá ký — câu cũ ở đây SAI, đã kiểm lại 29/11.** Không còn ký bằng
-    `debug.keystore` nữa: từ 23/11 `apk/build.gradle` đọc khoá từ
-    `keystore.properties` (ngoài git). **Nhưng tệp đó hiện KHÔNG tồn tại**, nên
-    chạy `bundleRelease` bây giờ ra bản **không được ký**, chỉ cảnh báo trong
-    log chứ không báo lỗi. Và thứ duy nhất được sao lưu ở `_secrets/` là
-    `debug.keystore` — đã kiểm chứng thư: `CN=Android Debug`, tức **khoá gỡ lỗi
-    mặc định, không phải khoá phát hành**. Quét `D:\01_PROJECTS` và thư mục nhà
-    không thấy `.jks` hay `keystore.properties` nào.
-    **Vẫn là nợ mức Cao, và vẫn đúng câu này: mất khoá ký thật là app không bao
-    giờ cập nhật được trên CH Play nữa.** Đang chờ chủ dự án trả lời khoá ký 22
-    bản đã phát hành nằm ở đâu.
+10. **Khoá ký — câu cũ ở đây SAI, đã kiểm lại và chủ dự án xác nhận 29/11.**
+    Khoá phát hành là **`E:\Key_store\Jay_android_key.jks`**, không phải
+    `debug.keystore`. Ba rủi ro đang mở:
+    - **Khoá chỉ có một bản, nằm trên ổ E, không được sao lưu ở đâu khác.**
+      Trong `_secrets/` chỉ có `debug.keystore` (chứng thư `CN=Android Debug`,
+      tức khoá gỡ lỗi). **Mất ổ E là mất quyền cập nhật app trên CH Play vĩnh
+      viễn.** Đây là nợ mức Cao nhất của dự án hiện nay.
+    - **`keystore.properties` không tồn tại**, nên `bundleRelease` hiện ra bản
+      **không được ký** mà chỉ cảnh báo trong log, build vẫn xanh.
+    - Mật khẩu để cùng thư mục với khoá (`My_key.PNG`) — mất một là mất cả hai.
 
 ## Máy và môi trường
 
