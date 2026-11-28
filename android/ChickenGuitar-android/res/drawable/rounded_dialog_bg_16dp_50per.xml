@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  BAN CHE DO SANG (T47). Ban che do toi: drawable-night/.
+  Dung o Quan ly be (dialog_track_manager) va May go nhip.
+  Nen go sang 94% tren giay kem -> rgb(245,236,219), chu muc go 14,52:1.
+  Vien 2,42:1 (ban toi: 2,27:1).
+-->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="#33D1E8FF" />
+    <solid android:color="#F0F4EBD9" />
     <corners android:radius="16dp" />
-    <stroke android:width="1dp" android:color="#4DFFFFFF" />
-    <!--    <stroke android:width="1dp" android:color="#72B7B5AC"/>-->
+    <stroke android:width="1dp" android:color="#66241A12" />
 </shape>

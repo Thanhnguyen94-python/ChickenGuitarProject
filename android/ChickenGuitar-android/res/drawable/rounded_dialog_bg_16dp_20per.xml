@@ -1,7 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  BAN CHE DO SANG (T47). Ban che do toi nam o drawable-night/ va la ban sao y
+  cua tep nay truoc T47 - dung sua ben nay ma tuong ben kia theo.
+
+  Tam kinh nay KHONG chi la nen hop thoai, dung bi cai ten lua:
+    - 33 hop thoai, VA
+    - activity_tg.xml (goc man hinh), view_main_drawer.xml (ngan keo),
+    - TUNG PHIM cua view_tab_keyboard_modern/classic.xml.
+  Nen moi lan doi gia tri o day la doi ca bon cho.
+
+  Nen: go sang (@color/wood_light #F4EBD9) o 92%, dan len to nhac kem #FFFBF5
+  ra nen that rgb(245,236,219) -> chu @color/text_color_white (nay la muc go
+  #241A12) do 14,56:1. Truoc T47 cho nay la trang 1,03:1.
+
+  Vien #66241A12 (40%) do 2,42:1 so voi chinh tam kinh. KHONG phai 3:1 cua
+  WCAG 1.4.11, va day la co y: vien che do toi (#4DFFFFFF) chi do 2,49:1, nen
+  2,42 la DUNG BANG do manh cua ban toi chu khong phai mot ban yeu hon. Gia tri
+  brief de nghi (#24241A12) chi do 1,32:1 - khong du lam ranh gioi phim ban
+  phim so, chinh cai loi T47 dang chua.
+-->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="#1AFFFFFF" />
+    <solid android:color="#EBF4EBD9" />
     <corners android:radius="16dp" />
-    <stroke android:width="1dp" android:color="#4DFFFFFF" />
-<!--    <stroke android:width="1dp" android:color="#72B7B5AC"/>-->
+    <stroke android:width="1dp" android:color="#66241A12" />
 </shape>

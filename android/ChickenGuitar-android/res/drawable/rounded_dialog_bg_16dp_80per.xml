@@ -1,11 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  BAN CHE DO SANG (T47). Ban che do toi: drawable-night/ (van la kinh XANH
+  DUONG #4D2196F3 nhu cu - o nen go toi mau do cho chu trang 10,12:1 nen khong
+  co ly do gi phai doi).
+
+  O che do SANG thi chinh mau xanh duong do la thu gay loi: kinh xanh 30% dan
+  len giay kem ra rgb(188,221,244), chu trang chi 1,42:1 - tam kinh toi nhat
+  trong nam tam ma van truot xa nhat. Nay la kem hoi tram hon mot bac so voi
+  _20per (#EDE4D4 thay vi #F4EBD9) de hop Tuy chon hien thi / Gioi thieu /
+  Phim tat / luoi cong cu con tach ra khoi nen: rgb(238,229,214), chu muc go
+  13,69:1.
+
+  Vien #80241A12 do 3,15:1, khop voi 3,04:1 cua ban toi.
+-->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Màu nền: Kính xanh da trời trong suốt 30% -->
-    <solid android:color="#4D2196F3" />
-
-    <!-- Bo góc để tạo cảm giác mềm mại như kính hiện đại -->
+    <solid android:color="#F0EDE4D4" />
     <corners android:radius="16dp" />
-
-    <!-- Đường viền: Màu trắng trong suốt 40% (Tạo hiệu ứng lấp lánh ở mép kính) -->
-    <stroke android:width="1.5dp" android:color="#66FFFFFF" />
+    <stroke android:width="1.5dp" android:color="#80241A12" />
 </shape>
