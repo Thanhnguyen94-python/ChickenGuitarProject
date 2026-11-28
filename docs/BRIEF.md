@@ -175,9 +175,17 @@ Những thứ này **không được đổi, không được "tối ưu" đi**:
 9. **Vẫn phải dừng lại hỏi** trước việc khó đảo ngược hoặc đụng tới tiền/tài
    khoản: xoá dữ liệu, `push --force`, gỡ app khỏi máy, mua hàng thật, phát hành
    lên CH Play.
-10. **Khoá ký**: bản phát hành đang ký bằng `debug.keystore`. **Mất tệp đó là app
-    không bao giờ cập nhật được trên CH Play nữa.** Đã sao lưu, nhưng đây là nợ
-    mức Cao chưa trả.
+10. **Khoá ký — câu cũ ở đây SAI, đã kiểm lại 29/11.** Không còn ký bằng
+    `debug.keystore` nữa: từ 23/11 `apk/build.gradle` đọc khoá từ
+    `keystore.properties` (ngoài git). **Nhưng tệp đó hiện KHÔNG tồn tại**, nên
+    chạy `bundleRelease` bây giờ ra bản **không được ký**, chỉ cảnh báo trong
+    log chứ không báo lỗi. Và thứ duy nhất được sao lưu ở `_secrets/` là
+    `debug.keystore` — đã kiểm chứng thư: `CN=Android Debug`, tức **khoá gỡ lỗi
+    mặc định, không phải khoá phát hành**. Quét `D:\01_PROJECTS` và thư mục nhà
+    không thấy `.jks` hay `keystore.properties` nào.
+    **Vẫn là nợ mức Cao, và vẫn đúng câu này: mất khoá ký thật là app không bao
+    giờ cập nhật được trên CH Play nữa.** Đang chờ chủ dự án trả lời khoá ký 22
+    bản đã phát hành nằm ở đâu.
 
 ## Máy và môi trường
 
@@ -226,7 +234,8 @@ mật chạy trên Firebase Hosting · ảnh và mô tả store trong `store/`.
   gói trả phí** mà không mở mã nguồn là rủi ro pháp lý thật. Cần thay thư viện
   khác hoặc mua giấy phép. **(Claude nhắc lại ở đây vì nó đụng tới tiền và chỉ
   chủ dự án quyết được.)**
-- Khoá ký là `debug.keystore` — xem ràng buộc số 10.
+- **Khoá ký phát hành không tìm thấy ở đâu trong dự án** — xem ràng buộc số 10.
+  Đây là nợ mức Cao nhất hiện nay, vì nó là thứ hỏng thì **không sửa lại được**.
 
 ## Giả định Claude đang dùng (chủ dự án sửa nếu sai)
 

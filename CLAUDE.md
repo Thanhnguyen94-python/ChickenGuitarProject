@@ -507,6 +507,45 @@ sau lại dựng một kiểu kính riêng — tới 28/11 là **5 kiểu nền 
 nhau**. Chủ dự án nhìn ra và nói "nhìn rất rối". **Sổ nhiệm vụ rò thì thiết kế
 trôi.**
 
+### Chọn Agent cho đúng việc — token đốt nhanh nhất ở đây
+
+Đo ngày 29/11/2026: `CLAUDE.md` ~10.100 token · `ORIENT.md` ~19.000 ·
+`TASKS.md` ~60.600. Một brief viết *"đọc CLAUDE.md rồi ORIENT.md"* là bắt Agent
+tiêu **~29.000 token trước khi làm gì**. Ba lượt Agent trong một phiên là
+**~87.000 token chỉ để đọc lại cùng mấy tệp**.
+
+**1. Chọn model theo loại việc** (tham số `model` của công cụ Agent):
+
+| Loại việc | Model | Ví dụ thật |
+|---|---|---|
+| Cơ học, tiêu chí rõ: gom/đếm/đổi tên/dịch chuỗi/viết danh sách | `sonnet` | T61 gom nợ |
+| Chỉ đi tìm, không sửa gì | kiểu `Explore` | "lệnh nào mang cờ X" |
+| Cần phán đoán, đọc ảnh, nghiệm thu, quyết định thiết kế | mặc định (mạnh nhất) | T47, T60 |
+
+**Nhưng lệch hướng nào đắt hơn thì phải biết:** cho việc cần phán đoán chạy
+model rẻ thì nhận về **báo cáo sai mà nghe như đúng** — ở dự án này **không ai
+duyệt commit**, nên cái đó đắt hơn token nhiều. **Phân vân thì chọn model
+mạnh.** Tiết kiệm token không bao giờ được đổi bằng một báo cáo không đáng tin.
+
+**2. Brief phải trỏ ĐÚNG MỤC, đừng bảo "đọc ORIENT.md".** `ORIENT.md` là bản
+đồ để **tra**, không phải sách để đọc tuần tự. Viết *"đọc BẪY 31, 41 và mục 7a"*
+thay vì *"đọc ORIENT.md"*. Người giao việc đã biết cần mục nào — bắt Agent tự dò
+lại là trả tiền hai lần cho cùng một hiểu biết.
+
+**3. Đừng giao Agent việc mà một lệnh `grep` trả lời được.** Mở một Agent tốn
+tối thiểu vài chục nghìn token. Câu hỏi "có bao nhiêu chỗ dùng X" thì tự grep.
+
+**4. Một Agent làm nhiều việc cùng vùng mã, hơn là nhiều Agent mỗi cái một
+việc.** Mỗi Agent trả lại từ đầu tiền đọc tài liệu và dò mã. Hai Agent chỉ đáng
+khi chúng **không giao nhau về tệp** và **chỉ một bên cần máy thật**.
+
+**5. Hạn mức là của cả tài khoản.** Chạy hai Agent song song đốt gấp đôi tốc độ.
+Đã chạm trần 5 giờ ngày 28/11 lúc đang chạy hai Agent, cả hai chết giữa chừng.
+Khi gần trần: chạy lần lượt, việc rẻ và bảo vệ được nhiều nhất đi trước.
+
+**6. Bảo Agent commit từng phần.** Nó cũng có thể chết vì hết hạn mức giữa
+chừng; phần đã commit thì còn.
+
 ### Khi hai Agent cùng chạy
 
 - `git add` **phải nêu rõ đường dẫn**. Không `git add -A`, không `git add .`,
