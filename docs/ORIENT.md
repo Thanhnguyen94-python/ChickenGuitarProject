@@ -655,9 +655,19 @@ thanh phụ — mấy cái đó lật màu theo chế độ nên ở chế độ
 trên nền tối. Vì là màu tuyệt đối nên `applyThemeColors()` cố ý **không** động
 tới hàng này.
 
-**Máy gõ nhịp — KHÔNG còn ở nhấn giữ nút nhịp (T57).** Hai đường vào nay là:
-trình đơn tràn, và nút trong hộp thoại **Đổi nhịp độ** (`TGTempoDialog`). Trong
-dự án **không có tap tempo** — đừng đi tìm, tài liệu cũ nói sai.
+**Máy gõ nhịp — KHÔNG còn ở nhấn giữ nút nhịp (T57).** Đường vào **đang chạy
+thật** (đo trên máy ở T60) là **nút hình máy gõ nhịp trên thanh công cụ chính**
+— một chạm, mở thẳng. Trong dự án **không có tap tempo** — đừng đi tìm, tài
+liệu cũ nói sai.
+
+**Hai câu dưới đây từng ghi ở đây và SAI, đã sửa ở T60 sau khi thử trên máy:**
+(1) *"đường vào là trình đơn tràn"* — T57b đã bỏ mục đó khỏi `menu_main.xml`
+(đọc chính chú thích trong tệp đó); trình đơn tràn nay chỉ còn Phím tắt và Giới
+thiệu. (2) *"và nút trong hộp thoại Đổi nhịp độ"* — nút
+`tempo_dlg_metronome` **có** gọi `activity.openDialog(new
+TGMetronomeDialogController())` nhưng bấm trên máy thì **không mở gì cả**
+(chạm có vào, không log, không hộp thoại mới) — nghi là app không mở được hộp
+thoại thứ hai khi hộp thứ nhất còn đang mở. **Chưa sửa, chưa tìm ra gốc.**
 
 ## 7a. Màu — một bảng, hai sắc độ (T45a, 23/11)
 
@@ -827,6 +837,95 @@ trông mềm. Đổi tên tấm kính này là đụng 44 chỗ trỏ — đã c
 3,55:1 (chip · `_50per` · `_20per` · `_80per` · `_deep`). Bản sáng cố ý khớp từng
 cặp chứ không chạy theo 3:1 của WCAG 1.4.11 — ngưỡng 4,5:1 là cho **chữ**, và
 chữ trên cả năm tấm đã đo 13,69–14,92:1 (sáng) / 8,62–14,25:1 (tối).
+
+**T60 (29/11) đã viết lại toàn bộ bản TỐI của năm tấm.** Mốc đo ở đoạn trên là
+của trước T60; số hiện hành nằm trong bảng ở mục **7d — Chuẩn hộp thoại** ngay
+dưới. Đọc mục đó trước khi đụng vào bất cứ tấm kính nào.
+
+## 7d. CHUẨN HỘP THOẠI — đọc TRƯỚC khi dựng hay sửa một hộp thoại (T60, 29/11)
+
+Mục này tồn tại vì một nhân quả chủ dự án chỉ ra: nợ "làm hộp thoại cho đồng
+nhất" bị chôn dưới đáy sổ nhiệm vụ, nên **mỗi phiên lại đẻ một kiểu kính mới —
+tới 28/11 là năm kiểu**, và ở chế độ tối chúng là năm tông màu khác hẳn nhau
+(nâu · xám · xanh dương · xanh lục lam · xám). Sơn lại mà không chặn thì vài
+phiên nữa có cái thứ sáu.
+
+> **ĐỪNG TẠO TẤM KÍNH THỨ SÁU. Cần một vai trò mới thì thêm vào bảng này
+> TRƯỚC, rồi mới tạo tệp.**
+
+### Dùng tấm kính nào cho vai trò nào
+
+Năm tấm, **một tông gỗ duy nhất ở mỗi chế độ**, chỉ khác độ đục. Sáng =
+`wood_light #F4EBD9`; tối = `wood_raised #3A2E24`. Tên tệp nói dối (xem BẪY 51),
+cột "vai trò" mới là thứ phải theo.
+
+| Tấm kính | Vai trò | Nền thật (sáng / tối) | Chữ `text_color_white` |
+|---|---|---|---|
+| `_20per` | Mặc định: hộp thoại nằm trên tờ nhạc | rgb(245,236,219) / rgb(57,45,35) | 16,59 / 13,36:1 |
+| `_50per` | Như trên, đục hơn một bậc (Quản lý bè, Máy gõ nhịp) | rgb(245,236,219) / rgb(57,45,35) | 15,90 / 13,31:1 |
+| `_80per` | Hộp **cần tách rõ** khỏi tờ nhạc (Tuỳ chọn hiển thị, Phím tắt, lưới công cụ) — lệch một bậc khỏi hai tấm trên | rgb(238,229,214) / rgb(67,54,41) | 13,69 / 11,69:1 |
+| `_deep` | **Hộp nằm TRÊN một hộp khác** (Cài đặt bè trên Quản lý bè). Đục nhất (97%) để che tờ nhạc, và ở chế độ tối là tấm **sáng nhất** để nổi lên khỏi tấm bên dưới | rgb(244,236,218) / rgb(73,58,44) | 14,46 / 10,88:1 |
+| `rounded_icon_bg_2` | **Ô nổi NẰM TRÊN thân hộp thoại** (ô biểu tượng của lưới công cụ) — **đặc**, không trong suốt | rgb(217,202,172) / rgb(94,76,58) | 10,55 / 8,17:1 |
+| `rounded_top_bg` / `rounded_bottom_bg` | Chỉ là **vạch viền** trên/dưới, không có `<solid>` | viền 2,75 / 3,56–3,97:1 | — |
+
+**Ô nổi đo so với THÂN HỘP, không so với tờ nhạc.** Đây là chỗ brief T47 tính
+sai và lọt qua cả một lượt nghiệm thu: ô `rounded_icon_bg_2` nằm trên hộp
+`_80per`, nhưng T47 đo nó so với tờ nhạc rồi kết luận "đạt 14,92:1". Đo đúng
+mặt nền thì ô chỉ lệch thân hộp **2–5 đơn vị (1,04:1)** — tức ô gần như biến
+mất, đúng điều chủ dự án nhìn ra. T60 đo lại: **1,30:1 (sáng) / 1,43:1 (tối)**,
+viền 3,30 / 3,40:1. Luật chung: **hỏi "thứ này nằm trên cái gì?" rồi mới đo.**
+
+### Màu chữ và biểu tượng
+
+| Thứ | Token | Đừng dùng |
+|---|---|---|
+| Chữ trên tấm kính | `@color/text_color_white` / `@color/title_text_color_white` (đi theo chế độ: mực gỗ `#241A12` ở sáng, trắng ở tối) | `#FFFFFF` ghi cứng (BẪY 50), `darker_gray` (trượt ở cả hai chế độ) |
+| Biểu tượng một màu trên tấm kính | `android:tint="@color/text_color_white"` | để nguyên vector `#000000` — ở chế độ tối là 2,2:1, **lỗi câm** |
+| Chữ trên nút đặc tô `dark_orange` | `@color/onPrimary` (6,43 / 9,50:1) | `#FFFFFF` (1,79:1 ở tối — BẪY 52), `wood`/`ebony` (2,65:1 ở sáng) |
+| Chữ trên nền tối **tuyệt đối** (`@color/wood`) | `@color/ivory` | `text_color_white` (nó lật sang mực gỗ ở chế độ sáng) |
+
+Ngưỡng dự án: **4,5:1 cho chữ** (WCAG 1.4.3), **3:1 cho thành phần giao diện**
+(viền, ô, vạch — WCAG 1.4.11). Bộ đo dùng lại được ở
+`scratchpad/dothuongphan.py` (`hx` · `over` · `ratio`).
+
+### Khi nào được làm mờ nền — gần như KHÔNG BAO GIỜ
+
+Chủ dự án, 28/11: *"làm mờ nền khi mở hộp thoại là không cần thiết, đôi khi còn
+tệ vì mờ sheet nhạc. Có những hộp thoại mở thao tác thì sheet nhạc cũng cập
+nhật ngay, vì bị mờ nên người dùng không nhìn thấy sự thay đổi."*
+
+**Mặc định từ T60: không làm mờ, không màn che.** Hai chốt chặn:
+
+1. `TGDialog.Alert` trong `values/styles.xml` đặt `backgroundDimEnabled=false`
+   — **đây** mới là chỗ sinh ra màn che cho mọi hộp thoại, không phải
+   `TGGlassWindow`. Mọi theme hộp thoại của app đều thừa kế tấm này.
+2. `TGDialogUIUtils.applyStandardSize` gọi `TGGlassWindow.applyPlain(dialog)`,
+   xoá `FLAG_DIM_BEHIND` tại chỗ.
+
+Hộp **cố ý bắt dừng lại** thì tự xin lại bằng `TGGlassWindow.applyBlocking(...)`
+**ngay trong chính controller của nó**. Một câu để quyết:
+
+> *Hộp này có đang bắt người dùng dừng lại trước một việc khó đảo ngược (xoá,
+> đăng xuất, gỡ máy) hay trước tiền không?* Không thì đừng gọi gì cả.
+
+Hôm nay có **năm** hộp như vậy: Đăng xuất · Làm sạch ô nhịp · Xoá ô nhịp · Mua
+gói · Quản lý thiết bị. **Không có danh sách trung tâm** — lời khai nằm ở chính
+hộp thoại, nên hộp viết mới tự động đúng mặc định và không có danh sách thứ hai
+để lệch. Đã kiểm và loại ba cách "suy ra từ thuộc tính sẵn có": `setCancelable`
+chỉ dùng ở một chỗ không phải hộp thoại; `documentModifier` phân loại **sai**
+hộp Đổi nhịp độ; hộp mở/lưu tệp nằm ở module `browser-saf`, không đi qua
+`applyStandardSize`.
+
+**Đường làm mờ thật sự đang chạy KHÔNG phải `setBlurBehindRadius`.** Trên máy
+chủ dự án `isCrossWindowBlurEnabled()` trả về **false**, nên `TGGlassWindow`
+luôn rơi xuống đường 2: chụp màn hình, thu nhỏ 8 lần, dán lại làm lớp nền.
+Đừng đi sửa đường 1 rồi tưởng đã đổi được gì.
+
+### Hộp thoại nằm GIỮA màn hình
+
+T21 có phần "đẩy hộp áp dụng tại chỗ ra mép thành bảng bên / bảng dưới" —
+**chưa làm, cố ý** (chủ dự án chốt 28/11: "làm gọn trước"). Hộp thoại vẫn nằm
+giữa. Đừng tự ý dời.
 
 ## 7c. Khôi phục bài đang soạn (T54, 23/11)
 
