@@ -63,15 +63,27 @@
     <!-- dark_orange la MAU CHU cua nut OK/Huy o 33 hop thoai. Gia tri cu
          #CC7000 chi do 3,57:1 tren nen sang - dung cho chu du an than "mau cam
          sang lam mat nguoi nhin khong ro o hop thoai khong co nen toi".
-         Doi MOT gia tri o day la chua mot luot ca 33 hop thoai. -->
-    <color name="dark_orange">#A85C00</color>
+         Doi MOT gia tri o day la chua mot luot ca 33 hop thoai.
+         T47 ha them mot bac: #A85C00 do 4,85:1 tren TO GIAY #FFFBF5 (dat), nhung
+         tu T47 nut OK/Huy khong con nam tren to giay - no nam tren TAM KINH KEM
+         (nen that rgb 238-247), va o do #A85C00 chi do 4,02-4,38:1 (truot).
+         #944B00 la sac do DA CO trong bang mau (@color/secondary), khong sinh
+         sac do thu ba: do 5,16-5,63:1 tren 5 tam kinh sang, 6,24:1 tren to giay. -->
+    <color name="dark_orange">#944B00</color>
     <!-- Mau loi dat tren nen toi (hop thoai). @color/error danh cho nen sang. -->
     <color name="error_on_dark">#F2645A</color>
 
-    <!-- Dung cho text luon sang (dat tren nen toi / nen mau dac) -->
-    <color name="text_color_white">#FFFFFF</color>
+    <!-- T47: HAI TEN NAY NOI DOI. Chung la mau chu cua 46 tep layout nam tren
+         5 TAM KINH (rounded_dialog_bg_16dp_* / rounded_icon_bg_2), ma tu T47 lop
+         kinh do DI THEO CHE DO: sang la the kem, toi la kinh go. Nen chu cung
+         phai di theo - o che do sang no la muc go, KHONG con trang.
+         Ten khong doi duoc (46 tep tro vao). Do duoc tren kinh sang moi:
+         13,69-14,92:1; tren kinh toi: 8,62-14,25:1 (values-night giu #FFFFFF).
+         Dat mot trong hai ten nay len nen TOI TUYET DOI (@color/wood) la sai -
+         cho do dung @color/ivory, vi ivory khong doi theo che do. -->
+    <color name="text_color_white">#241A12</color>
     <color name="text_color_dark">#241A12</color>
-    <color name="title_text_color_white">#FFFFFF</color>
+    <color name="title_text_color_white">#241A12</color>
 
     <!-- ==================== TEN THEO VAI TRO (cho viet moi) ============ -->
     <color name="wood">#2B2119</color>              <!-- go cam: tam noi tren ban nhac -->

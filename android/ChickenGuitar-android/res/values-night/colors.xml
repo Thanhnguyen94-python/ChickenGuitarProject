@@ -58,6 +58,14 @@
          chu den nam tren go toi va bien mat. -->
     <color name="text_color_dark">#F5EDE1</color>
 
+    <!-- T47: hai ten nay la mau chu cua 46 tep layout nam tren 5 TAM KINH. O
+         che do TOI kinh la kinh go, nen chu phai TRANG - day la GIU NGUYEN dung
+         hien trang truoc T47, khong doi mot pixel nao (do 8,62-14,25:1). Chung
+         phai co mat o day vi values/colors.xml da ha chung xuong muc go cho che
+         do sang; thieu hai dong nay thi che do toi hoa ra chu muc tren go toi. -->
+    <color name="text_color_white">#FFFFFF</color>
+    <color name="title_text_color_white">#FFFFFF</color>
+
     <!-- ==================== TEN THEO VAI TRO ========================== -->
     <!-- wood / wood_raised / ivory / ebony / amber_on_* la mau TUYET DOI,
          giong nhau o ca hai che do nen khong ghi lai o day. -->
