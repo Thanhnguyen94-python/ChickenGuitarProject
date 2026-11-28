@@ -50,7 +50,19 @@ rồi thì **không chép vào đây**.
 | Mấy chỗ còn **kiểu desktop**: `Spinner` số chỉ nhịp (Máy gõ nhịp), `Spinner` nhịp độ (Đổi nhịp độ), ô chọn số "Thêm ô nhịp"; và **chưa có tap tempo thật** | T56, T57, T57b | `CLAUDE.md` bảo thay bằng chạm/thanh trượt. Chỗ đúng của tap tempo là hộp Đổi nhịp độ |
 | **Test chưa bao giờ chạy** (4 module có `src/test/` mà không module nào khai `testImplementation`/junit) và `lint.xml` **rỗng**, chưa từng có cổng chặn lint | Tồn đọng kỹ thuật | Chưa ai mở việc. Test không biên dịch được thì coi như không tồn tại |
 
-<!-- T61-MARK -->
+### Thấp — dọn dẹp, chưa ai thấy
+
+| Món nợ | Từ đâu | Vì sao chưa làm / chặn ở đâu |
+|---|---|---|
+| Xoá 6 tài nguyên chết (`modern_edittext_bg`, `cg_arrow_u_up_left`/`_right`, `ic_delete_note_24dp_organe`, `ic_volume_up_white_24dp_orange`, `ic_pause_circle_outline_white_32dp`) + chuỗi `metronome_status*` | T45b, T57b | Đã kiểm lại: grep trong `res/layout` và `src` ra **0 chỗ dùng** cho cả sáu. Để một việc dọn riêng, không tô lại màu cho chúng |
+| Đổi tên `rounded_dialog_bg_16dp_*` cho đúng bản chất (**44 chỗ trỏ**) | QĐ1 mục 4, T47 | Tên đã sai: mấy tấm kính đó còn là nền gốc màn hình, ngăn kéo và từng phím bàn phím số. Đổi tên không liên quan lỗi đang chữa nên cố ý hoãn |
+| 9 ảnh PNG đáng lẽ là vector (`tunning_image`, `string_count_image`, `sample_song`, `bass_guitar_image`…) — **không đổi màu theo chế độ sáng/tối** | T58 | Đổi thì **phải thêm `android:tint`** như các vector anh em (bài học đã trả giá hai lần) |
+| Sửa tài liệu cho khớp sự thật: "**8 ngôn ngữ**" trong `README.md` (thư mục cha) và `CLAUDE.md` — thật ra store có **6**, trong app có **24**; và mấy chỗ còn ghi khoá ký release là `debug.keystore` | `BRIEF.md`, ORIENT, Tồn đọng kỹ thuật | Đã kiểm: `fastlane/metadata/android/` đúng 6 thư mục, và `apk/build.gradle` **từ 23/11 đã đọc khoá từ `keystore.properties`**, không ký bằng `debug.keystore` nữa — tài liệu lạc hậu. Ba tệp đó thuộc **Claude điều phối**, Agent nhiệm vụ không ghi |
+| `doubleDotted` (nốt hai chấm) chưa có giao diện nào gọi tới | T39 | Thêm một công tắc nữa là ô nút thứ tám, không còn chỗ ở 360 dp. Hướng: cho công tắc Chấm dôi **ba trạng thái** |
+| Năm món nhỏ còn ngỏ: đèn rọi + phối cảnh bật cùng lúc thì dải tối lệch · một lần bấm A không ăn (không tái lập được) · fragment con giữ màu cũ khi đổi chế độ · đổi chế độ Xem↔Soạn vẫn kéo màn hình về con trỏ · mở app lần thứ hai lại là trang trắng | T31, T38, T30, T59, ORIENT | Mỗi món đều có lý do chưa ai thấy: hai thứ mặc định không cùng bật · chưa đủ bằng chứng · phần lớn đường vào trang con đã mất (BẪY 31) · chưa ai phàn nàn · đúng theo đặc tả "chỉ lần đầu" |
+| Rác còn lại: `TGActivity.loadDefaultSong()` là mã chết trên đường khởi động (BẪY 12) · lệch phiên bản thư viện giữa hai module · chưa có `gradle/libs.versions.toml` · `google-services.json` còn client `app.tuxguitar.android` · ảnh chụp cũ `a*.png`/`q*.png` còn trong `/sdcard` của máy thật | T30, T39, Tồn đọng kỹ thuật | Chạy được, chưa gấp. Ảnh chụp cũ **không xoá** vì không phải của phiên nào đang chạy |
+
+---
 
 ## Đang làm
 
