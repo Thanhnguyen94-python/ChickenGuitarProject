@@ -1,7 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  BAN CHE DO TOI (T60 vua son lai; ban che do sang nam o drawable/).
+
+  TRUOC T60 nam tam kinh o che do toi la nam TONG KHAC NHAU: nau (tep nay),
+  xam (_50per, rounded_icon_bg_2), xanh duong (_80per), xanh luc lam (_deep).
+  Chu du an nhin ra: "che do toi thi hau nhu khong cai nao giong cai nao, nhin
+  rat roi". T47 chi dong bang che do toi nen ban sang vo tinh duoc dong nhat
+  con ban toi giu nguyen mo cu.
+
+  NAY CA NAM TAM DUNG MOT TONG GO DUY NHAT @color/wood_raised #3A2E24, chi
+  khac DO DUC theo vai tro - mirror dung cach ban sang lam voi #F4EBD9.
+  DUNG them tong thu sau. Can mot vai tro moi thi them vao bang trong
+  docs/ORIENT.md muc "Chuan hop thoai" TRUOC.
+
+  Tam kinh nay KHONG chi la nen hop thoai (BAY 51): 33 hop thoai, VA
+  activity_tg.xml (goc man hinh), view_main_drawer.xml (ngan keo), TUNG PHIM
+  cua view_tab_keyboard_modern/classic.xml. Doi o day la doi ca bon cho.
+
+  Do (T60): 92% go cam nhat dan len to nhac #2B2119 -> nen that rgb(57,45,35).
+  Chu @color/text_color_white (#FFFFFF o che do toi) 13,36:1 - truoc T60 la
+  rgb(65,56,48) / 11,51:1, tuc dong nhat xong con SANG hon mot chut.
+  Vien #4DFFFFFF do 2,61:1 (truoc: 2,49:1), khop ban sang (2,42:1).
+-->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="#1AFFFFFF" />
+    <solid android:color="#EB3A2E24" />
     <corners android:radius="16dp" />
     <stroke android:width="1dp" android:color="#4DFFFFFF" />
-<!--    <stroke android:width="1dp" android:color="#72B7B5AC"/>-->
 </shape>

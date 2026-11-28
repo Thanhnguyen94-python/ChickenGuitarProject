@@ -1,11 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Nen kinh DAY hon cac rounded_dialog_bg_16dp_* con lai (T43).
-  Dung cho hop thoai NAM TREN mot hop thoai khac: hai lop kinh 20-50% chong
-  nhau thi ban nhac o duoi loi len va chu trang gan nhu khong doc duoc.
+  BAN CHE DO TOI (T60). Ban che do sang: drawable/.
+
+  Nen kinh DAY nhat trong nam tam (T43). LY DO TEP NAY TON TAI: hop thoai NAM
+  TREN mot hop thoai khac (Cai dat be tren Quan ly be). Hai lop kinh 20-50%
+  chong nhau thi ban nhac o duoi loi len va chu gan nhu khong doc duoc. Nen
+  97% duc - gan nhu che kin to nhac - la tinh chat BAT BUOC giu.
+
+  Truoc T60 no la kinh XANH LUC LAM #E6123033 -> rgb(20,47,48). Nay cung tong
+  go, va la tam SANG NHAT trong nam (#4A3B2D): no nam TREN mot tam kinh khac
+  nen phai noi len khoi tam do, khong phai tach khoi to nhac.
+  Do: nen that rgb(73,58,44); so voi than hop _50per ben duoi rgb(57,45,35)
+  duoc 1,22:1 - truoc T60 huong nguoc lai (toi hon nen) va dung mau khac han.
+  Chu trang 10,88:1 (truoc 14,25:1 - thap hon nhung con cach nguong 4,5 rat xa).
+  Vien #66FFFFFF 3,17:1.
+
+  CON NO, CHUA SUA (ngoai pham vi T60): ban SANG cua tep nay la #F7F4EBD9 ->
+  rgb(244,236,218), dung bang than hop _50per rgb(245,236,219) = 1,00:1, tuc
+  o che do sang hop-tren-hop gan nhu khong tach khoi hop duoi, chi con cai
+  vien 1,5dp (3,19:1) do viec do. Da do san gia tri chua: #F7EDE2CB -> 1,09:1.
 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="#E6123033" />
+    <solid android:color="#F74A3B2D" />
     <corners android:radius="16dp" />
     <stroke android:width="1.5dp" android:color="#66FFFFFF" />
 </shape>

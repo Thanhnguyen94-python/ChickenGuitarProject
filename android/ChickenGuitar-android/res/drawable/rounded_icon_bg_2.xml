@@ -1,13 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  BAN CHE DO SANG (T47). Ban che do toi: drawable-night/.
-  O vuong sau tung bieu tuong trong luoi cong cu (grid_menu_item.xml).
-  Mo hon cac tam kinh khac (75%) vi no la o nho nam TREN mot tam kinh khac,
-  khong nam truc tiep tren to nhac. Nen that rgb(247,239,224), chu 14,92:1.
-  Vien #5C241A12 do 2,20:1, khop 2,24:1 cua ban toi.
+  BAN CHE DO SANG (T47, son lai o T60). Ban che do toi: drawable-night/.
+  O vuong sau tung bieu tuong trong luoi cong cu (grid_menu_item.xml - CHO
+  DUY NHAT dung tep nay).
+
+  T60 SUA MOT LOI CUA BRIEF T47: T47 do o nay so voi TO NHAC va ket luan dat
+  (14,92:1 cho chu). Nhung o nay nam TREN THAN HOP THOAI
+  (dialog_context_grid.xml dung _80per = rgb(238,229,214)), khong nam tren to
+  nhac. Do lai dung mat nen: gia tri cu #BFF4EBD9 ra rgb(243,234,216), tuc
+  lech than hop dung 2-5 don vi -> o/than 1,04:1, nhin tren anh chup la o
+  gan nhu BIEN MAT, chi con cai vien 2,19:1.
+
+  Nay: kem TRAM hon than hop mot bac, DUC (o noi thi khong trong suot).
+  Do: o rgb(217,202,172) tren than rgb(238,229,214) -> o/than 1,30:1, vien
+  #8C241A12 do 3,30:1 so voi chinh o (dat 3:1 cua WCAG 1.4.11 cho thanh phan
+  giao dien). Chu @color/text_color_white (#241A12 o che do sang) 10,55:1.
 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="#BFF4EBD9" />
+    <solid android:color="#FFD9CAAC" />
     <corners android:radius="8dp" />
-    <stroke android:width="1dp" android:color="#5C241A12" />
+    <stroke android:width="1dp" android:color="#8C241A12" />
 </shape>

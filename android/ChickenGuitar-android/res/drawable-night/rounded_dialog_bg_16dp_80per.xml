@@ -1,11 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  BAN CHE DO TOI (T60). Ban che do sang: drawable/.
+  Dung o Tuy chon hien thi / Gioi thieu / Phim tat / luoi cong cu.
+
+  DAY LA TAM BI SON LAI NHIEU NHAT. Truoc T60 no la kinh XANH DUONG
+  #4D2196F3 -> rgb(40,68,91), thu duy nhat trong app co mau xanh duong; dat
+  canh mot hop thoai nau la nhin ra ngay hai hop khong cung mot bo. Chu trang
+  van du tuong phan (10,12:1) nen khong ai goi do la loi - do la ly do no song
+  lau the. Loi o day la DONG NHAT, khong phai tuong phan.
+
+  Nay cung tong go, nhung SANG hon _20per/_50per mot bac (#45372A thay vi
+  #3A2E24) - dung vai tro cu: tach khoi nen de hop thoai noi len. Mirror ban
+  sang, o do _80per cung lech mot bac (#EDE4D4 so voi #F4EBD9).
+  Do: nen that rgb(67,54,41), chu trang 11,69:1. Vien #66FFFFFF 3,28:1
+  (truoc 3,04:1), khop ban sang 3,15:1.
+-->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Màu nền: Kính xanh da trời trong suốt 30% -->
-    <solid android:color="#4D2196F3" />
-
-    <!-- Bo góc để tạo cảm giác mềm mại như kính hiện đại -->
+    <solid android:color="#F045372A" />
     <corners android:radius="16dp" />
-
-    <!-- Đường viền: Màu trắng trong suốt 40% (Tạo hiệu ứng lấp lánh ở mép kính) -->
     <stroke android:width="1.5dp" android:color="#66FFFFFF" />
 </shape>

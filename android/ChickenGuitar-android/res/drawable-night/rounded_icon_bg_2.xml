@@ -1,7 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  BAN CHE DO TOI (T60). Ban che do sang: drawable/.
+  O vuong sau tung bieu tuong trong luoi cong cu (grid_menu_item.xml - CHO
+  DUY NHAT dung tep nay).
+
+  LUU Y MAT NEN: o nay nam TREN than hop thoai (dialog_context_grid.xml dung
+  _80per), KHONG nam tren to nhac. Nen phai do tuong phan GIUA O VA THAN HOP.
+  Brief T47 tinh sai mat nen nay (do o so voi to nhac) nen ca hai che do deu
+  ra mot o gan nhu bien mat.
+
+  Truoc T60: kinh xam #33E6F2FF -> rgb(80,75,71) tren than xanh duong
+  rgb(40,68,91) - o/than 1,77:1 nhung hai mau khac TONG nhau.
+  Nay: go cam noi #5E4C3A DUC (o noi thi khong nen trong suot - nhin thau
+  qua ca hai lop kinh la mat cam giac noi).
+  Do: o rgb(94,76,58) tren than rgb(67,54,41) -> o/than 1,43:1, cong vien
+  #80FFFFFF do 3,40:1 so voi chinh o. Chu trang tren o 8,17:1.
+-->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="#33E6F2FF" />
+    <solid android:color="#FF5E4C3A" />
     <corners android:radius="8dp" />
-    <stroke android:width="1dp" android:color="#4DFFFFFF" />
-    <!--    <stroke android:width="1dp" android:color="#72B7B5AC"/>-->
+    <stroke android:width="1dp" android:color="#80FFFFFF" />
 </shape>

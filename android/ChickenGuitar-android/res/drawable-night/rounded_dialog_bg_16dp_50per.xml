@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  BAN CHE DO TOI (T60). Ban che do sang: drawable/.
+  Dung o Quan ly be (dialog_track_manager) va May go nhip.
+
+  Truoc T60 tep nay la kinh XAM #33D1E8FF -> rgb(76,73,71), mot tong khac han
+  _20per nau. Nay cung tong go #3A2E24, chi duc hon mot bac (94% so voi 92%).
+  Do: nen that rgb(57,45,35), chu trang 13,31:1 (truoc 8,94:1 - tang that).
+  Vien #4DFFFFFF 2,61:1 (truoc 2,27:1).
+-->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="#33D1E8FF" />
+    <solid android:color="#F03A2E24" />
     <corners android:radius="16dp" />
     <stroke android:width="1dp" android:color="#4DFFFFFF" />
-    <!--    <stroke android:width="1dp" android:color="#72B7B5AC"/>-->
 </shape>
