@@ -3448,7 +3448,7 @@ Chế độ sáng đo được **1,03:1**. Chế độ tối không bị.
 Đã xem ảnh chụp cả hai chế độ. Lỗi "phím không có ranh giới ở chế độ sáng"
 (QĐ1 mục 2) đã hết: phím nay có nền kem + viền mực gỗ 2,42:1.
 
-### CÒN NỢ — hộp Máy gõ nhịp ở chế độ sáng (xem BẪY 50)
+### Hộp Máy gõ nhịp — ĐÃ CHỮA XONG (28/11, xem BẪY 50)
 
 `dialog_metronome_select.xml` ghi cứng **8 chỗ `@android:color/white`** + 2 chỗ
 `@android:color/darker_gray`. Tấm kính dưới nó nay là kem, nên ở **chế độ sáng**
@@ -3456,14 +3456,28 @@ số BPM "120", nhãn "Nhịp", chữ "4/4", viền ô 4/4, hai nút −/+, "Âm
 "100%" đều gần như **vô hình (1,17–1,25:1)**. **Đã nhìn thấy trên ảnh chụp máy
 thật**, không phải suy từ mã. Chế độ tối **không bị**.
 
-Chưa chữa vì việc này buộc phải sửa một tệp layout, mà brief giao việc cấm sửa
-layout (và bộ phân loại quyền cũng chặn thao tác ghi vào tệp đó). Cách chữa đã
-biết, nhỏ: trỏ 8 chỗ sang `@color/text_color_white` và 2 chỗ sang
-`@color/dim_gray` — **trừ** `btn_save_metronome`, chữ trắng ở đó nằm trên nền
-`dark_orange` đặc nên phải giữ trắng.
+**Đã chữa:** chủ dự án cho phép sửa layout cho riêng việc này; 10 chỗ ghi cứng
+nay trỏ `@color/text_color_white`, **trừ** `btn_save_metronome` (chữ trắng ở đó
+nằm trên nền `dark_orange` đặc). Đo sau khi sửa: **13,69:1** (sáng) /
+**10,12:1** (tối). Đã xem ảnh chụp máy thật cả hai chế độ, và chụp lại Đổi nhịp
+độ + Tuỳ chọn hiển thị ở cả hai chế độ để chắc không hỏng chỗ khác.
+
+**Hai chỗ `darker_gray` đi về `text_color_white` chứ KHÔNG về `dim_gray`** (đề
+xuất ban đầu của Agent, đã bác sau khi đo): `dim_gray` chữa được chế độ sáng
+(4,77:1) nhưng kéo chế độ **tối** từ 4,36:1 xuống **3,53:1** — phạm ràng buộc
+"chế độ tối không được xấu đi". `text_color_white` không làm chỗ nào xấu đi.
+Giá phải trả: "BPM"/"Nhịp" mất sắc mờ, thứ bậc nay dựa vào cỡ chữ.
 
 ### Việc dọn riêng, cố ý hoãn
 
+- **Nút OK của hộp Máy gõ nhịp ở chế độ tối: chữ trắng trên `#FFB300` = 1,79:1**
+  (BẪY 52). **Nợ có sẵn từ T45a, KHÔNG phải T47 gây ra** — `dark_orange` ở
+  `values-night` đã là `#FFB300` từ trước. Đã nhìn thấy trên ảnh chụp.
+  Chữa bằng **một token**: `btn_save_metronome` đổi `@android:color/white` →
+  `@color/onPrimary` (vai trò Material "chữ trên màu chủ đạo", đã có sẵn
+  `#FFFFFF` ở sáng / `#241A12` ở tối) → đo **6,43:1** và **9,50:1**, cả hai đạt.
+  **Đừng** dùng `@color/wood`/`@color/ebony`: đúng ở tối (8,77:1) nhưng hỏng ở
+  sáng (2,65:1). Hoãn vì ngoài phạm vi T47 và chỉ 1 tệp dùng kiểu nền này.
 - Đổi tên `rounded_dialog_bg_16dp_*` cho đúng bản chất (44 chỗ trỏ) — QĐ1 mục 4.
 - Thanh tab ngăn kéo ở chế độ tối: trắng trên `#FFB300` ~2,1:1 (nợ có sẵn từ
   trước T47, T59 đã ghi). Không phải T47 gây ra, và nó không nằm trên tấm kính nào.

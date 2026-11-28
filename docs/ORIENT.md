@@ -783,13 +783,33 @@ Từ T47 tấm kính ở chế độ sáng là **thẻ kem**, nên mọi chỗ g
 thành **vô hình (1,17–1,25:1)** — trong khi chế độ tối vẫn đẹp như cũ, nên mở
 app ở chế độ tối mà kiểm là **không thấy gì cả**.
 
-`dialog_metronome_select.xml` (hộp **Máy gõ nhịp**) đang dính đúng lỗi này và
-**CHƯA ĐƯỢC CHỮA**: 8 chỗ `@android:color/white` (số BPM 120, nhãn "Nhịp", chữ
-"4/4", viền ô 4/4, hai nút −/+, "Âm lượng:", "100%") + 2 chỗ
-`@android:color/darker_gray` (1,86:1). Đã **nhìn thấy trên ảnh chụp máy thật**,
-không phải suy từ mã. Cách chữa: trỏ sang `@color/text_color_white` và
-`@color/dim_gray` — **trừ** `btn_save_metronome`, chữ trắng ở đó nằm trên nền
-`dark_orange` đặc nên phải giữ trắng.
+`dialog_metronome_select.xml` (hộp **Máy gõ nhịp**) đã dính đúng lỗi này và
+**ĐÃ CHỮA XONG (28/11)**: 10 chỗ ghi cứng (số BPM 120, nhãn "Nhịp", chữ "4/4",
+viền ô 4/4, hai nút −/+, "Âm lượng:", "100%" + 2 chỗ `darker_gray`) nay trỏ
+`@color/text_color_white`. Đã nhìn trên ảnh chụp máy thật **cả trước lẫn sau**.
+
+**Hai chỗ `darker_gray` cũng đi về `text_color_white`, KHÔNG về `dim_gray` —
+đây là chỗ dễ chọn sai.** `dim_gray` nhìn thì hợp vai (chữ phụ, mờ hơn) và nó
+chữa được chế độ sáng (4,77:1), nhưng ở chế độ **tối** nó chỉ đo 3,53:1 trong
+khi `darker_gray` cũ đã là 4,36:1 — tức chữa chế độ sáng xong thì **làm chế độ
+tối tệ đi**. `text_color_white` đo 13,69:1 (sáng) / 10,12:1 (tối), không chỗ nào
+xấu đi. Hệ quả chấp nhận: "BPM" và "Nhịp" mất sắc mờ, thứ bậc chữ phụ nay dựa
+vào **cỡ chữ** (12sp so với 44sp) thay vì màu. Lưu ý `darker_gray` `#AAAAAA`
+vốn **đã** trượt ngưỡng ở cả hai chế độ — đừng dùng nó ở đâu nữa.
+
+**BẪY 52 — nút đặc tô bằng `dark_orange` thì chữ trắng CHỈ đúng ở chế độ sáng.**
+`dark_orange` là `#944B00` (sáng) nhưng `#FFB300` (tối) — hổ phách sáng. Nên chữ
+trắng trên nó đo **6,43:1 ở chế độ sáng nhưng 1,79:1 ở chế độ tối**. Đang dính:
+`btn_save_metronome` (nút OK của hộp Máy gõ nhịp), `android:textColor="@android:color/white"`.
+**Nợ CÓ SẴN từ trước T47** — `dark_orange` ở `values-night` đã là `#FFB300` từ
+T45a, T47 không đụng tới. Đã nhìn thấy trên ảnh chụp.
+
+Cách chữa đúng, một token: **`@color/onPrimary`** — đó chính là vai trò Material
+"chữ nằm trên màu chủ đạo", và nó đã có sẵn đúng hai giá trị cần (`#FFFFFF` ở
+sáng, `#241A12` ở tối) → đo **6,43:1** và **9,50:1**, cả hai đều đạt. Đừng ghi
+cứng `@color/wood` hay `@color/ebony`: chúng đúng ở chế độ tối (8,77:1) nhưng
+**hỏng ở chế độ sáng** (2,65:1 trên `#944B00`). Chưa chữa vì ngoài phạm vi T47
+và chỉ 1 tệp dùng kiểu nền này — xem TASKS.md.
 
 Khi thêm chữ lên một tấm kính: dùng `@color/text_color_white` /
 `@color/title_text_color_white` (đi theo chế độ). Muốn chữ **luôn sáng** thì chỗ
