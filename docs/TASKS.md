@@ -33,6 +33,23 @@ rồi thì **không chép vào đây**.
 | Trang giới thiệu CH Play **thiếu tiếng Việt và tiếng Trung** (`fastlane/` chỉ có 6 thứ tiếng châu Âu: de, en-US, es, fr, it, pl) | `BRIEF.md` 28/11 | Mô tả tiếng Việt đang điền tay vào Play Console. Việc nhỏ, không đụng mã, nhưng **đụng trang bán hàng nên phải hỏi trước khi đẩy lên Play** |
 | Lệch giữa lời trên store ("LƯU TRỮ KHÔNG GIỚI HẠN") và mã đang chặn **3 lần lưu mỗi ngày** | `BRIEF.md` | **Chủ dự án CHƯA QUYẾT**, đang chờ số liệu RevenueCat / Play Console. Tới khi có quyết định: **không ai được tự đổi `SaveLimitManager`** |
 
+### Vừa — xấu, khó dùng, hoặc nợ kỹ thuật sẽ đắt dần
+
+| Món nợ | Từ đâu | Vì sao chưa làm / chặn ở đâu |
+|---|---|---|
+| Còn **10 tệp hộp thoại / 18 ô vuông đánh dấu** (`CheckBox`) thay vì công tắc gạt: Chế độ phát (2), Nhịp lặp (8), khoá nhạc, hoá biểu, số chỉ nhịp, cảm giác chùm ba, nốt hoa mỹ, sao chép ô nhịp | `CLAUDE.md` ("không dựng giao diện kiểu desktop"), T11 | Đã đếm lại: `dialog_view_options` **đã hết** (T14 đổi 6 ô sang công tắc). Một tệp trong số còn lại thuộc trang sửa kênh đã chết (BẪY 31) nên rẻ hơn 10 tệp |
+| Nhóm `TGOpen*DialogAction` **không bị cổng chế độ chặn** | ORIENT mục 3 | Ở chế độ Xem vẫn mở được hộp thoại sửa, điền xong bấm OK mới bị từ chối — một đường cùng vô ích |
+| **Hai cổng Premium song song**: `TGOpenDocumentAction` tự dựng hộp thoại mời nâng cấp riêng thay vì đi qua `PremiumFeatureManager` | T30 | Đã kiểm còn đúng (tệp tự `new AlertDialog`). Đúng loại "danh sách thứ hai" mà `CLAUDE.md` cấm |
+| Tên tiếng MIDI chỉ là con số `Tiếng #0 … #127`, không phải "Acoustic Guitar" | T43 mục 1 | `MidiPlayer.getInstruments()` trả mảng **rỗng**; `createInstrumentPrograms()` dựng danh sách rỗng chứ không rơi về `createUnamedPrograms()` (nhánh đó chỉ chạy khi `null`). Chỗ cần sửa đã chỉ rõ |
+| Bật **solo** cho một bè rồi **đổi tên** bè đó thì solo tự tắt | T43 mục 4 | Chưa rõ do `TGSetTrackSoloAction` hay do đường đổi tên ghi thẳng `track.setName()` + `updateSong()`. Cần dựng lại trên máy |
+| **Cường độ nốt đặt được nhưng không đọc lại được ở đâu** | T41 việc 3, T43 mục 7, BẪY 31 | `TGVelocityMenu` là chỗ duy nhất hiện cường độ đang chọn, mà cả 10 trình đơn Ngăn kéo là **mã chết** (không ai gọi `fillListView`) |
+| Trang **Cài đặt** không có đường vào | BẪY 44, T59b | Đã kiểm: `TGPreferencesFragmentController` **không ai tham chiếu**. Nó khoá luôn đường đổi bảng mã GP5 (xem mức Cao) và mọi tuỳ chọn khác |
+| Hộp **Phím tắt** vẫn là danh sách **viết tay** nên đã lạc hậu từ T41 | T57 việc 4 | Phải **suy ra** từ `TGActionConfigMap` / `TGActionInstaller`, không được liệt kê tay. Hết lượt dùng trong tuần — cố ý không làm dở |
+| Bảng điều khiển Phát rộng ~356 dp, **chưa thử trên điện thoại 360 dp**; và vào chế độ Phát mà chưa bấm phát thì bản nhạc **không tự cuộn** tới chỗ đang xem | T31, T55 | Chỉ thử trên tablet. Ngưỡng "bản che quá nửa khung nhìn thì thôi né" cũng chưa ai đo ở màn hẹp |
+| Giới hạn nghiêng phối cảnh `TGDepthPrefs.MIN_RIGHT_SCALE = 0.65f` **viết cứng**, không biết bản nhạc đang phóng bao nhiêu | T34 | Phải tính theo khoảng cách dòng kẻ hiện tại (sàn 14 px, thoải mái 19 px). Định làm kèm T33 — **T33 bị bỏ thì vẫn phải làm**, vì nó sai ở phối cảnh đang có |
+| Mấy chỗ còn **kiểu desktop**: `Spinner` số chỉ nhịp (Máy gõ nhịp), `Spinner` nhịp độ (Đổi nhịp độ), ô chọn số "Thêm ô nhịp"; và **chưa có tap tempo thật** | T56, T57, T57b | `CLAUDE.md` bảo thay bằng chạm/thanh trượt. Chỗ đúng của tap tempo là hộp Đổi nhịp độ |
+| **Test chưa bao giờ chạy** (4 module có `src/test/` mà không module nào khai `testImplementation`/junit) và `lint.xml` **rỗng**, chưa từng có cổng chặn lint | Tồn đọng kỹ thuật | Chưa ai mở việc. Test không biên dịch được thì coi như không tồn tại |
+
 <!-- T61-MARK -->
 
 ## Đang làm
