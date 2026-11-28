@@ -3407,3 +3407,63 @@ ngăn kéo ở chế độ tối là **chữ trắng trên nền hổ phách `#F
 `Tài khoản`), đo được ~2,1:1 — dưới chuẩn 4,5:1. Đã đối chiếu pixel: y hệt khi
 mở app sạch ở chế độ tối, nên là nợ có sẵn. Chữa đúng cách là lấy `onPrimary`
 (`#241A12` ở chế độ tối) làm màu chữ cho thanh tab đó, đừng ghi cứng trắng.
+
+## T47 — kính hộp thoại + chữ đi theo chế độ sáng/tối (28/11) — XONG phần chính, CÒN MỘT LỖ
+
+Thi hành QĐ1. **Gốc của lỗi:** tấm kính hộp thoại trong suốt, nên thứ nằm sau
+chữ chính là tờ nhạc; T45a đổi tờ nhạc sang kem `#FFFBF5` mà `text_color_white`
+/ `title_text_color_white` là trắng tuyệt đối và không có bản `values-night`.
+Chế độ sáng đo được **1,03:1**. Chế độ tối không bị.
+
+**Đã làm (4 commit, không sửa tệp layout nào — đúng cách đã chốt ở QĐ1):**
+
+| Commit | Việc |
+|---|---|
+| `bde1ccb` | `text_color_white` / `title_text_color_white` → `#241A12` ở `values/`, thêm bản `values-night` giữ `#FFFFFF`. Kèm `dark_orange` `#A85C00` → `#944B00` |
+| `8986611` | 7 tệp `drawable-night/` **sao y bit** hiện trạng (đã kiểm bằng `cmp`) |
+| `0106d2b` | 7 tệp `drawable/` bản chế độ sáng |
+
+**Đo được (WCAG 2.1, dán lớp alpha lên tờ nhạc rồi tính):**
+
+| Tấm kính | Nền thật (sáng) | Chữ (sáng) | Chữ (tối) |
+|---|---|---|---|
+| `_20per` | rgb(245,236,219) | **14,56:1** | 11,51:1 |
+| `_50per` | rgb(245,236,219) | **14,52:1** | 8,94:1 |
+| `_80per` | rgb(238,229,214) | **13,69:1** | 10,12:1 |
+| `_deep` | rgb(244,236,218) | **14,46:1** | 14,25:1 |
+| `rounded_icon_bg_2` | rgb(247,239,224) | **14,92:1** | 8,62:1 |
+
+**Hai thứ brief giao việc không nói, đã tự đo ra:**
+
+1. `dark_orange` (chữ nút OK/Huỷ, **29 tệp**) đạt 4,85:1 trên tờ giấy nhưng chỉ
+   **4,02–4,38:1** trên tấm kính kem mới — tức chính T47 làm nó trượt. Hạ xuống
+   `#944B00` (= `secondary`, sắc độ **đã có** trong bảng màu, không sinh sắc độ
+   thứ ba) → 5,16–5,63:1.
+2. Viền brief đề nghị (`#24`/`#2E`) chỉ đo 1,32–1,43:1 trong khi viền của chính
+   bản chế độ tối đo 2,24–3,55:1. Đã dùng `#5C`/`#66`/`#80` để khớp từng cặp.
+
+**Rủi ro QĐ1 mục 3 KHÔNG xảy ra.** Số trên phím bàn phím lấy
+`app:tint="?attr/colorOnSurface"` và T59 chữa bằng cách **thổi lại cả bàn phím**
+(`reloadThemeColors`), **không nhuộm cứng** — nên phím sáng + số mực go = 14,56:1.
+Đã xem ảnh chụp cả hai chế độ. Lỗi "phím không có ranh giới ở chế độ sáng"
+(QĐ1 mục 2) đã hết: phím nay có nền kem + viền mực gỗ 2,42:1.
+
+### CÒN NỢ — hộp Máy gõ nhịp ở chế độ sáng (xem BẪY 50)
+
+`dialog_metronome_select.xml` ghi cứng **8 chỗ `@android:color/white`** + 2 chỗ
+`@android:color/darker_gray`. Tấm kính dưới nó nay là kem, nên ở **chế độ sáng**
+số BPM "120", nhãn "Nhịp", chữ "4/4", viền ô 4/4, hai nút −/+, "Âm lượng:" và
+"100%" đều gần như **vô hình (1,17–1,25:1)**. **Đã nhìn thấy trên ảnh chụp máy
+thật**, không phải suy từ mã. Chế độ tối **không bị**.
+
+Chưa chữa vì việc này buộc phải sửa một tệp layout, mà brief giao việc cấm sửa
+layout (và bộ phân loại quyền cũng chặn thao tác ghi vào tệp đó). Cách chữa đã
+biết, nhỏ: trỏ 8 chỗ sang `@color/text_color_white` và 2 chỗ sang
+`@color/dim_gray` — **trừ** `btn_save_metronome`, chữ trắng ở đó nằm trên nền
+`dark_orange` đặc nên phải giữ trắng.
+
+### Việc dọn riêng, cố ý hoãn
+
+- Đổi tên `rounded_dialog_bg_16dp_*` cho đúng bản chất (44 chỗ trỏ) — QĐ1 mục 4.
+- Thanh tab ngăn kéo ở chế độ tối: trắng trên `#FFB300` ~2,1:1 (nợ có sẵn từ
+  trước T47, T59 đã ghi). Không phải T47 gây ra, và nó không nằm trên tấm kính nào.

@@ -766,6 +766,48 @@ riêng (đen trên trang trắng) và `TGPrintController` nhận styles từ đ�
 in không bao giờ ra nền đen dù máy đang ở chế độ tối — và ngược lại, sửa màu
 cho PDF thì phải sửa `PDFLayoutStyles`, không phải `TGSongViewStyles`.
 
+## 7b. Năm tấm kính đi theo chế độ (T47, 28/11)
+
+Từ T47, **`rounded_dialog_bg_16dp_20per` / `_50per` / `_80per` / `_deep` /
+`rounded_icon_bg_2` / `rounded_top_bg` / `rounded_bottom_bg` đều có hai bản**:
+`drawable/` = chế độ sáng (thẻ kem `wood_light`, viền mực gỗ), `drawable-night/`
+= chế độ tối (giữ nguyên hình dạng trước T47, không đổi một pixel). Cùng lúc,
+`text_color_white` và `title_text_color_white` **nay là mực gỗ `#241A12` ở chế độ
+sáng** (bản `values-night` giữ `#FFFFFF`). Tên hai màu đó nói dối — đọc chú thích
+trong `values/colors.xml` trước khi dùng chúng ở chỗ mới.
+
+**BẪY 50 — "chữ trắng trên tấm kính" nay là một GIẢ THIẾT SAI, và nó hỏng ÂM
+THẦM chỉ ở chế độ sáng.** Trước T47 mọi layout nằm trên năm tấm kính đó đều an
+toàn khi ghi cứng `@android:color/white` / `#FFFFFF`, vì tấm kính luôn tối.
+Từ T47 tấm kính ở chế độ sáng là **thẻ kem**, nên mọi chỗ ghi cứng màu trắng
+thành **vô hình (1,17–1,25:1)** — trong khi chế độ tối vẫn đẹp như cũ, nên mở
+app ở chế độ tối mà kiểm là **không thấy gì cả**.
+
+`dialog_metronome_select.xml` (hộp **Máy gõ nhịp**) đang dính đúng lỗi này và
+**CHƯA ĐƯỢC CHỮA**: 8 chỗ `@android:color/white` (số BPM 120, nhãn "Nhịp", chữ
+"4/4", viền ô 4/4, hai nút −/+, "Âm lượng:", "100%") + 2 chỗ
+`@android:color/darker_gray` (1,86:1). Đã **nhìn thấy trên ảnh chụp máy thật**,
+không phải suy từ mã. Cách chữa: trỏ sang `@color/text_color_white` và
+`@color/dim_gray` — **trừ** `btn_save_metronome`, chữ trắng ở đó nằm trên nền
+`dark_orange` đặc nên phải giữ trắng.
+
+Khi thêm chữ lên một tấm kính: dùng `@color/text_color_white` /
+`@color/title_text_color_white` (đi theo chế độ). Muốn chữ **luôn sáng** thì chỗ
+đó phải là nền tối tuyệt đối (`@color/wood`) và dùng `@color/ivory`.
+
+**BẪY 51 — `_20per` KHÔNG phải "nền hộp thoại", dù tên nó nói vậy.** 36 tệp
+tham chiếu, trong đó có `activity_tg.xml` (gốc màn hình), `view_main_drawer.xml`
+(ngăn kéo) và **từng phím** của `view_tab_keyboard_modern/classic.xml`. Sửa giá
+trị trong tệp đó là sửa cả bốn chỗ cùng lúc. Đây là lý do T47 chọn alpha viền
+`#66241A12` (đo 2,42:1) thay vì `#24241A12` (1,32:1): con số phải đủ để làm
+**ranh giới giữa hai phím bàn phím số cạnh nhau**, không chỉ để viền hộp thoại
+trông mềm. Đổi tên tấm kính này là đụng 44 chỗ trỏ — đã cố ý hoãn (QĐ1 mục 4).
+
+**Mốc đo để dò lại về sau.** Viền của bản tối đo được 2,24 / 2,27 / 2,49 / 3,04 /
+3,55:1 (chip · `_50per` · `_20per` · `_80per` · `_deep`). Bản sáng cố ý khớp từng
+cặp chứ không chạy theo 3:1 của WCAG 1.4.11 — ngưỡng 4,5:1 là cho **chữ**, và
+chữ trên cả năm tấm đã đo 13,69–14,92:1 (sáng) / 8,62–14,25:1 (tối).
+
 ## 7c. Khôi phục bài đang soạn (T54, 23/11)
 
 | Thứ | Ở đâu |
