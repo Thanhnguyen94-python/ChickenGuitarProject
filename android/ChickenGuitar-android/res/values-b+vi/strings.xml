@@ -41,7 +41,7 @@
 	<string name="action_transport">Chế độ phát</string>
 	<string name="transport_mode_dlg_invalid_range">Khoảng trainer không hợp lệ. Vui lòng kiểm tra từ, đến và bước nhảy.</string>
 
-	<!-- <string name="action_tab_keyboard_toggle"></string> -->
+	<string name="action_tab_keyboard_toggle">Cửa sổ soạn nhạc</string>
 
 	<string name="action_file_new">Mới</string>
 	<string name="action_file_open">Mở</string>
@@ -63,7 +63,6 @@
 	     KHONG goi la "khuong nhac" - TU-NGU.md dat do la DISPLAY_SCORE. -->
 	<string name="action_view_layout_show_tablature">Hiện tab</string>
 	<string name="action_view_layout_note_suggestions">Gợi ý nốt đúng tông</string>
-	<string name="view_radial_theme">Giao diện vòng chọn nốt</string>
 	<string name="action_view_layout_show_lyric">Hiện lời nhạc</string>
 	<string name="action_view_layout_show_text">Hiện ghi chú</string>
 	<string name="action_view_layout_continuous_scroll">Cuộn liên tục khi phát</string>
@@ -904,4 +903,22 @@
 	<string name="register_dlg_password">Mật khẩu</string>
 	<string name="register_dlg_password_confirm">Xác nhận mật khẩu</string>
 	<string name="shortcuts_help_title">Phím tắt</string>
+	<!-- T77: cua so soan nhac noi -->
+	<string name="compose_window_drag">Kéo cửa sổ</string>
+	<string name="compose_window_hide">Ẩn bàn phím</string>
+	<string name="compose_window_show">Hiện bàn phím</string>
+	<string name="compose_show_labels">Hiện chữ dưới icon</string>
+	<string name="compose_key_fret">Ngăn %1$d</string>
+	<string name="compose_key_rest">Dấu lặng</string>
+	<string name="compose_key_delete">Xoá nốt</string>
+	<string name="compose_key_left">Lùi con trỏ</string>
+	<string name="compose_key_right">Tiến con trỏ</string>
+	<string name="compose_duration_whole">Nốt tròn</string>
+	<string name="compose_duration_half">Nốt trắng</string>
+	<string name="compose_duration_quarter">Nốt đen</string>
+	<string name="compose_duration_eighth">Móc đơn</string>
+	<string name="compose_duration_sixteenth">Móc kép</string>
+	<string name="compose_duration_dotted">Chấm dôi</string>
+	<string name="compose_duration_rest">Dấu lặng</string>
+	<string name="compose_landscape_hint">Đang xoay ngang để soạn cho rộng</string>
 </resources>

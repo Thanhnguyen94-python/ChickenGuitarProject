@@ -58,20 +58,24 @@ import app.chickenguitar.util.TGKeyScaleUtil;
  * cho duy nhat quyet dinh, khong co danh sach thu hai.
  *
  * <h3>Truong do lay tu dau</h3>
- * Vong chon not ({@code TGRadialNoteMenuView}) giu truong do dang chon trong
- * {@code SharedPreferences} va GHI LAI moi lan nguoi dung doi ({@code activate()
- * -> saveState()}), nen doc tu kho tuy chon la doc dung cai dang hien tren
- * vong - khong can sua file cua vong, va khong phu thuoc vong co dang gan vao
- * cua so hay khong. Hai khoa duoi day phai TRUNG voi hai hang so rieng cua
- * {@code TGRadialNoteMenuView}; chung la mot danh sach thu hai nho, co y chap
- * nhan de khong phai sua lop vong trong luot nay.
+ * Hang truong do cua cua so soan nhac ({@code TGDurationRowView}) GHI LAI moi
+ * lan nguoi dung doi, nen doc tu kho tuy chon la doc dung cai dang hien tren
+ * hang do - khong phu thuoc cua so co dang gan vao man hinh hay khong. Ba khoa
+ * duoi day phai TRUNG voi ba hang so cua {@code TGDurationRowView}; chung la
+ * mot danh sach thu hai nho, co y chap nhan de hai lop khong phu thuoc nhau.
+ *
+ * <p>T77 dong mot mon no cua T69: truoc day {@code restMode} chi nam trong bo
+ * nho cua vong chon not va khong duoc luu, nen cham len ban nhac khong bao gio
+ * dat duoc dau lang. Nay co khoa {@code radial_rest}.
  */
 public class TGTapNoteController {
 
-	/** Trung voi {@code TGRadialNoteMenuView.KEY_DURATION}. */
+	/** Trung voi {@code TGDurationRowView.KEY_DURATION}. */
 	private static final String KEY_DURATION = "radial_duration";
-	/** Trung voi {@code TGRadialNoteMenuView.KEY_DOTTED}. */
+	/** Trung voi {@code TGDurationRowView.KEY_DOTTED}. */
 	private static final String KEY_DOTTED = "radial_dotted";
+	/** Trung voi {@code TGDurationRowView.KEY_REST}. */
+	private static final String KEY_REST = "radial_rest";
 
 	/** Y nhu {@code TGNoteDragController.SUGGESTION_SEARCH_RANGE}. */
 	private static final int SUGGESTION_SEARCH_RANGE = 24;
@@ -245,10 +249,11 @@ public class TGTapNoteController {
 		if (beat != null) {
 			processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_VOICE, beat.getVoice(voiceIndex));
 		}
-		// Cham la de DAT NOT. Dau lang van dat bang vong chon not (keo-tha), vi
-		// trang thai "dang o che do dau lang" cua vong KHONG duoc luu xuong kho
-		// tuy chon nen o day khong doc duoc - xem bao cao T69.
-		processor.setAttribute(TGDropNoteAction.ATTRIBUTE_REST, Boolean.FALSE);
+		// Dau lang: doc tu cong tac tren hang truong do. Bat cong tac do thi moi
+		// cu cham dat mot dau lang thay vi mot not, dung nhu nguoi dung thay no
+		// dang sang len.
+		processor.setAttribute(TGDropNoteAction.ATTRIBUTE_REST,
+				Boolean.valueOf(this.readRestMode()));
 		processor.process();
 
 		return true;
@@ -268,5 +273,13 @@ public class TGTapNoteController {
 			return false;
 		}
 		return TGViewOptionsPrefs.getBoolean(context, KEY_DOTTED, false);
+	}
+
+	private boolean readRestMode() {
+		Context context = this.getAndroidContext();
+		if (context == null) {
+			return false;
+		}
+		return TGViewOptionsPrefs.getBoolean(context, KEY_REST, false);
 	}
 }

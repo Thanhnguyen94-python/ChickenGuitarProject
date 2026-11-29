@@ -1,6 +1,7 @@
 package app.chickenguitar.android.activity
 
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.os.Bundle
 import android.view.ContextMenu
@@ -477,6 +478,8 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         // trang thai (chung khong phai View nen khong tu dat lai duoc).
         invalidateOptionsMenu()
 
+        applyModeOrientation(mode)
+
         val bar: View = findViewById(R.id.toolbar_edit_actions) ?: return
         // Hoi chinh che do, dung so sanh ten: `isEditable()` la cho duy nhat
         // tra loi "che do nay co sua duoc khong" trong ca app.
@@ -494,6 +497,47 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
                 bar.visibility = View.GONE
             }.start()
         }
+    }
+
+    /**
+     * T77 - che do SOAN ep man hinh NGANG; Xem va Phat de tu do.
+     *
+     * Vi sao chi Soan: khuong nhac chay theo chieu ngang, man hinh doc thi mot
+     * dong chi chua hai ba o nhip, lai con mat them cho cho cua so cong cu. Con
+     * o Xem va Phat thi dat may dung len ma tap dan la tu the tu nhien, va may
+     * dang KHOA XOAY ma app tu lat ngang thi nguoi dung tuong app loi - nen hai
+     * che do kia khong ep.
+     *
+     * **BAY - doc truoc khi sua:** viec nay chi chay duoc vi manifest da khai
+     * `configChanges="orientation|screenSize"`. Khong khai thi xoay may lam
+     * Android DUNG LAI Activity, `onCreate` goi `TGModeManager.reset()` dua che
+     * do ve Xem, roi ham nay tra lai tu do va may xoay nguoc - app lat qua lat
+     * lai va nguoi dung bi day ra khoi che do Soan. Bo `orientation|screenSize`
+     * khoi manifest la mo lai dung cai bay do.
+     */
+    private fun applyModeOrientation(mode: app.chickenguitar.android.mode.TGAppMode) {
+        if (mode.isEditable) {
+            if (requestedOrientation != ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE) {
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                showLandscapeHintOnce()
+            }
+        } else if (requestedOrientation != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) {
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        }
+    }
+
+    /**
+     * Lan dau vao Soan thi noi mot cau vi sao man hinh tu xoay, roi thoi. Mot
+     * dong nhac mot lan - khong phai mot hop thoai phai bam OK, va khong lap
+     * lai moi lan vao Soan.
+     */
+    private fun showLandscapeHintOnce() {
+        val prefs = getSharedPreferences("app_prefs", MODE_PRIVATE)
+        if (prefs.getBoolean(PREF_LANDSCAPE_HINT_SHOWN, false)) {
+            return
+        }
+        prefs.edit().putBoolean(PREF_LANDSCAPE_HINT_SHOWN, true).apply()
+        Toast.makeText(this, R.string.compose_landscape_hint, Toast.LENGTH_LONG).show()
     }
 
     /**
@@ -574,10 +618,16 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             // nam trong `?attr/...` cua hang chuc view con. Thoi lai ca cum -
             // ca hai deu la View tu dung lai noi dung cua minh, va deu da co san
             // duong thoi lai duoc chay thu (doi kieu ban phim / doi trang).
-            findViewById<app.chickenguitar.android.view.keyboard.TGTabKeyboard>(
-                R.id.tgTabKeyboard
+            findViewById<app.chickenguitar.android.view.compose.TGComposeWindowView>(
+                R.id.tgComposeWindow
             )?.reloadThemeColors()
         }
+
+        // T77: manifest nay khai `orientation|screenSize`, nen xoay may KHONG
+        // dung lai Activity nua (phai vay, neu khong `onCreate` se day nguoi
+        // dung ra khoi che do Soan - xem `applyModeOrientation`). Doi lai thi
+        // khong ai ve lai to nhac theo be ngang moi, phai goi tay.
+        TGSongViewController.getInstance(findContext()).redraw()
     }
 
     /**
@@ -596,7 +646,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
      * Khong dat lai: thanh chinh (`@color/wood`) va ten bai
      * (`@color/amber_on_dark`) - hai mau tuyet doi, giong nhau o ca hai che do -
      * va moi thu ve bang Canvas (`TGModeSwitchView`, `TGSongView`,
-     * `TGTabKeyboard`, `TGPlayDeckView`) vi chung doc mau LUC VE.
+     * `TGComposeWindowView`, `TGPlayDeckView`) vi chung doc mau LUC VE.
      *
      * Hang nut cua thanh phu khong duoc liet ke theo id: duyet thang con cua
      * hang. `ImageButton` -> o bam + mau hinh ve; con lai (`View` 1dp) -> vach
@@ -1026,5 +1076,9 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         // T30: dau hieu "da tung mo app tren may nay". Nam chung kho "app_prefs"
         // voi TGLayoutManager / TGViewOptionsPrefs de khong sinh them mot kho nua.
         private const val PREF_FIRST_RUN_DONE = "t30_first_run_done"
+
+        // T77: da noi cau "dang xoay ngang de soan cho rong" chua. Mot lan cho
+        // ca doi app, khong lap lai moi lan vao Soan.
+        private const val PREF_LANDSCAPE_HINT_SHOWN = "t77_landscape_hint_shown"
     }
 }

@@ -10,13 +10,16 @@
         android:layout_alignParentTop="true">
     </FrameLayout>
 
+    <!--
+      T77: ban phim so dinh cung o day man hinh da bi bo. Cho nay de TRONG chu
+      khong xoa han: ba thanh con lai (`main_top`, `main_left`, `main_right`) la
+      cho cac plugin gan view vao, va `main_body` dinh vi theo `main_bottom`.
+    -->
     <FrameLayout
         android:id="@+id/main_bottom"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true">
-
-        <include layout="@layout/view_tab_keyboard"/>
     </FrameLayout>
 
     <FrameLayout
@@ -45,16 +48,6 @@
         <include layout="@layout/view_tablature" />
 
         <!--
-          Vong chon not nam DE LEN tren ban nhac, khong chiem cho rieng. Khi dong
-          no chi la mot mau nho o mep; cu cham ngoai mau duoc chuyen thang xuong
-          TGSongView ben duoi (xem TGRadialNoteMenuView.onTouchEvent).
-        -->
-        <app.chickenguitar.android.view.radial.TGRadialNoteMenuView
-            android:id="@+id/tgRadialNoteMenu"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
-
-        <!--
           Ban dieu khien che do Phat (T24b). An o Xem/Soan. Dat o DAY man hinh va
           o GIUA: luc nay nguoi dung dang cam dan, chi voi duoc toi vung gan nguoi
           nhat. No de len ban nhac chu khong an cho - o bo cuc ngang phan duoi
@@ -70,9 +63,8 @@
         <!--
           Thanh cong cu ngu canh cua vung chon (T36a). wrap_content: no chi chiem
           dung cai hop cua minh o goc trai tren roi tu dich bang translation, nen
-          khong an cu cham o cho khac. Dat SAU vong chon not de nhan duoc cu cham
-          (thu tu khai bao = thu tu xep lop), va TRUOC chip che do de chip van
-          nam tren cung.
+          khong an cu cham o cho khac. Dat TRUOC cua so soan nhac va chip che do
+          (thu tu khai bao = thu tu xep lop) de hai thu do van nam tren cung.
         -->
         <app.chickenguitar.android.view.tablature.TGSelectionToolbarView
             android:id="@+id/tgSelectionToolbar"
@@ -80,14 +72,25 @@
             android:layout_height="wrap_content" />
 
         <!--
+          Cua so soan nhac NOI (T77). Thay cho ban phim so dinh cung o day man
+          hinh: khi soan, cho dang sua co the o bat ky dau tren ban nhac, ma ban
+          phim dinh o day thi nguoi dung phai voi tay xuong duoi roi nhin nguoc
+          len. Cua so nay keo di duoc khap man hinh bang thanh tay cam o mep tren.
+
+          `wrap_content` + tu dich bang translation - y nhu TGSelectionToolbarView
+          o tren. Vong chon not cu phai `match_parent` roi tu chuyen tiep cu cham
+          xuong TGSongView; cua so nay khong can, vi ngoai cai hop cua no khong
+          co gi an cu cham.
+        -->
+        <include layout="@layout/view_compose_window" />
+
+        <!--
           Chip che do (T24) nam TREN CUNG, de len ban nhac. Phai la phan tu cuoi
-          trong FrameLayout de khong bi vong chon not phu kin. Khong dat thanh
+          trong FrameLayout de khong bi cua so soan nhac phu kin. Khong dat thanh
           mot thanh rieng: no chi cao 38dp va de len, khong an cho ve ban nhac.
 
           Goc tren PHAI: goc tren trai la cho dong duc nhat cua ban nhac (so o
           nhip, khoa nhac, hoa bieu, toc do) - de chip o do la che mat chung.
-          Vong chon not cung o mep phai thi KHONG doi cho chip: vong tu thu hep
-          cung nhin de khong mon nao chui xuong duoi chip (xem windowDegrees).
         -->
         <app.chickenguitar.android.mode.TGModeSwitchView
             android:id="@+id/tgModeSwitch"

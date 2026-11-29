@@ -14,8 +14,8 @@
   docs/ORIENT.md muc "Chuan hop thoai" TRUOC.
 
   Tam kinh nay KHONG chi la nen hop thoai (BAY 51): 33 hop thoai, VA
-  activity_tg.xml (goc man hinh), view_main_drawer.xml (ngan keo), TUNG PHIM
-  cua view_tab_keyboard_modern/classic.xml. Doi o day la doi ca bon cho.
+  activity_tg.xml (goc man hinh), view_main_drawer.xml (ngan keo). Doi o day
+  la doi ca ba cho.
 
   Do (T60): 92% go cam nhat dan len to nhac #2B2119 -> nen that rgb(57,45,35).
   Chu @color/text_color_white (#FFFFFF o che do toi) 13,36:1 - truoc T60 la

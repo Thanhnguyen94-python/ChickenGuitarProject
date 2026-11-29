@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  De cua THANH TAY CAM. Mau khac phan than mot chut - do la tat ca thong tin
+  nguoi dung can: "day la cho keo, cho khac thi khong".
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+	android:shape="rectangle">
+	<solid android:color="?attr/colorSurfaceVariant" />
+	<corners
+		android:topLeftRadius="15dp"
+		android:topRightRadius="15dp"
+		android:bottomLeftRadius="0dp"
+		android:bottomRightRadius="0dp" />
+</shape>

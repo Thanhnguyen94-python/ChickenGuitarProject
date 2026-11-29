@@ -675,7 +675,6 @@
 	<!-- T16: perspective view mode -->
 	<string name="action_view_layout_perspective">Perspective (except while editing)</string>
 	<string name="view_perspective_strength">Perspective strength</string>
-	<string name="view_radial_theme">Note ring appearance</string>
 
 	<!-- About dialog -->
 	<string name="about_app_name">ChickenGuitar</string>
@@ -900,4 +899,22 @@
 	<string name="song_color_line">Staff lines</string>
 	<string name="song_color_ink">Lyrics and text</string>
 	<string name="song_color_measure_number">Measure numbers</string>
+	<!-- T77: floating compose window -->
+	<string name="compose_window_drag">Drag the window</string>
+	<string name="compose_window_hide">Hide the keys</string>
+	<string name="compose_window_show">Show the keys</string>
+	<string name="compose_show_labels">Show labels under icons</string>
+	<string name="compose_key_fret">Fret %1$d</string>
+	<string name="compose_key_rest">Rest</string>
+	<string name="compose_key_delete">Delete note</string>
+	<string name="compose_key_left">Cursor back</string>
+	<string name="compose_key_right">Cursor forward</string>
+	<string name="compose_duration_whole">Whole note</string>
+	<string name="compose_duration_half">Half note</string>
+	<string name="compose_duration_quarter">Quarter note</string>
+	<string name="compose_duration_eighth">Eighth note</string>
+	<string name="compose_duration_sixteenth">Sixteenth note</string>
+	<string name="compose_duration_dotted">Dotted</string>
+	<string name="compose_duration_rest">Rest</string>
+	<string name="compose_landscape_hint">Rotating to landscape so you have room to compose</string>
 </resources>

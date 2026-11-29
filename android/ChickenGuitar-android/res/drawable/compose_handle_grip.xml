@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Ba vach ngang cua thanh tay cam. Dau hieu "cho nay keo duoc" - hinh quen cua
+  he dieu hanh, nen khong phai day them chu de giai thich.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+	android:width="32dp"
+	android:height="18dp"
+	android:viewportWidth="32"
+	android:viewportHeight="18"
+	android:tint="?attr/colorOnSurface">
+	<path
+		android:fillColor="#FFFFFFFF"
+		android:pathData="M4,4h24a1,1 0 0,1 0,2h-24a1,1 0 0,1 0,-2z" />
+	<path
+		android:fillColor="#FFFFFFFF"
+		android:pathData="M4,8h24a1,1 0 0,1 0,2h-24a1,1 0 0,1 0,-2z" />
+	<path
+		android:fillColor="#FFFFFFFF"
+		android:pathData="M4,12h24a1,1 0 0,1 0,2h-24a1,1 0 0,1 0,-2z" />
+</vector>

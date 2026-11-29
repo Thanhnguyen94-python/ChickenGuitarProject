@@ -39,10 +39,18 @@
 			android:name="app.chickenguitar.android.activity.RegisterActivity"
 			android:exported="true" />
 
+		<!--
+		  `orientation|screenSize` trong configChanges la BAT BUOC cho T77, khong
+		  phai toi uu: che do Soan tu ep man hinh ngang. Neu Android duoc phep
+		  dung lai Activity khi xoay thi `onCreate` goi `TGModeManager.reset()`
+		  dua che do ve Xem, roi app tra lai tu do xoay va may xoay nguoc - app
+		  lat qua lat lai, nguoi dung bi day ra khoi che do Soan. Xem
+		  `TGActivity.applyModeOrientation`.
+		-->
 		<activity
 			android:name="app.chickenguitar.android.activity.TGActivity"
 			android:exported="true"
-			android:configChanges="smallestScreenSize|screenLayout|keyboardHidden|keyboard|navigation|uiMode"
+			android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|navigation|uiMode"
 			android:label="@string/app_name"
 			android:launchMode="singleTask" >
 

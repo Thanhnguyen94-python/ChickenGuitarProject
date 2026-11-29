@@ -980,9 +980,9 @@ public class TGSelectionToolbarView extends View implements TGModeListener {
 	/**
 	 * Lenh tu choi lam (thang/giang het duong, hoac nhan ban ra ngoai bai) thi
 	 * NUT SANG DO mot nhip. Khong dung Toast: {@code setOnFinish} chay o luong
-	 * NEN, va {@code Toast} tao o luong nen lam app chet that - da dinh o
-	 * {@code TGRadialNoteMenuView}. Ca cau tra loi deu nam o cho nguoi dung vua
-	 * bam, dung nguyen tac cua T24.
+	 * NEN, va {@code Toast} tao o luong nen lam app chet that - da dinh mot lan
+	 * o vong chon not cu (BAY da ghi 16/11). Ca cau tra loi deu nam o cho nguoi
+	 * dung vua bam, dung nguyen tac cua T24.
 	 */
 	private Runnable reportRefusal(final TGMarqueeController marquee, final int index) {
 		return new Runnable() {

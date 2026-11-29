@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  CUA SO SOAN NHAC NOI (T77).
+
+  `wrap_content` ca hai chieu: cua so chi chiem dung cai hop cua minh roi tu
+  dich bang `translationX/Y` (xem TGComposeWindowView). Ngoai hop do khong co
+  view nao an cu cham, nen cu chi tren ban nhac khong bi nuot.
+
+  Moi nut deu >= 48dp mot chieu - luat vung cham cua du an. Khong co nut nao co
+  vien bao quanh: vien bi bo cho do chiem cho, nhung CHO BAM giu nguyen (nen chi
+  sang len luc cham, qua `?attr/selectableItemBackground`).
+-->
+<app.chickenguitar.android.view.compose.TGComposeWindowView
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	android:id="@+id/tgComposeWindow"
+	android:layout_width="wrap_content"
+	android:layout_height="wrap_content"
+	android:elevation="8dp" />
+

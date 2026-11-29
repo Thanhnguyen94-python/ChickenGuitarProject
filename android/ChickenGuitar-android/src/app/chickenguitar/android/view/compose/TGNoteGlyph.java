@@ -1,4 +1,4 @@
-package app.chickenguitar.android.view.radial;
+package app.chickenguitar.android.view.compose;
 
 import android.graphics.Canvas;
 import android.graphics.Paint;

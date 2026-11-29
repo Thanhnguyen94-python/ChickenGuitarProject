@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  RUOT cua so soan nhac (T77). Tach khoi `view_compose_window.xml` co MOT ly do
+  duy nhat: doi che do sang/toi KHONG dung lai Activity (manifest khai `uiMode`),
+  ma mau trong XML chi duoc tra MOT lan luc thoi layout - BAY 41 / T59. Tach ra
+  thi `TGComposeWindowView.reloadThemeColors()` thoi lai duoc ca cum bang dung
+  mot lenh, thay vi phai di dat lai tung mau cua hang chuc view con.
+-->
+<LinearLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	android:layout_width="336dp"
+	android:layout_height="wrap_content"
+	android:orientation="vertical">
+
+	<!--
+	  THANH TAY CAM - cho duy nhat keo duoc. Cao 48dp: ban mau dau tien cao
+	  22 va chu du an yeu cau gap doi, 48 cung dung bang vung cham toi thieu.
+	-->
+	<FrameLayout
+		android:id="@+id/compose_handle"
+		android:layout_width="match_parent"
+		android:layout_height="48dp"
+		android:background="@drawable/compose_handle_bg">
+
+		<ImageView
+			android:layout_width="32dp"
+			android:layout_height="18dp"
+			android:layout_gravity="center"
+			android:contentDescription="@string/compose_window_drag"
+			android:src="@drawable/compose_handle_grip" />
+
+		<ImageButton
+			android:id="@+id/compose_toggle"
+			android:layout_width="48dp"
+			android:layout_height="48dp"
+			android:layout_gravity="end|center_vertical"
+			android:background="?attr/selectableItemBackground"
+			android:padding="12dp"
+			android:scaleType="fitCenter"
+			android:src="@drawable/cg_arrow_line_down"
+			android:tint="?attr/colorOnSurface" />
+	</FrameLayout>
+
+	<LinearLayout
+		android:id="@+id/compose_body"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:orientation="vertical">
+
+		<!--
+		  HANG TRUONG DO - LUON HIEN, ngay duoi thanh tay cam. Thu thay the
+		  vong chon not. Bay o x 48dp = dung 336dp be ngang cua so.
+		-->
+		<app.chickenguitar.android.view.compose.TGDurationRowView
+			android:id="@+id/compose_duration_row"
+			android:layout_width="match_parent"
+			android:layout_height="48dp" />
+
+		<View
+			android:layout_width="match_parent"
+			android:layout_height="1dp"
+			android:background="#33888888" />
+
+		<!-- Hang 1: 7 8 9 | lui con tro -->
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="48dp"
+			android:orientation="horizontal">
+
+			<Button
+				android:id="@+id/compose_key_7"
+				style="@style/TGComposeKey.Digit"
+				android:text="7" />
+
+			<Button
+				android:id="@+id/compose_key_8"
+				style="@style/TGComposeKey.Digit"
+				android:text="8" />
+
+			<Button
+				android:id="@+id/compose_key_9"
+				style="@style/TGComposeKey.Digit"
+				android:text="9" />
+
+			<Button
+				android:id="@+id/compose_key_left"
+				style="@style/TGComposeKey.Icon"
+				android:drawableTop="@drawable/ic_keyboard_arrow_left_gray_24dp"
+				android:drawableTint="?attr/colorOnSurface" />
+		</LinearLayout>
+
+		<!-- Hang 2: 4 5 6 | tien con tro -->
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="48dp"
+			android:orientation="horizontal">
+
+			<Button
+				android:id="@+id/compose_key_4"
+				style="@style/TGComposeKey.Digit"
+				android:text="4" />
+
+			<Button
+				android:id="@+id/compose_key_5"
+				style="@style/TGComposeKey.Digit"
+				android:text="5" />
+
+			<Button
+				android:id="@+id/compose_key_6"
+				style="@style/TGComposeKey.Digit"
+				android:text="6" />
+
+			<Button
+				android:id="@+id/compose_key_right"
+				style="@style/TGComposeKey.Icon"
+				android:drawableTop="@drawable/ic_keyboard_arrow_right_gray_24dp"
+				android:drawableTint="?attr/colorOnSurface" />
+		</LinearLayout>
+
+		<!-- Hang 3: 1 2 3 | xoa not -->
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="48dp"
+			android:orientation="horizontal">
+
+			<Button
+				android:id="@+id/compose_key_1"
+				style="@style/TGComposeKey.Digit"
+				android:text="1" />
+
+			<Button
+				android:id="@+id/compose_key_2"
+				style="@style/TGComposeKey.Digit"
+				android:text="2" />
+
+			<Button
+				android:id="@+id/compose_key_3"
+				style="@style/TGComposeKey.Digit"
+				android:text="3" />
+
+			<Button
+				android:id="@+id/compose_key_delete"
+				style="@style/TGComposeKey.Icon"
+				android:drawableTop="@drawable/ic_delete_note_24dp"
+				android:drawableTint="?attr/colorOnSurface" />
+		</LinearLayout>
+
+		<!-- Hang 4: 0 (rong bang ba o) | chen dau lang -->
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="48dp"
+			android:orientation="horizontal">
+
+			<Button
+				android:id="@+id/compose_key_0"
+				style="@style/TGComposeKey.Digit"
+				android:layout_weight="3"
+				android:text="0" />
+
+			<Button
+				android:id="@+id/compose_key_rest"
+				style="@style/TGComposeKey.Icon"
+				android:drawableTop="@drawable/compose_ic_rest"
+				android:drawableTint="?attr/colorOnSurface" />
+		</LinearLayout>
+
+		<!--
+		  Cong tac cho NGUOI MOI. Mac dinh tat: icon la chinh, nhan giu mot
+		  nut thi hien ten no. Bai huong dan nguoi moi (T76) se bat san cai
+		  nay roi tat di khi ho da quen.
+		-->
+		<androidx.appcompat.widget.SwitchCompat
+			android:id="@+id/compose_show_labels"
+			android:layout_width="match_parent"
+			android:layout_height="48dp"
+			android:paddingStart="12dp"
+			android:paddingLeft="12dp"
+			android:paddingEnd="12dp"
+			android:paddingRight="12dp"
+			android:text="@string/compose_show_labels"
+			android:textColor="?attr/colorOnSurface"
+			android:textSize="12sp" />
+	</LinearLayout>
+</LinearLayout>
