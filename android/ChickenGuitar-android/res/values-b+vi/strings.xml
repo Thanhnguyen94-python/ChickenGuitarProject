@@ -684,7 +684,7 @@
 	<string name="shortcuts_header_function">Chức năng</string>
 
 	<string name="shortcut_save">Lưu bài hát</string>
-	<string name="shortcut_view_menu">Mở menu View</string>
+	<string name="shortcut_view_menu">Mở menu Xem</string>
 	<string name="shortcut_undo">Hoàn tác</string>
 	<string name="shortcut_open_dialog">Mở hộp thoại phím tắt</string>
 	<string name="shortcut_exit">Thoát ra màn hình chính</string>
@@ -693,7 +693,7 @@
 	<string name="shortcut_move_note_up_down">Dịch nốt lên/xuống dây</string>
 	<string name="shortcut_delete_note_rest">Xóa nốt hoặc dấu lặng</string>
 	<string name="shortcut_insert_rest">Chèn dấu lặng (rest)</string>
-	<string name="shortcut_set_fret">Đặt phím đàn (fret)</string>
+	<string name="shortcut_set_fret">Đặt ngăn</string>
 	<string name="shortcut_decrease_duration">Giảm trường độ</string>
 	<string name="shortcut_increase_duration">Tăng trường độ</string>
 	<string name="shortcut_decrease_semitone">Giảm nửa cung</string>

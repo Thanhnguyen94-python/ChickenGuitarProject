@@ -217,7 +217,7 @@
 	<string name="main_drawer_user_logout">Logout</string>
 	<string name="main_drawer_user_devices">Device Management</string>
 	<string name="main_drawer_user_title">Account management:</string>
-	<string name="main_drawer_thank">Gà would like to thank you for your continued trust and support. Wishing you enjoyable music playing.</string>
+	<string name="main_drawer_thank">ChickenGuitar would like to thank you for your continued trust and support. Wishing you enjoyable music playing.</string>
 	<string name="main_drawer_info">Upgrade to save and open unlimited files, supporting application development!</string>
 
 	<string name="trial_status_active">Type: Trial (%1$d days left)</string>
@@ -293,38 +293,6 @@
 	<!-- =================================================================== -->
 
 	<string name="shortcuts_help_title">Keyboard Shortcuts</string>
-	<string name="shortcuts_help_header_key">Shortcut</string>
-	<string name="shortcuts_help_header_action">Action</string>
-	<string name="shortcuts_help_nav_arrows">Arrows</string>
-	<string name="shortcuts_help_nav_arrows_desc">Move cursor</string>
-	<string name="shortcuts_help_fret_numbers">0 - 9</string>
-	<string name="shortcuts_help_fret_numbers_desc">Set fret number</string>
-
-	<string name="shortcuts_help_delete">Del</string>
-	<string name="shortcuts_help_delete_desc">Delete note or rest</string>
-	<string name="shortcuts_help_tab">Tab</string>
-	<string name="shortcuts_help_tab_desc">Insert rest beat</string>
-	<string name="shortcuts_help_duration_change">+ / -</string>
-	<string name="shortcuts_help_duration_change_desc">Increment/Decrement duration</string>
-	<string name="shortcuts_help_shift_arrows">Shift + Up/Down</string>
-	<string name="shortcuts_help_shift_arrows_desc">Shift note up/down string</string>
-	<string name="shortcuts_help_shift_duration">Shift + +/-</string>
-	<string name="shortcuts_help_shift_duration_desc">Increment/Decrement semitone</string>
-	<string name="shortcuts_help_dotted">.</string>
-	<string name="shortcuts_help_dotted_desc">Toggled dotted duration</string>
-	<string name="shortcuts_help_play">G</string>
-	<string name="shortcuts_help_play_desc">Play / Pause</string>
-	<string name="shortcuts_help_duration_menu">D</string>
-	<string name="shortcuts_help_duration_menu_desc">Open duration menu</string>
-	<string name="shortcuts_help_smart_menu">M</string>
-	<string name="shortcuts_help_smart_menu_desc">Open smart menu</string>
-	<string name="shortcuts_help_let_ring">I</string>
-	<string name="shortcuts_help_let_ring_desc">Effect: Let Ring</string>
-	<string name="shortcuts_help_palm_mute">P</string>
-	<string name="shortcuts_help_palm_mute_desc">Effect: Palm Mute</string>
-	<string name="shortcuts_help_vibrato">V</string>
-	<string name="shortcuts_help_vibrato_desc">Effect: Vibrato</string>
-
 	<!-- Confirm dialog -->
 	<string name="confirm_dlg_title">Confirm</string>
 
