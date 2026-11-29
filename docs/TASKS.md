@@ -3585,3 +3585,23 @@ Giá phải trả: "BPM"/"Nhịp" mất sắc mờ, thứ bậc nay dựa vào c
 - Đổi tên `rounded_dialog_bg_16dp_*` cho đúng bản chất (44 chỗ trỏ) — QĐ1 mục 4.
 - Thanh tab ngăn kéo ở chế độ tối: trắng trên `#FFB300` ~2,1:1 (nợ có sẵn từ
   trước T47, T59 đã ghi). Không phải T47 gây ra, và nó không nằm trên tấm kính nào.
+
+## T72 - go lai con so 8 duoi khoa Sol (29/11/2026)
+
+Chu du an quyet dinh: **giu nguyen nhu cu, bo con so 8 di**.
+
+Ly do ho neu thang: *toi cu neu cai gi la ban khong kiem chung ma lam luon, sai
+nhac ly het*. Dung. Con so 8 do khong phai do toi suy ra tu nhac ly roi de xuat
+- no den tu mot cau phong doan cua chu du an, va toi lam theo ngay.
+
+**An toan:** viec go nay **khong doi mot cao do nao**. T70 chi them hinh ve; no
+khong dich not, khong doi so hieu khoa luu trong tep, khong dung tang doc/ghi.
+Da kiem: ma ve dung **tung ky tu** nhu truoc T70, khong con tham chieu
+paintTrebleOctaveDown / TREBLE_OCTAVE_DIGIT o bat ky dau, dung lai exit 0.
+
+**Dieu phai nho:** app **da ve dung quy uoc guitar tu truoc** (bac 0 = khe tren
+cung; day 1 buong doc thanh Mi quang 5 trong khi tieng that la Mi quang 4).
+Ket luan do van dung. Go so 8 chi la bo mot dau hieu nhin thay, khong phai sua
+nhac ly. Dung ket luan nguoc lai o phien sau.
+
+**Mon no da dong luon:** "khoa Fa cung thieu so 8" - khong con la no nua.

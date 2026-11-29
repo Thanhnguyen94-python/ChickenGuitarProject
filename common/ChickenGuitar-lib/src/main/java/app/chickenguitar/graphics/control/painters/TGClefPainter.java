@@ -9,13 +9,7 @@ import app.chickenguitar.ui.resource.UIPainter;
 
 public class TGClefPainter {
 
-	/** Chieu cao con so 8 duoi khoa Sol, theo khoang cach hai dong ke. */
-	private static final float TREBLE_OCTAVE_DIGIT_SCALE = 1.15f;
-
-	/** Dinh con so 8, tinh tu DONG KE TREN CUNG (duoi duoi cai duoi khoa Sol). */
-	private static final float TREBLE_OCTAVE_DIGIT_TOP = 5.35f;
-
-	private static final TGPaintModel TREBLE_MODEL = new TGPaintModel(
+	private static final TGPaintCommand TREBLE_MODEL = new TGPaintModel(
 		new TGMoveTo(0.9706216f, -0.9855771f),
 		new TGCubicTo(0.99023926f, -0.99538594f, 0.99350905f, -0.99538594f, 1.0131269f, -0.99538594f),
 		new TGCubicTo(1.0392835f, -0.99211615f, 1.055632f, -0.9823073f, 1.0915977f, -0.9430719f),
@@ -367,28 +361,6 @@ public class TGClefPainter {
 
 	public static void paintTreble(UIPainter painter, float x, float y,float scale){
 		TREBLE_MODEL.paint(painter, x, y, scale);
-	}
-
-	/**
-	 * Con so 8 nho duoi khoa Sol - quy uoc cua nhac GUITAR: not VIET cao hon
-	 * tieng THAT dung mot quang tam.
-	 *
-	 * <p>Engine da ve dung vi tri cua quy uoc nay tu truoc (do
-	 * {@code TGNotation.SCORE_CLEF_OFFSETS[0] = 30}: day 3 buong, Sol tieng that
-	 * G3, nam dung tren DONG SOL cua khuong - tuc duoc VIET thanh G4). Cai thieu
-	 * chi la con so 8; ham nay bu dung cho do, KHONG dich not them mot quang tam
-	 * nao nua.
-	 *
-	 * <p>Tu quan ly duong ve cua chinh no ({@code TGNumberPainter.paintDigits}
-	 * goi initPath/closePath ben trong), nen phai goi NGOAI khoi path dang ve
-	 * khoa nhac.
-	 */
-	public static void paintTrebleOctaveDown(UIPainter painter, float x, float y, float scale) {
-		float digitScale = (scale * TREBLE_OCTAVE_DIGIT_SCALE);
-		float digitWidth = (TGNumberPainter.get(8).getWidth() * digitScale);
-		float clefCenterX = (x + (((TREBLE_MODEL.getMinimumX() + TREBLE_MODEL.getMaximumX()) / 2f) * scale));
-		TGNumberPainter.paintDigits(8, painter, (clefCenterX - (digitWidth / 2f)),
-				(y + (TREBLE_OCTAVE_DIGIT_TOP * scale)), digitScale);
 	}
 
 	public static void paintBass(UIPainter painter, float x, float y,float scale){

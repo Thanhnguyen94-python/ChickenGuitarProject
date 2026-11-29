@@ -1094,17 +1094,11 @@ public class TGMeasureImpl extends TGMeasure{
 			layout.setClefStyle(painter);
 			painter.initPath(UIPainter.PATH_FILL);
 
-			boolean paintTrebleOctaveDown = false;
 			if(this.getTrack().isPercussion()) {
 				TGClefPainter.paintNeutral(painter, x, y, layout.getScoreLineSpacing());
 			}
 			else if(this.getClef() == TGMeasure.CLEF_TREBLE){
 				TGClefPainter.paintTreble(painter, x, y,layout.getScoreLineSpacing());
-				// Be dan day co day dan (co TAB): khuong nhac doc theo quy uoc
-				// guitar - not VIET cao hon tieng THAT mot quang tam - nen khoa
-				// Sol phai co con so 8 o duoi. Chi them HINH VE, khong doi so
-				// hieu khoa luu trong tep, khong dich vi tri not.
-				paintTrebleOctaveDown = (this.getTrack().stringCount() > 0);
 			}
 			else if(this.getClef() == TGMeasure.CLEF_BASS){
 				TGClefPainter.paintBass(painter, x, y,layout.getScoreLineSpacing());
@@ -1116,9 +1110,6 @@ public class TGMeasureImpl extends TGMeasure{
 				TGClefPainter.paintAlto(painter, x, y,layout.getScoreLineSpacing());
 			}
 			painter.closePath();
-			if( paintTrebleOctaveDown ) {
-				TGClefPainter.paintTrebleOctaveDown(painter, x, y, layout.getScoreLineSpacing());
-			}
 		}
 	}
 
