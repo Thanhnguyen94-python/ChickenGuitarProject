@@ -770,7 +770,7 @@
 	<string name="shortcut_insert_text">Insert text</string>
 
 	<!-- dialog change password -->
-	<string name="drawer_password_reset_confirm">Bạn có chắc chắn muốn gửi email đặt lại mật khẩu đến địa chỉ %1$s không?</string>
+	<string name="drawer_password_reset_confirm">Are you sure you want to send a password reset email to the address %1$s?</string>
 	<string name="forgot_password_title">Reset Password</string>
 	<string name="forgot_password_message">Please enter your email to receive password reset instructions</string>
 	<string name="forgot_password_button_send">Send</string>
@@ -920,7 +920,7 @@
 	<string name="recovery_restored_save_now">Save now</string>
 
 	<!-- T46: mau cac doi tuong tren ban nhac -->
-	<string name="song_colors_entry">Song colors…</string>
+	<string name="song_colors_entry">Song colors</string>
 	<string name="song_colors_title">Song colors</string>
 	<string name="song_colors_hint_light">Editing the LIGHT theme. The dark theme keeps its own colors.</string>
 	<string name="song_colors_hint_dark">Editing the DARK theme. The light theme keeps its own colors.</string>
