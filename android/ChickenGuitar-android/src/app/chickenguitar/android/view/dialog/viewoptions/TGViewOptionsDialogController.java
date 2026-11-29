@@ -63,6 +63,17 @@ public class TGViewOptionsDialogController implements TGDialogController {
         final Slider sldPerspective = view.findViewById(R.id.option_perspective_strength);
         final TextView lblPerspective = view.findViewById(R.id.option_perspective_strength_label);
 
+        // T62: nhan khong con bam duoc nua (chu du an: "chi chon duoc o
+        // togle"), nen moi cong tac phai tu mang mot vung cham >= 48x48dp.
+        // Do that bang uiautomator: cong tac ve ra chi 41,7 x 38,9dp vi bi
+        // scaleX/scaleY 0.8 thu nho - thieu buoc nay la pham luat 48dp.
+        for (CompoundButton sw : new CompoundButton[] {
+                chkTablature, chkLyrics, chkText, chkContinuousScroll,
+                chkChordName, chkChordDiagram, chkNoteSuggestions,
+                chkPlaySpotlight, chkPerspective }) {
+            TGDialogUIUtils.expandSwitchTouchTarget((View) sw.getParent(), sw);
+        }
+
         // 1. Hiện nốt nhạc: Luôn bật (true) và khóa tương tác (false)
 //        chkScore.setChecked(true);
 //        chkScore.setEnabled(false);

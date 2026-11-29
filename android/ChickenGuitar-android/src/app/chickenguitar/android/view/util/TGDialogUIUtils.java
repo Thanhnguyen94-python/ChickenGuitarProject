@@ -2,7 +2,9 @@ package app.chickenguitar.android.view.util;
 
 import android.app.Activity;
 import android.graphics.Point;
+import android.graphics.Rect;
 import android.view.Display;
+import android.view.TouchDelegate;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
@@ -94,5 +96,42 @@ public class TGDialogUIUtils {
                 applyClickEffectToAllButtons(group.getChildAt(i));
             }
         }
+    }
+
+    /**
+     * T62 - cap cho mot cong tac NHO mot vung cham vo hinh >= 48x48dp.
+     *
+     * Vi sao can: chu du an chot "chi chon duoc o togle", tuc nhan khong con
+     * bam duoc nua. Neu dung lai o do thi vung cham co xuong con dung be mat
+     * ve cua cong tac - va vi cong tac duoc thu nho bang scaleX/scaleY 0.8 de
+     * can voi nhan 15sp, Android dua cu cham qua ma tran nghich dao nen vung
+     * cham THUC chi con 41,7 x 38,9dp (DA DO bang uiautomator tren may that,
+     * khong phai suy ra). Duoi 48dp = pham luat trong CLAUDE.md, va nguoi dung
+     * se truot NHIEU HON truoc khi sua - dung cai dang muon tranh.
+     *
+     * TouchDelegate nam o HANG (cha), nhung o chu nhat chi phu quanh cong tac
+     * da no rong, KHONG trai het hang - nen cham vao nhan van khong an.
+     * Phai goi trong post(): truoc khi hang do xong, getWidth() = 0.
+     */
+    public static void expandSwitchTouchTarget(final View row, final View target) {
+        if (row == null || target == null) {
+            return;
+        }
+        row.post(new Runnable() {
+            @Override
+            public void run() {
+                int minPx = Math.round(48f * row.getResources().getDisplayMetrics().density);
+                Rect r = new Rect();
+                target.getHitRect(r);
+                int growX = Math.max(0, (minPx - r.width()) / 2 + 1);
+                int growY = Math.max(0, (minPx - r.height()) / 2 + 1);
+                r.inset(-growX, -growY);
+                // Khong de vung cham tran ra ngoai hang: hang cao 48dp nen o
+                // chu nhat vua khit, nhung chan tren/duoi cho chac.
+                if (r.top < 0) { r.top = 0; }
+                if (r.bottom > row.getHeight()) { r.bottom = row.getHeight(); }
+                row.setTouchDelegate(new TouchDelegate(r, target));
+            }
+        });
     }
 }
