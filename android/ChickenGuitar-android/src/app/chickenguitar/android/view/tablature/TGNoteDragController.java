@@ -326,8 +326,12 @@ public class TGNoteDragController {
 
 		if (this.hitPoint.getRegion() == TGHitPoint.REGION_SCORE) {
 			// Cao do da ro tu bac tren khuong - chi con tim the bam.
+			// T71: tranh day ma phach dich da co not (xem TGHitTester).
+			TGBeat targetBeat = this.hitPoint.getBeat();
+			int voiceIndex = this.controller.getCaret().getVoice();
 			int[] stringAndFret = new TGHitTester(this.controller.getLayout())
-					.findStringAndFret(track, this.hitPoint.getMidiValue());
+					.findStringAndFret(track, this.hitPoint.getMidiValue(),
+							(targetBeat != null ? targetBeat.getVoice(voiceIndex) : null));
 			if (stringAndFret != null) {
 				this.dropString = stringAndFret[0];
 				this.dropFret = stringAndFret[1];

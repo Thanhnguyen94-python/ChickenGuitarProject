@@ -167,6 +167,47 @@ public class TGMeasureManager {
 		}
 	}
 
+	/**
+	 * T71 - dat them mot not vao mot phach DA CO not, GIU NGUYEN truong do cua
+	 * phach do.
+	 *
+	 * <p>Vi sao can ham rieng chu khong sua {@link #addNote(TGBeat, TGNote,
+	 * TGDuration, long, int)}: ham do con duoc Dan / Di chuyen / Hop am / Dau
+	 * noi goi, va o nhung duong do viec dat lai truong do la CO Y. Doi lo trong
+	 * do la doi hanh vi cua ca bon duong cung mot luc. O day CHI duong nhap not
+	 * (cham, keo-tha, ban phim so - deu di qua {@code TGChangeNoteAction}) goi
+	 * ham nay.
+	 *
+	 * <p>Viec no lam, va chi the thoi:
+	 * <ul>
+	 * <li>Xoa not cu TREN DUNG DAY cua not moi (mot day khong keu hai not) -
+	 *     quet moi be y nhu {@code addNote} van lam.
+	 * <li>Them not moi vao be -&gt; thanh HOP AM voi cac not con lai.
+	 * </ul>
+	 * KHONG dong vao {@code voice.getDuration()}, nen khong co phan thoi gian
+	 * du ra, nen {@code tryChangeSilenceAfter} khong bi goi va khong dau lang
+	 * nao moc ra.
+	 *
+	 * @return true neu da dat not; false khi phach nay CHUA co not nao (be rong
+	 *         hoac dang la dau lang) - luc do nguoi goi phai di duong
+	 *         {@code addNote} cu de tao phach voi truong do dang chon
+	 */
+	public boolean addNoteKeepingDuration(TGBeat beat, TGNote note, int voiceIndex) {
+		if (beat == null || note == null) {
+			return false;
+		}
+		TGVoice voice = beat.getVoice(voiceIndex);
+		if (voice == null || voice.isEmpty() || voice.isRestVoice()) {
+			return false;
+		}
+		for (int v = 0; v < beat.countVoices(); v++) {
+			removeNote(beat.getMeasure(), beat.getStart(), v, note.getString(), false);
+		}
+		voice.setEmpty(false);
+		voice.addNote(note);
+		return true;
+	}
+
 	public void addNoteWithoutControl(TGBeat beat, TGNote note, TGDuration duration, int voiceIndex) {
 		TGVoice voice = beat.getVoice(voiceIndex);
 		boolean emptyVoice = voice.isEmpty();

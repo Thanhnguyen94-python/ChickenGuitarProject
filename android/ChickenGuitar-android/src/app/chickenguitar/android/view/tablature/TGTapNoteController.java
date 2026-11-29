@@ -118,7 +118,7 @@ public class TGTapNoteController {
 		if (hit == null || !hit.isValid()) {
 			return false;
 		}
-		int[] stringAndFret = this.resolveStringAndFret(tester, hit);
+		int[] stringAndFret = this.resolveStringAndFret(tester, hit, voiceIndex);
 		if (stringAndFret == null) {
 			return false;
 		}
@@ -140,7 +140,7 @@ public class TGTapNoteController {
 	 *
 	 * @return {day, ngan}, hoac null khi khong ra duoc the bam nao
 	 */
-	private int[] resolveStringAndFret(TGHitTester tester, TGHitPoint hit) {
+	private int[] resolveStringAndFret(TGHitTester tester, TGHitPoint hit, int voiceIndex) {
 		TGTrackImpl track = hit.getTrack();
 		TGMeasureImpl measure = hit.getMeasure();
 		if (track == null || measure == null) {
@@ -149,7 +149,13 @@ public class TGTapNoteController {
 		if (hit.getRegion() == TGHitPoint.REGION_SCORE) {
 			// Cao do ngoai tam can dan -> khong co the bam nao. Khong chen gi, va
 			// nguoi goi se di con tro nhu cu (thay vi im lang khong lam gi).
-			return tester.findStringAndFret(track, hit.getMidiValue());
+			//
+			// T71: tranh nhung day ma phach dich DA CO not. Cham mot cao do la
+			// noi cao do, khong phai noi day - may chon trung day dang co not
+			// thi nguoi dung thay "cham mot cai, mat mot not".
+			TGBeat targetBeat = hit.getBeat();
+			return tester.findStringAndFret(track, hit.getMidiValue(),
+					(targetBeat != null ? targetBeat.getVoice(voiceIndex) : null));
 		}
 		if (hit.getRegion() != TGHitPoint.REGION_TABLATURE) {
 			return null;

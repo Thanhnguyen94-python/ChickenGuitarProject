@@ -40,7 +40,21 @@ public class TGChangeNoteAction extends TGActionBase {
 			note.setVelocity(velocity);
 			note.setString(string.getNumber());
 			
-			if (beat != null && freeEditionMode) {
+			// T71 - phach tai DUNG moc thoi gian nay DA CO not thi chi THEM not
+			// vao thanh hop am, giu nguyen truong do cua phach. Truong do dang
+			// chon tren bang cong cu chi ap cho phach MOI TAO.
+			//
+			// Phai tim lai phach theo MOC THOI GIAN chu khong tin thuoc tinh
+			// ATTRIBUTE_BEAT: duong keo-tha gui phach gan nhat theo truc x, co
+			// the la mot phach khac moc. Tim duoc dung moc thi moi di loi nay.
+			TGBeat beatAtStart = ((measure != null && start != null)
+					? songManager.getMeasureManager().getBeat(measure, start.longValue())
+					: null);
+			if (fret >= 0 && beatAtStart != null
+					&& songManager.getMeasureManager().addNoteKeepingDuration(beatAtStart, note, voice.getIndex())) {
+				context.setAttribute(ATTRIBUTE_SUCCESS, Boolean.TRUE);
+			}
+			else if (beat != null && freeEditionMode) {
 				songManager.getMeasureManager().addNoteWithoutControl(beat, note, duration.clone(songManager.getFactory()), voice.getIndex());
 				context.setAttribute(ATTRIBUTE_SUCCESS, Boolean.TRUE);
 			}

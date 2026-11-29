@@ -313,11 +313,28 @@ public class TGHitTester {
 	 * @return {@code new int[]{soHieuDay, ngan}} hoac null neu khong day nao voi duoc
 	 */
 	public int[] findStringAndFret(TGTrackImpl track, int midiValue) {
+		return findStringAndFret(track, midiValue, null);
+	}
+
+	/**
+	 * Nhu tren, nhung TRANH nhung day ma phach dich DA CO not (T71).
+	 *
+	 * <p>Cham mot cao do tren khuong 5 dong thi nguoi dung chi noi CAO DO, con
+	 * day la do may chon. Neu may chon trung day dang co not thi not cu bi thay
+	 * - "cham mot cai, mat mot not" - trong khi mot day khac van choi duoc dung
+	 * cao do do. Nen: uu tien day CON TRONG co ngan thap nhat; khong day trong
+	 * nao voi toi cao do nay thi moi quay ve day ngan thap nhat nhu cu (luc do
+	 * thay not tren dung day la hanh vi dung).
+	 *
+	 * @param voice be cua phach dich, hoac null neu khong co phach nao
+	 */
+	public int[] findStringAndFret(TGTrackImpl track, int midiValue, TGVoice voice) {
 		if (track == null || midiValue < 0) {
 			return null;
 		}
 		int maxFret = track.getMaxFret();
 		int[] best = null;
+		int[] bestFree = null;
 		for (int number = 1; number <= track.stringCount(); number++) {
 			int fret = (midiValue - track.getString(number).getValue());
 			if (fret < 0 || fret > maxFret) {
@@ -326,8 +343,24 @@ public class TGHitTester {
 			if (best == null || fret < best[1]) {
 				best = new int[]{number, fret};
 			}
+			if (!isStringTaken(voice, number) && (bestFree == null || fret < bestFree[1])) {
+				bestFree = new int[]{number, fret};
+			}
 		}
-		return best;
+		return (bestFree != null ? bestFree : best);
+	}
+
+	/** Be nay da co not tren day so {@code stringNumber} chua. */
+	private boolean isStringTaken(TGVoice voice, int stringNumber) {
+		if (voice == null || voice.isEmpty()) {
+			return false;
+		}
+		for (TGNote note : voice.getNotes()) {
+			if (note.getString() == stringNumber) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	// ====================================================================
