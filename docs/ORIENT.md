@@ -966,11 +966,87 @@ luật, và người dùng sẽ trượt **nhiều hơn** trước. Nên luôn �
 hoặc `minWidth`/`minHeight`), và **gợn sóng bó quanh công tắc** để bấm đâu loé đó.
 
 **Icon lấy từ Phosphor**, bộ mà app đã dùng sẵn (`cg_arrow_fat_line_*` chính là
-Phosphor, `viewportWidth/Height = 256`). Nguon: `D:\01_PROJECTS\9.Icon_Lib\`
-`phosphor-icons\SVGs
-egular\`. Đặt tên `cg_<ten-phosphor>.xml`, đổi
+Phosphor, `viewportWidth/Height = 256`). Nguon (da kiem lai bang `cat -v` o T62 - ban truoc bi NUOT mat `\r`,
+chuoi `\regular` bien thanh mot ky tu xuong dong): thu muc `regular` cua
+`phosphor-icons\SVGs`, nam trong `D:\01_PROJECTS\9.Icon_Lib`. Đặt tên `cg_<ten-phosphor>.xml`, đổi
 `stroke="currentColor"` thành `android:strokeColor`, giữ `stroke-width="16"`.
 **Đừng tự vẽ icon mới** khi Phosphor đã có — và đừng trộn bộ icon khác vào.
+
+### T62 (29/11) ĐÃ LÀM — số đo thật, và ba chỗ brief đếm sai
+
+**Đã áp xong trên máy thật** (Galaxy Tab `R52Y509V2CY`, đã chụp và tự xem ảnh
+ở cả hai chế độ).
+
+**Brief T62 đếm sai ba chỗ — con số thật:**
+
+| Brief nói | Thật |
+|---|---|
+| 43 hộp thoại | **36** hộp dùng dải tiêu đề `rounded_top_bg`, cộng `dialog_metronome_select` (tiêu đề tự khai) = **37** tiêu đề viết trong layout. Các hộp còn lại lấy tiêu đề từ framework. |
+| 1/43 hộp căn giữa | **HAI**: `dialog_view_options.xml` **và** `dialog_song_colors.xml` |
+| 9 công tắc, 7 cái mang `android:text` | 9 công tắc, **cả 9** đều mang `android:text` |
+
+Ba cỡ chữ 14/16/18sp thì brief **đúng**: 33×14sp, 2×16sp, 1×18sp (+ metronome
+18sp).
+
+**Tiêu đề nay đi qua MỘT style, không khai lại trong từng tệp.**
+`@style/TGDialogTitle` trong `values/styles.xml` (căn trái, 18sp, đậm, nền
+`rounded_top_bg`, padding 12dp) và biến thể `TGDialogTitle.Plain` (không dải,
+không padding) cho hộp tự lo padding. **Đổi cỡ tiêu đề từ nay chỉ sửa một
+chỗ** — đó là lý do chọn đường style thay vì sửa tay 37 tệp.
+
+Cùng họ, cũng trong `values/styles.xml`: `TGDialogSwitchRow` ·
+`TGDialogSwitchLabel` (15sp) · `TGDialogSwitch` · `TGDialogNavRow`.
+
+**Vạch trong đã mờ:** `#72241A12` → `#17241A12` (sáng), `#72FFFFFF` →
+`#1AFFFFFF` (tối), ở `rounded_top_bg` / `rounded_bottom_bg` của cả hai thư mục.
+Cơ chế **đã xác minh**, không phải đoán: hai tệp đó là `<shape>` **chỉ có
+`<stroke>`**, nên chúng vẽ viền quanh **cả bốn cạnh** của dải tiêu đề / dải
+chân. Viền **ngoài** hộp là của `rounded_dialog_bg_16dp_*` (`<stroke>` 1.5dp,
+cả chu vi) — nên làm mờ hai tệp kia **không** đụng tới viền ngoài.
+
+> **BẪY 53 — `scaleX`/`scaleY` thu nhỏ CẢ vùng chạm, không chỉ phần vẽ.**
+> T62 thu nhỏ công tắc bằng `scaleX/scaleY=0.8` cho cân với nhãn 15sp, vẫn để
+> `minWidth`/`minHeight` 48dp, và tưởng thế là xong. Đo bằng
+> `adb shell uiautomator dump` trên máy thật: công tắc báo **73 × 68px =
+> 41,7 × 38,9dp** — **dưới 48dp**. Lý do: `ViewGroup.dispatchTransformedTouchEvent`
+> đưa cú chạm qua **ma trận nghịch đảo** của view, nên vùng chạm co theo đúng
+> tỉ lệ 0.8. Chữa: `TGDialogUIUtils.expandSwitchTouchTarget(row, sw)` đặt một
+> `TouchDelegate` ≥ 48×48dp lên **hàng**, ô chữ nhật chỉ phủ quanh công tắc nên
+> **nhãn vẫn không bấm được**. Gọi trong `row.post()` — trước khi hàng đo xong
+> thì `getWidth()` = 0. Sau khi chạm, `uiautomator` báo **91 × 84px = 52,0 ×
+> 48,0dp**. **Luật: hễ dùng `scaleX/scaleY` lên thứ bấm được thì phải cấp
+> `TouchDelegate` đi kèm, không có ngoại lệ.**
+
+**Hàng "Màu bản nhạc"** nay là `TGDialogNavRow`: `cg_palette` (24dp) + nhãn
+15sp + `cg_caret_right` (20dp), cả hai icon `android:tint="@color/text_color_white"`.
+Hai icon mới chuyển tay từ Phosphor `regular` theo đường dẫn ngay trên.
+
+**Còn nợ, cố ý không làm:** 18 `CheckBox` ở 10 tệp chưa thành công tắc (việc
+riêng — **khi làm phải theo chuẩn công tắc ở trên, kể cả `TouchDelegate`**) ·
+hai nhãn trơn trong Tuỳ chọn hiển thị (`option_perspective_strength_label`,
+nhãn vòng chọn nốt) vẫn 14sp mặc định chứ chưa về 15sp.
+
+### Hộp thoại phải cập nhật bản nhạc NGAY — đã chữa ở T62
+
+Đúng điều chủ dự án muốn từ 28/11. Trước T62, gạt công tắc trong Tuỳ chọn hiển
+thị thì **bản nhạc phía sau không đổi gì** — đã tái hiện trên máy thật.
+
+Gốc: `TGSongViewController.updateTablature()` **chỉ** gọi
+`getLayoutPainter().refreshBuffer()` khi cờ `layoutReloaded == true`, tức chỉ
+sau khi đổi mức phóng. Lật một bit hiển thị không bật cờ đó, nên `redraw()`
+ngay sau dán lại **ảnh đệm cũ** — đúng **BẪY 5**. Mô hình và prefs đã đổi đúng
+(mở lại app là thấy), chỉ ảnh trên màn hình là cũ.
+
+Chữa: gọi `refreshLayoutPainter()` **giữa** `updateTablature()` và `redraw()`
+ở ba bộ lắng nghe Tab / Lời nhạc / Ghi chú; với Tên hợp âm và Sơ đồ hợp âm thì
+chỉ `refreshLayoutPainter()` + `redraw()` (hai action đó **tự** chạy
+`updateSong()`; gọi `updateTablature()` lần hai làm `TGNoteImpl.update()` đọc
+phải `beatGroup` rỗng → crash).
+
+**Luật rút ra:** hộp thoại nào đổi **nội dung vẽ** của bản nhạc mà muốn thấy
+ngay thì `updateTablature()` + `redraw()` là **chưa đủ** — phải chen
+`refreshLayoutPainter()` vào giữa.
+
 
 ## 7c. Khôi phục bài đang soạn (T54, 23/11)
 
