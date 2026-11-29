@@ -41,6 +41,7 @@ public class TGSongViewController implements TGController {
 	private TGSongViewAxisSelector axisSelector;
 	private TGSongViewSmartMenu smartMenu;
 	private TGNoteDragController noteDragController;
+	private TGTapNoteController tapNoteController;
 	private TGMarqueeController marqueeController;
 	private TGCaret caret;
 	private TGScroll scroll;
@@ -69,6 +70,7 @@ public class TGSongViewController implements TGController {
 		this.smartMenu = new TGSongViewSmartMenu(this);
 		this.axisSelector = new TGSongViewAxisSelector(this);
 		this.noteDragController = new TGNoteDragController(this);
+		this.tapNoteController = new TGTapNoteController(this);
 		this.marqueeController = new TGMarqueeController(this);
 
 		this.resetCaret();
@@ -263,6 +265,11 @@ public class TGSongViewController implements TGController {
 	/** Keo tha not tu bang mau (T11) + goi y dung tong (T13 muc 1). */
 	public TGNoteDragController getNoteDragController() {
 		return noteDragController;
+	}
+
+	/** Cham mot phat = ra not (T69). Duong THEM vao, keo-tha con nguyen. */
+	public TGTapNoteController getTapNoteController() {
+		return tapNoteController;
 	}
 
 	/**

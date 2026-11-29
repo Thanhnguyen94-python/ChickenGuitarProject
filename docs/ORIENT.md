@@ -1298,3 +1298,26 @@ Giờ mở từ launcher là vào thẳng bản nhạc. Gốc rễ xem BẪY 10 
 → `docs/TASKS.md` (sổ nhiệm vụ) · `docs/worklog/` (điểm dừng của từng nhiệm vụ
 đang chạy — **đọc file worklog trước khi tiếp tục một nhiệm vụ dở**).
 Thiết kế: canvas 9 bảng, link trong `TASKS.md`.
+
+## BẪY 56 — `adb.exe` là chương trình Windows, đừng đưa nó đường dẫn kiểu MSYS
+
+`export MSYS_NO_PATHCONV=1` chỉ ngăn Git Bash tự dịch đường dẫn; nó **không**
+dạy `adb.exe` đọc được `/d/...`. Chạy `adb install /d/01_PROJECTS/.../app-debug.apk`
+nhận về `failed to stat ... No such file or directory` — nghe như hỏng APK, thật
+ra chỉ sai kiểu đường dẫn.
+
+**Luật: đường dẫn phía MÁY TÍNH đưa cho `adb` luôn viết kiểu Windows
+(`D:/01_PROJECTS/...`). Đường dẫn phía ĐIỆN THOẠI (`/sdcard/...`) mới là thứ cần
+`MSYS_NO_PATHCONV=1` để khỏi bị dịch.** Một lệnh `adb push` dùng CẢ HAI kiểu
+trong cùng một dòng — đó là chỗ dễ nhầm. Gặp lúc làm T69, mất một lượt dựng.
+
+## BẪY 57 — `docs/ORIENT.md` LẪN cả NFC lẫn NFD, đừng tin ghi chú cũ
+
+Trước đây sổ ghi "TASKS.md là NFC, ORIENT.md là NFD". **Nửa sau không còn đúng:**
+đo ngày 29/11 thì ORIENT.md không thuần dạng nào cả. Hệ quả: một phép thay chuỗi
+tiếng Việt chuẩn hoá về NFD có thể **khớp không ra gì** ở đoạn NFC, và ngược lại —
+im lặng, không báo lỗi.
+
+**Luật: trước mỗi lần sửa tiếng Việt trong tài liệu, ĐO dạng của chính tệp đó
+ngay lúc ấy, đừng tra ghi chú.** Và luôn `assert` số lần khớp thay vì tin là có.
+Nếu chỉ nối thêm vào cuối tệp thì không vướng chuyện này.

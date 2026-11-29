@@ -198,6 +198,17 @@ public class TGSongViewGestureDetector extends GestureDetector.SimpleOnGestureLi
 		if( tgContext == null || !TGModeManager.getInstance(tgContext).canPointAtScore() ) {
 			return true;
 		}
+
+		// T69 - CHAM MOT PHAT = RA NOT. O che do Soan, mot cu cham vao cho trong
+		// trong khuon nhac chen luon mot not tai do; moi truong hop khac
+		// (che do Xem, cham trung not da co, cham ra ngoai khuon nhac) thi
+		// tapNoteController tra false va duong cu chay nguyen nhu truoc.
+		// Quyet dinh nam GON trong TGTapNoteController, khong rai ra day.
+		if( this.songView.getController().getTapNoteController().tap(e.getX(), e.getY()) ) {
+			// TGDropNoteAction tu dua con tro ve dung not vua dat - goi
+			// moveToAxisPosition nua la dich con tro hai lan.
+			return true;
+		}
 		this.moveToAxisPosition(e.getX(), e.getY(), false);
 
 		return true;
