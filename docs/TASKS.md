@@ -4,6 +4,32 @@ Cập nhật: 29/11/2026. Chủ dự án bổ sung nhiệm vụ trong quá trìn
 Claude giữ sổ này, giao việc cho tối đa **2 Agent** cùng lúc, và review kết quả
 trước khi báo lại.
 
+## Cách làm việc (chủ dự án chốt 29/11/2026)
+
+**Phòng dev ba cấp: chủ dự án › Claude (quản lý) › các Agent.**
+Chủ dự án **chỉ nói chuyện với Claude**. Claude không tự viết mã cho việc có
+tầm vóc — Claude **viết brief, mở Agent, nghiệm thu trên máy thật, commit + đẩy,
+rồi báo lại bằng tiếng Việt dễ hiểu**. Lý do chủ dự án nêu: token một phiên
+không đủ cho cả sửa lỗi lẫn làm tính năng mới, và họ không chuyên dev nên
+brief đi thẳng từ họ sang Agent sẽ thiếu.
+
+Ngoại lệ duy nhất Claude tự làm: sửa một–hai dòng, đổi một chuỗi, cập nhật sổ
+— mở Agent cho những việc đó còn tốn hơn chính việc. **Người soi không bao giờ
+là Agent vừa viết.**
+
+**Thứ tự ưu tiên (29/11):**
+
+1. **Trải nghiệm SOẬN NHẠC** — chủ dự án đánh giá *"lỗi thời và kém xa các app
+   khác"*, và: *"app soạn nhạc mà soạn nhạc là trở ngại thì thua rồi"*. Đây là
+   thước đo thật của dự án, xếp trên mọi thứ khác.
+2. **Việc BÊN TRONG app** — lỗi đang gặp và tính năng mới.
+3. **Việc NGOÀI app** — trang Google Play, tài liệu, giấy tờ. **Làm sau.**
+
+**Luật ngôn ngữ thường trực:** ưu tiên **Tiếng Việt > Anh > Trung**, ở mọi nơi
+— trong app, trên Google Play, trong tài liệu, bất kỳ đâu.
+
+---
+
 ## NỢ ĐANG CHỜ
 
 **LUẬT:** một nhiệm vụ **chưa được coi là đóng** cho tới khi mọi món nợ của nó có
@@ -19,9 +45,9 @@ rồi thì **không chép vào đây**.
 
 | Món nợ | Từ đâu | Vì sao chưa làm / chặn ở đâu |
 |---|---|---|
-| Thư viện xuất PDF `itextpdf 5.5.13.3` mang giấy phép **AGPL** trong một app có bán gói trả phí | Tồn đọng kỹ thuật, `BRIEF.md` | Phải thay thư viện hoặc mua giấy phép — đụng tiền nên **chỉ chủ dự án quyết được**. Làm cùng T5 (xuất PDF) |
+| Thư viện xuất PDF `itextpdf 5.5.13.3` mang giấy phép **AGPL** trong một app có bán gói trả phí | Tồn đọng kỹ thuật, `BRIEF.md` | **ĐÃ QUYẾT 29/11: bỏ hẳn `itextpdf`, chuyển sang thư viện không cần giấy phép.** Không mua giấy phép. Claude tự chọn thư viện thay thế, không hỏi lại. Làm cùng T5 (xuất PDF) |
 | Trước khi phát hành phải kiểm lại **ba cờ của bản debug**: `FORCE_TEST_ADS=false`, giới hạn 3 lần lưu còn nguyên, Premium không tự mở | T42, T43 | Hai `BuildConfig.DEBUG` đang nới giới hạn lưu và mở Premium. Lọt lên bản release là mất tiền thật. Chưa có checklist chạy được, chỉ là ghi chú rải trong sổ |
-| Đường Premium của người **đã đăng nhập** chưa ai kiểm nổi: đăng xuất, giới hạn 2 máy, `DEVICE_LIMIT_REACHED`, `DEVICE_DISABLED` | T30 | Máy thử không có tài khoản thật và không có mật khẩu để đăng nhập |
+| Đường Premium của người **đã đăng nhập** chưa ai kiểm nổi: đăng xuất, giới hạn 2 máy, `DEVICE_LIMIT_REACHED`, `DEVICE_DISABLED` | T30 | **HẾT CHẬN 29/11: máy thử và tài khoản Google của chủ dự án đã được cấp quyền kiểm thử trên Google Play.** Kiểm được rồi — không còn lý do hoãn |
 | Nhập tệp `.gp5` **xoá lặng 4 dòng lời** (định dạng chứa 5 dòng, app lấy 1 rồi vứt 4). Mở ra lưu lại là mất vĩnh viễn, không báo gì | T12 | Đã kiểm còn đúng (`GP5InputStream.readLyrics`, vòng `for i<4` đọc rồi bỏ). Phải sửa từ tầng dữ liệu (`TGTrack` chứa **danh sách** `TGLyric`) + định dạng `.cg` → việc riêng, chưa mở |
 | **CẦN XÁC MINH** — nghi mất chữ Việt **hai dấu** khi nhập `.gp5`: tên bài ra "ANH CÒN N EM" (mất Ợ), tác giả "Anh Bng" (mất ằ); chữ một dấu (Ò) bình thường | chủ dự án 28/11 | Nghi bảng mã lúc đọc GP5. Đã tra: `GTPSettings` mặc định lấy `System.getProperty("file.encoding")`, và `readString` nhận **độ dài theo byte** — chữ Việt hai dấu là 3 byte UTF-8, chữ một dấu 2 byte, khớp với triệu chứng. **Chưa dựng lại được**, và trang Cài đặt (`KEY_CHARSET`) **không có đường vào** (xem mức Vừa) |
 | Lỗi đua nhau `TGTransportCache.getPlayBeat()` → hộp thoại "Error: TGBeat.countVoices() on a null object" đập vào mặt **giữa lúc đang phát nhạc** | T32, BẪY 17 | Đã kiểm: trong tệp **không có một chữ `synchronized` nào**. Bên trong lại chờ khoá của luồng phát → thêm một monitor nữa là công thức deadlock. Phải làm riêng, cẩn thận |
@@ -29,8 +55,10 @@ rồi thì **không chép vào đây**.
 | Bỏ **làm mờ nền toàn màn hình** khi mở hộp thoại, và **đẩy hộp thoại "áp dụng tại chỗ" ra mép màn hình** để còn thấy bản nhạc | T21 (chủ dự án nêu 15/11) | Nằm im hai tuần vì bị gộp vào một đợt không bao giờ chạy. Đợt hộp thoại đang chạy (Agent khác) chỉ gộp kiểu kính — **phần đẩy ra mép vẫn còn nợ kể cả sau đợt đó** |
 | Chữ trắng trên nền hổ phách ở chế độ tối: nút OK hộp Máy gõ nhịp **1,79:1** (BẪY 52) và thanh tab ngăn kéo `Tập tin`/`Tài khoản` ~**2,1:1** | T47, T58, T59 | Cả hai là nợ **có sẵn từ T45a**, không phải T47 gây ra. Cách chữa đã đo sẵn: một token `@color/onPrimary` (6,43:1 / 9,50:1). **Đừng** dùng `wood`/`ebony` — hỏng ở chế độ sáng |
 | Xoá sạch lời trong hộp thoại **Lời nhạc** thì lời **vẫn còn** trên bản nhạc | T56 | Chưa truy ra gốc. Có từ trước T56 và không liên quan bố cục → việc riêng, chưa ai nhận |
-| Trang giới thiệu CH Play **thiếu tiếng Việt và tiếng Trung** (`fastlane/` chỉ có 6 thứ tiếng châu Âu: de, en-US, es, fr, it, pl) | `BRIEF.md` 28/11 | Mô tả tiếng Việt đang điền tay vào Play Console. Việc nhỏ, không đụng mã, nhưng **đụng trang bán hàng nên phải hỏi trước khi đẩy lên Play** |
-| Lệch giữa lời trên store ("LƯU TRỮ KHÔNG GIỚI HẠN") và mã đang chặn **3 lần lưu mỗi ngày** | `BRIEF.md` | **Chủ dự án CHƯA QUYẾT**, đang chờ số liệu RevenueCat / Play Console. Tới khi có quyết định: **không ai được tự đổi `SaveLimitManager`** |
+| **Làm lại thao tác SOẮN NHẠC** — chủ dự án: *"lỗi thời và kém xa các app khác"*, *"app soạn nhạc mà soạn nhạc là trở ngại thì thua rồi"* | chủ dự án 29/11 | **ƯU TIÊN SỐ 1.** Chưa mở. Chủ dự án yêu cầu **Claude tự đưa phương án**, không hỏi lại họ. Phải đo app đối thủ trước, không được đoán |
+| **Nút chuyển ngôn ngữ ngay trong app** | chủ dự án 29/11 | Việc mới. App đã có 24 bộ chuỗi nhưng người dùng **không có đường đổi**, phải đổi ngôn ngữ cả máy. Liên quan: trang **Cài đặt không có đường vào** (mức Vừa) — nên làm cùng một đợt |
+| Trang giới thiệu CH Play **thiếu tiếng Việt và tiếng Trung** (`fastlane/` chỉ có 6 thứ tiếng châu Âu: de, en-US, es, fr, it, pl) | `BRIEF.md` 28/11 | **LUẬT NGÔN NGỮ 29/11: ưu tiên Tiếng Việt > Anh > Trung, ở MỌI nơi** (trong app, Google Play, tài liệu). Chủ dự án: *"tôi không cần biết trước đây có bao nhiêu ngôn ngữ"* — cứ áp luật mới. Việc **ngoài app**, làm sau |
+| Lệch giữa lời trên store ("LƯU TRỮ KHÔNG GIỚI HẠN") và mã đang chặn **3 lần lưu mỗi ngày** | `BRIEF.md` | **ĐÃ QUYẾT 29/11: giữ nguyên 3 lần/ngày, CỐ Ý**, để thúc người dùng nâng cấp. **Không ai được nới `SaveLimitManager`.** Việc cần làm là **sửa lời trên store cho khớp**, không phải ngược lại — việc **ngoài app**, làm sau |
 
 ### Vừa — xấu, khó dùng, hoặc nợ kỹ thuật sẽ đắt dần
 
