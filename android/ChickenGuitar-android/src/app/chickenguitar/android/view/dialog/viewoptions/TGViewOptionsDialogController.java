@@ -167,6 +167,13 @@ public class TGViewOptionsDialogController implements TGDialogController {
                     // co the chua kip doi.
                     TGViewOptionsPrefs.save(activity, TGViewOptionsPrefs.KEY_TABLATURE, isChecked);
                     TGSongViewController.getInstance(tgContext).updateTablature();
+                    // BAY 5 (T62): updateTablature() chi goi refreshBuffer()
+                    // khi layoutReloaded == true, tuc CHI sau khi doi muc phong.
+                    // Doi bit hien thi thi co nay la false, nen redraw() ngay
+                    // sau do dan lai ANH DEM CU va ban nhac khong doi gi -
+                    // da thay that tren may: gat "Hien tab" tat, tab van con.
+                    // Phai don anh dem TAY o day.
+                    TGSongViewController.getInstance(tgContext).refreshLayoutPainter();
                     TGSongViewController.getInstance(tgContext).redraw();
                 }
             }
@@ -184,6 +191,13 @@ public class TGViewOptionsDialogController implements TGDialogController {
                     // co the chua kip doi.
                     TGViewOptionsPrefs.save(activity, TGViewOptionsPrefs.KEY_LYRICS, isChecked);
                     TGSongViewController.getInstance(tgContext).updateTablature();
+                    // BAY 5 (T62): updateTablature() chi goi refreshBuffer()
+                    // khi layoutReloaded == true, tuc CHI sau khi doi muc phong.
+                    // Doi bit hien thi thi co nay la false, nen redraw() ngay
+                    // sau do dan lai ANH DEM CU va ban nhac khong doi gi -
+                    // da thay that tren may: gat "Hien tab" tat, tab van con.
+                    // Phai don anh dem TAY o day.
+                    TGSongViewController.getInstance(tgContext).refreshLayoutPainter();
                     TGSongViewController.getInstance(tgContext).redraw();
                 }
             }
@@ -201,6 +215,13 @@ public class TGViewOptionsDialogController implements TGDialogController {
                     // co the chua kip doi.
                     TGViewOptionsPrefs.save(activity, TGViewOptionsPrefs.KEY_TEXT, isChecked);
                     TGSongViewController.getInstance(tgContext).updateTablature();
+                    // BAY 5 (T62): updateTablature() chi goi refreshBuffer()
+                    // khi layoutReloaded == true, tuc CHI sau khi doi muc phong.
+                    // Doi bit hien thi thi co nay la false, nen redraw() ngay
+                    // sau do dan lai ANH DEM CU va ban nhac khong doi gi -
+                    // da thay that tren may: gat "Hien tab" tat, tab van con.
+                    // Phai don anh dem TAY o day.
+                    TGSongViewController.getInstance(tgContext).refreshLayoutPainter();
                     TGSongViewController.getInstance(tgContext).redraw();
                 }
             }
@@ -242,6 +263,12 @@ public class TGViewOptionsDialogController implements TGDialogController {
                     // process(): TGActionProcessor chay bat dong bo nen style
                     // co the chua kip doi.
                     TGViewOptionsPrefs.save(activity, TGViewOptionsPrefs.KEY_CHORD_NAME, isChecked);
+                    // BAY 5 (T62): hai action hop am tu chay updateSong()+redraw()
+                    // nhung KHONG don anh dem, nen ket qua van la anh cu. Chi
+                    // don anh dem + xin ve lai o day; TUYET DOI khong goi them
+                    // updateTablature() (crash - xem chu thich o tren).
+                    TGSongViewController.getInstance(tgContext).refreshLayoutPainter();
+                    TGSongViewController.getInstance(tgContext).redraw();
                 }
             }
         });
@@ -258,6 +285,12 @@ public class TGViewOptionsDialogController implements TGDialogController {
                     // process(): TGActionProcessor chay bat dong bo nen style
                     // co the chua kip doi.
                     TGViewOptionsPrefs.save(activity, TGViewOptionsPrefs.KEY_CHORD_DIAGRAM, isChecked);
+                    // BAY 5 (T62): hai action hop am tu chay updateSong()+redraw()
+                    // nhung KHONG don anh dem, nen ket qua van la anh cu. Chi
+                    // don anh dem + xin ve lai o day; TUYET DOI khong goi them
+                    // updateTablature() (crash - xem chu thich o tren).
+                    TGSongViewController.getInstance(tgContext).refreshLayoutPainter();
+                    TGSongViewController.getInstance(tgContext).redraw();
                 }
             }
         });
