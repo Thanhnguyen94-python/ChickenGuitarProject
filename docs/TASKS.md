@@ -52,7 +52,6 @@ rồi thì **không chép vào đây**.
 | Hộp **Phím tắt**: còn lẫn "**Xóa**" và "**Xoá**" giữa các chuỗi | T64, 29/11 | Hai lỗi nặng hơn đã sửa ở T65 ("Đặt ngăn", "Mở menu Xem"). Còn lại là chuyện thống nhất một cách viết trên toàn bộ tệp chuỗi, nên gom vào một lượt riêng |
 | **Test chưa bao giờ chạy** (4 module có `src/test/` mà không module nào khai `testImplementation`/junit) và `lint.xml` **rỗng**, chưa từng có cổng chặn lint | Tồn đọng kỹ thuật | Chưa ai mở việc. Test không biên dịch được thì coi như không tồn tại |
 
-| Hộp **Phím tắt** không với tới được **nút Đóng** | T65, 29/11 | Thấy khi nghiệm thu T65: cuộn hết danh sách thì thân hộp cũng hết, `btn_close` nằm ngoài vùng cuộn. Đóng được bằng cách chạm ra ngoài nên không chặn người dùng, nhưng trái luật "mọi hộp thoại phải có đường thoát nhìn thấy được" |
 ### Thấp — dọn dẹp, chưa ai thấy
 
 | Món nợ | Từ đâu | Vì sao chưa làm / chặn ở đâu |

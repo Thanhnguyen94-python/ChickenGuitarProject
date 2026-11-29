@@ -1049,6 +1049,27 @@ cả chu vi) — nên làm mờ hai tệp kia **không** đụng tới viền ng
 > bao giờ co view bằng `scaleX/scaleY`.** Transform của view là thứ người khác
 > ghi đè được; dimen thì không.
 
+> **BẪY 55 — `ScrollView` đặt `wrap_content` trong `LinearLayout` dọc sẽ đẩy
+> thanh nút xuống ngoài màn hình.**
+> Hộp **Phím tắt** (T65) có 23 dòng; cuộn hết danh sách thì thân hộp cũng hết,
+> `btn_close` **không bao giờ nhìn thấy được**. Cơ chế: `LinearLayout` dọc đo
+> từng con theo thứ tự; một `ScrollView` `wrap_content` đòi **toàn bộ chiều cao
+> nội dung**, ăn hết chỗ còn lại, và con đứng sau nó bị đẩy ra khỏi vùng vẽ —
+> không có cảnh báo nào, không crash, chỉ là mất nút.
+>
+> **Chữa (T66):** `layout_height="0dp"` + `layout_weight="1"` cho `ScrollView`.
+> Khi đó các con **không có weight** (tiêu đề, thanh nút) được chia chỗ trước,
+> phần thừa mới về vùng cuộn. Đây đúng là cách `dialog_track_manager.xml` đang
+> làm (`RecyclerView` `0dp` + `weight=1`) — **chuẩn của dự án, không phải phát
+> minh mới**.
+>
+> **Luật: trong một hộp thoại `match_parent`, vùng cuộn luôn là `0dp` +
+> `weight=1`. Thấy `ScrollView` `wrap_content` có anh em đứng sau là một lỗi,
+> dù hôm nay danh sách còn ngắn.** Đã rà cả thư mục `res/layout`
+> (T66): chỉ còn `dialog_context_grid.xml` có `ScrollView` `wrap_content` dưới
+> một gốc `match_parent`, nhưng **không có anh em nào đứng sau nó** nên không
+> dính bậy. `dialog_view_options.xml` có gốc `wrap_content`, cũng không dính.
+
 **Hàng "Màu bản nhạc"** nay là `TGDialogNavRow`: `cg_palette` (24dp) + nhãn
 15sp + `cg_caret_right` (20dp), cả hai icon `android:tint="@color/text_color_white"`.
 Hai icon mới chuyển tay từ Phosphor `regular` theo đường dẫn ngay trên.
