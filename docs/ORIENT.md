@@ -927,6 +927,51 @@ T21 có phần "đẩy hộp áp dụng tại chỗ ra mép thành bảng bên /
 **chưa làm, cố ý** (chủ dự án chốt 28/11: "làm gọn trước"). Hộp thoại vẫn nằm
 giữa. Đừng tự ý dời.
 
+### Bố cục — cái gì phải ĐỒNG NHẤT, cái gì được phép khác (T62, 29/11)
+
+Chủ dự án nêu 29/11 sau khi xem Agent thao tác, rồi **tự kiểm lại và đính chính
+một phần**: *"các hộp thoại không đồng nhất header/footer vì có hộp thoại cần
+button có hộp thoại không"*. Đúng — nên mục này nói rõ **ranh giới** giữa cái
+phải giống nhau và cái được phép khác. Trước T62 đo được: tiêu đề có **ba cỡ
+chữ 14/16/18sp**, và **1 trong 43 hộp căn giữa** còn lại căn trái.
+
+**PHẢI đồng nhất ở cả 43 hộp:**
+
+| Thứ | Luật | Vì sao |
+|---|---|---|
+| **Tiêu đề** | **căn TRÁI, 18sp, đậm** | 42/43 hộp vốn đã căn trái (sửa ít nhất) · đúng nếp Android · tiêu đề tiếng Việt dài xuống dòng thì căn trái vẫn thẳng, căn giữa thì lệch |
+| **Vạch ngăn bên trong** (header–body–footer) | **mờ**: `#17241A12` (sáng) / `#1AFFFFFF` (tối) | Xem luật hai loại đường kẻ ngay dưới |
+| **Viền ngoài hộp** | giữ tương phản ≥3:1 | Nó tách hộp khỏi tờ nhạc — đây là ranh giới thật |
+| **Công tắc** | nhỏ, cân với chữ 15sp · **chỉ công tắc bấm được, nhãn KHÔNG** · vùng chạm vô hình **48×48dp** | Xem luật công tắc ngay dưới |
+| **Hàng mở sang trang khác** | **icon + nhãn + mũi tên `›`**, không phải chữ trơn | Chủ dự án: *"app thì cần có icon mới thể hiện chứ text không nhìn như trên windows"* |
+
+**ĐƯỢC PHÉP khác nhau — đừng ép:** có nút ở chân hay không · có vạch chân hay
+không · ruột là danh sách, hàng công tắc hay biểu mẫu. Chủ dự án đã chỉ ra đó là
+khác biệt **có lý do**, không phải lộn xộn. Ép giống nhau là làm hỏng chức năng
+để lấy vẻ đều.
+
+**Hai loại đường kẻ, đừng lẫn.** Viền **NGOÀI** phải đủ tương phản vì nó là ranh
+giới thật giữa hộp và bản nhạc phía sau. Vạch **TRONG** chỉ là trang trí — thứ
+bậc đã do cỡ chữ và khoảng trắng gánh rồi — nên để mờ, hộp sẽ trông liền một
+khối. Ngưỡng 3:1 của WCAG áp cho **ranh giới mang thông tin**, không áp cho vạch
+trang trí dư thừa.
+
+**Công tắc: nhỏ mà vẫn dễ bấm.** Chủ dự án yêu cầu **bỏ chạm-vào-nhãn**, lý do
+nêu rõ: *"người dùng cũng sẽ sai lầm như tôi, rồi báo app lỗi"* — một hàng mà
+chạm chỗ nào cũng ăn thì không ai đoán được ranh giới. **Nhưng bỏ chạm-vào-nhãn
+mà không làm bước thứ hai là đổi một lỗi lấy một lỗi nặng hơn**: vùng chạm co
+xuống còn cỡ hình vẽ của công tắc, nhỏ hơn mức **48dp** mà `CLAUDE.md` đặt làm
+luật, và người dùng sẽ trượt **nhiều hơn** trước. Nên luôn đi đôi:
+**chỉ công tắc là nút + cấp cho nó vùng chạm vô hình 48×48dp** (`TouchDelegate`
+hoặc `minWidth`/`minHeight`), và **gợn sóng bó quanh công tắc** để bấm đâu loé đó.
+
+**Icon lấy từ Phosphor**, bộ mà app đã dùng sẵn (`cg_arrow_fat_line_*` chính là
+Phosphor, `viewportWidth/Height = 256`). Nguon: `D:\01_PROJECTS\9.Icon_Lib\`
+`phosphor-icons\SVGs
+egular\`. Đặt tên `cg_<ten-phosphor>.xml`, đổi
+`stroke="currentColor"` thành `android:strokeColor`, giữ `stroke-width="16"`.
+**Đừng tự vẽ icon mới** khi Phosphor đã có — và đừng trộn bộ icon khác vào.
+
 ## 7c. Khôi phục bài đang soạn (T54, 23/11)
 
 | Thứ | Ở đâu |
