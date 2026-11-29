@@ -2,6 +2,10 @@ package app.chickenguitar.io.gtp;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
+import java.nio.charset.Charset;
+import java.nio.charset.CharsetDecoder;
+import java.nio.charset.CodingErrorAction;
 
 import app.chickenguitar.io.base.TGFileFormatException;
 import app.chickenguitar.io.base.TGSongReader;
@@ -137,9 +141,31 @@ public abstract class GTPInputStream extends GTPFileFormat implements TGSongRead
 		return readStringByteSizeOfInteger( getSettings().getCharset() );
 	}
 
+	/**
+	 * T74: doc chuoi trong tep Guitar Pro - thu UTF-8 TRUOC, roi moi den bang ma cu.
+	 *
+	 * Tep do CHINH app nay ghi ra (tu ban co sua T74) la UTF-8, nen phai doc
+	 * UTF-8 thi tieng Viet moi con nguyen. Tep cu - do Guitar Pro tren Windows
+	 * hay do chinh app nay ghi TRUOC khi sua - la bang ma mot byte
+	 * (ISO-8859-15 / cp1252): chuoi do gan nhu luon KHONG hop le trong UTF-8,
+	 * nen phep thu ben duoi se that bai va roi xuong nhanh cu. Nho vay sua nay
+	 * khong lam hong bat cu tep cu nao.
+	 *
+	 * Phai dung CharsetDecoder voi REPORT: `new String(bytes, UTF_8)` am tham
+	 * doi byte hong thanh U+FFFD chu khong bao loi, nen khong phan biet duoc
+	 * "that su la UTF-8" voi "rac".
+	 */
 	private String newString(byte[] bytes, int length, String charset) {
 		try {
-			return new String(new String(bytes, 0, length, charset).getBytes(DEFAULT_TG_CHARSET), DEFAULT_TG_CHARSET);
+			CharsetDecoder decoder = Charset.forName(DEFAULT_TG_CHARSET).newDecoder();
+			decoder.onMalformedInput(CodingErrorAction.REPORT);
+			decoder.onUnmappableCharacter(CodingErrorAction.REPORT);
+			return decoder.decode(ByteBuffer.wrap(bytes, 0, length)).toString();
+		} catch (Throwable e) {
+			// Khong phai UTF-8 -> tep cu, doc tiep bang bang ma cau hinh.
+		}
+		try {
+			return new String(bytes, 0, length, charset);
 		} catch (Throwable e) {
 			e.printStackTrace();
 		}

@@ -81,19 +81,53 @@ public abstract class GTPOutputStream extends GTPFileFormat implements TGSongWri
 		this.writeString( bytes , 0 );
 	}
 
+	/**
+	 * T74: GHI chu bang UTF-8, KHONG dung bang ma cau hinh (ISO-8859-15).
+	 *
+	 * Vi sao: `String.getBytes("ISO-8859-15")` tren Android thay MOI ky tu
+	 * ngoai Latin-1 bang byte 0x1A (SUB). Chu tieng Viet co ca dau mu/moc lan
+	 * dau thanh (o-mu-sac U+1ED1, u-moc U+1B0, ...) deu nam ngoai bang ma do,
+	 * nen luu xong la chu bien mat VINH VIEN khoi tep - khong phai ve sai,
+	 * ma la mat du lieu. Ghi UTF-8 thi khong mat gi; ben doc (GTPInputStream)
+	 * tu nhan ra UTF-8 va van doc duoc tep cu bang bang ma cu.
+	 */
 	protected void writeStringInteger(String string) throws IOException {
-		this.writeStringInteger(string, getSettings().getCharset());
+		this.writeStringInteger(string, DEFAULT_TG_CHARSET);
+	}
+
+	/**
+	 * T74b: cat chuoi cho vua o co dinh ma KHONG lam vo ky tu.
+	 *
+	 * Truong nay dai co dinh (30/40 byte). Thoi ISO-8859-15 moi chu la 1 byte
+	 * nen cat o dau cung lanh. Nay ghi UTF-8, mot chu tieng Viet chiem 2-3
+	 * byte, cat giua chung se de lai NUA ky tu -> ben doc thay UTF-8 khong hop
+	 * le, roi xuong nhanh bang ma cu, va ca truong do thanh rac.
+	 *
+	 * Byte noi tiep trong UTF-8 luon co dang 10xxxxxx, nen lui lai toi khi gap
+	 * byte mo dau thi cat - bo ca ky tu do thay vi de lai nua cai.
+	 */
+	private static byte[] cutUtf8(byte[] bytes, int max) {
+		if( max <= 0 || bytes.length <= max ) {
+			return bytes;
+		}
+		int end = max;
+		while( end > 0 && (bytes[end] & 0xC0) == 0x80 ) {
+			end--;
+		}
+		byte[] out = new byte[end];
+		System.arraycopy(bytes, 0, out, 0, end);
+		return out;
 	}
 
 	protected void writeStringByte(String string, int size, String charset) throws IOException {
-		byte[] bytes = string.getBytes(charset);
+		byte[] bytes = cutUtf8(string.getBytes(charset), size);
 		this.writeByte( (byte)( size == 0 || size > bytes.length ? bytes.length : size ));
 		this.writeString( bytes , size );
 		this.skipBytes( size - bytes.length );
 	}
 
 	protected void writeStringByte(String string, int size) throws IOException {
-		this.writeStringByte(string, size, getSettings().getCharset());
+		this.writeStringByte(string, size, DEFAULT_TG_CHARSET);
 	}
 
 	protected void writeStringByteSizeOfInteger(String string, String charset) throws IOException {
@@ -103,7 +137,7 @@ public abstract class GTPOutputStream extends GTPFileFormat implements TGSongWri
 	}
 
 	protected void writeStringByteSizeOfInteger(String string) throws IOException {
-		writeStringByteSizeOfInteger(string, getSettings().getCharset());
+		writeStringByteSizeOfInteger(string, DEFAULT_TG_CHARSET);
 	}
 
 	protected void close() throws IOException{
