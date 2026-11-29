@@ -71,11 +71,11 @@
 	<string name="action_transport_play">Phát</string>
 	<string name="action_transport_stop">Ngừng phát</string>
 	<string name="action_transport_metronome">Dậm nhịp</string>
-	<!-- <string name="action_transport_count_down"></string> -->
+	<string name="action_transport_count_down">Đếm vào</string>
 	<string name="action_transport_mode">Chế độ phát</string>
 	<!-- <string name="action_transport_set_loop_start"></string> -->
 	<!-- <string name="action_transport_set_loop_end"></string> -->
-	<!-- <string name="action_transport_highlight_played_beat"></string> -->
+	<string name="action_transport_highlight_played_beat">Tô sáng phách đang phát</string>
 
 	<!-- <string name="action_go_up"></string> -->
 	<!-- <string name="action_go_down"></string> -->
@@ -377,7 +377,7 @@
 
 	<!-- Measure add dialog -->
 	<string name="measure_add_dlg_title">Thêm ô nhịp</string>
-	<!-- <string name="measure_add_dlg_count_label"></string> -->
+	<string name="measure_add_dlg_count_label">Số ô nhịp:</string>
 	<string name="measure_add_dlg_options_before_position">Thêm ô nhịp vào trước vị trí hiện tại</string>
 	<string name="measure_add_dlg_options_after_position">Thêm ô nhịp vào sau vị trí hiện tại</string>
 	<string name="measure_add_dlg_options_at_end">Thêm ô nhịp vào cuối</string>
