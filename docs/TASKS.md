@@ -3704,3 +3704,53 @@ Chua lam bay gio, nhung **phai thiet ke sao cho sau nay lam duoc re**:
   khi ho da quen.
 - Moi nut cong cu phai co san mot cau giai thich ngan **bang tieng Viet** ngay
   tu luc tao - dung de sau roi di dien nguoc.
+
+## T78 - Danh bong cua so soan nhac (30/11/2026)
+
+Sau khi chu du an test T77, 6 muc. Da lam 5, muc 4 la cau hoi nen tra loi.
+
+1. **Bo "co dien / hien dai" cho sach ma** -> da sach tu T77. Chi con MOT dong
+   chu thich trong `TGComposeWindowController` nhac den ten lop cu. (Con ban
+   chep trong `.idea/copilotDiffState.xml` - do la trang thai Android Studio,
+   khong bien dich, khong dung vao.)
+
+2. **Ep man hinh ngang KHONG CHAY** - chu du an dung, toi sai.
+   **Nguyen nhan:** Android 16 + app nham `targetSdk 36`, may 822dp (>= 600dp)
+   -> he dieu hanh **bo qua moi rang buoc huong man hinh**, ke ca
+   `setRequestedOrientation`. Khong phai loi ma; ma T77 viet dung nhung bi phot lo.
+   Tai lieu: developer.android.com/develop/adaptive-apps/guides/app-orientation-aspect-ratio-resizability
+   **Quyet dinh:** KHONG dung duong lach `PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY`
+   (tam thoi, mat o API 37, lai ep ca app vao che do tuong thich). Thay vao do
+   **go han ep xoay** va lam cua so dung duoc ca doc lan ngang.
+   -> Muc 2 cua so no T77 ("ep ca app xoay ngang") **dong lai, khong lam duoc**.
+   **GIU** `configChanges="orientation|screenSize"`: no doc lap voi viec ep, va
+   no la cai chan khong cho xoay may day nguoi dung ra khoi che do Soan.
+
+3. **"Hien chu" thuong truc** - bo cong tac, bo `KEY_SHOW_LABELS`, chu luon hien
+   (10sp, mot dong). Nhan giu VAN hien ten day du - giu co y cho T76.
+   -> Gach dau dong "cong tac nen bat san" trong T76 **het hieu luc**.
+
+4. **Cac kieu soan khac** (can dan / cham keo / but) - **chua trien khai, khong
+   phai miss**. T77 co y khong dung dai the khi moi co mot the.
+   T79 = the Can dan (dung lai `FretboardView`), T80 = the Cong cu.
+
+5. **Bo icon xoa not thua** tren thanh cong cu -> da go `ImageButton
+   action_delete_note_or_rest` khoi `activity_tg.xml`. Id va drawable VAN con:
+   trinh don ngu canh (`menu_beat`, `menu_selected_beat`), hop Gioi thieu, va
+   nut Xoa not trong chinh cua so soan nhac.
+
+6. **Thu gon xau** - dung, da xem anh. Truoc: mot tam chu nhat rong ngang trong
+   ruong. Gio: mot **vien thuoc 64x48dp** bo tron het, giua la mui ten len, cham
+   vao chinh no la mo lai, van keo di duoc.
+
+**Toi tu kiem lai tren may** (khong chi tin bao cao Agent): dung ngang -> the
+Soan, toolbar da het icon xoa not, chu hien duoi icon; thu gon -> vien thuoc;
+cham vien thuoc -> mo lai; xoay sang DOC -> **van o che do Soan**, cua so co lai
+vua man hinh, khong che ban nhac. Da tra may ve nguyen trang (tu xoay = bat).
+
+**Chua kiem duoc:** khong bam phim so nao vi ban nhac dang mo la viec dang lam
+do cua chu du an - bam la sua that. Chi bam Lui/Tien con tro roi dua lai cho cu.
+
+**No moi ghi so:** chuoi `action_delete_note_or_rest` chua dich tieng Viet
+(`values-b+vi` dang de trong) - trinh don ngu canh hien chu Anh. Trai uu tien
+Viet > Anh > Trung. Chua sua o T78 vi ngoai pham vi.

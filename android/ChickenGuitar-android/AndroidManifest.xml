@@ -40,12 +40,15 @@
 			android:exported="true" />
 
 		<!--
-		  `orientation|screenSize` trong configChanges la BAT BUOC cho T77, khong
-		  phai toi uu: che do Soan tu ep man hinh ngang. Neu Android duoc phep
-		  dung lai Activity khi xoay thi `onCreate` goi `TGModeManager.reset()`
-		  dua che do ve Xem, roi app tra lai tu do xoay va may xoay nguoc - app
-		  lat qua lat lai, nguoi dung bi day ra khoi che do Soan. Xem
-		  `TGActivity.applyModeOrientation`.
+		  `orientation|screenSize` trong configChanges la BAT BUOC, khong phai toi
+		  uu: khong khai thi xoay may DUNG LAI Activity, `onCreate` goi
+		  `TGModeManager.reset()` dua che do ve Xem - nguoi dung bi day ra khoi
+		  che do Soan moi lan xoay may. Giu lai thi xoay may chi la mot lan ve lai
+		  to nhac (`TGActivity.onConfigurationChanged` -> `redraw()`).
+
+		  T78: KHONG ep huong man hinh nua. Android 16 voi app nham API 36 bo qua
+		  moi rang buoc huong man hinh tren man hinh lon (sw >= 600dp), ke ca
+		  `setRequestedOrientation`. Cua so soan nhac dung duoc o ca doc lan ngang.
 		-->
 		<activity
 			android:name="app.chickenguitar.android.activity.TGActivity"

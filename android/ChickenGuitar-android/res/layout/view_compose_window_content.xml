@@ -5,16 +5,29 @@
   ma mau trong XML chi duoc tra MOT lan luc thoi layout - BAY 41 / T59. Tach ra
   thi `TGComposeWindowView.reloadThemeColors()` thoi lai duoc ca cum bang dung
   mot lenh, thay vi phai di dat lai tung mau cua hang chuc view con.
+
+  T78 - BE RONG: `match_parent`. Be rong that do `TGComposeWindowView.onMeasure`
+  quyet dinh: 336dp o man hinh rong, nhung khong bao gio qua 92% be rong khung,
+  nen o man hinh DOC cua so khong tran ra ngoai va khong che het ban nhac. Dung
+  dat lai so dp co dinh o day.
+
+  T78 - CHU DUOI ICON hien THUONG TRUC (cong tac cu da bo). Nhan giu mot nut van
+  hien ten day du qua TooltipCompat - cho de giai thich dai hon chu ngan duoi icon.
 -->
 <LinearLayout
 	xmlns:android="http://schemas.android.com/apk/res/android"
-	android:layout_width="336dp"
+	android:layout_width="match_parent"
 	android:layout_height="wrap_content"
 	android:orientation="vertical">
 
 	<!--
 	  THANH TAY CAM - cho duy nhat keo duoc. Cao 48dp: ban mau dau tien cao
 	  22 va chu du an yeu cau gap doi, 48 cung dung bang vung cham toi thieu.
+
+	  T78: luc THU GON ca cua so chi con dung thanh nay, va no bi bop lai thanh
+	  mot vien thuoc 64dp (xem `TGComposeWindowView.applyCollapsed`) - khong con
+	  mot tam chu nhat rong ngang trong ruong. Luc do hinh ve giua doi thanh mui
+	  ten len, nut rieng o goc bi an, va CHAM vao chinh thanh nay la mo lai.
 	-->
 	<FrameLayout
 		android:id="@+id/compose_handle"
@@ -23,11 +36,14 @@
 		android:background="@drawable/compose_handle_bg">
 
 		<ImageView
+			android:id="@+id/compose_grip"
 			android:layout_width="32dp"
 			android:layout_height="18dp"
 			android:layout_gravity="center"
 			android:contentDescription="@string/compose_window_drag"
-			android:src="@drawable/compose_handle_grip" />
+			android:scaleType="fitCenter"
+			android:src="@drawable/compose_handle_grip"
+			android:tint="?attr/colorOnSurface" />
 
 		<ImageButton
 			android:id="@+id/compose_toggle"
@@ -164,21 +180,5 @@
 				android:drawableTint="?attr/colorOnSurface" />
 		</LinearLayout>
 
-		<!--
-		  Cong tac cho NGUOI MOI. Mac dinh tat: icon la chinh, nhan giu mot
-		  nut thi hien ten no. Bai huong dan nguoi moi (T76) se bat san cai
-		  nay roi tat di khi ho da quen.
-		-->
-		<androidx.appcompat.widget.SwitchCompat
-			android:id="@+id/compose_show_labels"
-			android:layout_width="match_parent"
-			android:layout_height="48dp"
-			android:paddingStart="12dp"
-			android:paddingLeft="12dp"
-			android:paddingEnd="12dp"
-			android:paddingRight="12dp"
-			android:text="@string/compose_show_labels"
-			android:textColor="?attr/colorOnSurface"
-			android:textSize="12sp" />
 	</LinearLayout>
 </LinearLayout>

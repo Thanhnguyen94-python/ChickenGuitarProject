@@ -907,7 +907,6 @@
 	<string name="compose_window_drag">Kéo cửa sổ</string>
 	<string name="compose_window_hide">Ẩn bàn phím</string>
 	<string name="compose_window_show">Hiện bàn phím</string>
-	<string name="compose_show_labels">Hiện chữ dưới icon</string>
 	<string name="compose_key_fret">Ngăn %1$d</string>
 	<string name="compose_key_rest">Dấu lặng</string>
 	<string name="compose_key_delete">Xoá nốt</string>
@@ -920,5 +919,4 @@
 	<string name="compose_duration_sixteenth">Móc kép</string>
 	<string name="compose_duration_dotted">Chấm dôi</string>
 	<string name="compose_duration_rest">Dấu lặng</string>
-	<string name="compose_landscape_hint">Đang xoay ngang để soạn cho rộng</string>
 </resources>

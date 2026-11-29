@@ -279,12 +279,18 @@
 	</style>
 
 	<!--
-	  Phim co icon. Chu nam DUOI icon va mac dinh de TRONG (dat luc chay trong
-	  TGComposeWindowView.applyLabels) - icon la chinh, nhan giu mot nut thi hien
-	  ten no. Cong tac "Hien chu duoi icon" bat chu len thuong truc cho nguoi moi.
+	  Phim co icon. Chu nam DUOI icon va hien THUONG TRUC - chu du an chot o T78
+	  ("de hien chu duoc roi, them cong tac chi dai dong"). Chu duoc dat luc chay
+	  trong TGComposeWindowView.applyLabels chu khong o XML, vi do la cho duy nhat
+	  biet nut nao co ten. Nhan giu van hien ten day du qua TooltipCompat.
+
+	  10sp: con so nho nhat con doc duoc o mot nut rong ~84dp. Chu phai gon trong
+	  MOT dong - `maxLines` 1, neu khong thi chu tran ra lam nut cao hon 48dp.
 	-->
 	<style name="TGComposeKey.Icon">
-		<item name="android:textSize">9sp</item>
+		<item name="android:textSize">10sp</item>
+		<item name="android:maxLines">1</item>
+		<item name="android:ellipsize">end</item>
 		<item name="android:drawablePadding">1dp</item>
 		<item name="android:gravity">center</item>
 		<item name="android:paddingTop">4dp</item>

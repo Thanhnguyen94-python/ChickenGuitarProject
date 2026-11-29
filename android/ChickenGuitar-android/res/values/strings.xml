@@ -903,7 +903,6 @@
 	<string name="compose_window_drag">Drag the window</string>
 	<string name="compose_window_hide">Hide the keys</string>
 	<string name="compose_window_show">Show the keys</string>
-	<string name="compose_show_labels">Show labels under icons</string>
 	<string name="compose_key_fret">Fret %1$d</string>
 	<string name="compose_key_rest">Rest</string>
 	<string name="compose_key_delete">Delete note</string>
@@ -916,5 +915,4 @@
 	<string name="compose_duration_sixteenth">Sixteenth note</string>
 	<string name="compose_duration_dotted">Dotted</string>
 	<string name="compose_duration_rest">Rest</string>
-	<string name="compose_landscape_hint">Rotating to landscape so you have room to compose</string>
 </resources>

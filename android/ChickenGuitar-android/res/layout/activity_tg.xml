@@ -205,20 +205,6 @@
                         android:background="@color/toolbar_divider" />
 
                     <ImageButton
-                        android:id="@+id/action_delete_note_or_rest"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/toolbar_icon_chip"
-                        android:foreground="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Delete_note_or_rest"
-                        android:padding="8dp"
-                        android:scaleType="fitCenter"
-                        style="@style/ModernToolbarIcon"
-                        app:iconTint="?attr/colorOnSecondary"
-                        android:tint="@color/toolbar_edit_icon"
-                        android:src="@drawable/ic_delete_note_24dp"/>
-
-                    <ImageButton
                         android:id="@+id/add_chord"
                         android:layout_width="40dp"
                         android:layout_height="40dp"

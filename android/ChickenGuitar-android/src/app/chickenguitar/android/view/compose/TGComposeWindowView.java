@@ -7,12 +7,12 @@ import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
+import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.CompoundButton;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 
-import androidx.appcompat.widget.SwitchCompat;
 import androidx.appcompat.widget.TooltipCompat;
 
 import app.chickenguitar.android.R;
@@ -58,6 +58,20 @@ import app.chickenguitar.util.TGContext;
  * Luu theo TI LE (0..1) chu khong theo diem anh: xoay may la khung doi kich co,
  * luu diem anh thi cua so nhay ra ngoai bien. {@link #onLayout} con ep lai lan
  * cuoi trong bien, nen du prefs co gia tri rac thi cua so van khong mat.
+ *
+ * <h3>Be rong tu co lai o man hinh doc (T78)</h3>
+ * T77 dat be rong co dinh 336dp trong XML va ep che do Soan sang man hinh ngang.
+ * Viec ep do da bo o T78 (Android 16 + app nham API 36 BO QUA moi rang buoc huong
+ * man hinh tren man hinh lon sw >= 600dp), nen cua so phai dung duoc o CA man hinh
+ * doc. {@link #onMeasure} la cho duy nhat quyet dinh be rong: 336dp khi con cho,
+ * nhung khong bao gio qua 92% be rong khung - o man hinh hep cua so tu co lai,
+ * khong tran ra ngoai, va van con thay ban nhac hai ben.
+ *
+ * <h3>Thu gon = mot vien thuoc (T78)</h3>
+ * Truoc T78 thu gon chi an phan than, con lai mot thanh tay cam RONG NGANG trong
+ * ruong - trong nhu mot manh giao dien bi hong. Gio thu gon bop CA cua so xuong
+ * mot vien thuoc 64x48dp co mui ten len o giua: van keo di duoc, van du vung cham,
+ * va cham vao chinh no la mo lai.
  */
 public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 
@@ -66,11 +80,19 @@ public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 	private static final String KEY_POS_Y = "compose_window_pos_y";
 	/** Dang thu lai con mot thanh tay cam? */
 	private static final String KEY_COLLAPSED = "compose_window_collapsed";
-	/** Hien chu duoi icon - cho nguoi moi (T76 se bat san cai nay). */
-	private static final String KEY_SHOW_LABELS = "compose_show_labels";
-
 	private static final float DEFAULT_POS_X = 0.5f;
 	private static final float DEFAULT_POS_Y = 0.88f;
+
+	/** Be rong mong muon khi con cho - 4 cot phim x 84dp. */
+	private static final int PREFERRED_WIDTH_DP = 336;
+	/** Tran be rong theo % khung: con vien hai ben de con thay ban nhac. */
+	private static final int MAX_WIDTH_FRACTION_PERCENT = 92;
+	/** Be rong vien thuoc luc thu gon. 64dp x 48dp cao - du vung cham. */
+	private static final int COLLAPSED_WIDTH_DP = 64;
+	/** Hinh giua tay cam: mui ten (luc thu gon) / vach grip (luc mo). */
+	private static final int GRIP_COLLAPSED_SIZE_DP = 24;
+	private static final int GRIP_WIDTH_DP = 32;
+	private static final int GRIP_HEIGHT_DP = 18;
 
 	/** Cac nut co ICON: {id nut, ten nut}. Day la cho duy nhat biet nut nao co ten. */
 	private static final int[][] LABELLED_KEYS = new int[][] {
@@ -82,14 +104,13 @@ public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 
 	private View handle;
 	private View body;
+	private ImageView grip;
 	private ImageButton toggleButton;
 	private TGDurationRowView durationRow;
-	private SwitchCompat labelSwitch;
 
 	private float posX = DEFAULT_POS_X;
 	private float posY = DEFAULT_POS_Y;
 	private boolean collapsed;
-	private boolean showLabels;
 
 	public TGComposeWindowView(Context context, AttributeSet attrs) {
 		super(context, attrs);
@@ -116,20 +137,24 @@ public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 		// nen phai go nen cu ra truoc. Khong go thi than cua so giu mau cua che
 		// do cu trong khi thanh tay cam (duoc thoi lai) da doi - da nhin thay
 		// that tren may.
-		this.setBackground(null);
-		this.setBackgroundResource(R.drawable.compose_window_bg);
 		LayoutInflater.from(this.getContext()).inflate(R.layout.view_compose_window_content, this, true);
 
 		this.handle = this.findViewById(R.id.compose_handle);
 		this.body = this.findViewById(R.id.compose_body);
+		this.grip = this.findViewById(R.id.compose_grip);
 		this.toggleButton = this.findViewById(R.id.compose_toggle);
 		this.durationRow = this.findViewById(R.id.compose_duration_row);
-		this.labelSwitch = this.findViewById(R.id.compose_show_labels);
 
 		this.installDrag();
 		this.installKeys();
+		// `applyCollapsed` la cho dat nen cua so (vien thuoc hay cua so day du),
+		// nen no phai chay sau khi thoi ruot.
 		this.applyCollapsed(false);
 		this.applyLabels();
+	}
+
+	private int dp(int value) {
+		return Math.round(value * this.getResources().getDisplayMetrics().density);
 	}
 
 	// ------------------------------------------------------------- che do
@@ -185,13 +210,48 @@ public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 		this.posX = TGViewOptionsPrefs.getFloat(context, KEY_POS_X, DEFAULT_POS_X);
 		this.posY = TGViewOptionsPrefs.getFloat(context, KEY_POS_Y, DEFAULT_POS_Y);
 		this.collapsed = TGViewOptionsPrefs.getBoolean(context, KEY_COLLAPSED, false);
-		this.showLabels = TGViewOptionsPrefs.getBoolean(context, KEY_SHOW_LABELS, false);
 	}
 
 	private void savePosition() {
 		Context context = this.getContext();
 		TGViewOptionsPrefs.save(context, KEY_POS_X, this.posX);
 		TGViewOptionsPrefs.save(context, KEY_POS_Y, this.posY);
+	}
+
+	/**
+	 * T78 - CHO DUY NHAT quyet dinh be rong cua so. Ruot cua so la
+	 * {@code match_parent}, nen moi so dp co dinh dat o XML deu bi ham nay de len.
+	 *
+	 * <p>Vi sao can: khong con ep man hinh ngang (T78) nen cua so phai dung o man
+	 * hinh DOC. Mot con so co dinh 336dp vua o man hinh ngang 822dp thi o may hep
+	 * 360dp la gan het be rong - che mat cho dang sua. Nen: thich 336dp, nhung
+	 * tran la 92% be rong khung.
+	 *
+	 * <p>Dung {@code MeasureSpec.getSize(widthMeasureSpec)} chu KHONG phai
+	 * {@code getParent().getWidth()}: luc lam cua so lan dau khung chua co be rong
+	 * (bang 0), con measure spec thi da mang dung cho trong con lai.
+	 */
+	@Override
+	protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+		super.onMeasure(MeasureSpec.makeMeasureSpec(
+				this.measureWindowWidth(widthMeasureSpec), MeasureSpec.EXACTLY), heightMeasureSpec);
+	}
+
+	private int measureWindowWidth(int widthMeasureSpec) {
+		if( this.collapsed ) {
+			return this.dp(COLLAPSED_WIDTH_DP);
+		}
+		int available = MeasureSpec.getSize(widthMeasureSpec);
+		View parent = (View) this.getParent();
+		if( available <= 0 && parent != null ) {
+			available = parent.getWidth();
+		}
+		int preferred = this.dp(PREFERRED_WIDTH_DP);
+		if( available <= 0 ) {
+			return preferred;
+		}
+		int ceiling = ((available * MAX_WIDTH_FRACTION_PERCENT) / 100);
+		return Math.min(preferred, Math.max(this.dp(COLLAPSED_WIDTH_DP), ceiling));
 	}
 
 	@Override
@@ -252,6 +312,16 @@ public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 					}
 					return true;
 				case MotionEvent.ACTION_UP:
+					if( this.dragging ) {
+						TGComposeWindowView.this.savePosition();
+					} else if( TGComposeWindowView.this.collapsed ) {
+						// T78: luc thu gon ca cua so la mot vien thuoc 64dp, khong
+						// con cho cho nut 48dp o goc - nen CHINH vien thuoc la cho
+						// bam mo lai. Chi tinh khi ngon tay khong keo di dau.
+						TGComposeWindowView.this.toggleVisibility();
+					}
+					this.dragging = false;
+					return true;
 				case MotionEvent.ACTION_CANCEL:
 					if( this.dragging ) {
 						TGComposeWindowView.this.savePosition();
@@ -284,8 +354,8 @@ public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 	// ---------------------------------------------------------------- an/hien
 
 	/**
-	 * Nut an/hien. Thu lai thi chi con THANH TAY CAM - khong an han ca cua so:
-	 * an han thi khong con cho nao de bam cho no hien lai ngoai trinh don, va
+	 * Nut an/hien. Thu lai thi con MOT VIEN THUOC nho (T78) - khong an han ca cua
+	 * so: an han thi khong con cho nao de bam cho no hien lai ngoai trinh don, va
 	 * nguoi dung cung mat luon cho da keo toi.
 	 */
 	public void toggleVisibility() {
@@ -294,20 +364,50 @@ public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 		this.applyCollapsed(true);
 	}
 
+	/**
+	 * T78 - hai HINH DANG, khong phai "an mot nua".
+	 *
+	 * <p>MO: cua so day du - thanh tay cam rong ngang co vach grip o giua va nut
+	 * mui ten xuong o goc phai.
+	 *
+	 * <p>THU GON: ca cua so con mot vien thuoc 64x48dp. Nut o goc bi an (64dp khong
+	 * du cho ca mot nut 48dp lan cho de keo), vach grip doi thanh mui ten LEN, va
+	 * cham vao chinh vien thuoc la mo lai (xem {@link #installDrag}). Nen cua so
+	 * doi sang vien thuoc bo tron het va de tay cam bo di - de nguyen thi goc vuong
+	 * phia duoi cua de tay cam chia vien thuoc lam hai.
+	 */
 	private void applyCollapsed(boolean animate) {
 		if( this.body != null ) {
 			this.body.setVisibility(this.collapsed ? GONE : VISIBLE);
 		}
+		// BAY 41/T59: `setBackgroundResource` voi DUNG cai id dang co la mot lenh
+		// RONG, nen phai go nen cu ra truoc - cung ly do nhu `buildContent`.
+		this.setBackground(null);
+		this.setBackgroundResource(this.collapsed
+				? R.drawable.compose_pill_bg : R.drawable.compose_window_bg);
+		if( this.handle != null ) {
+			this.handle.setBackground(null);
+			if(!this.collapsed ) {
+				this.handle.setBackgroundResource(R.drawable.compose_handle_bg);
+			}
+			this.handle.setContentDescription(this.getResources().getString(this.collapsed
+					? R.string.compose_window_show : R.string.compose_window_drag));
+			TooltipCompat.setTooltipText(this.handle, this.handle.getContentDescription());
+		}
+		if( this.grip != null ) {
+			ViewGroup.LayoutParams params = this.grip.getLayoutParams();
+			params.width = this.dp(this.collapsed ? GRIP_COLLAPSED_SIZE_DP : GRIP_WIDTH_DP);
+			params.height = this.dp(this.collapsed ? GRIP_COLLAPSED_SIZE_DP : GRIP_HEIGHT_DP);
+			this.grip.setLayoutParams(params);
+			this.grip.setImageResource(this.collapsed
+					? R.drawable.cg_arrow_line_up : R.drawable.compose_handle_grip);
+		}
 		if( this.toggleButton != null ) {
-			this.toggleButton.setImageResource(this.collapsed
-					? R.drawable.cg_arrow_line_up : R.drawable.cg_arrow_line_down);
-			this.toggleButton.setContentDescription(this.getResources().getString(
-					this.collapsed ? R.string.compose_window_show : R.string.compose_window_hide));
-			TooltipCompat.setTooltipText(this.toggleButton, this.toggleButton.getContentDescription());
+			this.toggleButton.setVisibility(this.collapsed ? GONE : VISIBLE);
 		}
 		if( animate ) {
-			// Cua so vua doi chieu cao -> ti le vi tri phai duoc dan lai, neu
-			// khong thi luc thu vao no nhay len mot doan.
+			// Cua so vua doi kich co -> ti le vi tri phai duoc dan lai, neu khong
+			// thi luc thu vao no nhay di mot doan.
 			this.requestLayout();
 		}
 	}
@@ -344,17 +444,6 @@ public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 				}
 			});
 		}
-		if( this.labelSwitch != null ) {
-			this.labelSwitch.setChecked(this.showLabels);
-			this.labelSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
-				public void onCheckedChanged(CompoundButton button, boolean checked) {
-					TGComposeWindowView.this.showLabels = checked;
-					TGViewOptionsPrefs.save(TGComposeWindowView.this.getContext(),
-							KEY_SHOW_LABELS, checked);
-					TGComposeWindowView.this.applyLabels();
-				}
-			});
-		}
 	}
 
 	private void bindKey(int id, String actionName) {
@@ -367,9 +456,13 @@ public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 	}
 
 	/**
-	 * ICON LA CHINH, chu an di. Nhan giu mot icon thi hien ten no - do la
-	 * {@link TooltipCompat}, co san cua he dieu hanh. Cong tac "Hien chu duoi
-	 * icon" la cho nguoi moi bat thuong truc (T76 se dung lai ca hai).
+	 * T78 - CHU HIEN THUONG TRUC duoi icon. Cong tac "Hien chu duoi icon" da bo
+	 * han: chu du an chot "de hien chu duoc roi, them cai cong tac chi dai dong".
+	 *
+	 * <p>Nhan giu mot nut thi VAN hien ten day du ({@link TooltipCompat}, co san
+	 * cua he dieu hanh) - giu lai co y: chu duoi icon chi 10sp va phai ngan, con
+	 * nhan giu la cho de giai thich dai hon, va bai huong dan nguoi moi (T76) se
+	 * dung lai duong do.
 	 */
 	private void applyLabels() {
 		for(int[] entry : LABELLED_KEYS) {
@@ -379,7 +472,7 @@ public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 			}
 			Button key = (Button) view;
 			String name = this.getResources().getString(entry[1]);
-			key.setText(this.showLabels ? name : "");
+			key.setText(name);
 			key.setContentDescription(name);
 			TooltipCompat.setTooltipText(key, name);
 		}
