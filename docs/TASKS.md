@@ -3605,3 +3605,58 @@ Ket luan do van dung. Go so 8 chi la bo mot dau hieu nhin thay, khong phai sua
 nhac ly. Dung ket luan nguoc lai o phien sau.
 
 **Mon no da dong luon:** "khoa Fa cung thieu so 8" - khong con la no nua.
+
+## Chu du an test tren may that - 8 phat hien moi (29/11/2026)
+
+### Che do PHAT
+
+**P1 - khong phong to/thu nho duoc ban nhac.** Chu du an hoi co nen cho tu
+phong khong. *Da tra ma: `TGSongViewGestureDetector:119` goi
+`songViewScaleGestureDetector.processTouchEvent(event)` NGOAI moi cong chan -
+tuc phong hai ngon LE RA van chay o che do Phat.* Phai thu lai tren may that
+truoc khi sua bat cu gi: co the dong chu "Da khoa cham vao ban nhac" lam nguoi
+dung tuong la khoa het nen khong thu phong. Neu dung vay thi day la loi CHU,
+khong phai loi ma.
+
+**P2 - so do hop am bi day len tren, che khuat (anh 2).** Loi that, nhin thay ro.
+
+**P3 - may go nhip can nhap nhay theo phach,** mau khac nhau giua phach manh va
+phach nhe. Luu y khi lam: phai lay nhip tu dong ho phat nhac, KHONG dung bo dem
+rieng cua giao dien - neu khong se troi dan. Dinh toi mon no co san:
+`TGTransportCache.getPlayBeat()` dang co tranh chap luong.
+
+**P4 - keo A/B thi ban nhac khong nhay toi do,** nguoi dung khong biet minh da
+chon dung o nhip chua. Can: cuon toi + lam noi o nhip dang chon.
+
+### Che do SOAN
+
+**S1 - ban phim so la CAN THIET, ban phim dieu huong la KHONG** (cham thang len
+dong ke TAB la xong). Hien dang dinh cung o day man hinh.
+
+**S2 - de xuat cua chu du an:** cua so cong cu **di chuyen duoc khap man hinh**,
+**an/hien duoc**, va **doi duoc giua nhieu kieu** - trong do co kieu **mo phong
+can dan** (nhu so do hop am dang co) de soan truc tiep tren can dan.
+
+**S3 - nhom nut ben phai bi cat mat ngoai mep man hinh (anh 3).** Loi bo cuc.
+
+### Hai thu toi tu tim thay trong anh, chu du an chua neu
+
+**X1 - DONG KE KHUONG NHAC BI NGHIENG: KHONG PHAI LOI.** Do la **phoi canh**,
+tinh nang co y. `TGModeManager.isPerspectiveAllowed()` tra true cho moi che do
+TRU Soan, nen o Phat va Xem khuong nhac nghieng la dung thiet ke. **Dong mon no
+"dong ke bi nghieng" lai, dung mo lai nua.**
+
+**X2 - LOI DAU TIENG VIET, NANG.** Trong anh 2, loi bai hat mat chu:
+"cun theo c" / "mt" / "tri" / "thng" / "nh." Doc ky thi thay quy luat:
+- `la` (chi co dau thanh) -> HIEN DUOC.
+- `theo` (khong dau) -> HIEN DUOC.
+- `cuon`/`mot`/`troi` (nguyen am vua co dau mu/moc VUA co dau thanh) -> MAT HAN.
+
+Tuc la **nguyen am mang HAI dau bi nuot**, con mot dau thi khong sao. Khop voi
+mon no da ngo tu truoc ("nghi ngo mat chu hai dau khi nhap .gp5") - nhung day
+la lan dau NHIN THAY no tren man hinh, va no khong chi o duong nhap tep.
+**Day la loi nang nhat trong ca dot test nay**: app ngon ngu uu tien Tieng Viet
+ma hien sai chinh tieng Viet.
+
+*Canh bao: X2 la suy luan cua toi tu doc anh, CHUA kiem tren may that.* Phai
+dung mot bai co dau du kieu de thu truoc khi ket luan.
