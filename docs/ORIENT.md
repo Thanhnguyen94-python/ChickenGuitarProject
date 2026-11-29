@@ -1016,6 +1016,38 @@ cả chu vi) — nên làm mờ hai tệp kia **không** đụng tới viền ng
 > thì `getWidth()` = 0. Sau khi chạm, `uiautomator` báo **91 × 84px = 52,0 ×
 > 48,0dp**. **Luật: hễ dùng `scaleX/scaleY` lên thứ bấm được thì phải cấp
 > `TouchDelegate` đi kèm, không có ngoại lệ.**
+>
+> **Bổ sung 29/11 — luật trên đã bị thay bằng luật mạnh hơn, xem BẪY 54.**
+
+> **BẪY 54 — `scaleX`/`scaleY` KHÔNG phải của mình: chạm một cái là nó về 1.0.**
+> Chủ dự án báo: "công tắc sau khi bấm thì lớn hơn, bấm trả lại lần 2 vẫn lớn".
+> Đo trên máy thật (Samsung, 280dpi) bằng `uiautomator dump` + đếm pixel ảnh
+> chụp: lúc mới mở hộp thoại mọi công tắc **73 × 68px**; chạm **một** cái thì
+> **riêng cái đó** thành **91 × 84px** và **ở lại như thế mãi** — đúng tỉ lệ
+> 1/0.8. Không phải hiệu ứng: nó xảy ra **cả khi cú chạm bị huỷ** (ấn rồi kéo
+> ra ngoài, trạng thái bật/tắt không đổi), nên thủ phạm là trạng thái
+> **`pressed`**, không phải `setChecked`.
+>
+> **Đã thử và LOẠI:** `android:stateListAnimator="@null"` — dựng lại, cài lại,
+> đo lại: vẫn 73 → 91. Trong dự án không có dòng `setScaleX` nào, và không một
+> style công tắc nào của Material mang `stateListAnimator`. Nên kẻ ghi đè nằm
+> **ngoài mã của mình** (khung của máy / lớp phủ của hãng).
+>
+> **Chữa:** bỏ hẳn `scaleX/scaleY`, thu nhỏ bằng cách **ghi đè dimen của thư
+> viện Material** trong `res/values/dimens.xml` — `mtrl_switch_track_width`
+> 52→42dp, `mtrl_switch_track_height` 32→26dp, `mtrl_switch_thumb_size`
+> 32→26dp, `mtrl_switch_thumb_icon_size` 16→13dp. Thư viện vẽ track/thumb từ
+> đúng ba dimen này (`mtrl_switch_track.xml`, `mtrl_switch_thumb.xml`), nên
+> kích thước ra **y hệt bản đã duyệt** (đo lại: track 74 × 46px, trước là
+> 73 × 44px) mà **không ai reset được dimen**.
+>
+> **Hệ quả tốt:** view không còn bị thu nhỏ nên `uiautomator` báo **84 × 84px
+> = 48 × 48dp** — vùng chạm thật đã đủ, `TouchDelegate` của BẪY 53 nay chỉ còn
+> là dây bảo hiểm.
+>
+> **Luật: muốn một widget của thư viện nhỏ đi thì ghi đè DIMEN của nó, đừng
+> bao giờ co view bằng `scaleX/scaleY`.** Transform của view là thứ người khác
+> ghi đè được; dimen thì không.
 
 **Hàng "Màu bản nhạc"** nay là `TGDialogNavRow`: `cg_palette` (24dp) + nhãn
 15sp + `cg_caret_right` (20dp), cả hai icon `android:tint="@color/text_color_white"`.

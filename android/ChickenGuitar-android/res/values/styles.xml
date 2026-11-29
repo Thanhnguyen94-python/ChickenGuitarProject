@@ -211,18 +211,17 @@
 		<item name="android:textSize">15sp</item>
 	</style>
 
-	<!-- Cong tac NHO cho can voi nhan 15sp, nhung vung cham VAN >= 48x48dp.
-	     scaleX/Y chi thu nho phan VE (va gon song, nen gon song bo quanh cong
-	     tac); be ngang/cao cua view khong doi, nen minWidth/minHeight 48dp van
-	     giu nguyen vung cham - luat 48dp trong CLAUDE.md. Bo chạm-vào-nhãn mà
-	     khong giu buoc nay la doi mot loi lay mot loi nang hon. -->
+	<!-- Cong tac NHO cho can voi nhan 15sp, vung cham VAN >= 48x48dp.
+	     KHONG dung android:scaleX/scaleY o day: da do tren may that, scale bi
+	     reset ve 1.0 ngay lan cham dau tien va o lai nhu the (xem khoi ghi chu
+	     trong res/values/dimens.xml). Kich thuoc nho lay bang cach ghi de
+	     mtrl_switch_* dimen cua thu vien Material - khong ai reset dimen duoc.
+	     minWidth/minHeight 48dp giu luat vung cham trong CLAUDE.md. -->
 	<style name="TGDialogSwitch">
 		<item name="android:layout_width">wrap_content</item>
 		<item name="android:layout_height">wrap_content</item>
 		<item name="android:minWidth">48dp</item>
 		<item name="android:minHeight">48dp</item>
-		<item name="android:scaleX">0.8</item>
-		<item name="android:scaleY">0.8</item>
 	</style>
 
 	<!-- Hang mo sang trang khac: icon + nhan + mui tien caret. Chu du an:

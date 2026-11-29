@@ -4,4 +4,28 @@
     <dimen name="activity_horizontal_margin">16dp</dimen>
     <dimen name="activity_vertical_margin">16dp</dimen>
 
+    <!-- ============================================================
+         CONG TAC (MaterialSwitch) NHO 80% - ghi de dimen cua thu vien
+         Material, KHONG dung android:scaleX/scaleY.
+
+         Ly do (do tren may that 29/11, Samsung, density 280dpi):
+         scaleX/scaleY=0.8 bi RESET ve 1.0 ngay lan cham dau tien va
+         khong bao gio tro lai - 73x68px thanh 91x84px, dung ty le
+         1/0.8. Cham cai nao thi chi cai do to ra, cac cai khac giu
+         nguyen. Da thu android:stateListAnimator="@null": KHONG an,
+         nen thu pham khong phai state list animator cua theme.
+
+         Thu vien Material dung chinh ba dimen nay de ve track/thumb
+         (xem mtrl_switch_track.xml, mtrl_switch_thumb.xml), nen ha
+         chung xuong 80% cho ra DUNG kich thuoc cu ma khong dong vao
+         transform cua view - khong ai reset duoc dimen.
+
+         Keo theo: vung cham that su tro lai 48dp (view khong con bi
+         thu nho), nen BAY 53 het hieu luc o day.
+         ============================================================ -->
+    <dimen name="mtrl_switch_track_width">42dp</dimen>
+    <dimen name="mtrl_switch_track_height">26dp</dimen>
+    <dimen name="mtrl_switch_thumb_size">26dp</dimen>
+    <dimen name="mtrl_switch_thumb_icon_size">13dp</dimen>
+
 </resources>
