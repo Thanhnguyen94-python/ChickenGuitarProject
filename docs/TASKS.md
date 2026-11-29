@@ -3660,3 +3660,47 @@ ma hien sai chinh tieng Viet.
 
 *Canh bao: X2 la suy luan cua toi tu doc anh, CHUA kiem tren may that.* Phai
 dung mot bai co dau du kieu de thu truoc khi ket luan.
+
+## Cua so soan nhac - da chot voi chu du an (29/11/2026)
+
+Ban xem thu da dung va chu du an da bam thu:
+https://claude.ai/artifact/9oTjptPEme6QcLhFCNHbcA
+
+**Da chot:**
+1. **Keo bang THANH TAY CAM o mep tren**, khong keo ca than. Ly do: soan nhac
+   la bam nhieu / doi cua so it, nen phai bao ve cai lam nhieu. Thanh tay cam
+   phai **cao gap doi** ban mau dau tien.
+2. **Bo han VONG CHON NOT nua hinh tron.** Nhung viec cua no KHONG duoc bo
+   theo: **hang truong do thanh mot hang LUON HIEN tren noc cua so** (tron,
+   trang, den, moc don, moc kep, cham doi, dau lang). Giau sau mot the la bat
+   nguoi dung bam hai lan cho moi not.
+3. **Bo vien bao icon** cho do chiem cho - nhung **vung cham giu nguyen be
+   cao**. Mat vien chu khong mat cho bam. Nen chi sang len luc cham.
+4. **Cong cu chia ba nhom theo VIEC**: sua not dang chon / them vao ban nhac /
+   o nhip. Khong do ~50 nut thanh mot dong.
+5. **Con ba the**: So · Can dan · Cong cu.
+6. **ICON LA CHINH, chu an di. Nhan giu mot icon thi hien ten no.** Co cong
+   tac "Hien chu duoi icon" cho nguoi moi bat thuong truc.
+   *Luu y: nhan giu o day la tren NUT CONG CU, khong phai tren ban nhac - nen
+   khong dung gi toi cu chi soan nhac.*
+7. **Ep man hinh ngang CHI o che do Soan.** Xem va Phat de tu do. Toi da phan
+   bien de xuat "ep ca app" va chu du an dong y. Ly do manh nhat: may dang
+   **khoa xoay** ma app tu lat ngang thi nguoi dung tuong app loi.
+8. Luoi cong cu da co the rieng -> **bo han cu chi NHAN GIU tren ban nhac**.
+   Mon no "tim cach khac mo luoi" **dong lai**, khong con la van de.
+
+**Thu tu lam:** khung cua so -> ban phim so -> can dan -> cham giu keo buong ->
+but cam ung (cuoi cung, phuc tap).
+
+## T76 - Huong dan nguoi moi dung app (viec moi, chu du an neu 29/11/2026)
+
+Chu du an: *"sau nay con lam task huong dan cho nguoi moi dung app nua nen
+note giup toi"*.
+
+Chua lam bay gio, nhung **phai thiet ke sao cho sau nay lam duoc re**:
+- Co che **nhan giu de hien ten icon** (muc 6 tren) chinh la vien gach dau
+  tien - bai huong dan dung lai no, khong viet moi.
+- Cong tac "Hien chu duoi icon" nen **bat san** cho nguoi dung lan dau, tat di
+  khi ho da quen.
+- Moi nut cong cu phai co san mot cau giai thich ngan **bang tieng Viet** ngay
+  tu luc tao - dung de sau roi di dien nguoc.
