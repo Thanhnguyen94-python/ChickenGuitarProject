@@ -8,15 +8,9 @@
     android:minWidth="280dp">
 
     <TextView
+        style="@style/TGDialogTitle"
         android:id="@+id/division_dlg_title"
-        android:background="@drawable/rounded_top_bg"
-        android:padding="10dp"
-        android:text="Chọn liên âm (Tuplet)"
-        android:textSize="14sp"
-        android:textStyle="bold"
-        android:textColor="@color/title_text_color_white"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:text="Chọn liên âm (Tuplet)" />
 
     <ScrollView
         style="?attr/dialogStyle"

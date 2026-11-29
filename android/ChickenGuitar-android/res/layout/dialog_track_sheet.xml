@@ -14,14 +14,8 @@
     android:minWidth="280dp">
 
     <TextView
-        android:id="@+id/track_sheet_title"
-        android:background="@drawable/rounded_top_bg"
-        android:padding="10dp"
-        android:textSize="14sp"
-        android:textStyle="bold"
-        android:textColor="@color/title_text_color_white"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        style="@style/TGDialogTitle"
+        android:id="@+id/track_sheet_title" />
 
     <TextView
         android:id="@+id/track_sheet_subtitle"

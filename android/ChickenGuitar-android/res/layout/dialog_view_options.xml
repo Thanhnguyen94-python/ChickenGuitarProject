@@ -8,16 +8,9 @@
     android:minWidth="280dp">
 
     <TextView
+        style="@style/TGDialogTitle"
         android:id="@+id/view_options_title"
-        android:background="@drawable/rounded_top_bg"
-        android:padding="12dp"
-        android:text="@string/view_options_title"
-        android:textColor="@color/title_text_color_white"
-        android:textSize="16sp"
-        android:textStyle="bold"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_horizontal" />
+        android:text="@string/view_options_title" />
     <FrameLayout
         android:id="@+id/adContainerDialog"
         android:layout_width="match_parent"
@@ -53,113 +46,162 @@
                  dung lai mot tab trinh don moi: BAY 31 noi ro 10 trinh don cua
                  Ngan keo la ma chet, va chu du an da bac kieu do la "nhin roi".
                  Hoc dung cach T43 dat "Cai dat be" vao trong hop Quan ly be. -->
-            <Button
+            <!-- T62 (d): hang mo sang trang khac = icon + nhan + mui tien.
+                 Truoc T62 day la mot <Button> chu tron mau cam - chu du an bac:
+                 "app thi can co icon moi the hien chu text khong nhin nhu tren
+                 windows". Icon cg_palette lay tu Phosphor (xem ORIENT 7d).
+                 Van la MOT view clickable mang id cu, nen
+                 findViewById(R.id.option_song_colors).setOnClickListener o
+                 controller khong phai doi. -->
+            <LinearLayout
+                style="@style/TGDialogNavRow"
                 android:id="@+id/option_song_colors"
-                style="?android:attr/borderlessButtonStyle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:gravity="center_vertical"
-                android:paddingLeft="0dp"
-                android:text="@string/song_colors_entry"
-                android:textAllCaps="false"
-                android:textSize="15sp"
-                android:textColor="@color/dark_orange"
-                android:layout_marginBottom="4dp" />
+                android:layout_marginBottom="4dp">
 
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/option_show_tablature"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:gravity="center_vertical"
-                android:text="@string/action_view_layout_show_tablature"
-                android:textColor="@color/text_color_white"
-                android:layout_marginBottom="12dp" />
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_marginEnd="12dp"
+                    android:src="@drawable/cg_palette"
+                    android:tint="@color/text_color_white"
+                    android:importantForAccessibility="no" />
 
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/option_show_lyrics"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:gravity="center_vertical"
-                android:text="@string/action_view_layout_show_lyric"
-                android:textColor="@color/text_color_white"
-                android:layout_marginBottom="12dp" />
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/song_colors_entry"
+                    android:textColor="@color/text_color_white"
+                    android:textSize="15sp" />
 
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/option_show_text"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:gravity="center_vertical"
-                android:text="@string/action_view_layout_show_text"
-                android:textColor="@color/text_color_white"
-                android:layout_marginBottom="12dp" />
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/cg_caret_right"
+                    android:tint="@color/text_color_white"
+                    android:importantForAccessibility="no" />
+            </LinearLayout>
 
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/option_continuous_scroll"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:gravity="center_vertical"
-                android:text="@string/action_view_layout_continuous_scroll"
-                android:textColor="@color/text_color_white"
-                android:layout_marginBottom="12dp" />
+            <LinearLayout
+                style="@style/TGDialogSwitchRow"
+                android:layout_marginBottom="12dp">
 
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/option_show_chord_name"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:gravity="center_vertical"
-                android:text="@string/action_view_layout_show_chord_name"
-                android:textColor="@color/text_color_white"
-                android:layout_marginBottom="12dp" />
+                <TextView
+                    style="@style/TGDialogSwitchLabel"
+                    android:text="@string/action_view_layout_show_tablature" />
 
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/option_show_chord_diagram"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:gravity="center_vertical"
-                android:text="@string/action_view_layout_show_chord_diagram"
-                android:textColor="@color/text_color_white"
-                android:layout_marginBottom="12dp" />
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    style="@style/TGDialogSwitch"
+                    android:id="@+id/option_show_tablature" />
+            </LinearLayout>
 
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/option_note_suggestions"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:gravity="center_vertical"
-                android:text="@string/action_view_layout_note_suggestions"
-                android:textColor="@color/text_color_white" />
+            <LinearLayout
+                style="@style/TGDialogSwitchRow"
+                android:layout_marginBottom="12dp">
+
+                <TextView
+                    style="@style/TGDialogSwitchLabel"
+                    android:text="@string/action_view_layout_show_lyric" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    style="@style/TGDialogSwitch"
+                    android:id="@+id/option_show_lyrics" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/TGDialogSwitchRow"
+                android:layout_marginBottom="12dp">
+
+                <TextView
+                    style="@style/TGDialogSwitchLabel"
+                    android:text="@string/action_view_layout_show_text" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    style="@style/TGDialogSwitch"
+                    android:id="@+id/option_show_text" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/TGDialogSwitchRow"
+                android:layout_marginBottom="12dp">
+
+                <TextView
+                    style="@style/TGDialogSwitchLabel"
+                    android:text="@string/action_view_layout_continuous_scroll" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    style="@style/TGDialogSwitch"
+                    android:id="@+id/option_continuous_scroll" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/TGDialogSwitchRow"
+                android:layout_marginBottom="12dp">
+
+                <TextView
+                    style="@style/TGDialogSwitchLabel"
+                    android:text="@string/action_view_layout_show_chord_name" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    style="@style/TGDialogSwitch"
+                    android:id="@+id/option_show_chord_name" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/TGDialogSwitchRow"
+                android:layout_marginBottom="12dp">
+
+                <TextView
+                    style="@style/TGDialogSwitchLabel"
+                    android:text="@string/action_view_layout_show_chord_diagram" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    style="@style/TGDialogSwitch"
+                    android:id="@+id/option_show_chord_diagram" />
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/TGDialogSwitchRow">
+
+                <TextView
+                    style="@style/TGDialogSwitchLabel"
+                    android:text="@string/action_view_layout_note_suggestions" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    style="@style/TGDialogSwitch"
+                    android:id="@+id/option_note_suggestions" />
+            </LinearLayout>
 
             <!-- T31: den roi che do Phat. MAC DINH TAT - no che bot phan ban
                  nhac nhin duoc, nen la lua chon chu khong ap dat. -->
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/option_play_spotlight"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:gravity="center_vertical"
-                android:layout_marginTop="12dp"
-                android:text="@string/action_view_layout_play_spotlight"
-                android:textColor="@color/text_color_white" />
+            <LinearLayout
+                style="@style/TGDialogSwitchRow"
+                android:layout_marginTop="12dp">
+
+                <TextView
+                    style="@style/TGDialogSwitchLabel"
+                    android:text="@string/action_view_layout_play_spotlight" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    style="@style/TGDialogSwitch"
+                    android:id="@+id/option_play_spotlight" />
+            </LinearLayout>
 
             <!-- T16 muc B: phoi canh to-trai-nho-phai. Mac dinh TAT.
                  Thanh truot thay cho o nhap so - nguoi dung keo va thay ngay
                  ket qua, khong phai doan mot con so. -->
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/option_perspective"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:gravity="center_vertical"
-                android:layout_marginTop="12dp"
-                android:text="@string/action_view_layout_perspective"
-                android:textColor="@color/text_color_white" />
+            <LinearLayout
+                style="@style/TGDialogSwitchRow"
+                android:layout_marginTop="12dp">
+
+                <TextView
+                    style="@style/TGDialogSwitchLabel"
+                    android:text="@string/action_view_layout_perspective" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    style="@style/TGDialogSwitch"
+                    android:id="@+id/option_perspective" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/option_perspective_strength_label"

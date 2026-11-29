@@ -59,6 +59,11 @@
 	<string name="action_view_layout_show_score">Hiện nốt nhạc</string>
 	<string name="action_view_layout_show_chord_name">Hiện tên hợp âm</string>
 	<string name="action_view_layout_show_chord_diagram">Hiện sơ đồ hợp âm</string>
+	<!-- T62: "Tab" = cac con so tren sau dong day (bit DISPLAY_TABLATURE).
+	     KHONG goi la "khuong nhac" - TU-NGU.md dat do la DISPLAY_SCORE. -->
+	<string name="action_view_layout_show_tablature">Hiện tab</string>
+	<string name="action_view_layout_note_suggestions">Gợi ý nốt đúng tông</string>
+	<string name="view_radial_theme">Giao diện vòng chọn nốt</string>
 	<string name="action_view_layout_show_lyric">Hiện lời nhạc</string>
 	<string name="action_view_layout_show_text">Hiện ghi chú</string>
 	<string name="action_view_layout_continuous_scroll">Cuộn liên tục khi phát</string>

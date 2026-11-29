@@ -17,15 +17,8 @@
     android:minWidth="280dp">
 
     <TextView
-        android:background="@drawable/rounded_top_bg"
-        android:padding="12dp"
-        android:text="@string/song_colors_title"
-        android:textColor="@color/title_text_color_white"
-        android:textSize="16sp"
-        android:textStyle="bold"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_horizontal" />
+        style="@style/TGDialogTitle"
+        android:text="@string/song_colors_title" />
 
     <TextView
         android:id="@+id/song_colors_hint"

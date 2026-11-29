@@ -7,15 +7,9 @@
     android:minWidth="280dp">
 
     <TextView
+        style="@style/TGDialogTitle"
         android:id="@+id/shortcuts_help_title"
-        android:background="@drawable/rounded_top_bg"
-        android:padding="16dp"
-        android:text="@string/shortcuts_help_title"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        android:textColor="@color/title_text_color_white"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:text="@string/shortcuts_help_title" />
 
     <ScrollView
         android:layout_width="match_parent"

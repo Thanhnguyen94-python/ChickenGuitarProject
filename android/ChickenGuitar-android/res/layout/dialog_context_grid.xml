@@ -9,15 +9,9 @@
 
     <!-- Title (tuỳ chọn, nếu muốn có tiêu đề chung) -->
     <TextView
+        style="@style/TGDialogTitle"
         android:id="@+id/context_grid_title"
-        android:background="@drawable/rounded_top_bg"
-        android:padding="10dp"
-        android:text="@string/context_menu_title"
-        android:textSize="14sp"
-        android:textStyle="bold"
-        android:textColor="@color/title_text_color_white"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:text="@string/context_menu_title" />
 
     <ScrollView
         android:layout_width="match_parent"

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Phosphor "palette" (regular), chuyen tay theo quy uoc cua app:
+  nguon SVG o thu muc regular cua bo phosphor-icons trong 9.Icon_Lib
+  (duong dan day du ghi o ORIENT muc 7d).
+  viewport 256; stroke="currentColor" -> android:strokeColor; giu
+  stroke-width="16". Bon <circle r="12"> thanh bon duong tron to day
+  (cung tron 2 nua). Mau de #000000 va TO LAI bang android:tint
+  trong layout (ORIENT: icon mot mau tren tam kinh phai co tint, de
+  nguyen #000000 o che do toi la 2,2:1 - loi cam).
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="256"
+    android:viewportHeight="256">
+  <path
+      android:pathData="M128,192a24,24 0,0 1,24 -24h46.21a24,24 0,0 0,23.4 -18.65A96.48,96.48 0,0 0,224 127.17c-0.45,-52.82 -44.16,-95.7 -97,-95.17a96,96 0,0 0,-95 96c0,41.81 26.73,73.44 64,86.61A24,24 0,0 0,128 192Z"
+      android:strokeWidth="16"
+      android:strokeColor="#000000"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round" />
+  <path
+      android:pathData="M116,76a12,12 0,1 0,24 0a12,12 0,1 0,-24 0Z"
+      android:fillColor="#000000" />
+  <path
+      android:pathData="M72,100a12,12 0,1 0,24 0a12,12 0,1 0,-24 0Z"
+      android:fillColor="#000000" />
+  <path
+      android:pathData="M72,156a12,12 0,1 0,24 0a12,12 0,1 0,-24 0Z"
+      android:fillColor="#000000" />
+  <path
+      android:pathData="M160,100a12,12 0,1 0,24 0a12,12 0,1 0,-24 0Z"
+      android:fillColor="#000000" />
+</vector>

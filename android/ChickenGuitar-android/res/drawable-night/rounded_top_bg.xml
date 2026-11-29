@@ -6,6 +6,14 @@
   va do duoc 2,27-2,50:1 tren nam tam kinh moi, duoi 3:1 cua WCAG 1.4.11.
   Nay la vach trang mo cung ho voi vien cua ca nam tam (#4DFFFFFF/#66FFFFFF):
   #72FFFFFF do 3,56-3,97:1 tuy tam kinh.
+
+  T62 (29/11) HA DO DAM CON LAI: day la vach TRONG (header-body-footer), chi la
+  trang tri - thu bac da do co chu va khoang trang ganh. Vien NGOAI cua hop do
+  rounded_dialog_bg_16dp_* ve (stroke 1.5dp, ca chu vi) nen vach nay mo di
+  KHONG lam mat ranh gioi hop/to nhac. Nguong 3:1 cua WCAG 1.4.11 ap cho ranh
+  gioi MANG THONG TIN, khong ap cho vach trang tri du thua. Xem ORIENT 7d phan
+  "Hai loai duong ke".
+  Mau hien tai (ban toi): #1AFFFFFF.
 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <corners
@@ -13,5 +21,5 @@
         android:topRightRadius="16dp"
         android:bottomLeftRadius="0dp"
         android:bottomRightRadius="0dp" />
-    <stroke android:width="1dp" android:color="#72FFFFFF"/>
+    <stroke android:width="1dp" android:color="#1AFFFFFF"/>
 </shape>

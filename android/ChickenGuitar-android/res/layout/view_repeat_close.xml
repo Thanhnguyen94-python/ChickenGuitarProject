@@ -7,15 +7,9 @@
 	android:minWidth="280dp">
 
 	<TextView
-		android:id="@+id/repeat_close_dlg_title"
-		android:background="@drawable/rounded_top_bg"
-		android:padding="10dp"
-		android:text="@string/repeat_close_dlg_title"
-		android:textColor="@color/title_text_color_white"
-		android:textSize="14sp"
-		android:textStyle="bold"
-		android:layout_width="match_parent"
-		android:layout_height="wrap_content" />
+        style="@style/TGDialogTitle"
+        android:id="@+id/repeat_close_dlg_title"
+        android:text="@string/repeat_close_dlg_title" />
 
 	<ScrollView
 		style="?attr/dialogStyle"

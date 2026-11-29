@@ -707,7 +707,7 @@
 	<!-- T16: perspective view mode -->
 	<string name="action_view_layout_perspective">Perspective (except while editing)</string>
 	<string name="view_perspective_strength">Perspective strength</string>
-	<string name="view_radial_theme">Giao diện vòng chọn nốt</string>
+	<string name="view_radial_theme">Note ring appearance</string>
 
 	<!-- About dialog -->
 	<string name="about_app_name">ChickenGuitar</string>
@@ -807,7 +807,7 @@
 	<string name="save_limit_upgrade_button">Upgrade</string>
 	<string name="save_limit_later_button">Later</string>
 
-    <string name="action_view_layout_note_suggestions">Gợi ý nốt đúng tông</string>
+    <string name="action_view_layout_note_suggestions">Suggest in-key notes</string>
 
 	<!-- T24: ba che do cua app -->
 	<string name="app_mode_view">View</string>

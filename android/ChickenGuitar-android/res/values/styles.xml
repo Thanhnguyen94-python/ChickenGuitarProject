@@ -166,6 +166,78 @@
 		<item name="android:layout_marginBottom">12dp</item>
 	</style>
 
+	<!-- ===================================================================
+	     T62 - CHUAN HOP THOAI. Doc ORIENT muc 7d phan "Bo cuc" truoc khi doi.
+	     Dat o DAY chu khong ghi lai trong 37 tep layout: truoc T62 moi tep tu
+	     khai co chu nen de ra ba co 14/16/18sp. Mot cho de sua = khong lech.
+	     ================================================================== -->
+
+	<!-- Tieu de hop thoai: can TRAI (khong dat gravity - TextView mac dinh la
+	     start), 18sp, dam. `rounded_top_bg` la dai vien tieu de (vach TRONG,
+	     da lam mo o T62); vien NGOAI hop do rounded_dialog_bg_16dp_* ve. -->
+	<style name="TGDialogTitle">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:background">@drawable/rounded_top_bg</item>
+		<item name="android:padding">12dp</item>
+		<item name="android:textColor">@color/title_text_color_white</item>
+		<item name="android:textSize">18sp</item>
+		<item name="android:textStyle">bold</item>
+	</style>
+
+	<!-- Bien the KHONG co dai vien, cho hop tu lo padding (metronome). -->
+	<style name="TGDialogTitle.Plain">
+		<item name="android:background">@null</item>
+		<item name="android:padding">0dp</item>
+	</style>
+
+	<!-- Hang cong tac: nhan KHONG bam duoc + cong tac la nut duy nhat.
+	     Ly do o ORIENT 7d: ca hang la mot widget thi khong ai doan duoc ranh
+	     gioi bam. Hang KHONG clickable, nen cham vao nhan khong an. -->
+	<style name="TGDialogSwitchRow">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:orientation">horizontal</item>
+		<item name="android:gravity">center_vertical</item>
+		<item name="android:minHeight">48dp</item>
+	</style>
+
+	<style name="TGDialogSwitchLabel">
+		<item name="android:layout_width">0dp</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:layout_weight">1</item>
+		<item name="android:layout_marginEnd">12dp</item>
+		<item name="android:textColor">@color/text_color_white</item>
+		<item name="android:textSize">15sp</item>
+	</style>
+
+	<!-- Cong tac NHO cho can voi nhan 15sp, nhung vung cham VAN >= 48x48dp.
+	     scaleX/Y chi thu nho phan VE (va gon song, nen gon song bo quanh cong
+	     tac); be ngang/cao cua view khong doi, nen minWidth/minHeight 48dp van
+	     giu nguyen vung cham - luat 48dp trong CLAUDE.md. Bo chạm-vào-nhãn mà
+	     khong giu buoc nay la doi mot loi lay mot loi nang hon. -->
+	<style name="TGDialogSwitch">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:minWidth">48dp</item>
+		<item name="android:minHeight">48dp</item>
+		<item name="android:scaleX">0.8</item>
+		<item name="android:scaleY">0.8</item>
+	</style>
+
+	<!-- Hang mo sang trang khac: icon + nhan + mui tien caret. Chu du an:
+	     "app thi can co icon moi the hien chu text khong nhin nhu tren windows" -->
+	<style name="TGDialogNavRow">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:orientation">horizontal</item>
+		<item name="android:gravity">center_vertical</item>
+		<item name="android:minHeight">48dp</item>
+		<item name="android:clickable">true</item>
+		<item name="android:focusable">true</item>
+		<item name="android:background">?attr/selectableItemBackground</item>
+	</style>
+
 	<!-- Các style cũ giữ lại bên dưới... -->
 	<style name="TGWidget" parent="android:Widget" />
 	<style name="TGWidget.TextView">
