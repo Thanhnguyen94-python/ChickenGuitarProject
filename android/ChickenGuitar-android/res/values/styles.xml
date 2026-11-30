@@ -297,6 +297,58 @@
 		<item name="android:paddingBottom">2dp</item>
 	</style>
 
+	<!--
+	  MOT THE trong cua so soan nhac (T79) - "So" / "Can dan". Nam trong THANH
+	  TAY CAM, sat mep trai.
+
+	  CHI LA CHU, co y: doi the la thao tac IT dung nhat trong cua so. Ban dau
+	  tien dung lai kieu nut vien thuoc nen dac mau chinh va chu du an bac ngay -
+	  no lam the "Can dan" trong nhu nut quan trong nhat man hinh. Khong nen dac,
+	  khong vien thuoc, khong dung lai style nut hanh dong chinh.
+
+	  Cao het 48dp cua thanh -> vung cham van du du chu chi cao 13sp. Le ngang
+	  12dp moi ben. Nen chi sang len luc ngon tay cham.
+
+	  Mau chu va gach duoi do `applyTabChrome` dat LUC CHAY (BAY 41 / T59), nen o
+	  day khong khai mau nao.
+	-->
+	<style name="TGComposeTab">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">match_parent</item>
+		<item name="android:orientation">vertical</item>
+		<item name="android:gravity">center</item>
+		<item name="android:paddingLeft">12dp</item>
+		<item name="android:paddingRight">12dp</item>
+		<item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+		<item name="android:clickable">true</item>
+		<item name="android:focusable">true</item>
+	</style>
+
+	<style name="TGComposeTabText">
+		<item name="android:layout_width">wrap_content</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:textSize">13sp</item>
+		<item name="android:maxLines">1</item>
+		<item name="android:ellipsize">end</item>
+		<item name="android:textAllCaps">false</item>
+	</style>
+
+	<!--
+	  BAY: dat ten "TGComposeTab.Text" thi Android TU cho no ke thua
+	  "TGComposeTab" (dau cham la cu phap ke thua ngam). Lam vay thi TextView
+	  ke thua ca `clickable=true` + nen ripple, nen no NUOT cu cham ma khong co
+	  OnClickListener nao - bam vao the khong doi the duoc. Da thay that tren
+	  may. Vi vay hai style con o day co ten KHONG dau cham.
+
+	  Gach duoi the dang chon - mong 2dp, ngay duoi chu. `applyTabChrome` bat/tat
+	  va to mau; de day mot mau cung thi doi che do sang/toi no khong doi.
+	-->
+	<style name="TGComposeTabUnderline">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">2dp</item>
+		<item name="android:layout_marginTop">3dp</item>
+	</style>
+
 	<!-- ========================================================= -->
 	<!-- [SECTION 5] DRAWER & TOOLBAR STYLES                       -->
 	<!-- ========================================================= -->

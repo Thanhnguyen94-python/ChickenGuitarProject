@@ -3754,3 +3754,81 @@ do cua chu du an - bam la sua that. Chi bam Lui/Tien con tro roi dua lai cho cu.
 **No moi ghi so:** chuoi `action_delete_note_or_rest` chua dich tieng Viet
 (`values-b+vi` dang de trong) - trinh don ngu canh hien chu Anh. Trai uu tien
 Viet > Anh > Trung. Chua sua o T78 vi ngoai pham vi.
+
+## T79 - The "Can dan" trong cua so soan nhac (30/11/2026)
+
+**Da lam:** co che the (hai the **So** / **Can dan**) + can dan NAM NGANG ve bang
+Canvas + tuy chon hien TEN NOT tren can dan + doi icon vien thuoc sang cay viet.
+
+### Quyet dinh cua chu du an trong dot nay
+
+1. **Can dan NAM NGANG**, khong dung lai `FretboardView` cua hop hop am. Chu du an
+   xem hai ban mau roi chon. Ly do: nam ngang trung chieu 6 dong tab tren ban nhac
+   va chi cao ~170dp nen con thay ban nhac; ban nam doc cao 330dp che gan het.
+2. **Hang the GOP VAO THANH TAY CAM**, khong co hang rieng. Chu du an bac ban dau:
+   *"may cai 'so' 'can dan' nay no la nut bam it thao tac nhat nen thu hep de cho
+   cac thu can thiet hon the hien. va button hinh nhu dang tan dung lai nhi khong
+   phu hop."* Hai the gio chi-la-chu 13sp, the dang mo = chu dam + `colorPrimary`
+   + gach duoi 2dp. **Khong con nut nen dac.**
+3. **Ten not tren can dan**: bat/tat duoc, **mac dinh TAT**. CHI not tu nhien -
+   ngan thang/giang **de trong** (chu du an: *"khong thiet ke cho hop am #, giang"*).
+   Toi da noi ro he qua: cu 12 ngan thi 5 ngan khong co chu. Chu du an van chon vay.
+   Ngan trong **van bam duoc** binh thuong.
+4. **Hai cach viet ten not**, chon trong Tuy chon hien thi: `C D E F G A B` (mac
+   dinh) hoac `Do Re Mi Pha Son La Si`.
+5. **Icon vien thuoc luc thu gon doi sang `cg_pen`** - dung icon cua
+   `action_tab_keyboard_toggle` (`menu_main.xml`), chinh la nut mo/dong cua so nay.
+   Chu du an neu, toi kiem: dung.
+6. **Ten HOP AM cua phach dang dung**: chu du an KHONG chon, de sau. Chua lam.
+
+### Toi tu kiem gi tren may (R52Y509V2CY), anh o `_verify-T79/`
+
+- `v3_mo.png` - cham vien thuoc cay viet -> mo lai cua so; hang the dung dac ta.
+- `v4_candan.png` - can dan ngang: day E-B-G-D-A-E tu tren xuong (**day 1 o tren**,
+  trung chieu dong tab), co cot ngan 0, cham dinh vi o ngan 3 va 5.
+- `v5_dat_not.png` - cham day 2 ngan 3 -> so **3** len dung dong tab day 2.
+- `v8_bat_ten_not.png` - **toi tu soat nhac ly ca 36 o**, dung het:
+  E: E F _ G _ A | B: B C _ D _ E | G: G _ A _ B C |
+  D: D _ E F _ G | A: A _ B C _ D | E: E F _ G _ A
+- `v10_viet.png` - kieu Viet: Mi Pha Son La / Si Do Re Mi / ... chu lot nguyen o
+  336dp, khong bi cat.
+- `v11_doc.png` - man hinh DOC: cua so co lai, khong tran, "Can dan" khong bi cat,
+  nut thu gon con nguyen cho.
+- `v12_undo.png` - **hoan tac xoa dung not vua dat** (Agent nghi ngo cho nay, toi
+  kiem thi hoan tac chay dung tren duong `TGDropNoteAction`).
+
+### Toi tu sua them mot loi trong diff cua Agent
+
+`reloadNeckOptions()` bi chen vao GIUA khoi javadoc cua `reloadThemeColors()` va
+chinh ham do, nen doan chu thich dai ve BAY 41 gan nham ham. Da doi cho hai ham.
+
+### Agent bat duoc tien de SAI cua toi
+
+**`reloadThemeColors()` la MA CHET o CA HAI cho** - `TGComposeWindowView:712` va
+`TGDrawerManager:161`, **khong ai goi**. Brief cua toi viet "duong da co... hang
+the moi phai di qua duong do". Bay 41 la that (`AndroidManifest.xml:56` co
+`uiMode`), nhung con duong do chua noi vao dau. Tren may che do toi **van dung**,
+nghia la co duong khac dang lo (nhieu kha nang Activity van bi dung lai). **No
+co san tu truoc T79, khong phai do T79.**
+
+### Chua kiem duoc - noi thang
+
+- **Track khong-6-day** (bass 4-5 day, guitar 7 day) va **len day lech (drop D)**:
+  chi kiem bang ma, **chua tao track bass tren may de nhin tan mat**. Day la cho
+  dang soi nhat.
+- **Man hinh hep THAT**: chi gia lap bang `wm size/density`, khong co dien thoai
+  hep that. Kieu Viet o man hep (duong thu chu, san 7.5sp) chua ai nhin tan mat.
+- **Rung nhe khi cham** va **vet nhay 180ms**: khong chup anh duoc.
+- **Do muot khi vuot**: nhin ket qua cuoi thi dung (truot ve ngan chan), nhung
+  **chua do khung hinh/jank**.
+
+### No moi / no con
+
+- **`reloadThemeColors()` chet o hai cho** - can mot viec rieng: noi day hoac bo.
+- `action_delete_note_or_rest` **van chua co ban Viet** (`values-b+vi:123`).
+- **Vung cham theo chieu DOC chi ~25dp/day**, duoi luat 48dp cua du an. Khong co
+  cach nao khac trong 170dp chu du an da chot. Bu bang: chia het khong co ke (moi
+  diem deu thuoc mot day), moi NGAN >= 48dp theo be ngang (so ngan tu co 5->4->3),
+  va nhay o + rung nhe khi cham. **Phai theo doi khi co nguoi dung that.**
+- **The "Cong cu" (T80) chua lam** - va cu chi nhan giu tren ban nhac van giu den
+  luc do.

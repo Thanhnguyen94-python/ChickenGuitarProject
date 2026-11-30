@@ -26,6 +26,19 @@ public class TGComposeWindowController {
 		this.view = view;
 	}
 
+	/**
+	 * T79 - tuy chon "ten not tren can dan" vua doi trong hop Tuy chon hien thi.
+	 *
+	 * <p>Di qua day chu khong de can dan tu doc lai moi lan ve: hop thoai nam o
+	 * mot nhanh giao dien khac han, khong co duong nao khac voi toi View nay -
+	 * dung vai tro ma controller nay sinh ra de lam.
+	 */
+	public void reloadNeckOptions() {
+		if( this.view != null ) {
+			this.view.reloadNeckOptions();
+		}
+	}
+
 	public void toggleVisibility() {
 		if( this.view != null ) {
 			this.view.toggleVisibility();

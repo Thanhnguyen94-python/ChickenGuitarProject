@@ -919,4 +919,20 @@
 	<string name="compose_duration_sixteenth">Móc kép</string>
 	<string name="compose_duration_dotted">Chấm dôi</string>
 	<string name="compose_duration_rest">Dấu lặng</string>
+	<string name="compose_tab_digits">Số</string>
+	<string name="compose_tab_neck">Cần đàn</string>
+	<string name="compose_neck_cell">Dây %1$d, ngăn %2$d</string>
+	<string name="compose_neck_fret_too_high">Dải này chỉ có tới ngăn %1$d</string>
+	<string name="action_view_layout_neck_note_names">Hiện tên nốt trên cần đàn</string>
+	<string name="view_neck_note_style_letters">Chữ cái (C D E F G A B)</string>
+	<string name="view_neck_note_style_solfege">Kiểu Việt (Đô Rê Mi Pha Son La Si)</string>
+	<string-array name="neck_note_names_solfege">
+		<item>Đô</item>
+		<item>Rê</item>
+		<item>Mi</item>
+		<item>Pha</item>
+		<item>Son</item>
+		<item>La</item>
+		<item>Si</item>
+	</string-array>
 </resources>

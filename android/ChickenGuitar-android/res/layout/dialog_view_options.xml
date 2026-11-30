@@ -220,6 +220,48 @@
                 android:stepSize="0.05"
                 android:visibility="gone" />
 
+            <!-- T79: ten not tren can dan ngang cua cua so soan nhac.
+                 MAC DINH TAT - chu du an chot "tuy chon hien cho nguoi can".
+                 Chi hien not TU NHIEN; ngan roi vao not thang/giang de trong
+                 (chu du an chot khong thiet ke cho #/b) - ngan trong VAN bam
+                 duoc binh thuong. -->
+            <LinearLayout
+                style="@style/TGDialogSwitchRow"
+                android:layout_marginTop="12dp">
+
+                <TextView
+                    style="@style/TGDialogSwitchLabel"
+                    android:text="@string/action_view_layout_neck_note_names" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    style="@style/TGDialogSwitch"
+                    android:id="@+id/option_neck_note_names" />
+            </LinearLayout>
+
+            <!-- Chi hien khi cong tac tren dang bat - y nhu thanh truot phoi
+                 canh o tren. Moi lua chon cao 48dp theo luat vung cham. -->
+            <RadioGroup
+                android:id="@+id/option_neck_note_style"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <RadioButton
+                    android:id="@+id/option_neck_note_style_letters"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:textColor="@color/text_color_white"
+                    android:text="@string/view_neck_note_style_letters" />
+
+                <RadioButton
+                    android:id="@+id/option_neck_note_style_solfege"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:textColor="@color/text_color_white"
+                    android:text="@string/view_neck_note_style_solfege" />
+            </RadioGroup>
+
         </LinearLayout>
     </ScrollView>
 

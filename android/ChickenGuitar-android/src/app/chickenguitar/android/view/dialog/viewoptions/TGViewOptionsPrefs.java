@@ -40,6 +40,26 @@ public final class TGViewOptionsPrefs {
 	/** T13 muc 1: to sang cac vi tri thuoc giong khi dang dat not. */
 	public static final String KEY_NOTE_SUGGESTIONS = "view_note_suggestions";
 
+	/**
+	 * T79: hien TEN NOT tren can dan ngang cua cua so soan nhac.
+	 *
+	 * <p><b>Mac dinh TAT.</b> Chu du an chot "tuy chon hien cho nguoi can": nguoi
+	 * da thuoc can dan thi bay chu cai tren ban can chi lam ron.
+	 */
+	public static final String KEY_NECK_NOTE_NAMES = "neck_note_names";
+	public static final boolean DEFAULT_NECK_NOTE_NAMES = false;
+
+	/**
+	 * T79: viet ten not kieu nao. {@link #NECK_NOTE_STYLE_LETTERS} la mac dinh -
+	 * mot chu cai lot vua ngan hep, va trung voi cach hop hop am cung moi sach
+	 * tab dang dung.
+	 */
+	public static final String KEY_NECK_NOTE_STYLE = "neck_note_style";
+	/** C D E F G A B. */
+	public static final int NECK_NOTE_STYLE_LETTERS = 0;
+	/** Do Re Mi Pha Son La Si. */
+	public static final int NECK_NOTE_STYLE_SOLFEGE = 1;
+
 	private TGViewOptionsPrefs() {
 	}
 

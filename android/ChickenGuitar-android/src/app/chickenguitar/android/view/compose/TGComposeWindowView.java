@@ -2,6 +2,8 @@ package app.chickenguitar.android.view.compose;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.res.TypedArray;
+import android.graphics.Typeface;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
@@ -12,6 +14,7 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import androidx.appcompat.widget.TooltipCompat;
 
@@ -80,8 +83,29 @@ public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 	private static final String KEY_POS_Y = "compose_window_pos_y";
 	/** Dang thu lai con mot thanh tay cam? */
 	private static final String KEY_COLLAPSED = "compose_window_collapsed";
+	/** The dang mo (T79) - nho qua cac lan mo app, nhu KEY_COLLAPSED. */
+	private static final String KEY_TAB = "compose_window_tab";
 	private static final float DEFAULT_POS_X = 0.5f;
 	private static final float DEFAULT_POS_Y = 0.88f;
+
+	/** The ban phim so. */
+	public static final int TAB_DIGITS = 0;
+	/** The can dan nam ngang (T79). */
+	public static final int TAB_NECK = 1;
+
+	/**
+	 * Cac the: {id nut, ten the}. Cho duy nhat biet the nao ten gi.
+	 *
+	 * <p>The thu ba "Cong cu" la T80 va CHUA co o day: luat du an - khong nhap
+	 * ma khong co duong vao, va mot the bam vao thay trong rong la mot manh
+	 * giao dien bi hong.
+	 */
+	private static final int[][] TABS = new int[][] {
+		{ R.id.compose_tab_digits, R.id.compose_tab_digits_text,
+			R.id.compose_tab_digits_underline, R.string.compose_tab_digits },
+		{ R.id.compose_tab_neck, R.id.compose_tab_neck_text,
+			R.id.compose_tab_neck_underline, R.string.compose_tab_neck },
+	};
 
 	/** Be rong mong muon khi con cho - 4 cot phim x 84dp. */
 	private static final int PREFERRED_WIDTH_DP = 336;
@@ -107,10 +131,14 @@ public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 	private ImageView grip;
 	private ImageButton toggleButton;
 	private TGDurationRowView durationRow;
+	private View tabRow;
+	private View digitsPane;
+	private TGNeckView neckPane;
 
 	private float posX = DEFAULT_POS_X;
 	private float posY = DEFAULT_POS_Y;
 	private boolean collapsed;
+	private int tab = TAB_DIGITS;
 
 	public TGComposeWindowView(Context context, AttributeSet attrs) {
 		super(context, attrs);
@@ -144,13 +172,21 @@ public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 		this.grip = this.findViewById(R.id.compose_grip);
 		this.toggleButton = this.findViewById(R.id.compose_toggle);
 		this.durationRow = this.findViewById(R.id.compose_duration_row);
+		this.tabRow = this.findViewById(R.id.compose_tab_row);
+		this.digitsPane = this.findViewById(R.id.compose_digits);
+		this.neckPane = this.findViewById(R.id.compose_neck);
 
 		this.installDrag();
 		this.installKeys();
+		this.installTabs();
 		// `applyCollapsed` la cho dat nen cua so (vien thuoc hay cua so day du),
 		// nen no phai chay sau khi thoi ruot.
 		this.applyCollapsed(false);
 		this.applyLabels();
+		// T79 - phai nam TRONG `buildContent`: doi che do sang/toi thi ca cum bi
+		// thoi lai tu dau, nen the dang mo va mau cua hang the phai duoc dat lai
+		// o day, khong phai mot lan luc khoi tao.
+		this.applyTab();
 	}
 
 	private int dp(int value) {
@@ -196,6 +232,10 @@ public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 			// nguoi dung kip bam cai gi.
 			this.durationRow.syncFromCaret();
 		}
+		if( editable && this.neckPane != null && this.tab == TAB_NECK ) {
+			// Cung ly do: vao Soan la luc can dan phai dung voi track dang mo.
+			this.neckPane.refreshFromCaret();
+		}
 	}
 
 	private TGModeManager findModeManager() {
@@ -210,6 +250,10 @@ public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 		this.posX = TGViewOptionsPrefs.getFloat(context, KEY_POS_X, DEFAULT_POS_X);
 		this.posY = TGViewOptionsPrefs.getFloat(context, KEY_POS_Y, DEFAULT_POS_Y);
 		this.collapsed = TGViewOptionsPrefs.getBoolean(context, KEY_COLLAPSED, false);
+		// Mac dinh la the So: do la cai nguoi dung da quen tu T77/T78. The moi
+		// khong duoc tu dat minh len truoc mat nguoi dang soan do.
+		int saved = TGViewOptionsPrefs.getInt(context, KEY_TAB, TAB_DIGITS);
+		this.tab = (saved == TAB_NECK ? TAB_NECK : TAB_DIGITS);
 	}
 
 	private void savePosition() {
@@ -399,11 +443,25 @@ public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 			params.width = this.dp(this.collapsed ? GRIP_COLLAPSED_SIZE_DP : GRIP_WIDTH_DP);
 			params.height = this.dp(this.collapsed ? GRIP_COLLAPSED_SIZE_DP : GRIP_HEIGHT_DP);
 			this.grip.setLayoutParams(params);
+			// T79: luc THU GON hien CAY VIET, khong phai mui ten len. Cay viet
+			// la icon cua `action_tab_keyboard_toggle` tren thanh cong cu
+			// (`menu_main.xml`, `@drawable/cg_pen`) - va muc do CHINH LA nut
+			// mo/dong cua so soan nhac nay. Hai duong vao cung mot thu thi phai
+			// nhin giong nhau: nhin la biet cham vao duoc.
+			//
+			// Nut thu gon o mep phai luc cua so DANG MO van la `cg_arrow_line_down`
+			// - "thu xuong" la viec khac, khong doi.
 			this.grip.setImageResource(this.collapsed
-					? R.drawable.cg_arrow_line_up : R.drawable.compose_handle_grip);
+					? R.drawable.cg_pen : R.drawable.compose_handle_grip);
 		}
 		if( this.toggleButton != null ) {
 			this.toggleButton.setVisibility(this.collapsed ? GONE : VISIBLE);
+		}
+		if( this.tabRow != null ) {
+			// T79: cum the song trong thanh tay cam, nen luc thu gon no phai bien
+			// mat y nhu nut o goc - vien thuoc 64dp khong du cho cho no, va de lai
+			// thi cham vao the se an mat duong "cham vien thuoc de mo lai" cua T78.
+			this.tabRow.setVisibility(this.collapsed ? GONE : VISIBLE);
 		}
 		if( animate ) {
 			// Cua so vua doi kich co -> ti le vi tri phai duoc dan lai, neu khong
@@ -478,6 +536,150 @@ public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 		}
 	}
 
+	// ------------------------------------------------------------------- the
+
+	/**
+	 * T79 - CO CHE THE. Hai the "So" / "Can dan" doi cho nhau phan duoi cua so;
+	 * hang truong do nam TREN hang the va khong thuoc the nao.
+	 */
+	private void installTabs() {
+		for(int index = 0; index < TABS.length; index ++) {
+			View view = this.findViewById(TABS[index][0]);
+			if( view == null ) {
+				continue;
+			}
+			final int target = index;
+			view.setOnClickListener(new View.OnClickListener() {
+				public void onClick(View clicked) {
+					TGComposeWindowView.this.selectTab(target);
+				}
+			});
+		}
+	}
+
+	public void selectTab(int target) {
+		int wanted = (target == TAB_NECK ? TAB_NECK : TAB_DIGITS);
+		if( wanted == this.tab ) {
+			return;
+		}
+		this.tab = wanted;
+		TGViewOptionsPrefs.save(this.getContext(), KEY_TAB, this.tab);
+		this.applyTab();
+		// Hai the cao khac nhau -> cua so doi co -> ti le vi tri phai dan lai,
+		// neu khong thi cua so nhay mot doan moi lan doi the.
+		this.requestLayout();
+	}
+
+	/**
+	 * Dat ten the, mau the, va cho mat nao hien.
+	 *
+	 * <p><b>Mau dat luc chay chu khong o XML</b> - BAY 41 / T59: app khai
+	 * {@code uiMode} trong {@code configChanges} nen doi sang/toi khong dung lai
+	 * Activity, ma mau khai trong XML chi duoc tra MOT lan luc thoi layout. Ham
+	 * nay duoc goi tu {@link #buildContent}, nen moi lan ca cum bi thoi lai la
+	 * mau the cung duoc doc lai.
+	 *
+	 * <p>Dung {@code setBackgroundColor} chu khong {@code setBackgroundResource}:
+	 * dat lai DUNG cai id dang co la mot lenh RONG (xem {@link #applyCollapsed}),
+	 * con mot gia tri mau that thi luon duoc ap.
+	 */
+	private void applyTab() {
+		this.applyTabChrome();
+		this.applyTabPanes();
+	}
+
+	/**
+	 * HINH DANG cua hang the - <b>TACH RIENG CO Y, dang CHO DAC TA MOI.</b>
+	 *
+	 * <p>Chu du an da xem ban dau tien va BAC bo cuc nay, nguyen van: <i>"may cai
+	 * 'so' 'can dan' nay no la nut bam it thao tac nhat nen thu hep de cho cac
+	 * thu can thiet hon the hien. va button hinh nhu dang tan dung lai nhi khong
+	 * phu hop."</i> Hai loi:
+	 * <ul>
+	 * <li>Hang the cao 48dp bang hang truong do, trong khi doi the la thao tac IT
+	 *     dung nhat trong cua so - no an mat cho cua thu duoc bam nhieu.
+	 * <li>Dung lai kieu nut vien thuoc nen dac mau chinh, nen the "Can dan" trong
+	 *     nhu nut quan trong nhat man hinh - sai trong so thi giac.
+	 * </ul>
+	 *
+	 * <p>Nen moi thu THUOC VE HINH DANG nam gon o ba cho: ham nay, style
+	 * {@code TGComposeTab}, va khoi {@code compose_tab_row} trong layout. Logic
+	 * doi the ({@link #selectTab} va {@link #applyTabPanes}) KHONG dung toi cai
+	 * nao trong so do - thay ca ba cho tren la doi duoc hinh dang ma khong dong
+	 * vao duong doi the.
+	 *
+	 * <p><b>Mau dat luc chay chu khong o XML</b> - BAY 41 / T59: app khai
+	 * {@code uiMode} trong {@code configChanges} nen doi sang/toi khong dung lai
+	 * Activity, ma mau trong XML chi duoc tra MOT lan luc thoi layout. Ham nay
+	 * duoc goi tu {@link #buildContent}, nen moi lan ca cum bi thoi lai la mau
+	 * the cung duoc doc lai.
+	 *
+	 * <p>Dung {@code setBackgroundColor} chu khong {@code setBackgroundResource}:
+	 * dat lai DUNG cai id dang co la mot lenh RONG (xem {@link #applyCollapsed}),
+	 * con mot gia tri mau that thi luon duoc ap.
+	 */
+	private void applyTabChrome() {
+		int inkIdle = this.themeColor(
+			com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF606060);
+		int inkActive = this.themeColor(
+			com.google.android.material.R.attr.colorPrimary, 0xFF8B2635);
+
+		for(int index = 0; index < TABS.length; index ++) {
+			View tab = this.findViewById(TABS[index][0]);
+			View text = this.findViewById(TABS[index][1]);
+			View underline = this.findViewById(TABS[index][2]);
+			boolean active = (index == this.tab);
+			String name = this.getResources().getString(TABS[index][3]);
+
+			if( text instanceof TextView ) {
+				TextView label = (TextView) text;
+				label.setText(name);
+				label.setTextColor(active ? inkActive : inkIdle);
+				label.setTypeface(null, active ? Typeface.BOLD : Typeface.NORMAL);
+			}
+			if( underline != null ) {
+				// Gach duoi LUON chiem cho (INVISIBLE chu khong GONE): GONE thi
+				// chu nhay len xuong 5dp moi lan doi the.
+				underline.setVisibility(active ? VISIBLE : INVISIBLE);
+				underline.setBackgroundColor(inkActive);
+			}
+			if( tab != null ) {
+				tab.setContentDescription(name);
+				TooltipCompat.setTooltipText(tab, name);
+				// Doc man hinh phai biet the nao dang mo: phan biet bang MAU va
+				// mot gach duoi thi nguoi khiem thi khong thay duoc gi.
+				tab.setSelected(active);
+			}
+		}
+	}
+
+	/**
+	 * LOGIC doi the: mat nao hien. Khong cham vao mot mau nao - xem
+	 * {@link #applyTabChrome} de biet vi sao tach doi.
+	 */
+	private void applyTabPanes() {
+		if( this.digitsPane != null ) {
+			this.digitsPane.setVisibility(this.tab == TAB_DIGITS ? VISIBLE : GONE);
+		}
+		if( this.neckPane != null ) {
+			this.neckPane.setVisibility(this.tab == TAB_NECK ? VISIBLE : GONE);
+			if( this.tab == TAB_NECK ) {
+				// Vao the Can dan la luc phai doc lai track: so day, cach len
+				// day va ngan cao nhat co the da doi tu luc the nay bi an.
+				this.neckPane.refreshFromCaret();
+			}
+		}
+	}
+
+	private int themeColor(int attr, int fallback) {
+		TypedArray values = this.getContext().getTheme().obtainStyledAttributes(new int[] { attr });
+		try {
+			return values.getColor(0, fallback);
+		} finally {
+			values.recycle();
+		}
+	}
+
 	private int digitId(int digit) {
 		switch(digit) {
 		case 0: return R.id.compose_key_0;
@@ -513,5 +715,12 @@ public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 		this.removeAllViews();
 		this.buildContent();
 		this.requestLayout();
+	}
+
+	/** T79 - chuyen tiep cho can dan khi tuy chon ten not vua doi. */
+	public void reloadNeckOptions() {
+		if( this.neckPane != null ) {
+			this.neckPane.reloadOptions();
+		}
 	}
 }

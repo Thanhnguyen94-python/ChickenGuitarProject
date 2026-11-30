@@ -29,33 +29,99 @@
 	  mot tam chu nhat rong ngang trong ruong. Luc do hinh ve giua doi thanh mui
 	  ten len, nut rieng o goc bi an, va CHAM vao chinh thanh nay la mo lai.
 	-->
-	<FrameLayout
+	<LinearLayout
 		android:id="@+id/compose_handle"
 		android:layout_width="match_parent"
 		android:layout_height="48dp"
-		android:background="@drawable/compose_handle_bg">
+		android:background="@drawable/compose_handle_bg"
+		android:orientation="horizontal">
 
-		<ImageView
-			android:id="@+id/compose_grip"
-			android:layout_width="32dp"
-			android:layout_height="18dp"
-			android:layout_gravity="center"
-			android:contentDescription="@string/compose_window_drag"
-			android:scaleType="fitCenter"
-			android:src="@drawable/compose_handle_grip"
-			android:tint="?attr/colorOnSurface" />
+		<!--
+		  CUM THE (T79) - "So" / "Can dan", sat mep TRAI cua thanh tay cam.
+
+		  Vi sao o DAY chu khong la mot hang rieng: mot hang rieng ton tron 48dp
+		  cho thao tac IT dung nhat trong cua so, trong khi thanh tay cam 48dp
+		  nay gan nhu trong. Gop vao day thi khong ton them hang nao ma vung cham
+		  van du 48dp (moi the cao het chieu cao thanh).
+
+		  CHI LA CHU, khong nen dac, khong vien thuoc: doi the la thao tac it
+		  dung nhat - cho no mot vien thuoc nen dac mau chinh la bao nguoi dung
+		  rang day la nut quan trong nhat man hinh. The dang chon nhan ra bang
+		  chu dam + mau chinh + mot gach duoi mong.
+
+		  Mau va gach duoi do `TGComposeWindowView.applyTabChrome` dat LUC CHAY
+		  (BAY 41 / T59), khong dat o day.
+
+		  The thu ba "Cong cu" la T80, CHUA lam: khong tao the chet - luat du an.
+		-->
+		<LinearLayout
+			android:id="@+id/compose_tab_row"
+			android:layout_width="wrap_content"
+			android:layout_height="match_parent"
+			android:orientation="horizontal">
+
+			<LinearLayout
+				android:id="@+id/compose_tab_digits"
+				style="@style/TGComposeTab">
+
+				<TextView
+					android:id="@+id/compose_tab_digits_text"
+					style="@style/TGComposeTabText" />
+
+				<View
+					android:id="@+id/compose_tab_digits_underline"
+					style="@style/TGComposeTabUnderline" />
+			</LinearLayout>
+
+			<LinearLayout
+				android:id="@+id/compose_tab_neck"
+				style="@style/TGComposeTab">
+
+				<TextView
+					android:id="@+id/compose_tab_neck_text"
+					style="@style/TGComposeTabText" />
+
+				<View
+					android:id="@+id/compose_tab_neck_underline"
+					style="@style/TGComposeTabUnderline" />
+			</LinearLayout>
+		</LinearLayout>
+
+		<!--
+		  Phan GIUA co gian - cho keo cua so. Hinh keo can giua phan nay chu
+		  khong can giua ca thanh: cum the chiem mep trai nen can giua ca thanh
+		  se lam hinh keo lech han sang phai.
+
+		  Hinh keo KHONG clickable, nen cu cham roi xuong `compose_handle` -
+		  duong keo cua T77 giu nguyen.
+		-->
+		<FrameLayout
+			android:layout_width="0dp"
+			android:layout_height="match_parent"
+			android:layout_weight="1">
+
+			<ImageView
+				android:id="@+id/compose_grip"
+				android:layout_width="32dp"
+				android:layout_height="18dp"
+				android:layout_gravity="center"
+				android:contentDescription="@string/compose_window_drag"
+				android:scaleType="fitCenter"
+				android:src="@drawable/compose_handle_grip"
+				android:tint="?attr/colorOnSurface" />
+		</FrameLayout>
 
 		<ImageButton
 			android:id="@+id/compose_toggle"
 			android:layout_width="48dp"
 			android:layout_height="48dp"
-			android:layout_gravity="end|center_vertical"
+			android:layout_gravity="center_vertical"
 			android:background="?attr/selectableItemBackground"
 			android:padding="12dp"
 			android:scaleType="fitCenter"
 			android:src="@drawable/cg_arrow_line_down"
 			android:tint="?attr/colorOnSurface" />
-	</FrameLayout>
+	</LinearLayout>
 
 	<LinearLayout
 		android:id="@+id/compose_body"
@@ -66,6 +132,10 @@
 		<!--
 		  HANG TRUONG DO - LUON HIEN, ngay duoi thanh tay cam. Thu thay the
 		  vong chon not. Bay o x 48dp = dung 336dp be ngang cua so.
+
+		  T79: hang nay KHONG thuoc the nao - doi the chi doi phan DUOI no. Co y:
+		  nguoi dung doi truong do gan nhu moi not mot lan, giau no sau mot the la
+		  bat bam hai lan cho moi not.
 		-->
 		<app.chickenguitar.android.view.compose.TGDurationRowView
 			android:id="@+id/compose_duration_row"
@@ -76,6 +146,27 @@
 			android:layout_width="match_parent"
 			android:layout_height="1dp"
 			android:background="#33888888" />
+
+		<!--
+		  CAN DAN NAM NGANG (T79). Chieu cao do chinh view tinh (hang so ngan +
+		  so day THAT cua track), nen `wrap_content` - dung dat so dp o day:
+		  track bass 4 day thi can dan phai thap hon track guitar 6 day.
+		-->
+		<app.chickenguitar.android.view.compose.TGNeckView
+			android:id="@+id/compose_neck"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:visibility="gone" />
+
+		<!--
+		  BAN PHIM SO - mot trong hai mat cua the. Boc trong mot khung rieng de
+		  `applyTab` an/hien ca cum bang mot lenh.
+		-->
+		<LinearLayout
+			android:id="@+id/compose_digits"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical">
 
 		<!-- Hang 1: 7 8 9 | lui con tro -->
 		<LinearLayout
@@ -179,6 +270,8 @@
 				android:drawableTop="@drawable/compose_ic_rest"
 				android:drawableTint="?attr/colorOnSurface" />
 		</LinearLayout>
+
+		</LinearLayout><!-- /compose_digits -->
 
 	</LinearLayout>
 </LinearLayout>

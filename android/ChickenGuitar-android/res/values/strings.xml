@@ -915,4 +915,20 @@
 	<string name="compose_duration_sixteenth">Sixteenth note</string>
 	<string name="compose_duration_dotted">Dotted</string>
 	<string name="compose_duration_rest">Rest</string>
+	<string name="compose_tab_digits">Numbers</string>
+	<string name="compose_tab_neck">Fretboard</string>
+	<string name="compose_neck_cell">String %1$d, fret %2$d</string>
+	<string name="compose_neck_fret_too_high">This track only goes up to fret %1$d</string>
+	<string name="action_view_layout_neck_note_names">Note names on the fretboard</string>
+	<string name="view_neck_note_style_letters">Letters (C D E F G A B)</string>
+	<string name="view_neck_note_style_solfege">Vietnamese (Đô Rê Mi Pha Son La Si)</string>
+	<string-array name="neck_note_names_solfege">
+		<item>Đô</item>
+		<item>Rê</item>
+		<item>Mi</item>
+		<item>Pha</item>
+		<item>Son</item>
+		<item>La</item>
+		<item>Si</item>
+	</string-array>
 </resources>

@@ -7,6 +7,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.CompoundButton;
 import android.widget.FrameLayout;
+import android.widget.RadioGroup;
 import android.widget.TextView;
 
 import com.google.android.gms.ads.AdView;
@@ -18,6 +19,7 @@ import app.chickenguitar.android.manager.ads.AdManager;
 import app.chickenguitar.android.manager.ads.PremiumStatusRepository;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
+import app.chickenguitar.android.view.compose.TGComposeWindowController;
 import app.chickenguitar.android.view.tablature.TGNoteDragController;
 import app.chickenguitar.android.view.tablature.TGSongView;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
@@ -104,6 +106,21 @@ public class TGViewOptionsDialogController implements TGDialogController {
         sldPerspective.setValue(TGDepthPrefs.getStrength(activity));
         sldPerspective.setVisibility(perspectiveOn ? View.VISIBLE : View.GONE);
         lblPerspective.setVisibility(perspectiveOn ? View.VISIBLE : View.GONE);
+
+        // T79 - ten not tren can dan ngang. MAC DINH TAT. Khong phai mot bit
+        // cua layout style: no khong dong gi vao ban nhac, chi doi cach ve cua
+        // can dan trong cua so soan nhac.
+        final CompoundButton chkNeckNoteNames = view.findViewById(R.id.option_neck_note_names);
+        final RadioGroup grpNeckNoteStyle = view.findViewById(R.id.option_neck_note_style);
+        boolean neckNamesOn = TGViewOptionsPrefs.getBoolean(activity,
+                TGViewOptionsPrefs.KEY_NECK_NOTE_NAMES, TGViewOptionsPrefs.DEFAULT_NECK_NOTE_NAMES);
+        chkNeckNoteNames.setChecked(neckNamesOn);
+        grpNeckNoteStyle.setVisibility(neckNamesOn ? View.VISIBLE : View.GONE);
+        grpNeckNoteStyle.check(TGViewOptionsPrefs.getInt(activity,
+                        TGViewOptionsPrefs.KEY_NECK_NOTE_STYLE,
+                        TGViewOptionsPrefs.NECK_NOTE_STYLE_LETTERS) == TGViewOptionsPrefs.NECK_NOTE_STYLE_SOLFEGE
+                ? R.id.option_neck_note_style_solfege : R.id.option_neck_note_style_letters);
+        TGDialogUIUtils.expandSwitchTouchTarget((View) chkNeckNoteNames.getParent(), chkNeckNoteNames);
 
         // 3b. Cuon lien tuc khi phat - mac dinh TAT, giu nguyen hanh vi cu.
         chkContinuousScroll.setChecked((style & TGLayout.CONTINUOUS_SCROLL) != 0);
@@ -325,6 +342,28 @@ public class TGViewOptionsDialogController implements TGDialogController {
                 TGDepthPrefs.setStrength(activity, value);
                 TGSongViewController.getInstance(tgContext).getLayoutPainter().refreshDepthMode();
                 TGSongViewController.getInstance(tgContext).redraw();
+            }
+        });
+
+        chkNeckNoteNames.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                TGViewOptionsPrefs.save(activity, TGViewOptionsPrefs.KEY_NECK_NOTE_NAMES, isChecked);
+                grpNeckNoteStyle.setVisibility(isChecked ? View.VISIBLE : View.GONE);
+                // KHONG goi redraw() cua ban nhac: tuy chon nay khong dong gi
+                // vao ban nhac, chi doi can dan trong cua so soan nhac.
+                TGComposeWindowController.getInstance(tgContext).reloadNeckOptions();
+            }
+        });
+
+        grpNeckNoteStyle.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(RadioGroup group, int checkedId) {
+                TGViewOptionsPrefs.save(activity, TGViewOptionsPrefs.KEY_NECK_NOTE_STYLE,
+                        checkedId == R.id.option_neck_note_style_solfege
+                                ? TGViewOptionsPrefs.NECK_NOTE_STYLE_SOLFEGE
+                                : TGViewOptionsPrefs.NECK_NOTE_STYLE_LETTERS);
+                TGComposeWindowController.getInstance(tgContext).reloadNeckOptions();
             }
         });
 
