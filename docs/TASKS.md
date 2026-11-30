@@ -3886,3 +3886,51 @@ Cần chủ dự án quyết có bê "Gần đây" thành hàng thứ tư không
 **Lỗi sẵn có phát hiện, không sửa vì ngoài phạm vi:** `TGBeatMenu.java:64` nối
 `R.id.add_chord` với `TGTextDialogController()` — hợp âm mở hộp chèn chữ. Trình đơn
 đó đang chết nên chưa ai gặp.
+
+## T82, T83 — ĐANG XẾP HÀNG, CHƯA LÀM (chủ dự án giao 30/11/2026)
+
+Chủ dự án nêu hai việc rồi chốt: *"chưa cần thực hiện bây giờ, tập trung hoàn thành
+các nhiệm vụ cũ"*. Ghi lại để khỏi rơi, **không triển khai** cho tới khi hàng đợi
+hiện tại xong.
+
+### T82 — Hộp thoại chưa tối ưu cho nhỏ gọn
+> *"các cửa sổ như copy, paste, etc... hiện tôi thấy cỡ chữ và size cửa sổ chưa được
+> tối ưu cho nhỏ gọn, thiết kế chuẩn cũ không còn phù hợp"*
+
+Số đo tôi đã lấy trước khi dừng:
+- **43 bố cục hộp thoại** trong `res/layout/`.
+- `TGDialogTitle` (`styles.xml:157`): **18sp đậm + padding 12dp** mọi phía.
+- Thân hộp thường thêm `padding 12dp` nữa; chữ thân mặc định ~16sp.
+- Hàng nút lệch: `paddingEnd=30dp` so với `paddingStart=4dp` (xem
+  `view_bend_dialog.xml`) — không cân, không có lý do nào thấy được.
+- `view_bend_dialog.xml` còn `minWidth=280dp` và khung vẽ cứng `200dp`.
+
+Hướng đề nghị (chưa chốt): tiêu đề 15sp, đệm 9dp, thân 14sp, hàng nút cân hai bên
+nhưng **giữ chiều cao chạm 40–48dp** — cắt khoảng trống thừa và chữ lặp, **không**
+cắt vùng chạm. Đã dựng sẵn bản mẫu so sánh hai kiểu, chưa đưa chủ dự án xem.
+
+### T83 — Biểu đồ níu dây (bend) nhìn thô
+> *"các cửa sổ hiệu ứng như bend các chart vẽ bằng các grid nhìn thô, không mềm.
+> có ý tưởng nào mới mẻ hơn không?"*
+
+Nguyên nhân thật, đọc từ `TGBendEditor.java`:
+- Lưới **13×13** (`MAX_POSITION_LENGTH=12`, `MAX_VALUE_LENGTH=12`).
+- Màu **viết cứng tuyệt đối**: đen `0,0,0`, xanh `0,0,0xff`, đỏ `0xff,0,0`, xám
+  `0x99`. **Không theo chế độ sáng/tối** — đây là BẪY 41 ở dạng nặng nhất.
+- `painter.setAntialias(false)` **đặt tay** cho mọi nét lưới và cho cả điểm kéo →
+  đúng là lý do "nhìn thô", không phải cảm giác.
+- Điểm kéo là **hình vuông 5 pixel** (≈1.8dp ở mật độ 280). Luật dự án là 48dp.
+  Đây không phải chuyện thẩm mỹ mà là **không bấm trúng**.
+- Trục dọc tới **12 nửa cung = 1 quãng tám**. Guitar thật căng tối đa ~2 cung, nên
+  **hơn 2/3 khung vẽ là vùng chết**.
+
+Ba hướng đã dựng mẫu bấm được (chưa đưa chủ dự án xem):
+- **A · đường cong mềm** — vẫn vẽ tay, chỉ còn vạch có nghĩa (½, 1, 1½, 2 cung), nét
+  bezier mượt, nút kéo 11dp bán kính.
+- **B · chọn mẫu rồi chỉnh** — bốn kiểu níu dây hay dùng hiện thành hình, một chạm
+  là xong; "chỉnh tay" mở A ở lớp sau.
+- **C · ba thanh trượt** — bỏ hẳn ô vẽ: căng mấy cung / căng ở đâu trong phách / có
+  nhả về không.
+
+Khuyến nghị của tôi: **B trước, A nằm sau nút "chỉnh tay"**. Ba cách không loại nhau.
+Bản mẫu HTML nằm ở scratchpad của phiên, phải dựng lại nếu phiên bị xoá.
