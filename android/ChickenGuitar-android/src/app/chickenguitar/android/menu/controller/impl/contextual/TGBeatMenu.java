@@ -6,7 +6,6 @@ import android.view.MenuInflater;
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.menu.controller.TGMenuBase;
-import app.chickenguitar.android.view.dialog.pickstroke.TGPickStrokeDialogController;
 import app.chickenguitar.android.view.dialog.stroke.TGStrokeDialogController;
 import app.chickenguitar.android.view.dialog.text.TGTextDialogController;
 import app.chickenguitar.android.view.tablature.TGCaret;
@@ -60,7 +59,12 @@ public class TGBeatMenu extends TGMenuBase {
 		this.initializeItem(menu, R.id.action_shift_note_down, this.createActionProcessor(TGShiftNoteDownAction.NAME), (!running && note != null));
 		this.initializeItem(menu, R.id.action_shift_note_up, this.createActionProcessor(TGShiftNoteUpAction.NAME), (!running && note != null));
 		this.initializeItem(menu, R.id.action_change_stroke, new TGStrokeDialogController(), !running);
-		this.initializeItem(menu, R.id.action_change_pickstroke, new TGPickStrokeDialogController(), !running);
+		// T85 - "Gay len/gay xuong" DA BO DUONG VAO theo quyet dinh cua chu du
+		// an. Bo DUONG VAO thoi, KHONG bo ky hieu: TGPickStroke nam trong mo
+		// hinh ban nhac, trong dinh dang .cg (TGSongReaderImpl /
+		// TGSongWriterImpl / TGStream) va trong ca doc/ghi Guitar Pro
+		// (GP4/GP5/GPX). Bai nao da co dau gay len/xuong van ve dung va van
+		// luu dung - chi la trong app khong con cho dat dau do nua.
 		this.initializeItem(menu, R.id.add_chord, new TGTextDialogController(), !running);
 	}
 }

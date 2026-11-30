@@ -122,7 +122,6 @@
 	<string name="action_measure_add">Add Measure</string>
 	<string name="action_measure_clean">Clean Measure</string>
 	<string name="action_measure_remove">Remove Measure</string>
-	<string name="action_fix_voice">Fix Voice</string>
 
 	<string name="action_change_tied_note">Tied Note</string>
 	<string name="action_clean_beat">Clean Beat</string>
@@ -822,8 +821,6 @@
 	<string name="ctxgrid_repeat_close">Repeat close</string>
 	<string name="ctxgrid_repeat_alternative">Alternative</string>
 	<string name="ctxgrid_triplet_feel">Triplet feel</string>
-	<string name="ctxgrid_track_add">Add track</string>
-	<string name="ctxgrid_track_remove">Remove track</string>
 	<string name="ctxgrid_track_up">Move up</string>
 	<string name="ctxgrid_track_down">Move down</string>
 	<string name="ctxgrid_lyrics">Lyrics</string>
@@ -833,8 +830,6 @@
 	<string name="ctxgrid_measure_clean">Clean</string>
 	<string name="ctxgrid_measure_remove">Remove measure</string>
 	<string name="ctxgrid_tied_note">Tie</string>
-	<string name="ctxgrid_delete_note">Delete note</string>
-	<string name="ctxgrid_rest">Rest</string>
 	<string name="ctxgrid_text">Text</string>
 	<string name="ctxgrid_chord">Chord</string>
 	<string name="ctxgrid_clean_beat">Clean beat</string>
@@ -843,14 +838,8 @@
 	<string name="ctxgrid_semitone_down">Semitone down</string>
 	<string name="ctxgrid_shift_up">Shift up</string>
 	<string name="ctxgrid_shift_down">Shift down</string>
-	<string name="ctxgrid_duration_whole">Whole</string>
-	<string name="ctxgrid_duration_half">Half</string>
-	<string name="ctxgrid_duration_quarter">Quarter</string>
-	<string name="ctxgrid_duration_eighth">Eighth</string>
-	<string name="ctxgrid_duration_sixteenth">16th</string>
 	<string name="ctxgrid_duration_thirtysecond">32nd</string>
 	<string name="ctxgrid_duration_sixtyfourth">64th</string>
-	<string name="ctxgrid_duration_dotted">Dotted</string>
 	<string name="ctxgrid_duration_double_dotted">Double dot</string>
 	<string name="ctxgrid_duration_tuplet">Tuplet</string>
 	<string name="ctxgrid_vibrato">Vibrato</string>

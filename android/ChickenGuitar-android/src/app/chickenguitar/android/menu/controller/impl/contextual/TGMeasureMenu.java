@@ -3,14 +3,12 @@ package app.chickenguitar.android.menu.controller.impl.contextual;
 import android.view.Menu;
 import android.view.MenuInflater;
 
-import java.util.List;
 
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.action.impl.measure.TGGoFirstMeasureAction;
 import app.chickenguitar.android.action.impl.measure.TGGoPreviousMeasureAction;
 import app.chickenguitar.android.action.impl.measure.TGGoNextMeasureAction;
 import app.chickenguitar.android.action.impl.measure.TGGoLastMeasureAction;
-import app.chickenguitar.android.action.TGActionProcessorListener;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.menu.controller.TGMenuBase;
 import app.chickenguitar.android.view.dialog.measure.TGMeasureAddDialogController;
@@ -18,10 +16,8 @@ import app.chickenguitar.android.view.dialog.measure.TGMeasureCleanDialogControl
 import app.chickenguitar.android.view.dialog.measure.TGMeasureRemoveDialogController;
 import app.chickenguitar.android.view.tablature.TGCaret;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
-import app.chickenguitar.editor.action.measure.TGFixMeasureVoiceAction;
 import app.chickenguitar.editor.action.measure.TGRemoveUnusedVoiceAction;
 import app.chickenguitar.player.base.MidiPlayer;
-import app.chickenguitar.song.helpers.TGMeasureError;
 
 public class TGMeasureMenu extends TGMenuBase {
 
@@ -39,20 +35,6 @@ public class TGMeasureMenu extends TGMenuBase {
 		TGCaret caret = TGSongViewController.getInstance(this.findContext()).getCaret();
 		boolean isFirst = (caret.getMeasure().getNumber() == 1);
 		boolean isLast = (caret.getMeasure().getNumber() == caret.getMeasure().getTrack().countMeasures());
-		List<TGMeasureError> listErrors = caret.getSongManager().getMeasureManager().getMeasureErrors(caret.getMeasure());
-		int voiceIndex = caret.getVoice();
-		boolean voiceCanBeFixed = false;
-		for (TGMeasureError err : listErrors) {
-			voiceCanBeFixed |= (voiceIndex == err.getVoiceIndex());
-		}
-		if (voiceCanBeFixed) {
-			// only some error types can be fixed
-			for (TGMeasureError err : listErrors) {
-				if (voiceIndex == err.getVoiceIndex()) {
-					voiceCanBeFixed &= (err.canBeFixed());
-				}
-			}
-		}
 		this.initializeItem(menu, R.id.action_measure_first, this.createActionProcessor(TGGoFirstMeasureAction.NAME), !isFirst);
 		this.initializeItem(menu, R.id.action_measure_previous, this.createActionProcessor(TGGoPreviousMeasureAction.NAME), !isFirst);
 		this.initializeItem(menu, R.id.action_measure_next, this.createActionProcessor(TGGoNextMeasureAction.NAME), !isLast);
@@ -61,8 +43,10 @@ public class TGMeasureMenu extends TGMenuBase {
 		this.initializeItem(menu, R.id.action_measure_clean, new TGMeasureCleanDialogController(), !running);
 		this.initializeItem(menu, R.id.action_measure_remove, new TGMeasureRemoveDialogController(), !running);
 		this.initializeItem(menu, R.id.action_remove_unused_voice, this.createActionProcessor(TGRemoveUnusedVoiceAction.NAME), !running);
-		TGActionProcessorListener fixActionProcessorListener = this.createActionProcessor(TGFixMeasureVoiceAction.NAME);
-		fixActionProcessorListener.setAttribute(TGFixMeasureVoiceAction.ATTRIBUTE_VOICE_INDEX, voiceIndex);
-		this.initializeItem(menu, R.id.action_fix_voice, fixActionProcessorListener,  !running && voiceCanBeFixed);
+		// T85 - "Sua be" (fix voice) DA BO DUONG VAO theo quyet dinh cua chu
+		// du an. Bo DUONG VAO thoi: TGFixMeasureVoiceAction va TGMeasureError
+		// nam o common/ (TGMeasureManager / TGSongManager / TGTrackManager va
+		// ca MidiSongReader dung chung), nen khong duoc dung toi - viec do lai
+		// do o nhip van chay nguyen, chi la khong con nut de chay phep sua.
 	}
 }

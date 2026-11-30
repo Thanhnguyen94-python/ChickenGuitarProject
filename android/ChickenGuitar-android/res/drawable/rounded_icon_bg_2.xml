@@ -1,8 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   BAN CHE DO SANG (T47, son lai o T60). Ban che do toi: drawable-night/.
-  O vuong sau tung bieu tuong trong luoi cong cu (grid_menu_item.xml - CHO
-  DUY NHAT dung tep nay).
+  O vuong sau mot bieu tuong.
+
+  T85 SUA MOT CAU SAI O DAY. Dong nay tung ghi "grid_menu_item.xml - CHO DUY
+  NHAT dung tep nay". Sai ngay tu luc viet: styles.xml van dung no cho
+  TGImageButton va TGImageChickenCool. T85 da xoa grid_menu_item.xml (cung
+  voi luoi nhan-giu) nhung tep nay VAN SONG nho hai style do - DUNG xoa.
+  Phan do tuong phan ben duoi noi toi than hop thoai cua luoi, nay chi con
+  gia tri lich su.
 
   T60 SUA MOT LOI CUA BRIEF T47: T47 do o nay so voi TO NHAC va ket luan dat
   (14,92:1 cho chu). Nhung o nay nam TREN THAN HOP THOAI

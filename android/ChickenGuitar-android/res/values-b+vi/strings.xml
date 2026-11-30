@@ -797,8 +797,6 @@
 	<string name="ctxgrid_repeat_close">Đóng lặp</string>
 	<string name="ctxgrid_repeat_alternative">Lặp thay thế</string>
 	<string name="ctxgrid_triplet_feel">Nhịp liên ba</string>
-	<string name="ctxgrid_track_add">Thêm bè</string>
-	<string name="ctxgrid_track_remove">Xoá bè</string>
 	<string name="ctxgrid_track_up">Lên trên</string>
 	<string name="ctxgrid_track_down">Xuống dưới</string>
 	<string name="ctxgrid_lyrics">Lời nhạc</string>
@@ -808,8 +806,6 @@
 	<string name="ctxgrid_measure_clean">Làm sạch</string>
 	<string name="ctxgrid_measure_remove">Xoá ô nhịp</string>
 	<string name="ctxgrid_tied_note">Nốt luyến</string>
-	<string name="ctxgrid_delete_note">Xoá nốt</string>
-	<string name="ctxgrid_rest">Dấu lặng</string>
 	<string name="ctxgrid_text">Văn bản</string>
 	<string name="ctxgrid_chord">Hợp âm</string>
 	<string name="ctxgrid_clean_beat">Dọn phách</string>
@@ -818,14 +814,8 @@
 	<string name="ctxgrid_semitone_down">Giảm nửa cung</string>
 	<string name="ctxgrid_shift_up">Dịch lên</string>
 	<string name="ctxgrid_shift_down">Dịch xuống</string>
-	<string name="ctxgrid_duration_whole">Tròn</string>
-	<string name="ctxgrid_duration_half">Trắng</string>
-	<string name="ctxgrid_duration_quarter">Đen</string>
-	<string name="ctxgrid_duration_eighth">Móc đơn</string>
-	<string name="ctxgrid_duration_sixteenth">Móc kép</string>
 	<string name="ctxgrid_duration_thirtysecond">Móc ba</string>
 	<string name="ctxgrid_duration_sixtyfourth">Móc bốn</string>
-	<string name="ctxgrid_duration_dotted">Chấm dôi</string>
 	<string name="ctxgrid_duration_double_dotted">Hai chấm</string>
 	<string name="ctxgrid_duration_tuplet">Chùm ba</string>
 	<string name="ctxgrid_vibrato">Rung dây</string>

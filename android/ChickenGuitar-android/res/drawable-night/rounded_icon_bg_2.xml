@@ -1,8 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   BAN CHE DO TOI (T60). Ban che do sang: drawable/.
-  O vuong sau tung bieu tuong trong luoi cong cu (grid_menu_item.xml - CHO
-  DUY NHAT dung tep nay).
+  O vuong sau mot bieu tuong.
+
+  T85 SUA MOT CAU SAI O DAY. Dong nay tung ghi "grid_menu_item.xml - CHO DUY
+  NHAT dung tep nay". Sai ngay tu luc viet: styles.xml van dung no cho
+  TGImageButton va TGImageChickenCool. T85 da xoa grid_menu_item.xml (cung
+  voi luoi nhan-giu) nhung tep nay VAN SONG nho hai style do - DUNG xoa.
+  Phan do tuong phan ben duoi noi toi than hop thoai cua luoi, nay chi con
+  gia tri lich su.
 
   LUU Y MAT NEN: o nay nam TREN than hop thoai (dialog_context_grid.xml dung
   _80per), KHONG nam tren to nhac. Nen phai do tuong phan GIUA O VA THAN HOP.

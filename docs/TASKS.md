@@ -4055,3 +4055,75 @@ lỗi.** Tên id là thứ người dùng không bao giờ thấy; nhãn mới l
 - Không quan sát được `TGSelectedBeatMenu`/`TGSelectedNoteMenu` trên máy thật: chạm
   phách không ra, nhấn giữ ra lưới công cụ. Khẳng định "mã sống" mới chỉ là đọc
   đường gọi trong mã, **chưa thấy tận mắt**. Cần biết trước khi gỡ nhấn-giữ.
+
+## T85 — Gỡ lưới công cụ nhấn-giữ, trả lại cử chỉ nhấn-giữ (30/11/2026)
+
+**Vì sao làm:** không phải dọn dẹp. Cử chỉ **nhấn giữ → kéo → thả để đặt nốt** (việc
+chủ dự án mong nhất) cần đúng ô nhấn-giữ mà lưới công cụ đang chiếm. Đây là bước bắt
+buộc trước tính năng đó.
+
+**Chủ dự án chốt:** *"không cần hàng 'gần đây'"* (hết chỗ chặn của T80), và
+*"bỏ hẳn hai lệnh đó"* (gảy lên/xuống, sửa bè chồng nhau).
+
+### Đã làm
+- Gỡ `TGContextGridDialogController` + bố cục + `grid_menu_item.xml`.
+- `TGSongViewGestureDetector.onLongPress`: **để trống có chủ ý**, javadoc ghi rõ đang
+  giữ chỗ, và cảnh báo **nửa việc còn lại** là dọn quét chọn (T35) đi đâu — không
+  được tự làm. Xoá luôn khối `onLongPress` bị chú thích ở dòng 166-169.
+- Bỏ đường vào của `pickstroke` và `fix_voice` ở `menu_beat.xml` / `menu_measure.xml`
+  và hai lớp trình đơn tương ứng.
+- Xoá 10 chuỗi `ctxgrid_*` mà thẻ Công cụ không dùng (có đường vào khác).
+
+### RANH GIỚI SỐNG CÒN tôi đặt ra và đã giữ
+"Gảy lên/gảy xuống" **không chỉ là một nút**: `TGPickStroke` nằm trong mô hình bản
+nhạc, trong **định dạng tệp `.cg`** (`TGSongReaderImpl`/`TGSongWriterImpl`/`TGStream`),
+trong đọc/ghi Guitar Pro (GP4/GP5/GPX) và trong bộ vẽ (`TGBeatImpl`).
+**Luật: không chạm một dòng nào dưới `common/`.** Đã kiểm: diff không có tệp nào
+dưới `common/`. Bài đã có dấu gảy vẫn vẽ đúng, vẫn lưu đúng — chỉ mất chỗ đặt dấu mới.
+
+### HAI TIỀN ĐỀ SAI CỦA TÔI (lần thứ 9 và 10)
+1. Brief viết *"gỡ lưới sẽ làm mất `pickstroke` và `fix_voice`"*. **Sai** — hai lệnh
+   đó **chưa bao giờ nằm trong lưới**. Chúng ở `TGBeatMenu`/`TGMeasureMenu`, mở qua
+   `TGMainDrawerToolsListAdapter`, mà adapter đó **không bao giờ được gắn vào
+   ListView nào**. Tức là **hai tính năng này đã rụng khỏi app từ trước, không ai
+   ghi nhận**. Tôi đã tự grep xác minh.
+2. Brief **không biết lưới còn đường vào thứ hai: phím `Shift+O`**
+   (`TGShortcutManager.kt`). Chỉ gỡ cử chỉ là gỡ nửa vời. Đã bỏ luôn; phím đó chưa
+   từng có trong bảng phím tắt nên không hứa gì với người dùng.
+
+Agent còn sửa một chú thích **sai từ lúc viết**: `rounded_icon_bg_2.xml` ghi rằng
+`grid_menu_item.xml` là "chỗ duy nhất dùng tệp này" — thực tế `styles.xml:232,242`
+vẫn dùng. Tin chú thích đó mà xoá là hỏng giao diện chỗ khác.
+
+### Tôi tự kiểm trên máy R52Y509V2CY — có cả PHÉP ĐỐI CHỨNG
+Thử trực tiếp trên bài **CHÂN TÌNH** của chủ dự án, **không lưu**, đối chiếu điểm ảnh:
+- **Nhấn giữ**: so ảnh trước/sau (bỏ vùng đồng hồ) → **khác nhau = None**. Không lưới,
+  không nhảy con trỏ, không đặt nốt.
+- **Kéo một ngón**: quét chọn vẫn chạy, vệt chọn hiện, 3 nốt được tô (T35 nguyên vẹn).
+- **Chạm một phát**: ở vị trí thử, con trỏ dời nhưng **không đặt nốt**. Tôi **không
+  đoán**: `git stash`, dựng lại **bản HEAD trước T85**, chạm **đúng toạ độ đó** →
+  **kết quả y hệt**. Vậy đây là hành vi vốn có (chỗ đó đã có dấu lặng chiếm),
+  **T85 không làm hỏng T69**. Đã `stash pop`, đối chiếu `git status` trước/sau:
+  giống hệt, không mất gì.
+- Máy trả nguyên trạng. **Phát hiện và sửa một vết Agent để lại khi chết giữa chừng:
+  máy bị ép mật độ hiển thị 240** (gốc 280, không ép) — đã `wm density reset`.
+- 13 tệp `.cg` nguyên vẹn, ngày tháng không đổi.
+
+### CHƯA kiểm được — nói thẳng
+- **Cử chỉ hai ngón (cuộn + phóng to, T37) chưa thử bằng tay**: `adb input` không
+  giả lập được đa chạm. Nhưng diff của `TGSongViewGestureDetector` **chỉ động vào
+  phần import và `onLongPress`** — `processTouchEvent`, `panByFocus` và `onScroll`
+  **không đổi một ký tự**, và đường hai ngón chưa bao giờ đi qua `onLongPress`.
+  Nên rủi ro gần bằng không, nhưng **chưa có bằng chứng tận mắt**. Cần chủ dự án
+  xoè hai ngón thử một lần.
+- Chưa thử chế độ Xem / Phát sau khi gỡ.
+- Phép thử lưu-rồi-mở-lại: **không làm**, vì không có sửa đổi nào để lưu và tôi không
+  muốn tiêu một lượt trong giới hạn 3 lần lưu/ngày của chủ dự án.
+
+### Nợ để lại
+- `TGMainDrawerToolsListAdapter` + 10 trình đơn ngữ cảnh + 4 trình đơn thông minh +
+  `TGShowSmartMenuAction` là **mã chết**. Không xoá trong T85 (ngoài phạm vi, và to).
+- Hộp thoại gảy lên/xuống (`TGPickStrokeDialog*`, `view_pickstroke_dialog.xml`) vẫn
+  còn tệp vì hai trình đơn thông minh đã chết vẫn trỏ tới. Dọn chung khi mở việc xoá
+  mã chết.
+- `TGChangePickStrokeUpAction`/`DownAction` ở `common/`: giữ nguyên, không ai gọi.

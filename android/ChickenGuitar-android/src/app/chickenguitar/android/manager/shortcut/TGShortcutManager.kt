@@ -12,7 +12,6 @@ import app.chickenguitar.android.action.impl.storage.TGSaveDocumentAction
 import app.chickenguitar.android.action.impl.track.TGOpenLyricsDialogAction
 import app.chickenguitar.android.action.impl.transport.TGTransportPlayAction
 import app.chickenguitar.android.activity.TGActivity
-import app.chickenguitar.android.view.dialog.context.TGContextGridDialogController
 import app.chickenguitar.android.view.dialog.text.TGTextDialogController
 import app.chickenguitar.android.view.dialog.viewoptions.TGViewOptionsDialogController
 import app.chickenguitar.editor.action.TGActionProcessor
@@ -69,10 +68,11 @@ class TGShortcutManager(private val activity: TGActivity) {
         // ----- Shift + X shortcuts -----
         if (event.isShiftPressed) {
             when (keyCode) {
-                KeyEvent.KEYCODE_O -> {
-                    activity.openDialog(TGContextGridDialogController())
-                    return true
-                }
+                // T85 - Shift+O (mo luoi cong cu nhan-giu) DA BO cung voi
+                // luoi. Day la duong vao THU HAI cua luoi, brief T85 khong
+                // nhac toi; no khong he duoc ghi trong bang phim tat
+                // (view_shortcuts_help_dialog.xml) nen khong hua gi voi nguoi
+                // dung. Phim O nay do lai TRONG - dung cho ai can.
                 KeyEvent.KEYCODE_DPAD_UP -> {
                     tgActionManager.execute(TGShiftNoteUpAction.NAME)
                     return true

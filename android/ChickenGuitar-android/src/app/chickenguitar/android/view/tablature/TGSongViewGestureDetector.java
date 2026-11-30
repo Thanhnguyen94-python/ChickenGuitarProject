@@ -1,7 +1,5 @@
 package app.chickenguitar.android.view.tablature;
 
-import app.chickenguitar.android.activity.TGActivity;
-import app.chickenguitar.android.view.dialog.context.TGContextGridDialogController;
 import app.chickenguitar.android.action.impl.caret.TGMoveToAxisPositionAction;
 import app.chickenguitar.android.application.TGApplicationUtil;
 import app.chickenguitar.android.mode.TGModeManager;
@@ -163,26 +161,39 @@ public class TGSongViewGestureDetector extends GestureDetector.SimpleOnGestureLi
 		return (count > 0 ? (sum / count) : 0f);
 	}
 
-//	@Override
-//	public void onLongPress(MotionEvent e) {
-//		this.moveToAxisPosition(e.getX(), e.getY(), false);
-//	}
+	/**
+	 * NHAN GIU - DANG DE TRONG CO Y, dung giu cho.
+	 *
+	 * <h3>Cho nay danh cho "nhan giu -&gt; keo -&gt; tha de dat not"</h3>
+	 * Day la tinh nang chu du an mong nhat. No can DUNG o nhan-giu nay lam
+	 * buoc mo dau. Truoc T85, o do bi LUOI CONG CU chiem
+	 * ({@code TGContextGridDialogController}); T85 go luoi di vi toan bo 67
+	 * lenh cua no da co duong vao khac ma nguoi dung thay duoc - phan lon o
+	 * the "Cong cu" cua cua so soan nhac (T80/T81), so con lai o the "So",
+	 * hang truong do va hop "Danh sach be".
+	 *
+	 * <p><b>Mot nua viec con lai, DUNG tu lam:</b> cu KEO ngay sau nhan-giu
+	 * hien dang la QUET CHON (T35, xem {@link #onScroll}). Muon lam tron cu
+	 * chi dat not thi phai don quet chon di dau do - do la quyet dinh cua chu
+	 * du an, khong phai viec cua T85.
+	 *
+	 * <h3>Vi sao khong con cong chan nao o day</h3>
+	 * Ban cu co hai cong: {@code multiTouchPan} (T37) va
+	 * {@code requireEditable} (T24). Ca hai sinh ra de CHAN KHONG CHO LUOI
+	 * bat ra sai luc. Nay khong con gi de chan nua, nen giu lai chung chi la
+	 * canh cong dung truoc mot cho trong.
+	 *
+	 * <p>DUNG hieu nham thanh "{@code multiTouchPan} la thua". Bien do VAN
+	 * SONG va van thiet yeu - {@link #processTouchEvent} va {@link #onScroll}
+	 * dua vao no de khoi cuon hai lan. Chi rieng phep thu no O DAY la het y
+	 * nghia. Khi nao viet cu chi dat not vao day thi phai DUNG LAI ca hai
+	 * cong, va doc javadoc T37 o {@link #processTouchEvent} truoc da: cai
+	 * chan {@code multiTouchPan} sinh ra tu mot loi THAT thay tren may, khong
+	 * phai phong xa.
+	 */
 	@Override
 	public void onLongPress(MotionEvent e) {
-		// Hai ngon tro len = dang cuon/phong, khong phai nhan giu. GestureDetector
-		// hen gio nhan-giu ngay o ACTION_DOWN va KHONG tu huy khi ngon thu hai dat
-		// xuong, nen khong chan o day thi moi cu cuon hai ngon cham tay deu bat ra
-		// luoi cong cu. Da thay that tren may (T37).
-		if( this.multiTouchPan ) {
-			return;
-		}
-		// Luoi cong cu soan nhac chi song o che do Soan (T24). Che do tu lo viec
-		// noi cho nguoi dung biet - chip che do nhap nhay len.
-		if(!TGModeManager.requireEditable(TGApplicationUtil.findContext(this.songView)) ) {
-			return;
-		}
-		TGActivity activity = (TGActivity) this.songView.getContext();
-		new TGContextGridDialogController().showDialog(activity, null);
+		// De trong co y - xem javadoc tren.
 	}
 
 	@Override
