@@ -3934,3 +3934,26 @@ Ba hướng đã dựng mẫu bấm được (chưa đưa chủ dự án xem):
 
 Khuyến nghị của tôi: **B trước, A nằm sau nút "chỉnh tay"**. Ba cách không loại nhau.
 Bản mẫu HTML nằm ở scratchpad của phiên, phải dựng lại nếu phiên bị xoá.
+
+## Quyết định 30/11/2026 — BỎ hàng "Gần đây", mở đường gỡ nhấn-giữ
+
+Chủ dự án trả lời câu tôi hỏi sau T80: **"không cần hàng 'gần đây'"**.
+
+Đây là chỗ chặn **duy nhất** mà Agent T80 nêu khi từ chối gỡ cử chỉ nhấn-giữ: lưới
+nhấn-giữ có hàng 15 lệnh dùng gần nhất (`RECENT_ACTIONS`, `MAX_RECENT = 15`) và trên
+máy chủ dự án hàng đó đang có dữ liệu thật, mà thẻ Công cụ không có cơ chế này.
+
+Chốt: **không bê sang, và chấp nhận mất hàng đó.**
+
+Chỗ chặn thứ hai của Agent T80 — *"chủ dự án chưa nhìn thấy các đường vào mới lần
+nào"* — nay cũng hết: họ đã dùng thẻ Công cụ trên máy và góp ý về nó (ô cường độ).
+
+**Việc tiếp theo (chưa mở):** gỡ `TGSongViewGestureDetector.onLongPress` (~dòng 171)
+và toàn bộ `TGContextGridDialogController`. Điều kiện trước khi gỡ, phải kiểm lại
+bằng mã chứ không tin con số cũ:
+- T80 đối chiếu 52 ô vào thẻ Công cụ + 15 đường vào khác = **67/67**, không lệnh nào
+  mất đường. T81 đưa thêm 6 lệnh vào thẻ → phải **đếm lại từ đầu**, đừng cộng dồn.
+- `pickstroke` và `fix_voice` vẫn **chưa có đường vào nào** (T80 để ngoài vì không
+  chạy được bằng `bindKey`). Gỡ lưới là hai lệnh này mất hẳn → phải giải quyết
+  trước, hoặc chấp nhận mất và nói rõ với chủ dự án.
+- Xoá hẳn mã lưới, không để lại mã chết — luật dự án.
