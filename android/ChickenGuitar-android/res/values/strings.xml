@@ -917,6 +917,30 @@
 	<string name="compose_duration_rest">Rest</string>
 	<string name="compose_tab_digits">Numbers</string>
 	<string name="compose_tab_neck">Fretboard</string>
+	<string name="compose_tab_tools">Tools</string>
+
+	<!-- T80 - tieu de ba hang cua the Cong cu. -->
+	<string name="compose_tools_row_note">Edit selected note</string>
+	<string name="compose_tools_row_insert">Add to score</string>
+	<string name="compose_tools_row_measure">Measure and score</string>
+
+	<!--
+	  T80 - NHAN NGAN cho cac o CHU (lenh khong co icon san). Cac chuoi `action_*`
+	  goc ("Move one Beat left", "Remove unused Voice"...) qua dai cho mot o 64dp
+	  o 9sp, nen moi lenh nhu vay co mot nhan ngan rieng o day. KHONG tu ve icon
+	  moi - quyet dinh cua quan ly, brief T80 muc 4.2.
+	-->
+	<string name="compose_tool_move_beats_left">Shift left</string>
+	<string name="compose_tool_move_beats_right">Shift right</string>
+	<string name="compose_tool_voice_auto">Auto stems</string>
+	<string name="compose_tool_voice_up">Stems up</string>
+	<string name="compose_tool_voice_down">Stems down</string>
+	<string name="compose_tool_measure_first">First bar</string>
+	<string name="compose_tool_measure_previous">Prev bar</string>
+	<string name="compose_tool_measure_next">Next bar</string>
+	<string name="compose_tool_measure_last">Last bar</string>
+	<string name="compose_tool_remove_unused_voice">Clear voice</string>
+
 	<string name="compose_neck_cell">String %1$d, fret %2$d</string>
 	<string name="compose_neck_fret_too_high">This track only goes up to fret %1$d</string>
 	<string name="action_view_layout_neck_note_names">Note names on the fretboard</string>

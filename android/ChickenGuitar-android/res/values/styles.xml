@@ -349,6 +349,53 @@
 		<item name="android:layout_marginTop">3dp</item>
 	</style>
 
+	<!--
+	  T80 - MOT O trong thuoc hang cua the Cong cu.
+
+	  Be rong CO DINH 64dp (khong `layout_weight`): cac o nam trong
+	  `HorizontalScrollView` nen khong co "chia deu" - trong soat la mot hang
+	  dai hon be rong cua so va vuot ngang duoc. 64dp la cho hep nhat con chua
+	  duoc mot icon 24dp va mot nhan 9sp hai dong.
+
+	  Cao 48dp - LUAT DU AN ve vung cham. Icon + chu phai lot trong 48dp, nen
+	  nhan chi 9sp (bang `grid_menu_item`) va toi da 2 dong.
+
+	  Mau chu va tint cua icon do `TGToolsPaneView` dat LUC CHAY (BAY 41 / T59),
+	  khong dat o day.
+	-->
+	<style name="TGComposeTool">
+		<item name="android:layout_width">64dp</item>
+		<item name="android:layout_height">match_parent</item>
+		<item name="android:background">?attr/selectableItemBackground</item>
+		<item name="android:clickable">true</item>
+		<item name="android:focusable">true</item>
+		<item name="android:gravity">center</item>
+		<item name="android:textSize">9sp</item>
+		<item name="android:maxLines">2</item>
+		<item name="android:ellipsize">end</item>
+		<item name="android:drawablePadding">1dp</item>
+		<item name="android:paddingTop">2dp</item>
+		<item name="android:paddingBottom">1dp</item>
+		<item name="android:paddingLeft">2dp</item>
+		<item name="android:paddingRight">2dp</item>
+		<item name="android:textAllCaps">false</item>
+		<item name="android:lineSpacingMultiplier">0.95</item>
+	</style>
+
+	<!-- T80 - tieu de mot hang cua the Cong cu. 10sp, mot dong. -->
+	<style name="TGComposeToolRowTitle">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:textSize">10sp</item>
+		<item name="android:maxLines">1</item>
+		<item name="android:ellipsize">end</item>
+		<item name="android:textAllCaps">false</item>
+		<item name="android:paddingLeft">6dp</item>
+		<item name="android:paddingRight">6dp</item>
+		<item name="android:paddingTop">2dp</item>
+		<item name="android:paddingBottom">1dp</item>
+	</style>
+
 	<!-- ========================================================= -->
 	<!-- [SECTION 5] DRAWER & TOOLBAR STYLES                       -->
 	<!-- ========================================================= -->

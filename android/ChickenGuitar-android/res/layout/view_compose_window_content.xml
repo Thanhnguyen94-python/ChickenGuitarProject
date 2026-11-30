@@ -52,7 +52,7 @@
 		  Mau va gach duoi do `TGComposeWindowView.applyTabChrome` dat LUC CHAY
 		  (BAY 41 / T59), khong dat o day.
 
-		  The thu ba "Cong cu" la T80, CHUA lam: khong tao the chet - luat du an.
+		  The thu ba "Cong cu" (T80) - ba hang vuot ngang, xem `TGToolsPaneView`.
 		-->
 		<LinearLayout
 			android:id="@+id/compose_tab_row"
@@ -83,6 +83,19 @@
 
 				<View
 					android:id="@+id/compose_tab_neck_underline"
+					style="@style/TGComposeTabUnderline" />
+			</LinearLayout>
+
+			<LinearLayout
+				android:id="@+id/compose_tab_tools"
+				style="@style/TGComposeTab">
+
+				<TextView
+					android:id="@+id/compose_tab_tools_text"
+					style="@style/TGComposeTabText" />
+
+				<View
+					android:id="@+id/compose_tab_tools_underline"
 					style="@style/TGComposeTabUnderline" />
 			</LinearLayout>
 		</LinearLayout>
@@ -154,6 +167,19 @@
 		-->
 		<app.chickenguitar.android.view.compose.TGNeckView
 			android:id="@+id/compose_neck"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:visibility="gone" />
+
+		<!--
+		  THE CONG CU (T80) - ba hang vuot ngang. `wrap_content`: chieu cao do
+		  chinh view tinh (3 tieu de + 3 hang 48dp + 2 vach), dung dat so dp o
+		  day. Ca ba hang duoc dung BANG MA trong `TGToolsPaneView.build` - mot
+		  hang vuot ngang 37 o khong viet duoc thanh XML ma con doc noi, va mau
+		  thi phai dat luc chay (BAY 41 / T59).
+		-->
+		<app.chickenguitar.android.view.compose.TGToolsPaneView
+			android:id="@+id/compose_tools"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
 			android:visibility="gone" />

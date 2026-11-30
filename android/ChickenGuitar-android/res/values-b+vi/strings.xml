@@ -921,6 +921,25 @@
 	<string name="compose_duration_rest">Dấu lặng</string>
 	<string name="compose_tab_digits">Số</string>
 	<string name="compose_tab_neck">Cần đàn</string>
+	<string name="compose_tab_tools">Công cụ</string>
+
+	<!-- T80 - tiêu đề ba hàng của thẻ Công cụ. -->
+	<string name="compose_tools_row_note">Sửa nốt đang chọn</string>
+	<string name="compose_tools_row_insert">Thêm vào bản nhạc</string>
+	<string name="compose_tools_row_measure">Ô nhịp và bản nhạc</string>
+
+	<!-- T80 - nhãn ngắn cho các ô CHỮ (lệnh chưa có icon). -->
+	<string name="compose_tool_move_beats_left">Dồn trái</string>
+	<string name="compose_tool_move_beats_right">Dồn phải</string>
+	<string name="compose_tool_voice_auto">Bè tự động</string>
+	<string name="compose_tool_voice_up">Bè trên</string>
+	<string name="compose_tool_voice_down">Bè dưới</string>
+	<string name="compose_tool_measure_first">Ô đầu</string>
+	<string name="compose_tool_measure_previous">Ô trước</string>
+	<string name="compose_tool_measure_next">Ô sau</string>
+	<string name="compose_tool_measure_last">Ô cuối</string>
+	<string name="compose_tool_remove_unused_voice">Dọn bè trống</string>
+
 	<string name="compose_neck_cell">Dây %1$d, ngăn %2$d</string>
 	<string name="compose_neck_fret_too_high">Dải này chỉ có tới ngăn %1$d</string>
 	<string name="action_view_layout_neck_note_names">Hiện tên nốt trên cần đàn</string>

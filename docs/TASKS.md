@@ -3832,3 +3832,57 @@ co san tu truoc T79, khong phai do T79.**
   va nhay o + rung nhe khi cham. **Phai theo doi khi co nguoi dung that.**
 - **The "Cong cu" (T80) chua lam** - va cu chi nhan giu tren ban nhac van giu den
   luc do.
+
+## T80 — Thẻ "Công cụ" trong cửa sổ soạn nhạc (30/11/2026)
+
+**Chủ dự án yêu cầu:** *"thẻ công cụ, đa số công cụ đã có ở ngoài và trong đó đang
+lặp lại, nên cái nào chưa có ở ngoài thì giữ."* Bố cục: ba hàng vuốt ngang (chủ dự
+án chọn).
+
+**Kết quả:** ba hàng vuốt ngang, 62 ô, không vẽ icon mới nào.
+- Hàng 1 "Sửa nốt đang chọn" (37 ô), hàng 2 "Thêm vào bản nhạc" (7), hàng 3 "Ô nhịp
+  và bản nhạc" (18).
+- 15/67 mục của lưới nhấn-giữ bị bỏ vì đã có đường vào khác người dùng thấy được.
+
+**Hai tiền đề SAI trong brief của tôi, Agent bắt được (lần thứ 6):**
+1. Brief lấy nguồn lệnh từ `res/menu/*.xml`. Các trình đơn đó là **mã chết**:
+   `TGMainDrawer.java:62` tạo `toolsListAdapter` nhưng `fillListView` chỉ được gọi
+   một lần (dòng 462) cho `main_drawer_file_items`; `main_drawer_tools_tab` đã bị
+   trưng dụng làm bảng tài khoản. Nguồn thật là bảng 67 mục trong
+   `TGContextGridDialogController.initItems()`. **Tôi đã kiểm lại bằng grep: đúng.**
+2. Brief nói "25 lệnh phải vẽ icon mới" → **sai, số đó là 0**: cả 67 mục đã có sẵn
+   `R.drawable.*` + `R.string.ctxgrid_*` có bản tiếng Việt. Món nợ "25 icon" ghi ở
+   T79 **không tồn tại**, xoá khỏi sổ nợ.
+3. Tôi đếm 4 chỗ trùng, Agent đếm **15**. Tôi đã tự xác minh mẫu (`action_copy` /
+   `action_paste` ở `activity_tg.xml`, `action_song_info`): Agent đúng. Nhưng **vẫn
+   không phải "đa số"** như chủ dự án tưởng — 15/67.
+
+**Tôi tự kiểm trên máy thật R52Y509V2CY** (ảnh ở `_verify-T80/mgr/`, không commit):
+- Dựng lại từ đầu, exit 0; cài bản debug; ba thẻ Số / Cần đàn / Công cụ hiện đủ.
+- Ba hàng cuộn ngang độc lập, có đà.
+- **Nhíu dây** (ô mở hộp thoại, hàng 1): hộp thoại tiếng Việt mở đúng. Lần đầu bấm
+  không mở — vì **chưa chọn nốt**, đúng hành vi của lưới nhấn-giữ cũ.
+- **Tăng nửa cung** (hàng 1): ngăn 3 → ngăn 4, khuông nhạc hiện dấu thăng. Đúng nhạc
+  lý (dây 1 ngăn 3 = Son, ngăn 4 = Son thăng).
+- **Thêm ô nhịp** (hàng 3): hộp thoại tiếng Việt → OK → ô nhịp 2 xuất hiện.
+- **Ô sau** (ô CHỮ, hàng 3): con trỏ nhảy từ ô nhịp 1 sang ô nhịp 2.
+- Hoàn tác sạch, máy trả nguyên trạng, 13 tệp `.cg` của chủ dự án không bị chạm.
+
+**CHƯA kiểm được, nói thẳng:**
+- **8 ô cường độ (ppp…fff) không kiểm được bằng mắt**: app **không vẽ cường độ lên
+  bản nhạc ở bất cứ đâu**. Tôi chỉ chứng minh được bằng mã:
+  `TGActionProcessor.fillActionContext:56-59` đổ `this.attributes` **sau** ngữ cảnh
+  mặc định nên ghi đè được `ATTRIBUTE_VELOCITY` của con trỏ (BẪY 29). Bấm không gây
+  lỗi. Đây là chỗ đáng soi nhất nếu sau này thấy sai.
+- Chỉ bấm thật 9 trong 62 ô (5 của Agent + 4 của tôi).
+- Chưa làm mờ lệnh không dùng được — lưới nhấn-giữ cũ cũng không làm, nên không tệ
+  hơn, nhưng vẫn là nợ.
+- Chưa đo khung hình khi vuốt. Chưa thử trên điện thoại hẹp thật.
+
+**KHÔNG gỡ nhấn-giữ — có lý do thật:** hàng "Gần đây" (`MAX_RECENT = 15`) trên máy
+chủ dự án **đang có dữ liệu thật**, thẻ Công cụ không có cơ chế đó. Gỡ là mất trắng.
+Cần chủ dự án quyết có bê "Gần đây" thành hàng thứ tư không.
+
+**Lỗi sẵn có phát hiện, không sửa vì ngoài phạm vi:** `TGBeatMenu.java:64` nối
+`R.id.add_chord` với `TGTextDialogController()` — hợp âm mở hộp chèn chữ. Trình đơn
+đó đang chết nên chưa ai gặp.

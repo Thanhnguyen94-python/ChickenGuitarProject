@@ -92,19 +92,21 @@ public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 	public static final int TAB_DIGITS = 0;
 	/** The can dan nam ngang (T79). */
 	public static final int TAB_NECK = 1;
+	/** The cong cu - ba hang vuot ngang (T80). */
+	public static final int TAB_TOOLS = 2;
 
 	/**
-	 * Cac the: {id nut, ten the}. Cho duy nhat biet the nao ten gi.
-	 *
-	 * <p>The thu ba "Cong cu" la T80 va CHUA co o day: luat du an - khong nhap
-	 * ma khong co duong vao, va mot the bam vao thay trong rong la mot manh
-	 * giao dien bi hong.
+	 * Cac the: {id the, id chu, id gach duoi, ten the}. Cho duy nhat biet the
+	 * nao ten gi. Them mot the = them MOT dong o day + mot khoi trong layout +
+	 * mot nhanh trong {@link #applyTabPanes}.
 	 */
 	private static final int[][] TABS = new int[][] {
 		{ R.id.compose_tab_digits, R.id.compose_tab_digits_text,
 			R.id.compose_tab_digits_underline, R.string.compose_tab_digits },
 		{ R.id.compose_tab_neck, R.id.compose_tab_neck_text,
 			R.id.compose_tab_neck_underline, R.string.compose_tab_neck },
+		{ R.id.compose_tab_tools, R.id.compose_tab_tools_text,
+			R.id.compose_tab_tools_underline, R.string.compose_tab_tools },
 	};
 
 	/** Be rong mong muon khi con cho - 4 cot phim x 84dp. */
@@ -134,6 +136,7 @@ public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 	private View tabRow;
 	private View digitsPane;
 	private TGNeckView neckPane;
+	private View toolsPane;
 
 	private float posX = DEFAULT_POS_X;
 	private float posY = DEFAULT_POS_Y;
@@ -175,6 +178,7 @@ public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 		this.tabRow = this.findViewById(R.id.compose_tab_row);
 		this.digitsPane = this.findViewById(R.id.compose_digits);
 		this.neckPane = this.findViewById(R.id.compose_neck);
+		this.toolsPane = this.findViewById(R.id.compose_tools);
 
 		this.installDrag();
 		this.installKeys();
@@ -253,7 +257,7 @@ public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 		// Mac dinh la the So: do la cai nguoi dung da quen tu T77/T78. The moi
 		// khong duoc tu dat minh len truoc mat nguoi dang soan do.
 		int saved = TGViewOptionsPrefs.getInt(context, KEY_TAB, TAB_DIGITS);
-		this.tab = (saved == TAB_NECK ? TAB_NECK : TAB_DIGITS);
+		this.tab = (this.isKnownTab(saved) ? saved : TAB_DIGITS);
 	}
 
 	private void savePosition() {
@@ -557,8 +561,18 @@ public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 		}
 	}
 
+	/**
+	 * Mot gia tri prefs la the co that? Loc o DUY NHAT mot cho de them the thu
+	 * tu khong phai di sua hai chuoi `?:` long nhau o hai ham khac nhau - ban
+	 * truoc T80 viet `(saved == TAB_NECK ? TAB_NECK : TAB_DIGITS)` o ca
+	 * `loadState` va `selectTab`, nen the thu ba se bi lang le quy ve the So.
+	 */
+	private boolean isKnownTab(int value) {
+		return (value >= 0 && value < TABS.length);
+	}
+
 	public void selectTab(int target) {
-		int wanted = (target == TAB_NECK ? TAB_NECK : TAB_DIGITS);
+		int wanted = (this.isKnownTab(target) ? target : TAB_DIGITS);
 		if( wanted == this.tab ) {
 			return;
 		}
@@ -660,6 +674,9 @@ public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 	private void applyTabPanes() {
 		if( this.digitsPane != null ) {
 			this.digitsPane.setVisibility(this.tab == TAB_DIGITS ? VISIBLE : GONE);
+		}
+		if( this.toolsPane != null ) {
+			this.toolsPane.setVisibility(this.tab == TAB_TOOLS ? VISIBLE : GONE);
 		}
 		if( this.neckPane != null ) {
 			this.neckPane.setVisibility(this.tab == TAB_NECK ? VISIBLE : GONE);

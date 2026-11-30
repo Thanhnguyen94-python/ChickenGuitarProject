@@ -34,3 +34,6 @@ __pycache__/
 
 # Khoa ky ban phat hanh: KHONG BAO GIO commit
 keystore.properties
+
+# Anh chup man hinh khi tu kiem chung tren may that - khong thuoc ma nguon.
+_verify-*/
