@@ -4127,3 +4127,7 @@ Thử trực tiếp trên bài **CHÂN TÌNH** của chủ dự án, **không l�
   còn tệp vì hai trình đơn thông minh đã chết vẫn trỏ tới. Dọn chung khi mở việc xoá
   mã chết.
 - `TGChangePickStrokeUpAction`/`DownAction` ở `common/`: giữ nguyên, không ai gọi.
+
+**Bổ sung T85 (chủ dự án xác nhận):** cử chỉ **hai ngón** (cuộn + phóng to, T37) đã
+được chủ dự án thử tay trên máy — *"tôi test thử 2 ngón bình thường"*. Chỗ "chưa
+kiểm được" của T85 nay đã đóng. T85 không còn lỗ hổng kiểm chứng nào.
