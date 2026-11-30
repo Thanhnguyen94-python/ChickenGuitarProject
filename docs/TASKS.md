@@ -3976,3 +3976,82 @@ việc gài là **tuỳ hứng theo từng nút** chứ không theo luật nào:
 - Thẻ Công cụ (nay 50+ ô): không có ô nào.
 
 Nhắc khi bàn: **"Không quảng cáo thật trên máy dev"** là luật đang có hiệu lực.
+
+## T81 — Dọn thanh phụ vào thẻ Công cụ + xếp icon lên đầu hàng (30/11/2026)
+
+**Chủ dự án yêu cầu, nguyên văn:**
+> *"trong thẻ công cụ các công cụ có icon đưa lên đầu hàng"*
+> *"thanh subtoolbar (có: icon copy, paste, chord, lyric,...) đựa vào thẻ công cụ
+> luôn dọn thanh đó cho rộng mành hình."*
+> *"mf, fff mấy cái đó chắc không cần text dưới đâu, cần icon hiện tại là được. Vì
+> nó trùng lặp về biểu tượng á."*
+
+### Đã làm
+- `orderByIcon()` xếp **ổn định** ô có icon lên đầu mỗi hàng, làm LÚC DỰNG chứ không
+  xếp tay trong bảng — người thêm ô sau không phải nhớ luật.
+- Gỡ hẳn `toolbar_edit_actions`; 6 lệnh của nó vào thẻ Công cụ: **hợp âm, lời nhạc,
+  văn bản** (hàng 2); **sao chép, dán, thông tin bài** (hàng 3).
+- 8 ô cường độ `ppp…fff` **chỉ còn icon**, bỏ nhãn chữ, icon phóng 16dp → 24dp.
+  Dựng bằng `ImageView` chứ không phải `TextView` rỗng chữ.
+- Dọn tài nguyên chết: `toolbar_icon_chip.xml`, style `ModernToolbarIcon`, 5 màu
+  `toolbar_edit_*`/`toolbar_icon_chip_*` ở cả `values` lẫn `values-night`, và các
+  chú thích mô tả chúng.
+
+### Tôi tự kiểm trên máy R52Y509V2CY (ảnh `_verify-T81/mgr/`, không commit)
+- **Lấy lại đúng 48dp**: tôi quét cột điểm ảnh — khuông nhạc ở **Soạn** nay nằm
+  y=151→392, bằng đúng ở **Xem** (151→391). Trước T81 Soạn thấp hơn 48dp.
+  **Cả ba chế độ nay cao bằng nhau.**
+- **Hợp âm chạy thật**: mở đúng hộp "Tên hợp âm" (không phải hộp chèn chữ), chọn C
+  → **Áp dụng** → sơ đồ thế bấm hiện trên khuông và các nốt 0-1-0-2-3 vào tab. Tức
+  là ngữ cảnh track/ô nhịp/phách/bè được điền đủ.
+- **Chế độ tối**: mọi icon và nhãn mới đều sáng, đọc được (BẪY 41).
+
+### Một lỗi tôi bắt được và bắt sửa — và thước đo của tôi cũng sai
+Ô chỉ-có-icon ban đầu **lệch lên trên**. Tôi đo được 16px bằng cách so *tâm vệt mực*
+giữa ô chỉ-icon và ô có nhãn. **Thước đó sai**: tâm vệt mực của chính các ô có nhãn
+đã lệch nhau 2–6,5px chỉ vì nét chữ khác nhau. Agent tìm mép vạch ngăn (y=550) để
+lấy **tâm ô thật** (hàng 1 = 466..550, tâm 508) — thước đúng. Theo thước đó:
+
+| | tâm vệt mực | lệch so với tâm ô |
+|---|---|---|
+| trước khi sửa | 490,0 | **−18,0 px** |
+| sau khi sửa (tôi tự đo lại 5 ô) | 506,5–507,5 | **−0,5 … −1,5 px** |
+
+Nguyên nhân: `TextView` dù không có chữ **vẫn chừa chỗ cho một dòng chữ** bên dưới
+hình vẽ, `gravity=center` căn giữa cả cụm nên riêng hình vẽ bị đẩy lên. Sửa bằng
+`ImageView`, **không** vá bằng `paddingBottom` — con số đó phụ thuộc cỡ chữ và mật
+độ máy, đổi phông là lệch lại.
+
+### TIỀN ĐỀ SAI CỦA TÔI — lần này suýt gây hại thật
+Tôi báo với chủ dự án rằng *"Hợp âm mở nhầm hộp chèn chữ"* là **lỗi sống**, dẫn
+`TGSelectedBeatMenu:41` và `TGSelectedNoteMenu:81`. Chủ dự án đã quyết "gộp vào sửa
+luôn" **dựa trên lời tôi**. Agent dừng lại và kiểm XML — **lỗi đó không tồn tại**:
+
+```xml
+<item android:id="@+id/add_chord"
+      android:title="@string/action_change_text"      <!-- "Chèn văn bản" -->
+      android:icon="@drawable/ic_text_white_24dp"/>   <!-- icon CHỮ -->
+```
+
+Người dùng thấy mục ghi **"Chèn văn bản"**, icon chữ, bấm ra hộp chèn chữ. Nhãn,
+icon và hành vi **khớp hoàn toàn**. Thứ duy nhất sai là **tên id** `add_chord` —
+rác sót từ thời còn nút trên thanh, mà tên id thì người dùng không nhìn thấy.
+
+Cả ba chúng tôi đều chỉ nhìn phía Java (`R.id.add_chord` + `TGTextDialogController`)
+mà **không mở tệp XML đọc `android:title`**. Nếu sửa theo quyết định đó sẽ tạo ra
+**hai lỗi thật**: biến mục "Chèn văn bản" thành thứ mở hộp hợp âm, và **cắt mất
+đường chèn chữ duy nhất** của cả ba trình đơn (đã đếm: không trình đơn nào có mục
+chữ nào khác).
+
+**BÀI HỌC — ghi để đừng lặp:** khi mã Java nối một `R.id.*` với thứ "có vẻ sai tên",
+**phải mở tệp menu XML đọc `android:title` và `android:icon` trước khi gọi đó là
+lỗi.** Tên id là thứ người dùng không bao giờ thấy; nhãn mới là thứ họ thấy.
+
+### Nợ còn lại
+- Tên id `add_chord` vẫn là rác (6 chỗ: 3 menu XML + 3 lớp Java). Sau T81 không còn
+  ai dùng ngoài 6 chỗ đó nên đổi tên là an toàn, kiểm được bằng grep. **Thuần đổi
+  tên, không đổi hành vi** — chưa làm, chờ chủ dự án.
+- 3 lệnh mất quảng cáo xen kẽ → đã chuyển sang **T84 marketing**.
+- Không quan sát được `TGSelectedBeatMenu`/`TGSelectedNoteMenu` trên máy thật: chạm
+  phách không ra, nhấn giữ ra lưới công cụ. Khẳng định "mã sống" mới chỉ là đọc
+  đường gọi trong mã, **chưa thấy tận mắt**. Cần biết trước khi gỡ nhấn-giữ.

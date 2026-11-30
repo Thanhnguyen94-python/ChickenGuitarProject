@@ -116,13 +116,5 @@
          nen. O che do sang thi nguoc lai, no la mang toi noi tren giay kem. -->
     <color name="mode_chip_bg">#F03A2E24</color>
 
-    <!-- Thanh cong cu phu: o che do toi no phai toi lai, va 14 bieu tuong mot
-         mau cua no phai lat sang ivory cung luc - neu khong se la hinh ve den
-         nam tren nen den. -->
-    <color name="toolbar_edit_bg">#3A2E24</color>
-    <color name="toolbar_edit_icon">#F5EDE1</color>
-    <color name="toolbar_divider">#33F5EDE1</color>
-    <color name="toolbar_icon_chip_fill">#1AF5EDE1</color>
-    <color name="toolbar_icon_chip_stroke">#33F5EDE1</color>
 
 </resources>

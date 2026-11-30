@@ -30,16 +30,19 @@
                 <!-- T57 - HANG NUT CHUNG, nam ngay tren thanh chinh.
                      Day la nhung nut KHONG sua ban nhac, nen dung duoc o ca ba
                      che do. Dat o thanh chinh (hang von DA ton tai) thay vi o
-                     thanh phu 48dp: o Xem va Phat thanh phu bien mat han va ban
-                     nhac duoc them 48dp chieu cao THAT - do moi la "mo rong man
-                     hinh". Bot nut trong mot hang cuon ngang khong them mot
-                     pixel nao.
+                     mot thanh phu 48dp rieng - hang nay khong ton them mot
+                     pixel chieu cao nao cua ban nhac.
 
-                     Mau o day la mau TUYET DOI (ivory tren go cam), khong phai
-                     @color/toolbar_edit_icon: thanh chinh luon toi o CA HAI che
-                     do sang/toi nen khong duoc doi mau theo che do. Vi vay
-                     `applyThemeColors()` cung KHONG dat lai hang nay (BAY 41
-                     khong ap o day - khong co gi phai tra lai). -->
+                     T81 - thanh phu `toolbar_edit_actions` (48dp, chi hien o
+                     che do Soan) da bi go han: sau nut sua nhac cua no nay nam
+                     trong the "Cong cu" cua cua so soan nhac. Nen ban nhac cao
+                     them 48dp o CA BA che do, khong chi o Xem va Phat.
+
+                     Mau o day la mau TUYET DOI (ivory tren go cam): thanh
+                     chinh luon toi o CA HAI che do sang/toi nen khong duoc doi
+                     mau theo che do. Vi vay `applyThemeColors()` cung KHONG dat
+                     lai hang nay (BAY 41 khong ap o day - khong co gi phai tra
+                     lai). -->
                 <LinearLayout
                     android:id="@+id/toolbar_global_actions"
                     android:layout_width="wrap_content"
@@ -146,130 +149,6 @@
                  dung sac ho phach cua NEN TOI. ?attr/colorPrimary o che do sang
                  la ho phach dam #A85C00 - do tren go cam chi 3,1:1, duoi chuan
                  chu thuong 4,5:1. amber_on_dark do 8,8:1. -->
-
-            <!-- Thanh cong cu SUA NHAC. Tu T57 no chi con nhung nut thuoc ve
-                 viec sua ban nhac, va chi hien o che do SOAN: moi nut o day deu
-                 bi TGModeEditGateInterceptor tu choi khi ra ngoai Soan (tru
-                 Copy - xem T57 muc 2), nen de lai la bay. O Xem va Phat ca
-                 thanh nay GONE. -->
-            <HorizontalScrollView
-                android:id="@+id/toolbar_edit_actions"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:background="@color/toolbar_edit_bg"
-                android:scrollbars="none">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:orientation="horizontal"
-                    android:paddingLeft="8dp"
-                    android:paddingRight="8dp"
-                    android:gravity="center_vertical">
-
-                    <ImageButton
-                        android:id="@+id/action_copy"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:layout_marginLeft="8dp"
-                        android:background="@drawable/toolbar_icon_chip"
-                        android:foreground="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Copy"
-                        android:padding="8dp"
-                        android:scaleType="fitCenter"
-                        style="@style/ModernToolbarIcon"
-                        app:iconTint="?attr/colorOnSecondary"
-                        android:tint="@color/toolbar_edit_icon"
-                        android:src="@drawable/cg_copy" />
-
-                    <ImageButton
-                        android:id="@+id/action_paste"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:layout_marginLeft="8dp"
-                        android:background="@drawable/toolbar_icon_chip"
-                        android:foreground="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Paste"
-                        android:padding="8dp"
-                        android:scaleType="fitCenter"
-                        style="@style/ModernToolbarIcon"
-                        app:iconTint="?attr/colorOnSecondary"
-                        android:tint="@color/toolbar_edit_icon"
-                        android:src="@drawable/cg_paste" />
-
-                    <View
-                        android:layout_width="1dp"
-                        android:layout_height="24dp"
-                        android:layout_marginLeft="12dp"
-                        android:layout_marginRight="12dp"
-                        android:background="@color/toolbar_divider" />
-
-                    <ImageButton
-                        android:id="@+id/add_chord"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/toolbar_icon_chip"
-                        android:foreground="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Chord"
-                        android:padding="8dp"
-                        android:scaleType="fitCenter"
-                        style="@style/ModernToolbarIcon"
-                        app:iconTint="?attr/colorOnSecondary"
-                        android:tint="@color/toolbar_edit_icon"
-                        android:src="@drawable/cg_chord"/>
-
-                    <View
-                        android:layout_width="1dp"
-                        android:layout_height="24dp"
-                        android:layout_marginLeft="12dp"
-                        android:layout_marginRight="12dp"
-                        android:background="@color/toolbar_divider" />
-
-                    <ImageButton
-                        android:id="@+id/action_track_lyrics"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/toolbar_icon_chip"
-                        android:foreground="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Lyric"
-                        android:padding="8dp"
-                        android:scaleType="fitCenter"
-                        style="@style/ModernToolbarIcon"
-                        app:iconTint="?attr/colorOnSecondary"
-                        android:tint="@color/toolbar_edit_icon"
-                        android:src="@drawable/cg_lyrics"/>
-
-                    <ImageButton
-                        android:id="@+id/action_change_text"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:background="@drawable/toolbar_icon_chip"
-                        android:foreground="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Text"
-                        android:padding="8dp"
-                        android:scaleType="fitCenter"
-                        style="@style/ModernToolbarIcon"
-                        app:iconTint="?attr/colorOnSecondary"
-                        android:tint="@color/toolbar_edit_icon"
-                        android:src="@drawable/cg_text"/>
-
-                    <ImageButton
-                        android:id="@+id/action_song_info"
-                        android:layout_width="40dp"
-                        android:layout_height="40dp"
-                        android:layout_marginLeft="12dp"
-                        android:background="@drawable/toolbar_icon_chip"
-                        android:foreground="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Properties"
-                        android:padding="8dp"
-                        android:scaleType="fitCenter"
-                        style="@style/ModernToolbarIcon"
-                        app:iconTint="?attr/colorOnSecondary"
-                        android:tint="@color/toolbar_edit_icon"
-                        android:src="@drawable/cg_user_list" />
-
-                </LinearLayout>
-            </HorizontalScrollView>
 
         </com.google.android.material.appbar.AppBarLayout>
 

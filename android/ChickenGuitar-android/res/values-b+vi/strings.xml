@@ -811,6 +811,7 @@
 	<string name="ctxgrid_delete_note">Xoá nốt</string>
 	<string name="ctxgrid_rest">Dấu lặng</string>
 	<string name="ctxgrid_text">Văn bản</string>
+	<string name="ctxgrid_chord">Hợp âm</string>
 	<string name="ctxgrid_clean_beat">Dọn phách</string>
 	<string name="ctxgrid_stroke">Quạt dây</string>
 	<string name="ctxgrid_semitone_up">Tăng nửa cung</string>

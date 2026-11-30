@@ -25,14 +25,12 @@ import app.chickenguitar.android.R
 import app.chickenguitar.android.util.addClickEffect
 import app.chickenguitar.android.view.metronom.TGMetronomeManager
 import app.chickenguitar.android.action.TGActionAdapterManager
-import app.chickenguitar.android.action.impl.dialog.TGOpenSongInfoDialogAction
 import app.chickenguitar.android.action.impl.gui.TGBackAction
 import app.chickenguitar.android.action.impl.gui.TGFinishAction
 import app.chickenguitar.android.action.impl.gui.TGOpenDialogAction
 import app.chickenguitar.android.action.impl.gui.TGOpenMenuAction
 import app.chickenguitar.android.action.impl.intent.TGProcessIntentAction
 import app.chickenguitar.android.action.impl.storage.TGSaveDocumentAction
-import app.chickenguitar.android.action.impl.track.TGOpenLyricsDialogAction
 import app.chickenguitar.android.drawer.TGDrawerManager
 import app.chickenguitar.android.error.TGErrorHandlerImpl
 import app.chickenguitar.android.fragment.impl.TGMainFragmentController
@@ -53,14 +51,10 @@ import app.chickenguitar.android.variables.TGVarAdapter
 import app.chickenguitar.android.view.dialog.TGDialogController
 import app.chickenguitar.android.view.dialog.info.TGAboutDialogController
 import app.chickenguitar.android.view.dialog.info.TGShortcutsHelpDialogController
-import app.chickenguitar.android.view.dialog.measure.TGMeasureCopyDialogController
-import app.chickenguitar.android.view.dialog.measure.TGMeasurePasteDialogController
 import app.chickenguitar.android.view.dialog.metronome.TGMetronomeDialogController
-import app.chickenguitar.android.view.dialog.text.TGTextDialogController
 import app.chickenguitar.android.view.dialog.track.TGTrackManagerDialogController
 import app.chickenguitar.android.view.dialog.transport.TGTransportOptionsDialogController
 import app.chickenguitar.android.view.dialog.viewoptions.TGViewOptionsDialogController
-import app.chickenguitar.android.view.dialog.chord.TGChordDialogController
 import app.chickenguitar.android.view.tablature.TGSongViewController
 import app.chickenguitar.document.TGDocumentManager
 import app.chickenguitar.editor.TGEditorManager
@@ -318,37 +312,22 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
 
     private fun setupButtons() {
         // 1. Áp dụng hiệu ứng Scale UI cho tất cả các nút (Không ảnh hưởng logic)
+        // T81: thanh phu `toolbar_edit_actions` da bi go de ban nhac cao them
+        // 48dp o che do Soan. Sau nut cua no (chep o nhip, dan o nhip, hop am,
+        // loi nhac, chen chu, thong tin bai) nay nam trong the "Cong cu" cua
+        // cua so soan nhac - xem TGToolsPaneView. O day chi con hang nut chung
+        // cua thanh chinh (`toolbar_global_actions`).
         val buttonIds = listOf(
-            R.id.action_track_lyrics, R.id.action_change_text, R.id.action_song_info,
-            R.id.btn_quick_save, R.id.action_copy,
-            R.id.action_paste, R.id.action_menu_view, R.id.action_transport_player,
-            R.id.action_track_list, R.id.add_chord,
+            R.id.btn_quick_save, R.id.action_menu_view, R.id.action_transport_player,
+            R.id.action_track_list,
             R.id.action_transport_metronome, R.id.action_toggle_layout
         )
 
         buttonIds.forEach { id ->
             findViewById<ImageButton>(id)?.addClickEffect()
         }
-        findViewById<ImageButton>(R.id.action_track_lyrics).setOnClickListener {
-            adManager.showInterstitialIfAvailable(this){TGActionManager.getInstance(findContext()).execute(TGOpenLyricsDialogAction.NAME)}/// Mở Dialog ACTION
-        }
-        findViewById<ImageButton>(R.id.action_change_text).setOnClickListener {
-            openDialog(TGTextDialogController())
-//            adManager.showInterstitialIfAvailable(this){openDialog(TGTextDialogController())} /// mở Dialog CONTROLLER
-        }
-        findViewById<ImageButton>(R.id.action_song_info).setOnClickListener {
-//            TGActionManager.getInstance(findContext()).execute(TGOpenSongInfoDialogAction.NAME)
-            adManager.showInterstitialIfAvailable(this){TGActionManager.getInstance(findContext()).execute(
-                TGOpenSongInfoDialogAction.NAME)}
-        }
         findViewById<ImageButton>(R.id.btn_quick_save).setOnClickListener {
             TGActionManager.getInstance(findContext()).execute(TGSaveDocumentAction.NAME)
-        }
-        findViewById<ImageButton>(R.id.action_copy).setOnClickListener {
-            openDialog(TGMeasureCopyDialogController())
-        }
-        findViewById<ImageButton>(R.id.action_paste).setOnClickListener {
-            openDialog(TGMeasurePasteDialogController())
         }
         findViewById<ImageButton>(R.id.action_menu_view).setOnClickListener {
 //            TGViewOptionsDialogController().showDialog(this, null)
@@ -361,11 +340,6 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         findViewById<ImageButton>(R.id.action_track_list).setOnClickListener {
 //            openDialog(TGTrackManagerDialogController())
             adManager.showInterstitialIfAvailable(this){openDialog(TGTrackManagerDialogController())}
-        }
-        findViewById<ImageButton>(R.id.add_chord).setOnClickListener {
-            adManager.showInterstitialIfAvailable(this) {
-                openAddChordDialog()
-            }
         }
         // T57: "Phim tat" va "Gioi thieu" khong con la nut tren thanh. Chung
         // khong lien quan gi toi viec sua nhac ma lai chiem cho ngang hang voi
@@ -435,16 +409,15 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     }
 
     /**
-     * Vo giao dien doi theo che do (T24b, mo rong o T57).
+     * Vo giao dien doi theo che do (T24b, mo rong o T57, thu gon o T81).
      *
-     * Thanh cong cu SUA NHAC (`toolbar_edit_actions`) chi hien o che do SOAN.
-     * Khong phai de cho dep - moi nut con lai trong hang do deu di toi mot lenh
-     * bi `TGModeEditGateInterceptor` tu choi khi ra ngoai Soan, nen de no lai la
-     * bay: nguoi dung bam vao mot nut khong bao gio an. An di thi o Xem va Phat
-     * ban nhac cao them 48dp THAT - dung muc tieu "mo rong man hinh" cua chu du
-     * an. Nhung nut KHONG sua nhac (bo cuc ngang/doc, tuy chon hien thi, be,
-     * lap A-B, nhip, luu) da duoc chuyen len hang nut chung cua thanh chinh,
-     * nen chung van con o ca ba che do ma khong ton them mot pixel nao.
+     * T57 giau thanh `toolbar_edit_actions` o Xem/Phat de lay lai 48dp cho ban
+     * nhac. T81 di not quang duong do: thanh ay bi GO HAN, nen 48dp duoc lay
+     * lai o CA BA che do, ke ca Soan. Sau lenh cua no khong mat - chung nay
+     * nam trong the "Cong cu" cua cua so soan nhac (`TGToolsPaneView`), mot cho
+     * chi mo khi can nen khong an pixel nao cua ban nhac.
+     *
+     * Nen ham nay khong con View nao phai bat/tat theo che do.
      *
      * Ba muc trinh don cua thanh chinh (Hoan tac - Lam lai - Ban phim so) cung
      * la lenh sua nhac, nen cung an theo che do. Chung la MenuItem chu khong
@@ -455,7 +428,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         val manager = TGModeManager.getInstance(findContext())
         val listener = object : app.chickenguitar.android.mode.TGModeListener {
             override fun onModeChanged(mode: app.chickenguitar.android.mode.TGAppMode) {
-                applyModeChrome(mode)
+                applyModeChrome()
             }
 
             override fun onEditBlocked(mode: app.chickenguitar.android.mode.TGAppMode) {
@@ -464,32 +437,18 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         }
         modeChromeListener = listener
         manager.addListener(listener)
-        applyModeChrome(manager.mode)
+        applyModeChrome()
     }
 
-    private fun applyModeChrome(mode: app.chickenguitar.android.mode.TGAppMode) {
+    private fun applyModeChrome() {
         // Muc trinh don cua thanh chinh: goi lai moi lan doi che do. Re - chi
         // la mot lan thoi lai 4 muc - va la duong duy nhat de MenuItem doi
         // trang thai (chung khong phai View nen khong tu dat lai duoc).
+        //
+        // T81: truoc day ham nay con an/hien `toolbar_edit_actions` theo che
+        // do. Thanh do khong con, nen khong con View nao phai doi - va vi the
+        // ham khong can biet che do nao nua.
         invalidateOptionsMenu()
-
-        val bar: View = findViewById(R.id.toolbar_edit_actions) ?: return
-        // Hoi chinh che do, dung so sanh ten: `isEditable()` la cho duy nhat
-        // tra loi "che do nay co sua duoc khong" trong ca app.
-        val wanted = mode.isEditable
-        if (wanted == (bar.visibility == View.VISIBLE)) {
-            return
-        }
-        bar.animate().cancel()
-        if (wanted) {
-            bar.visibility = View.VISIBLE
-            bar.alpha = 0f
-            bar.animate().alpha(1f).setDuration(220).start()
-        } else {
-            bar.animate().alpha(0f).setDuration(220).withEndAction {
-                bar.visibility = View.GONE
-            }.start()
-        }
     }
 
     /**
@@ -606,9 +565,10 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
      * va moi thu ve bang Canvas (`TGModeSwitchView`, `TGSongView`,
      * `TGComposeWindowView`, `TGPlayDeckView`) vi chung doc mau LUC VE.
      *
-     * Hang nut cua thanh phu khong duoc liet ke theo id: duyet thang con cua
-     * hang. `ImageButton` -> o bam + mau hinh ve; con lai (`View` 1dp) -> vach
-     * phan cach. Them/bo mot nut trong XML khong phai sua ham nay.
+     * T81: doan dat lai mau cho thanh phu `toolbar_edit_actions` da bo - thanh
+     * do khong con. Cac o cong cu thay the no nam trong `TGToolsPaneView`, va
+     * lop do tu doc lai mau trong `build()` moi lan cua so soan nhac duoc thoi
+     * lai, nen BAY 41 van duoc lo o do chu khong phai o day.
      */
     private fun applyThemeColors() {
         // Nen cua so: `root_layout` to bang mot tam kinh TRONG SUOT 10%, nen nen
@@ -624,26 +584,6 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         (toolbar?.parent as? View)?.setBackgroundColor(
             resolveThemeColor(com.google.android.material.R.attr.colorSurface)
         )
-
-        val editBar: ViewGroup? = findViewById(R.id.toolbar_edit_actions)
-        if (editBar != null) {
-            editBar.setBackgroundColor(themeColor(R.color.toolbar_edit_bg))
-            val row = editBar.getChildAt(0) as? ViewGroup
-            if (row != null) {
-                val iconTint = android.content.res.ColorStateList
-                    .valueOf(themeColor(R.color.toolbar_edit_icon))
-                val dividerColor = themeColor(R.color.toolbar_divider)
-                for (i in 0 until row.childCount) {
-                    val child = row.getChildAt(i)
-                    if (child is ImageButton) {
-                        child.imageTintList = iconTint
-                        child.setBackgroundResource(R.drawable.toolbar_icon_chip)
-                    } else {
-                        child.setBackgroundColor(dividerColor)
-                    }
-                }
-            }
-        }
     }
 
     private fun themeColor(id: Int): Int = resources.getColor(id, null)
@@ -980,15 +920,6 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             }
         }
         maintainDisplayON = displayOn
-    }
-
-    private fun openAddChordDialog() {
-        try {
-            openDialog(TGChordDialogController())
-        } catch (e: Exception) {
-            Toast.makeText(this, "Lỗi: không thể mở dialog hợp âm", Toast.LENGTH_SHORT).show()
-            e.printStackTrace()
-        }
     }
 
     fun updateChordOverlay() {

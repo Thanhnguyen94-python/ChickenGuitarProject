@@ -836,6 +836,7 @@
 	<string name="ctxgrid_delete_note">Delete note</string>
 	<string name="ctxgrid_rest">Rest</string>
 	<string name="ctxgrid_text">Text</string>
+	<string name="ctxgrid_chord">Chord</string>
 	<string name="ctxgrid_clean_beat">Clean beat</string>
 	<string name="ctxgrid_stroke">Stroke</string>
 	<string name="ctxgrid_semitone_up">Semitone up</string>
