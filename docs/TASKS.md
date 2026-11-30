@@ -3957,3 +3957,22 @@ bằng mã chứ không tin con số cũ:
   chạy được bằng `bindKey`). Gỡ lưới là hai lệnh này mất hẳn → phải giải quyết
   trước, hoặc chấp nhận mất và nói rõ với chủ dự án.
 - Xoá hẳn mã lưới, không để lại mã chết — luật dự án.
+
+## T84 — MARKETING: chiến lược đặt quảng cáo (chưa mở)
+
+Chủ dự án 30/11/2026: *"có một task marketing thảo luận chiến lược đặt quảng cáo
+cho app như thế nào nên nếu đang bị mất thì cứ bỏ qua, làm ở task marketing sau."*
+
+**Món nợ chuyển vào đây:** T81 gỡ thanh phụ `toolbar_edit_actions`. Ba nút của nó
+(*lời nhạc*, *thông tin bài*, *hợp âm*) trước đây chạy quảng cáo xen kẽ qua
+`adManager.showInterstitialIfAvailable`. Ô thay thế trong thẻ Công cụ **không có**,
+vì cả thẻ Công cụ xưa nay không gài quảng cáo. Chủ dự án đã biết và **chấp nhận mất
+ba điểm chạm quảng cáo này**, để bàn chung trong T84 thay vì vá lẻ.
+
+Khi mở T84, những chỗ hiện đang gài quảng cáo cần rà lại cho nhất quán — hiện tại
+việc gài là **tuỳ hứng theo từng nút** chứ không theo luật nào:
+- `TGActivity.kt`: thông tin bài, tuỳ chọn hiển thị, danh sách bè.
+- Lưới nhấn-giữ có gài ở Tempo.
+- Thẻ Công cụ (nay 50+ ô): không có ô nào.
+
+Nhắc khi bàn: **"Không quảng cáo thật trên máy dev"** là luật đang có hiệu lực.
