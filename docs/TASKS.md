@@ -4250,3 +4250,10 @@ T87 (nut khoa cham), khong dong vao `metricScale`.
 
 **Vi sao chua lam ngay:** chu du an bao usage tuan nay con it, tu sap xep. T87
 dang chay truoc.
+
+**Bo sung T88 (chu du an 01/12):** *"bam thu nho thi thanh hinh tam giac phat
+nhac mau xanh dang co san tren cua so a"* -> luc thu gon, vien thuoc KHONG phai
+mot tay cam trong tron nhu cua so Soan, ma mang **dung cai nut Phat tam giac
+xanh** dang nam giua bang dieu khien. Tuc la thu gon xong van bam phat duoc
+ngay, khong phai mo ra truoc. Day la khac biet co y voi T78 - dung bat chuoc
+may moc.
