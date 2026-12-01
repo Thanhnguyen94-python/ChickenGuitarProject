@@ -4339,3 +4339,40 @@ vao muc tren). Ban va cua huong cu (chi he cu chi phong to, **da bo**) con o
 chu khong rai co che-do khap cac nhanh) va cach cho dong chu khoa sang **luc nha
 tay** kem co "cu cham nay da tung co hai ngon", de cu chi hop le khong bi nhay
 chu bao loi. Mau do that: chu xam `(183,190,197)`, sang len la `(224,188,95)`.
+
+## T89 — MOT BANG CU CHI DUY NHAT CHO MOI CHE DO (lam TRUOC T87b)
+
+Chu du an 01/12/2026, khi toi noi "T86 khong the lot vao che do Phat":
+
+> "nhung chung ta dang o che do phat ma? neu che do khac nhau thi cac cu chi
+> cung tra lai chu? chu tao ra cac mode de lam gi?"
+
+Ho dung. **Ban do cu chi hien khong nam o dau ca** - no rai ra bon noi, moi noi
+chan theo mot tieu chi khac nhau:
+
+| Ai chan | Chan theo gi |
+|---|---|
+| `TGSongView.onTouchEvent` | khoa sach neu dang o Phat |
+| `TGModeManager.canPointAtScore` | che do VA phoi canh co dang bat khong |
+| `TGNoteDragController.canEdit` | `mode.isEditable()` |
+| `TGSongViewController.isScaleActionAvailable` | **`MidiPlayer.isRunning()`** - khong lien quan che do |
+
+Bon cho nay khong ai biet ai. Cau hoi "o che do Phat thi cu chi nao song?" hom
+nay **khong tra loi duoc bang cach doc mot cho**. Hau qua da thay that: toi ghi
+so sai ("phong hai ngon van chay o Phat"), va agent phai do ca bon noi moi dam
+ket luan. Day la nguon goc cua phan lon tien de sai trong dot T85-T87.
+
+**Khach thay gi khac:** truoc mat khong thay gi - day la viec don nen mong.
+Nhung sau no, moi cau hoi "che do nay lam duoc gi" deu tra loi duoc chac chan,
+va **T87b gan nhu bien mat**: "mo khoa" = *che do Phat muon tam hang cu chi cua
+che do Xem*, mot dong, thay vi rai co "dang mo khoa" vao bon cho.
+
+**Kiem the nao:** doc dung mot tep la biet duoc moi che do cho cu chi nao; va
+tren may that, ca ba che do hanh xu **y nguyen nhu truoc** (day la refactor,
+khong duoc doi mot hanh vi nao).
+
+**KHONG thuoc viec nay:** khong them cu chi moi, khong bo cu chi nao, khong lam
+nut mo khoa (T87b), khong dong `common/`.
+
+**Thu tu:** T87a (cham dung o nhip khi nghieng) -> T89 (bang cu chi) -> T87b
+(nut mo khoa) -> T88 (thu gon bang dieu khien Phat).
