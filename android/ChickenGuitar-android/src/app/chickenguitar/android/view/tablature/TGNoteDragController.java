@@ -16,6 +16,7 @@ import app.chickenguitar.graphics.control.TGHitPoint;
 import app.chickenguitar.graphics.control.TGHitTester;
 import app.chickenguitar.graphics.control.TGLayout;
 import app.chickenguitar.graphics.control.TGMeasureImpl;
+import app.chickenguitar.graphics.control.TGNoteImpl;
 import app.chickenguitar.graphics.control.TGTrackSpacing;
 import app.chickenguitar.graphics.control.painters.TGNotePainter;
 import app.chickenguitar.graphics.control.TGTrackImpl;
@@ -32,6 +33,22 @@ import app.chickenguitar.util.TGMusicKeyUtils;
 /**
  * Keo mot not tu bang mau tha vao ban nhac (T11), kem goi y vi tri dung tong
  * (T13 muc 1).
+ *
+ * <h3>HAI duong vao, co y giu ca hai</h3>
+ * <ul>
+ * <li><b>Duong cu (T11)</b>: {@link #startDrag} + {@link #updateDrag}. Vi tri
+ *     ngon tay do ra CA day, CA o nhip, CA ngan - moi khung hinh do lai mot
+ *     lan. Viet cho mot "bang mau not" nay khong con, hien chua co ai goi.
+ * <li><b>Duong T86</b>: {@link #startFretDrag} + {@link #updateFretDrag}. Day
+ *     va o nhip CHOT ngay luc dat ngon, sau do keo ngang chi doi SO NGAN; keo
+ *     doc khong an gi. Day la cu chi chu du an chot.
+ * </ul>
+ * Hai duong KHONG gop duoc (mot cai do vi tri lien tuc, mot cai chot vi tri
+ * roi dem buoc) va duong cu KHONG bi sua de nhuong cho duong moi: sua de la
+ * mat luon, con de do thi lan nao can lai co ngay.
+ *
+ * <p>Tu {@link #endDrag} tro xuong (chen not that, ve not mo, goi y) thi HAI
+ * duong dung chung het - do la cho dat tien cua lop nay.
  *
  * <p>Chia viec ro rang:
  * <ul>
@@ -112,6 +129,31 @@ public class TGNoteDragController {
 
 	private boolean suggestionsEnabled = true;
 
+	// ------------------------------------------------ T86: nhan giu + keo ngang
+
+	/**
+	 * Keo bao nhieu dp thi nhay mot ngan.
+	 *
+	 * <p>Chot bang cach bam thu tren may that (mat do 280dpi, ban nhac rong
+	 * 823dp): 16dp thi mot cai run tay nhay hai ngan mot luc; 40dp thi keo het
+	 * be rong man hinh moi duoc 20 ngan, nguoi dung phai nhac ngon ra giua
+	 * duong. 28dp cho ca tam 0-24 nam trong 672dp - vua trong MOT lan keo, ma
+	 * mot cai run tay (duoi touchSlop, khoang 8dp) khong du de nhay ngan.
+	 */
+	private static final float FRET_STEP_DP = 28f;
+
+	/** true = dang o duong T86. false = duong cu (T11). */
+	private boolean fretMode;
+	/** x cua ngon tay luc nhan giu - moc de dem do dich ngang. */
+	private float anchorX;
+	/** Ngan luc cu chi bat dau. */
+	private int baseFret;
+	/**
+	 * Ngan cao nhat cua be dang soan. Doc tu {@code track.getMaxFret()} chu
+	 * KHONG ghi cung 24: bass, ukulele, be go moi thu mot kieu.
+	 */
+	private int maxFret;
+
 	private UIColor ghostColor;
 	private UIColor suggestionColor;
 
@@ -137,6 +179,131 @@ public class TGNoteDragController {
 		this.suggestedFrets = null;
 		this.dropFret = -1;
 		this.dropString = -1;
+	}
+
+	/**
+	 * T86 - BAT DAU cu chi nhan-giu: chot day + o nhip tai (x,y), tu gio keo
+	 * ngang la doi so ngan.
+	 *
+	 * <h3>Vi sao khong dung lai {@link #updateDrag}</h3>
+	 * {@code updateDrag} do LAI vi tri moi khung hinh, nen ngon tay nhich len
+	 * mot chut la doi sang day khac. Chu du an chon dung dieu nguoc lai: day
+	 * chon bang CHO DAT NGON nen nhin la thay, va chi mot huong di chuyen co
+	 * tac dung nen tay run khong lam sai. Hai yeu cau nay loai tru nhau,
+	 * khong co cach gop.
+	 *
+	 * <h3>Chi tren khuong TABLATURE</h3>
+	 * Tra false o khuong nhac 5 dong: o do khong co "day" nao de chot, va "so
+	 * ngan" khong phai thu nguoi dung dang nhin. Tra false chu khong doan bua
+	 * mot day - nguoi goi se de duong cu (cuon ban nhac) chay nhu truoc T86.
+	 *
+	 * @param durationValue truong do dang chon tren hang truong do
+	 * @return true neu da vao che do keo. false = cu chi nay khong phai cu chi
+	 *         dat not (ngoai khuon nhac, khuong nhac 5 dong, be bo go, che do
+	 *         Xem/Phat) va nguoi goi phai de duong cu chay nhu truoc.
+	 */
+	public boolean startFretDrag(float x, float y, int durationValue, boolean dotted) {
+		if(!TGModeManager.getInstance(this.controller.getContext()).canEdit() ) {
+			return false;
+		}
+		TGLayout layout = this.controller.getLayout();
+		if( layout == null || layout.getSong() == null ) {
+			return false;
+		}
+		TGHitTester tester = new TGHitTester(layout);
+		// BAY 20: findHitPoint KHONG tu choi theo y, nen phai hoi
+		// isInsideStaffArea moi biet ngon tay co that su o tren ban nhac.
+		if(!tester.isInsideStaffArea(x, y) ) {
+			return false;
+		}
+		int voice = this.controller.getCaret().getVoice();
+		TGHitPoint hit = tester.findHitPoint(x, y, voice);
+		if( hit == null || !hit.isValid() || hit.getRegion() != TGHitPoint.REGION_TABLATURE ) {
+			return false;
+		}
+		TGTrackImpl track = hit.getTrack();
+		if( track == null || track.isPercussion() || hit.getStringNumber() < 1 ) {
+			return false;
+		}
+
+		this.dragging = true;
+		this.fretMode = true;
+		this.durationValue = durationValue;
+		this.dotted = dotted;
+		this.rest = false;
+		this.hitPoint = hit;
+		this.fingerX = x;
+		this.fingerY = y;
+		this.anchorX = x;
+		this.maxFret = Math.max(track.getMaxFret(), 0);
+
+		// Dung lai dung ham cua duong cu de co bo goi y + dropString. No dat
+		// luon dropFret = ngan goi y cua day dang cham; ngan bat dau duoc ghi
+		// de ngay ben duoi.
+		this.updateSuggestions();
+		this.baseFret = this.resolveStartFret(tester, hit, x, y);
+		this.dropFret = this.baseFret;
+		this.applyFingerOffset();
+
+		this.controller.redraw();
+		return true;
+	}
+
+	/**
+	 * Ngan de BAT DAU keo tu do.
+	 *
+	 * <h3>Nhan giu dung tren mot not da co = sua chinh not do</h3>
+	 * Mo hinh thao tac chu du an da chot (javadoc {@link TGMarqueeController})
+	 * noi: "keo tu tren mot not = danh cho viec di chuyen/sua not do". Nen o
+	 * day KHONG dat chong mot not thu hai: bat dau tu ngan hien tai cua not
+	 * do, va luc nha tay {@code TGChangeNoteAction} (qua
+	 * {@code TGMeasureManager.addNoteKeepingDuration}) go not cu tren cung day
+	 * cung phach roi dat not moi vao - tuc la NGAN CUA CHINH NOT DO doi, trong
+	 * mot buoc hoan tac, va truong do cua phach giu nguyen.
+	 *
+	 * <h3>Cho trong = ngan goi y theo tong, khong phai ngan 0</h3>
+	 * Ngan 0 (day buong) chi dung voi dung mot tong; mo ra la phai keo trung
+	 * binh nam sau ngan. Ngan goi y dung lai {@code TGKeyScaleUtil} - cung bo
+	 * ma cham-mot-phat (T69) dang dung, nen hai duong nhap lieu cho cung ket
+	 * qua. Nguoi dung tat goi y trong Tuy chon thi {@link #updateSuggestions}
+	 * da tra ve 0, va o day khong doan lai.
+	 */
+	private int resolveStartFret(TGHitTester tester, TGHitPoint hit, float x, float y) {
+		TGNoteImpl note = tester.findNoteAt(x, y);
+		if( note != null && note.getString() == hit.getStringNumber() ) {
+			return this.clampFret(note.getValue());
+		}
+		return this.clampFret(this.dropFret);
+	}
+
+	/**
+	 * T86 - ngon tay da keo toi (x,y). CHI so ngan doi.
+	 *
+	 * <p>Toa do y duoc nho lai de ve con so canh ngon tay, nhung khong he tham
+	 * gia vao viec tinh ngan: "keo doc khong an gi" la yeu cau cua chu du an,
+	 * khong phai cho sot.
+	 *
+	 * @return true neu so ngan vua NHAY mot buoc - nguoi goi rung mot cai
+	 */
+	public boolean updateFretDrag(float x, float y) {
+		if(!this.dragging || !this.fretMode ) {
+			return false;
+		}
+		this.fingerX = x;
+		this.fingerY = y;
+		this.applyFingerOffset();
+
+		int steps = Math.round((x - this.anchorX) / (FRET_STEP_DP * this.getDensity()));
+		int fret = this.clampFret(this.baseFret + steps);
+		boolean stepped = (fret != this.dropFret);
+		this.dropFret = fret;
+
+		this.controller.redraw();
+		return stepped;
+	}
+
+	private int clampFret(int fret) {
+		return Math.max(0, Math.min(fret, this.maxFret));
 	}
 
 	/**
@@ -265,6 +432,7 @@ public class TGNoteDragController {
 	/** Bo keo, khong chen gi. */
 	public void cancelDrag() {
 		this.dragging = false;
+		this.fretMode = false;
 		this.hitPoint = null;
 		this.suggestedFrets = null;
 		this.controller.redraw();
@@ -281,6 +449,7 @@ public class TGNoteDragController {
 			dropped = this.callDropNote(this.hitPoint);
 		}
 		this.dragging = false;
+		this.fretMode = false;
 		this.hitPoint = null;
 		this.suggestedFrets = null;
 		this.controller.redraw();
@@ -453,6 +622,9 @@ public class TGNoteDragController {
 		if (hit.getRegion() == TGHitPoint.REGION_TABLATURE) {
 			this.paintTabSuggestions(layout, painter, hit);
 			this.paintTabGhost(layout, painter, hit);
+			if( this.fretMode ) {
+				this.paintFretReadout(layout, painter);
+			}
 		} else {
 			this.paintScoreGhost(layout, painter, hit);
 		}
@@ -578,6 +750,35 @@ public class TGNoteDragController {
 		painter.closePath();
 		this.drawCenteredText(painter, text, hit.getSnapX(), hit.getSnapY());
 
+		painter.setAlpha(255);
+	}
+
+	/**
+	 * T86: so ngan hien NGAY CANH ngon tay trong luc keo.
+	 *
+	 * <h3>Vi sao can, du not mo o cot sap tha da co san con so do</h3>
+	 * Trong cu chi T86, cot tha duoc CHOT tu luc dat ngon, con ngon tay thi
+	 * keo ngang di xa - cuoi mot cu keo 24 ngan no cach cot do gan het be rong
+	 * man hinh. Mat nguoi dung o dau ngon tay chu khong o cot. Khong co con so
+	 * o day thi keo nhu keo trong suong mu: khong biet dang o ngan may, phai
+	 * nheo mat sang cho khac doc.
+	 *
+	 * <p>Dung lai dung {@link #applyFingerOffset}: con so cung bi dau ngon tay
+	 * che y nhu not mo, va chinh ham do da biet cach lat huong khi gap mep man
+	 * hinh hay chip che do.
+	 */
+	private void paintFretReadout(TGLayout layout, UIPainter painter) {
+		float size = (layout.getStringSpacing() * 1.8f);
+		painter.setFont(layout.getResources().getNoteFont());
+		painter.setBackground(this.ghostColor);
+		painter.setForeground(this.ghostColor);
+		painter.setAlpha(ALPHA_GHOST);
+		painter.initPath(UIPainter.PATH_DRAW);
+		painter.addRoundedRectangle(this.probeX - (size / 2f), this.probeY - (size / 2f),
+				size, size, (size / 4f));
+		painter.closePath();
+		this.drawCenteredText(painter, String.valueOf(Math.max(this.dropFret, 0)),
+				this.probeX, this.probeY);
 		painter.setAlpha(255);
 	}
 

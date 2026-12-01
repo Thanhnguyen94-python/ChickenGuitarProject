@@ -259,7 +259,11 @@ public class TGTapNoteController {
 		return true;
 	}
 
-	private int readDurationValue() {
+	// Ba ham doc duoi day la PUBLIC tu T86: cu chi nhan-giu-keo-ngang cung
+	// phai lay truong do tu dung hang truong do do. Mo ra o day thay vi chep
+	// ba khoa prefs sang lop khac - ba khoa nay da la mot danh sach thu hai
+	// (xem javadoc lop), them mot ban nua la ba cho phai sua cung luc.
+	public int readDurationValue() {
 		Context context = this.getAndroidContext();
 		if (context == null) {
 			return TGDuration.QUARTER;
@@ -267,7 +271,7 @@ public class TGTapNoteController {
 		return TGViewOptionsPrefs.getInt(context, KEY_DURATION, TGDuration.QUARTER);
 	}
 
-	private boolean readDotted() {
+	public boolean readDotted() {
 		Context context = this.getAndroidContext();
 		if (context == null) {
 			return false;
@@ -275,7 +279,7 @@ public class TGTapNoteController {
 		return TGViewOptionsPrefs.getBoolean(context, KEY_DOTTED, false);
 	}
 
-	private boolean readRestMode() {
+	public boolean readRestMode() {
 		Context context = this.getAndroidContext();
 		if (context == null) {
 			return false;

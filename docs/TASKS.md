@@ -4131,3 +4131,90 @@ Thử trực tiếp trên bài **CHÂN TÌNH** của chủ dự án, **không l�
 **Bổ sung T85 (chủ dự án xác nhận):** cử chỉ **hai ngón** (cuộn + phóng to, T37) đã
 được chủ dự án thử tay trên máy — *"tôi test thử 2 ngón bình thường"*. Chỗ "chưa
 kiểm được" của T85 nay đã đóng. T85 không còn lỗ hổng kiểm chứng nào.
+
+## T86 — Nhấn giữ → kéo ngang chọn ngăn → nhấc ngón đặt nốt (01/12/2026)
+
+**Tính năng chủ dự án mong nhất từ đầu dự án.** T85 đã dọn sẵn chỗ nhấn-giữ cho nó.
+
+**Chủ dự án chọn cử chỉ** (xem ba kiểu kèm hình phác rồi chốt): đặt ngón đúng dây →
+giữ → **kéo ngang** chạy số ngăn → nhấc ngón là đặt nốt. **Kéo dọc không ăn gì.**
+Lý do họ chọn: dây chọn bằng chỗ đặt ngón nên nhìn là thấy, và chỉ một hướng có tác
+dụng nên khó bấm nhầm.
+
+### Phát hiện quan trọng nhất: bộ máy đã có sẵn
+`TGNoteDragController` viết cho một "bảng mẫu nốt" (T11) nay không còn —
+`startDrag`/`updateDrag`/`endDrag` **không ai gọi**. Nhưng nó đã có: vẽ nốt mờ bám
+ngón, gợi ý ngăn đúng tông, thả qua `TGDropNoteAction`, và đã được
+`TGSongView`/`TGModeManager`/hộp Tuỳ chọn nối sẵn.
+
+→ T86 **nối** bộ có sẵn vào cử chỉ, thêm đúng 2 hàm (`startFretDrag`,
+`updateFretDrag`) + 1 hàm vẽ, **không sửa đè đường cũ**. Không đụng `common/`.
+
+### Quét chọn KHÔNG phải nhường chỗ
+Android chỉ bắn `onLongPress` khi ngón **đứng yên**; nhúc nhích trước đó là không
+bắn. Nên kéo ngay = quét chọn (nguyên như cũ), giữ yên rồi kéo = đặt nốt. Chỉ cần
+**một lệnh** `marquee.cancel()` (không phải `clearSelection()` — cái đó xoá oan vùng
+chọn cũ của người dùng).
+
+### Bốn quyết định
+- **28dp mỗi ngăn.** 16dp thì run tay nhảy hai ngăn; 40dp thì tầm 0–24 vượt bề rộng
+  màn hình. 28dp cho 0→24 trong 672dp (màn 823dp) — đi trọn một lần kéo.
+- **Bắt đầu từ ngăn gợi ý theo tông** (dùng lại `TGKeyScaleUtil` như T69), để
+  chạm-một-phát và nhấn-giữ cho **cùng kết quả ở cùng một chỗ**.
+- **Kéo trái xuống ngăn thấp hơn**, kẹp `0..track.getMaxFret()` (không chốt cứng 24).
+- **Dưới ngón đã có nốt → ĐỔI NGĂN nốt đó, không đặt chồng.** Theo đúng mô hình thao
+  tác chủ dự án đã chốt, ghi trong javadoc `TGMarqueeController` dòng 33-38:
+  *"Kéo từ trên một nốt = dành cho việc di chuyển/sửa nốt đó"*.
+
+### Tôi tự kiểm trên máy R52Y509V2CY (ảnh `_verify-T86/mgr/`)
+Dùng `input motionevent` (giữ — kéo — nhả) chứ không `input swipe`, vì vuốt thường
+không sinh ra `onLongPress`.
+- **Giữ rồi kéo ngang**: nốt mờ + **số ngăn hiện ngay cạnh ngón** + vạch dóng + gợi
+  ý ở các dây khác. Kéo 160px → đúng ngăn 3. Nhả tay → **nốt thật ra đúng dây, đúng
+  ngăn**, khuông nhạc trên cũng hiện nốt tương ứng.
+- **Kéo dọc**: ngón đi lên hơn 4 dây, **nốt mờ đứng im trên đúng dây cũ**.
+- **Kéo ngay (không giữ)**: quét chọn vẫn chạy, vệt chọn hiện, 3 nốt được tô.
+- **Chế độ Xem**: giữ + kéo → so điểm ảnh vùng bản nhạc, **khác nhau = None**.
+- **Hoàn tác**: so với ảnh lúc tôi bắt đầu, **khác nhau = None**.
+- Máy nguyên trạng, 13 tệp `.cg`, `save_limit` không đụng (`today_count=3`,
+  `last_date=20261122`).
+
+### Số đo mượt THẬT (`dumpsys gfxinfo`, cùng kịch bản 40 bước)
+| Cử chỉ | 50% | 90% | 99% |
+|---|---|---|---|
+| T86 nhấn giữ + kéo | 23ms | 28ms | 42ms |
+| Quét chọn T35 (đối chứng) | 20ms | 26ms | 30ms |
+| Cuộn một ngón (đối chứng) | 21ms | 27ms | 42ms |
+
+**T86 không chậm hơn cái đang có** (chênh 2–3ms là phần vẽ nốt mờ). Nhưng **nền 20ms
+là nợ có sẵn, không cử chỉ nào mượt cả.**
+
+### MỘT TIỀN ĐỀ SAI CỦA TÔI (lần thứ 11)
+Brief tôi chép javadoc rằng kéo chỉ tốn **~2,3ms** mỗi khung. **Sai.** Con số đó chỉ
+là một dòng `drawImage` bên trong `TGSongViewLayoutPainter.paint`. Nó bỏ qua
+`TGSongView.onDraw` gọi `paintBuffer` **vô điều kiện mọi khung** — vẽ lại ảnh đệm
+ARGB_8888 1440×2304 rồi nạp GPU. Thật là **~20ms, ở MỌI cử chỉ**.
+
+### Nợ
+1. **Javadoc `TGNoteDragController` nói sai hiệu năng** (2,3ms vs ~20ms). Ai tin nó
+   sẽ đi tìm nhầm chỗ khi tối ưu.
+2. **Tuỳ chọn "gợi ý ngăn" không được nạp lại khi mở app.**
+   `TGViewOptionsDialogController:300-301` ghi prefs VÀ đặt cờ trên controller, nhưng
+   **không ai đọc prefs về cờ đó lúc khởi động**. Nên sau khi tắt mở app, gợi ý luôn
+   coi như BẬT dù prefs lưu `false`, và ô tích hiện sai. Làm `TGTapNoteController`
+   (đọc thẳng prefs) và `TGNoteDragController` (đọc cờ) **lệch nhau**.
+3. Chuyển phần vẽ nốt mờ sang tầng Canvas phần cứng (như `TGMarqueeController.draw`)
+   sẽ cắt ~3ms — không cắt được 20ms nền.
+
+### CHƯA kiểm được
+- **Rung tay**: adb không đọc được mô-tơ rung. Mã có gọi đủ ba chỗ (bắt đầu cử chỉ,
+  mỗi nấc ngăn). **Chủ dự án phải tự cầm máy xác nhận.**
+- Chế độ Phát (`TGSongView.onTouchEvent` chặn từ đầu, về mã là không lọt).
+- Bè bộ gõ / bass / ukulele — mới thử guitar 6 dây.
+- Nhấn giữ trong vùng chọn đã chốt (mã chủ động nhường cho T36a, chưa bấm thử riêng).
+
+### CẦN CHỦ DỰ ÁN QUYẾT
+**Công tắc DẤU LẶNG không được hỏi trong cử chỉ này** — cử chỉ chỉ làm một việc là
+chọn số ngăn, mà dấu lặng không có ngăn. Trên máy chủ dự án khoá `radial_rest` đang
+**BẬT**, nên hiện tại: chạm-một-phát ra **dấu lặng**, nhấn-giữ-kéo ra **nốt**. Hai
+đường nhập liệu cho kết quả khác nhau. Có chấp nhận không, hay muốn khác?

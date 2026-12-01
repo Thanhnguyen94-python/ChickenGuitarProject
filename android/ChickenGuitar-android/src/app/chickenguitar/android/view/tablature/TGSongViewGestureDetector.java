@@ -4,11 +4,13 @@ import app.chickenguitar.android.action.impl.caret.TGMoveToAxisPositionAction;
 import app.chickenguitar.android.application.TGApplicationUtil;
 import app.chickenguitar.android.mode.TGModeManager;
 import app.chickenguitar.editor.action.TGActionProcessor;
+import app.chickenguitar.ui.resource.UIRectangle;
 import app.chickenguitar.util.TGContext;
 
 import android.content.Context;
 import androidx.core.view.GestureDetectorCompat;
 import android.view.GestureDetector;
+import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 
 public class TGSongViewGestureDetector extends GestureDetector.SimpleOnGestureListener {
@@ -30,6 +32,27 @@ public class TGSongViewGestureDetector extends GestureDetector.SimpleOnGestureLi
 	 * cu cham, ke ca sau khi nguoi dung nhac bot mot ngon.
 	 */
 	private boolean multiTouchPan;
+
+	/**
+	 * Cu cham hien tai da thanh cu chi T86 (nhan giu -&gt; keo ngang doi so
+	 * ngan -&gt; nhac ngon la dat not). Tu luc nay den khi nha tay, moi su kien
+	 * MOVE thuoc ve cu chi do: khong quet chon, khong cuon.
+	 */
+	private boolean fretDragArmed;
+
+	/**
+	 * Cu chi T86 vua ket thuc trong chinh cu cham nay.
+	 *
+	 * <p>Vi sao can mot co thu hai: {@code processTouchEvent} xu ly
+	 * {@code ACTION_UP} TRUOC khi dua su kien cho {@code GestureDetector}, nen
+	 * den luc {@link #onSingleTapUp} co the duoc goi thi {@link #fretDragArmed}
+	 * da bi tat. {@code GestureDetector} ban than no khong ban
+	 * {@code onSingleTapUp} sau mot {@code onLongPress}, nhung mot cu cham ma
+	 * thanh hai lan dat not (hoac bi xoa vung chon sau khi dat not) la kieu loi
+	 * im lang du an da dinh nhieu lan - tra gia mot bien boolean de khoi phai
+	 * dua vao chi tiet ben trong lop cua Android.
+	 */
+	private boolean fretDragJustEnded;
 
 	/** Tam (trung binh toa do) cac ngon o buoc truoc, de tinh do dich. */
 	private float panFocusX;
@@ -75,10 +98,14 @@ public class TGSongViewGestureDetector extends GestureDetector.SimpleOnGestureLi
 		switch(event.getActionMasked()) {
 		case MotionEvent.ACTION_DOWN:
 			this.multiTouchPan = false;
+			this.fretDragArmed = false;
+			this.fretDragJustEnded = false;
 			this.marqueeArmed = marquee.begin(event.getX(), event.getY());
 			break;
 		case MotionEvent.ACTION_POINTER_DOWN:
-			// Ngon thu hai dat xuong -> nguoi dung muon cuon/phong, khong muon quet.
+			// Ngon thu hai dat xuong -> nguoi dung muon cuon/phong, khong muon
+			// quet, cung khong muon dat not.
+			this.cancelFretDrag();
 			if( this.marqueeArmed ) {
 				this.marqueeArmed = false;
 				marquee.cancel();
@@ -87,6 +114,15 @@ public class TGSongViewGestureDetector extends GestureDetector.SimpleOnGestureLi
 			this.resetPanFocus(event, -1);
 			break;
 		case MotionEvent.ACTION_MOVE:
+			if( this.fretDragArmed ) {
+				// T86: keo ngang doi so ngan. Rung mot cai MOI LAN nhay ngan -
+				// khong co no thi khong biet minh vua di qua bao nhieu ngan.
+				if( this.songView.getController().getNoteDragController()
+						.updateFretDrag(event.getX(), event.getY()) ) {
+					this.songView.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+				}
+				break;
+			}
 			if( this.multiTouchPan ) {
 				this.panByFocus(event);
 			}
@@ -98,13 +134,20 @@ public class TGSongViewGestureDetector extends GestureDetector.SimpleOnGestureLi
 			break;
 		case MotionEvent.ACTION_UP:
 			this.multiTouchPan = false;
-			if( this.marqueeArmed ) {
+			if( this.fretDragArmed ) {
+				// T86: NHAC NGON LA DAT NOT. Di qua TGDropNoteAction nhu moi
+				// duong dat not khac, nen hoan tac va cap nhat giao dien co san.
+				this.fretDragArmed = false;
+				this.fretDragJustEnded = true;
+				this.songView.getController().getNoteDragController().endDrag();
+			} else if( this.marqueeArmed ) {
 				this.marqueeArmed = false;
 				marquee.end();
 			}
 			break;
 		case MotionEvent.ACTION_CANCEL:
 			this.multiTouchPan = false;
+			this.cancelFretDrag();
 			if( this.marqueeArmed ) {
 				this.marqueeArmed = false;
 				marquee.cancel();
@@ -119,6 +162,35 @@ public class TGSongViewGestureDetector extends GestureDetector.SimpleOnGestureLi
 		// panByFocus lo, con onScroll tu chan minh bang co multiTouchPan.
 		this.gestureDetector.onTouchEvent(event);
 		return true;
+	}
+
+	/**
+	 * Bo cu chi T86 dang do (doi che do, ngon thu hai dat xuong, he thong thu
+	 * hoi cu cham). Khong chen gi - khac han {@code endDrag}.
+	 */
+	private void cancelFretDrag() {
+		if(!this.fretDragArmed ) {
+			return;
+		}
+		this.fretDragArmed = false;
+		this.songView.getController().getNoteDragController().cancelDrag();
+	}
+
+	/**
+	 * Ngon tay co dat TRONG vung chon da chot khong.
+	 *
+	 * <p>Cho do da co chu: keo tu trong vung chon la keo CHINH VUNG CHON di
+	 * (T36a). Cu chi T86 khong gianh cho do. Hoi bang {@code getSelectionBounds}
+	 * - dung cai hinh chu nhat ma lop quet chon tu bao quanh vung chon, khong
+	 * do lai bang mot phep thu hai.
+	 */
+	private boolean isInsideSelection(float x, float y) {
+		UIRectangle bounds = this.songView.getController().getMarqueeController().getSelectionBounds();
+		if( bounds == null ) {
+			return false;
+		}
+		return (x >= bounds.getX() && x <= (bounds.getX() + bounds.getWidth())
+				&& y >= bounds.getY() && y <= (bounds.getY() + bounds.getHeight()));
 	}
 
 	/**
@@ -162,42 +234,90 @@ public class TGSongViewGestureDetector extends GestureDetector.SimpleOnGestureLi
 	}
 
 	/**
-	 * NHAN GIU - DANG DE TRONG CO Y, dung giu cho.
+	 * NHAN GIU -&gt; KEO NGANG CHON NGAN -&gt; NHAC NGON LA DAT NOT (T86).
 	 *
-	 * <h3>Cho nay danh cho "nhan giu -&gt; keo -&gt; tha de dat not"</h3>
-	 * Day la tinh nang chu du an mong nhat. No can DUNG o nhan-giu nay lam
-	 * buoc mo dau. Truoc T85, o do bi LUOI CONG CU chiem
-	 * ({@code TGContextGridDialogController}); T85 go luoi di vi toan bo 67
-	 * lenh cua no da co duong vao khac ma nguoi dung thay duoc - phan lon o
-	 * the "Cong cu" cua cua so soan nhac (T80/T81), so con lai o the "So",
-	 * hang truong do va hop "Danh sach be".
+	 * <p>Day la tinh nang chu du an mong nhat. T85 go LUOI CONG CU
+	 * ({@code TGContextGridDialogController}) ra khoi cho nhan-giu nay de danh
+	 * cho no.
 	 *
-	 * <p><b>Mot nua viec con lai, DUNG tu lam:</b> cu KEO ngay sau nhan-giu
-	 * hien dang la QUET CHON (T35, xem {@link #onScroll}). Muon lam tron cu
-	 * chi dat not thi phai don quet chon di dau do - do la quyet dinh cua chu
-	 * du an, khong phai viec cua T85.
+	 * <h3>Cu chi chu du an chot</h3>
+	 * Dat ngon dung DAY muon, giu yen, keo NGANG de chay so ngan, nhac ngon la
+	 * not ra. <b>Keo doc khong an gi</b> - tay run cung khong nhay sang day
+	 * khac. Ly do ho chon: day chon bang cho dat ngon nen nhin la thay, va chi
+	 * mot huong di chuyen co tac dung nen kho bam nham.
 	 *
-	 * <h3>Vi sao khong con cong chan nao o day</h3>
-	 * Ban cu co hai cong: {@code multiTouchPan} (T37) va
-	 * {@code requireEditable} (T24). Ca hai sinh ra de CHAN KHONG CHO LUOI
-	 * bat ra sai luc. Nay khong con gi de chan nua, nen giu lai chung chi la
-	 * canh cong dung truoc mot cho trong.
+	 * <h3>Vi sao quet chon (T35) khong phai nhuong cho</h3>
+	 * Android chi ban {@code onLongPress} khi ngon tay DUNG YEN qua nguong thoi
+	 * gian; nhuc nhich truoc do la khong ban. Nen hai cu chi tu phan biet duoc:
+	 * <b>keo ngay</b> = quet chon (nguyen nhu cu), <b>giu yen roi moi keo</b> =
+	 * dat not. Viec duy nhat phai lam o day la HUY cu quet dang arm:
+	 * {@code processTouchEvent} da dat {@code marqueeArmed = marquee.begin(...)}
+	 * tu {@code ACTION_DOWN}. Goi {@code cancel()} chu KHONG
+	 * {@code clearSelection()}: vung chon nguoi dung quet tu truoc do khong lien
+	 * quan gi, xoa no di la lam mat viec cua nguoi khac.
 	 *
-	 * <p>DUNG hieu nham thanh "{@code multiTouchPan} la thua". Bien do VAN
-	 * SONG va van thiet yeu - {@link #processTouchEvent} va {@link #onScroll}
-	 * dua vao no de khoi cuon hai lan. Chi rieng phep thu no O DAY la het y
-	 * nghia. Khi nao viet cu chi dat not vao day thi phai DUNG LAI ca hai
-	 * cong, va doc javadoc T37 o {@link #processTouchEvent} truoc da: cai
-	 * chan {@code multiTouchPan} sinh ra tu mot loi THAT thay tren may, khong
-	 * phai phong xa.
+	 * <h3>Hai cong chan van song, dung bo</h3>
+	 * <ul>
+	 * <li>{@code multiTouchPan} (T37): Android van ban {@code onLongPress} khi
+	 *     ngon thu hai vua dat xuong ma ngon dau chua kip di chuyen. Khong chan
+	 *     thi dang xoe hai ngon de phong to lai dat ra mot not. Cai chan nay
+	 *     sinh ra tu mot loi THAT thay tren may - xem javadoc T37 o
+	 *     {@link #processTouchEvent}.
+	 * <li>Che do: {@code TGNoteDragController.startFretDrag} tu hoi
+	 *     {@code canEdit()} va tra false o Xem/Phat. Hoi {@code canEdit()} chu
+	 *     khong {@code requireEditable()}: nhan giu o che do Xem la mot cu cham
+	 *     binh thuong, nhay chip che do len la bao loi oan cho nguoi dung - cung
+	 *     ly do {@code TGTapNoteController.tap} dang dung.
+	 * </ul>
+	 *
+	 * <h3>Cong tac DAU LANG tren hang truong do KHONG duoc hoi o day</h3>
+	 * Cu chi nay tu dau den cuoi chi lam mot viec: chon SO NGAN. Dau lang khong
+	 * co ngan nao, nen mot cu chi danh ca thoi gian de chay so ngan ma ket thuc
+	 * bang mot dau lang la vo nghia. Day KHONG phai cho sot va cung khong phai
+	 * loi im lang: suot cu keo, nguoi dung nhin thay mot not mo kem dung con so
+	 * ngan se ra, va nhac ngon thi duoc dung cai do. Cong tac dau lang van an
+	 * nguyen cho duong cham-mot-phat (T69), noi no co nghia.
+	 *
+	 * <p>Da do tren may chu du an: khoa {@code radial_rest} dang BAT. Neu o day
+	 * hoi cong tac do roi tu choi thi cu chi mong nhat cua du an se "bam khong
+	 * len" ngay tren may cua ho ma khong co mot dau hieu nao.
+	 *
+	 * <p>Lop nay KHONG tu quyet dinh gi ve nhac: do day, o nhip, ngan goi y,
+	 * chen not that - tat ca o {@link TGNoteDragController}. O day chi co viec
+	 * phan luong cu chi.
 	 */
 	@Override
 	public void onLongPress(MotionEvent e) {
-		// De trong co y - xem javadoc tren.
+		if( this.multiTouchPan ) {
+			return;
+		}
+		TGSongViewController controller = this.songView.getController();
+		if( this.isInsideSelection(e.getX(), e.getY()) ) {
+			return;
+		}
+		TGTapNoteController tap = controller.getTapNoteController();
+		if(!controller.getNoteDragController().startFretDrag(e.getX(), e.getY(),
+				tap.readDurationValue(), tap.readDotted()) ) {
+			return;
+		}
+		if( this.marqueeArmed ) {
+			this.marqueeArmed = false;
+			controller.getMarqueeController().cancel();
+		}
+		this.fretDragArmed = true;
+		// Rung MOT cai luc cu chi bat dau: nguoi dung phai biet app vua chuyen
+		// sang che do dat not, khong con la quet chon nua.
+		this.songView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
 	}
 
 	@Override
 	public boolean onSingleTapUp(MotionEvent e) {
+		if( this.fretDragJustEnded ) {
+			// Cu cham nay da la mot cu chi T86 roi - xem javadoc
+			// {@link #fretDragJustEnded}.
+			this.fretDragJustEnded = false;
+			return true;
+		}
 		// Cham mot phat = BO CHON (T35). Mot cu cham khong bao gio sinh ra
 		// onScroll, nen loi goi nay khong the xoa mat vung chon vua quet.
 		this.songView.getController().getMarqueeController().clearSelection();
@@ -227,6 +347,13 @@ public class TGSongViewGestureDetector extends GestureDetector.SimpleOnGestureLi
 
 	@Override
 	public boolean onScroll(MotionEvent e1, MotionEvent e2, float distanceX, float distanceY) {
+		// T86 dang chay: cu keo nay thuoc cu chi dat not. Cuon o day se lam hai
+		// viec sai cung luc - not mo truot khoi cho da chot, va anh dem ca ban
+		// nhac phai ve lai moi khung (20-25ms thay vi 2ms, vi cuon doi diem goc
+		// cua anh dem - xem TGSongViewLayoutPainter.updatePoint).
+		if( this.fretDragArmed ) {
+			return true;
+		}
 		// Dang quet chon thi KHONG cuon: hai viec cung an mot cu keo, phai chon
 		// mot. Quyet dinh nam o processTouchEvent + marquee.begin, khong o day.
 		if( this.marqueeArmed ) {
