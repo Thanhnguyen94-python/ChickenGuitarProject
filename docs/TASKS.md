@@ -4257,3 +4257,85 @@ mot tay cam trong tron nhu cua so Soan, ma mang **dung cai nut Phat tam giac
 xanh** dang nam giua bang dieu khien. Tuc la thu gon xong van bam phat duoc
 ngay, khong phai mo ra truoc. Day la khac biet co y voi T78 - dung bat chuoc
 may moc.
+
+## T87 — Che do Phat: nut mo khoa + cham dung o nhip (DANG DO, CHO USAGE RESET)
+
+Chu du an 01/12/2026: *"thoi sap xep dung di, cho reset usage roi lam"*.
+**Khong co ma nao dang treo. Cay git sach. May nguyen trang, 13 tep .cg.**
+
+### Chu du an muon gi (nguyen van)
+
+> "khi nguoi dung bam mo khoa de dieu khien thi: co the zoom, co the vuot 1 ngon
+> de tim den measure can xem hoac can bat dau (A) va chon A. do la dieu toi muon
+> no can linh dong nhu vay"
+
+Tuc la dong chu "Da khoa cham vao ban nhac" tren bang dieu khien Phat phai thanh
+mot **nut khoa dong/mo**. Mo khoa -> cu chi kieu **Xem** (cuon mot ngon, phong
+hai ngon, cham chon o nhip), de tu tim toi o nhip roi bam **A**.
+
+### Agent da dieu tra xong, day la nhung gi DA BIET CHAC
+
+1. **Cham chon o nhip dang KHOA SAN, ke ca o Xem.** Bang chung may that:
+   `_verify-T87/10-view-tap-caret.png` - cham o nhip 2, con tro dung im o o 1.
+   `TGModeManager.canPointAtScore()`: PLAY -> false vo dieu kien; EDIT -> true;
+   VIEW -> `!isPerspectiveActive()`. May chu du an dang BAT phoi canh nen cua
+   dong. **Ly do dong la that**: anh bi bop meo luc dan len man hinh, con lop do
+   toa do tinh theo toa do CHUA bop -> cang ra mep phai cham cang lech.
+2. **Nut A khong dung con tro khi dang phat nhac.**
+   `TGTransportSetLoopSHeaderAction` -> `TGTransport.getFocusMeasureNumber()`:
+   `MidiPlayer.isRunning()` thi lay **o nhip dang phat**, dung roi moi lay con
+   tro. Nen "dang phat -> mo khoa -> keo toi o 30 -> bam A" se chot nham.
+3. **Phong to bi khoa san trong luc nhac chay.**
+   `TGSongViewController.isScaleActionAvailable()` = `!editorLocked &&
+   !MidiPlayer.isRunning()`. Luat cho MOI che do, khong phai loi cua Phat.
+4. **TIN TOT - T86 khong the lot vao Phat** du mo khoa het cu chi:
+   `onLongPress` -> `TGNoteDragController.startFretDrag` tu hoi `canEdit()` =
+   `mode.isEditable()` -> false o Xem/Phat. Quet chon cung vay.
+5. **TIN TOT - tu cuon theo nhac tach duoc gon.** Toan bo duong bam-theo-nhac
+   nam trong dung mot ham `TGSongView.paintTablaturePlayMode` (~dong 286), chi
+   chay khi `MidiPlayer.isRunning()`, chi hai loi goi `moveScrollToCenter` /
+   `moveScrollTo`. Them dieu kien "dang mo khoa" o do la du. Khoa lai thi tu
+   quay ve cho dang phat, khong phai viet gi them (`easeTowards` lo truot muot).
+6. **Nut khoa 48dp:** hang khoa hien cao `dp(34)` (`lockRowHeight()`). Lam vung
+   cham 48dp phai lan vao padding hoac doi bang cao them ~14dp - **va voi T88**.
+
+### Chu du an da quyet (01/12)
+
+Ba loi di cho van de phoi canh, chu du an chon: **sua han phep do cho khop phoi
+canh** (khong tat phoi canh, khong bo cham-chon). Day la cach dat nhat trong ba,
+ho biet va van chon, vi no go luon mon no "Xem cung khong cham chon duoc".
+
+### Toi quyet (chu du an chua bac)
+
+- **Mo khoa thi TAT tu cuon theo nhac.** Khong tat thi keo toi o 30 se bi nhac
+  loi ve cho dang phat. Khoa lai thi bam theo nhac tro lai.
+- **Mo khoa thi A/B lay o nhip CON TRO**, khong lay o dang phat (go diem 2).
+- **Phong to luc nhac dang chay: GIU NGUYEN khoa.** Muon phong thi tam dung.
+  Dung vao cho nay luc ban nhac vua ve vua chay la rui ro khong dang. De danh
+  mot viec rieng neu chu du an thay vuong that.
+
+### Chia doi, lam theo thu tu
+
+- **T87a — cham dung o nhip khi ban nhac nghieng.** Chi can che do **Xem** cham
+  dung la xong. Brief da viet san (xem duoi). Gia thuyet chinh, PHAI KIEM LAI:
+  `TGDepthRenderer.compose` (~dong 72) dung phep bop **bon diem nguon -> bon
+  diem dich** (`Matrix.setPolyToPoly`), ma tran nhu vay **nghich dao duoc**
+  (`Matrix.invert`) -> chay diem cham qua ma tran nghich dao roi moi hoi o nhip.
+  Hai cho phai khop tuyet doi: cap `pointY = -getPaintableScrollY()` + `rightScale`
+  cua **dung khung hinh dang hien**, va truc bop tinh trong `findContentCenterY`.
+  Cach sach: cho `TGDepthRenderer` nho ma tran khung vua ve va mo mot ham
+  `mapTouchToScore(x, y)`; dung rai phep tinh phoi canh ra nhieu noi.
+  Xong thi mo cua `canPointAtScore()` cho VIEW (PLAY van false).
+- **T87b — nut mo khoa tren bang dieu khien Phat.** Lam sau khi T87a xanh.
+  Nho sua chuoi `app_mode_play_hint` ("Che do Phat: khoa het tru nut dieu khien
+  phat") o **ca hai** tep strings - no se sai khi co nut mo khoa.
+
+### Brief da viet san, dung viet lai
+
+`...\scratchpad\brief-T87a.md` (co the mat khi don may - noi dung chinh da chep
+vao muc tren). Ban va cua huong cu (chi he cu chi phong to, **da bo**) con o
+`_verify-T87\T87-pham-vi-cu-chi-phong-to.patch`, trong do hai manh con dung duoc:
+`processZoomOnlyTouchEvent()` (duong vao chi-phong, chan bang "khong co ma chay"
+chu khong rai co che-do khap cac nhanh) va cach cho dong chu khoa sang **luc nha
+tay** kem co "cu cham nay da tung co hai ngon", de cu chi hop le khong bi nhay
+chu bao loi. Mau do that: chu xam `(183,190,197)`, sang len la `(224,188,95)`.
