@@ -4376,3 +4376,40 @@ nut mo khoa (T87b), khong dong `common/`.
 
 **Thu tu:** T87a (cham dung o nhip khi nghieng) -> T89 (bang cu chi) -> T87b
 (nut mo khoa) -> T88 (thu gon bang dieu khien Phat).
+
+## T86b — Keo chon ngan: khuong nhac phai hien not theo THOI GIAN THUC
+
+Chu du an tu test tren may 01/12/2026, ngay sau khi nhan T86:
+
+> "toi vua test soan nhac cham giu chi hien so duoi tab ma score khong hien not
+> theo, lan toi them not real time di chuyen theo tren score nua."
+
+**Hien tai:** trong luc nhan-giu-keo-ngang, chi **hang TAB** co not mo + so ngan
+chay theo ngon. **Khuong nhac (score) khong ve gi** cho toi luc nha tay moi thay
+not that xuat hien.
+
+**Khach thay gi khac:** keo ngang chon ngan thi **ca hai** cung chay: so ngan
+tren TAB, va **dau not truot len/xuong dong ke tren khuong nhac theo tung nac**
+- vi doi ngan la doi cao do. Nguoi soan nhin khuong nhac se biet minh dang o not
+nao truoc khi nha tay, khong phai nha ra roi moi biet.
+
+**Vi sao dang nhac ly:** mot ngan tren TAB = mot nua cung. Keo qua 2 ngan la len
+mot cung, phai thay dau not nhich tren khuong. Keo ma khuong dung im la app dang
+noi doi ve cao do.
+
+**Kiem the nao:** o Soan, giu tren day 3 roi keo ngang; chup anh giua chung -
+khuong nhac phai co dau not mo dung cao do ung voi so ngan dang hien; keo tiep
+vai nac, dau not phai **doi vi tri tren dong ke**; nha tay -> not that trung
+khop voi not mo vua thay.
+
+**Noi bat dau:** `TGNoteDragController.paintFretReadout()` / `paint()` - T86 chi
+ve not mo tren TAB. Phai tim xem lop ve khuong nhac co duong nao ve not tam
+khong, hay phai them.
+
+**Can nho (no T86):** `TGSongView.onDraw` goi `paintBuffer` **moi khung** ->
+~20ms/khung o moi cu chi, la no co san. Them not mo tren khuong **khong duoc**
+di qua `refreshLayoutPainter()` (20-25ms). Do bang `dumpsys gfxinfo`, co so
+sanh truoc/sau. Muot la yeu cau cot loi cua du an.
+
+**KHONG thuoc viec nay:** khong doi cu chi T86, khong doi so ngan/trong do,
+khong dong `common/`.
