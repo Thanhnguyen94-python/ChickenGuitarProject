@@ -4218,3 +4218,35 @@ ARGB_8888 1440×2304 rồi nạp GPU. Thật là **~20ms, ở MỌI cử chỉ**
 chọn số ngăn, mà dấu lặng không có ngăn. Trên máy chủ dự án khoá `radial_rest` đang
 **BẬT**, nên hiện tại: chạm-một-phát ra **dấu lặng**, nhấn-giữ-kéo ra **nốt**. Hai
 đường nhập liệu cho kết quả khác nhau. Có chấp nhận không, hay muốn khác?
+
+## T88 — Bang dieu khien Phat: thu gon thanh vien thuoc nhu cua so Soan (XEP HANG, CHUA LAM)
+
+Chu du an 01/12/2026, nguyen van:
+
+> "cai cua so dieu khien cung cho tuy chon phong to thu nho lai thanh icon nhu o
+> edit minh lam cho cua so cong cu vay, nguoi dung se linh dong su dung. nhung co
+> ve usage khong du nen ban sap xep cho lam cung duoc."
+
+**Khach thay gi khac:** o che do Phat, bang dieu khien co mot tay cam bam duoc;
+bam mot cai thi ca bang bop lai thanh mot vien thuoc nho, tra lai gan het man
+hinh cho ban nhac; bam lai thi mo ra. Dong/mo duoc nho qua lan mo app sau.
+
+**Kiem the nao:** vao Phat, bam thu gon -> bang con lai dung mot vien thuoc
+64x48dp, ban nhac nhin thay nhieu hon han; thoat app mo lai -> van thu gon;
+bam mo -> bang tro lai day du, moi nut van bam duoc.
+
+**Da co san duong di - DUNG VIET LAI:** `TGComposeWindowView` (cua so Soan) da
+lam dung viec nay o T78: hang so `KEY_COLLAPSED` luu qua `TGViewOptionsPrefs`,
+`toggle` -> `applyCollapsed(animate)`, luc thu gon **bop ca cua so** xuong vien
+thuoc 64dp x 48dp (khong phai chi an than, de lai thanh tay cam rong ngang -
+T78 da sua chinh cai do vi no "trong nhu mot manh giao dien bi hong").
+`TGPlayDeckView` **chua co gi tuong tu**: thu "thu nho" o do chi la he so
+`metricScale` tu co lai cho man hinh hep (xem `onMeasure`), khac han.
+
+**KHONG thuoc viec nay:** khong doi nut nao cua bang dieu khien, khong dong vao
+T87 (nut khoa cham), khong dong vao `metricScale`.
+
+**Khong duoc cham:** `common/`, SaveLimitManager, tep `.cg`.
+
+**Vi sao chua lam ngay:** chu du an bao usage tuan nay con it, tu sap xep. T87
+dang chay truoc.
