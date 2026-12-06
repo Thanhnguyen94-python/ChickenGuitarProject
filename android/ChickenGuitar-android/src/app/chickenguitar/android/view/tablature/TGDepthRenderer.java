@@ -38,8 +38,20 @@ public class TGDepthRenderer {
 
 	private final Paint paint;
 	private final Matrix matrix;
+	private final Matrix inverse;
 	private final float[] source;
 	private final float[] destination;
+
+	/**
+	 * T87a: phep bop cua khung hinh VUA DAN LEN MAN HINH co nghich dao san
+	 * trong {@link #inverse} hay khong.
+	 *
+	 * <p>false nghia la khung vua ve KHONG di qua phoi canh (che do dang tat,
+	 * chua co anh dem, hoac {@code setPolyToPoly} tu choi) - luc do toa do ngon
+	 * tay dung y nguyen. Phai xoa o MOI duong {@code compose} tra false: giu
+	 * lai ma tran cu la cham lech dung vao luc nguoi dung vua tat phoi canh.
+	 */
+	private boolean inverseReady;
 
 	public TGDepthRenderer(TGSongViewController controller) {
 		this.controller = controller;
@@ -50,6 +62,7 @@ public class TGDepthRenderer {
 		this.paint.setDither(true);
 
 		this.matrix = new Matrix();
+		this.inverse = new Matrix();
 		this.source = new float[8];
 		this.destination = new float[8];
 	}
@@ -71,12 +84,12 @@ public class TGDepthRenderer {
 	 */
 	public boolean compose(Canvas canvas, Bitmap bitmap, float pointY, float rightScale) {
 		if( canvas == null || bitmap == null || bitmap.isRecycled() ) {
-			return false;
+			return this.forget();
 		}
 		float width = bitmap.getWidth();
 		float height = bitmap.getHeight();
 		if( width < 2f || height < 2f || rightScale >= 0.999f ) {
-			return false;
+			return this.forget();
 		}
 
 		// Tam thu nho: giua KHUONG NHAC, khong phai giua khung nhin. Lay giua
@@ -96,9 +109,47 @@ public class TGDepthRenderer {
 		this.destination[6] = 0f;    this.destination[7] = height;
 
 		if( !this.matrix.setPolyToPoly(this.source, 0, this.destination, 0, 4) ) {
-			return false;
+			return this.forget();
 		}
 		canvas.drawBitmap(bitmap, this.matrix, this.paint);
+
+		// T87a: nho nghich dao cua DUNG ma tran vua dan. Phai lam o day, ngay
+		// sau drawBitmap, chu khong tinh lai luc cham: pivotY phu thuoc pointY
+		// (= -gia tri cuon doc) va layout.getHeight() - hai thu doi theo tung
+		// khung hinh. Tinh lai luc cham la lay so cua MOT KHUNG KHAC voi khung
+		// nguoi dung dang nhin.
+		this.inverseReady = this.matrix.invert(this.inverse);
+		return true;
+	}
+
+	/** Quen phep bop da nho, va tra ve false cho {@link #compose}. */
+	private boolean forget() {
+		this.inverseReady = false;
+		return false;
+	}
+
+	/**
+	 * T87a: ngon tay roi vao dau tren ban nhac CHUA BOP.
+	 *
+	 * <p>Vi sao can: {@link #compose} dan anh dem qua mot phep bop hinh thang,
+	 * nhung moi lop do toa do ({@code TGSongViewAxisSelector}, {@code
+	 * TGHitTester}) van tinh theo toa do CHUA bop. Chay diem cham qua nghich
+	 * dao cua dung phep bop do la dua hai ben ve cung mot he toa do - khong
+	 * phai phep xap xi, ma la dao nguoc dung phep bien doi da ap.
+	 *
+	 * <p>Chi lop cu chi duoc goi ham nay, va chi mot lan ngay truoc khi hoi o
+	 * nhip. Dung rai phep tinh phoi canh ra noi khac.
+	 *
+	 * @param point mang hai phan tu {x, y} theo toa do man hinh; duoc SUA TAI
+	 *              CHO thanh toa do ban nhac.
+	 * @return true neu da doi toa do; false neu khung vua ve khong co phoi canh
+	 *         (point khong bi dong toi).
+	 */
+	public boolean mapTouchToScore(float[] point) {
+		if( !this.inverseReady || point == null || point.length < 2 ) {
+			return false;
+		}
+		this.inverse.mapPoints(point);
 		return true;
 	}
 

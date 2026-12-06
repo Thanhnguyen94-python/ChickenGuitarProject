@@ -340,7 +340,14 @@ public class TGSongViewGestureDetector extends GestureDetector.SimpleOnGestureLi
 			// moveToAxisPosition nua la dich con tro hai lan.
 			return true;
 		}
-		this.moveToAxisPosition(e.getX(), e.getY(), false);
+		// T87a: phoi canh dan anh dem qua mot phep bop hinh thang, con
+		// TGSongViewAxisSelector ben duoi do theo toa do CHUA bop - khong doi
+		// thi cang ra mep phai con tro cang dung sai o nhip. Doi dung mot lan,
+		// ngay truoc khi hoi; phep tinh nam o TGDepthRenderer, khong o day.
+		// Phoi canh tat (luon tat o che do Soan) -> ham nay khong doi gi.
+		float[] point = new float[] { e.getX(), e.getY() };
+		this.songView.mapTouchToScore(point);
+		this.moveToAxisPosition(point[0], point[1], false);
 
 		return true;
 	}

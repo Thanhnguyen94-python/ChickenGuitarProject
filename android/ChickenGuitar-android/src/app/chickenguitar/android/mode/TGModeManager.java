@@ -66,25 +66,21 @@ public class TGModeManager {
 	 * Cham mot phat len ban nhac co duoc dua con tro soan toi do khong?
 	 *
 	 * <p>Khong phai la "sua" - con tro chi la cho dang nhin - nhung van phai hoi
-	 * vi hai truong hop sau:
-	 * <ul>
-	 * <li>Dang PHAT: ban nhac tu cuon theo not dang phat, cham doi con tro se
-	 *     danh nhau voi vong cuon do.
-	 * <li>Dang bat PHOI CANH: anh bi bop meo luc dan len man hinh ma lop do toa
-	 *     do tinh theo toa do CHUA bop, nen cham se roi lech khoi not nham -
-	 *     cang ra mep phai cang lech. Day la ly do {@code TGDepthGuard} tung ton
-	 *     tai; nay phoi canh chi con song trong che do Xem nen o Soan toa do
-	 *     luon chinh xac.
-	 * </ul>
+	 * vi che do PHAT: ban nhac tu cuon theo not dang phat, cham doi con tro se
+	 * danh nhau voi vong cuon do. Mo lai cham o Phat la viec cua T87b, va can
+	 * mot nut mo khoa ro rang chu khong phai bo cong nay.
+	 *
+	 * <p><b>T87a - khong con hoi phoi canh nua.</b> Truoc day cong nay dong o
+	 * che do Xem khi dang bat phoi canh, vi anh bi bop meo luc dan len man hinh
+	 * ma lop do toa do tinh theo toa do CHUA bop (cang ra mep phai cang lech) -
+	 * do cung la ly do {@code TGDepthGuard} tung ton tai. Ly do do da het:
+	 * {@code TGSongViewGestureDetector} chay diem cham qua
+	 * {@link app.chickenguitar.android.view.tablature.TGDepthRenderer#mapTouchToScore}
+	 * - nghich dao cua DUNG ma tran da dan khung hinh dang nhin - nen hai ben
+	 * ve cung mot he toa do truoc khi hoi o nhip.
 	 */
 	public boolean canPointAtScore() {
-		if( this.mode == TGAppMode.PLAY ) {
-			return false;
-		}
-		if( this.mode == TGAppMode.EDIT ) {
-			return true;
-		}
-		return !this.isPerspectiveActive();
+		return (this.mode != TGAppMode.PLAY);
 	}
 
 	/**
@@ -101,17 +97,16 @@ public class TGModeManager {
 	 *
 	 * <p>Nen cam phoi canh o Phat la cat mat thu de nhin nhat dung vao luc no
 	 * dang dep nhat - luc ban nhac tu troi qua. Sua lai: chi Soan moi phang.
+	 *
+	 * <p><b>T87a dinh chinh ly do, KHONG doi gia tri tra ve.</b> Cu cham khong
+	 * con lech nua: xem {@link #canPointAtScore()}. Nay che do Soan ep phang
+	 * chi vi mot le duy nhat con lai - o Soan nguoi dung dat not vao tung ngan
+	 * dan, can ban nhac dung ty le that, khong phai vi phep do toa do. Ai muon
+	 * mo phoi canh o Soan thi day la cho sua, va phai tu kiem lai T69/T86 tren
+	 * may that truoc.
 	 */
 	public boolean isPerspectiveAllowed() {
 		return (this.mode != TGAppMode.EDIT);
-	}
-
-	private boolean isPerspectiveActive() {
-		TGSongViewController controller = TGSongViewController.getInstance(this.context);
-		if( controller == null || controller.isDisposed() ) {
-			return false;
-		}
-		return controller.getLayoutPainter().isPerspectiveEnabled();
 	}
 
 	/**

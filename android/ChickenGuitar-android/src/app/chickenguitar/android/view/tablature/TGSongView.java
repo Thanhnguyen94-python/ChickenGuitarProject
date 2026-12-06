@@ -847,13 +847,29 @@ public class TGSongView extends View {
 	private boolean paintPerspective(Canvas canvas) {
 		TGSongViewLayoutPainter layoutPainter = this.controller.getLayoutPainter();
 		float rightScale = layoutPainter.getPerspectiveRightScale();
-		if (rightScale >= 0.999f) {
-			return false;
-		}
 		if (this.depthRenderer == null) {
 			this.depthRenderer = new TGDepthRenderer(this.controller);
 		}
+		// T87a: KHONG duoc chan "phoi canh dang tat" o day nua. compose() tu bo
+		// qua khi rightScale >= 0.999f, va chi minh no moi duoc quyet dinh dieu
+		// do: no con phai XOA phep bop da nho (mapTouchToScore). Chan som o day
+		// thi ngay sau khi nguoi dung tat phoi canh, cu cham dau tien van bi doi
+		// toa do theo ma tran cua khung hinh cu.
 		return this.depthRenderer.compose(canvas, this.bufferedBitmap, -this.getPaintableScrollY(), rightScale);
+	}
+
+	/**
+	 * T87a: doi toa do ngon tay sang toa do ban nhac CHUA BOP phoi canh.
+	 *
+	 * <p>Lop cu chi goi ham nay ngay truoc khi hoi o nhip. Khi phoi canh tat
+	 * (ke ca o che do Soan, noi no luon tat) ham khong doi gi.
+	 *
+	 * @param point mang {x, y}, duoc sua tai cho.
+	 */
+	public void mapTouchToScore(float[] point) {
+		if (this.depthRenderer != null) {
+			this.depthRenderer.mapTouchToScore(point);
+		}
 	}
 
 	public boolean onTouchEvent(MotionEvent event) {
