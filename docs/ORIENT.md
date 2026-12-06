@@ -1348,3 +1348,28 @@ sua truoc khi giao viec, neu khong agent se tuong may khong cam.
 la tin TOT (hai may thay nhau, sai cong); "timed out" moi la hong mang.
 
 May: Galaxy Tab S10 FE (`SM_X520`, `gts10fewifi`), Android **16**.
+
+## BẪY 59 — strings.xml tiếng Việt lẫn hai kiểu Unicode (NFC + NFD)
+
+`res/values-b+vi/strings.xml` **không thuần kiểu nào**: phần lớn dấu tiếng Việt được
+lưu tách rời (NFD: "i" + dấu nặng rời), nhưng ~153 ký tự lại ở dạng liền (NFC).
+Đo bằng `unicodedata.normalize`: độ dài file 56750, NFC 53774, NFD 56903.
+
+Hậu quả khi làm việc: **so chuỗi văn bản tiếng Việt với file này sẽ trượt**.
+Một lệnh `sed`/`replace` gõ dấu bằng bàn phím (ra NFC) không khớp dòng trong file (NFD),
+báo "không tìm thấy" dù mắt nhìn thấy đúng chữ đó.
+
+Cách làm đúng: **khoá theo tên chuỗi (ASCII)**, không khoá theo giá trị tiếng Việt —
+`<string name="abc">.*?</string>` rồi thay cả dòng.
+
+Nghi ngờ mạnh: đây có thể là gốc của nợ **X2** (mất chữ tiếng Việt có dấu kép).
+Ảnh chụp 06/12 trên bài "HOA N. KHÔNG MÀU" cho thấy lời bài hát mất chữ:
+hiện "Ch là ni nh mãi ng" thay vì "Chỉ là người nhớ mãi...", và chính tiêu đề bài
+cũng mất dấu. Chưa kiểm chứng nhân quả — mới là manh mối.
+
+## BẪY 58b — địa chỉ wifi đổi theo mạng
+
+06/12 đổi mạng: `192.168.120.80:37775` → `192.168.1.8:39189`.
+`adb` không nằm trong PATH mặc định: `export PATH="$PATH:/c/Users/THANH/AppData/Local/Android/Sdk/platform-tools"`.
+Git Bash nuốt đường dẫn `/sdcard/...` trong lệnh adb → dùng `//sdcard/...`.
+Gói trên máy là `com.jay.chickenguitar` (KHÔNG phải `app.chickenguitar.android.debug`).

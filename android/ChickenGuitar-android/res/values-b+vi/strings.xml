@@ -382,12 +382,12 @@
 	<string name="measure_add_dlg_options_at_end">Thêm ô nhịp vào cuối</string>
 
 	<!-- Measure remove dialog -->
-	<string name="measure_remove_dlg_title">Bỏ ô nhịp</string>
+	<string name="measure_remove_dlg_title">Xoá ô nhịp</string>
 	<string name="measure_remove_dlg_from_label">Từ:</string>
 	<string name="measure_remove_dlg_to_label">Đến:</string>
 
 	<!-- Measure clean dialog -->
-	<string name="measure_clean_dlg_title">Xoá ô nhịp</string>
+	<string name="measure_clean_dlg_title">Làm sạch ô nhịp</string>
 	<string name="measure_clean_dlg_from_label">Từ:</string>
 	<string name="measure_clean_dlg_to_label">Đến:</string>
 
@@ -473,11 +473,11 @@
 	<string name="harmonic_dlg_type_sh">[S.H] Âm bồi nửa</string>
 
 	<!-- Stroke dialog -->
-	<!-- <string name="stroke_dlg_title"></string> -->
-	<!-- <string name="stroke_dlg_direction_label"></string> -->
+	<string name="stroke_dlg_title">Quạt dây lên/xuống</string>
+	<string name="stroke_dlg_direction_label">Hướng:</string>
 	<string name="stroke_dlg_direction_none">Không</string>
-	<!-- <string name="stroke_dlg_direction_up"></string> -->
-	<!-- <string name="stroke_dlg_direction_down"></string> -->
+	<string name="stroke_dlg_direction_up">Quạt lên</string>
+	<string name="stroke_dlg_direction_down">Quạt xuống</string>
 	<string name="stroke_dlg_duration_4">Nốt đen</string>
 	<string name="stroke_dlg_duration_8">Móc đơn</string>
 	<string name="stroke_dlg_duration_16">Móc kép</string>
@@ -485,11 +485,11 @@
 	<string name="stroke_dlg_duration_64">Móc bốn</string>
 
 	<!-- Pick stroke dialog -->
-	<!-- <string name="pickstroke_dlg_title"></string> -->
-	<!-- <string name="pickstroke_dlg_direction_label"></string> -->
+	<string name="pickstroke_dlg_title">Hướng móc dây lên/xuống</string>
+	<string name="pickstroke_dlg_direction_label">Hướng:</string>
 	<string name="pickstroke_dlg_direction_none">Không</string>
-	<!-- <string name="pickstroke_dlg_direction_up"></string> -->
-	<!-- <string name="pickstroke_dlg_direction_down"></string> -->
+	<string name="pickstroke_dlg_direction_up">Móc lên</string>
+	<string name="pickstroke_dlg_direction_down">Móc xuống</string>
 
 	<!-- Channels view -->
 	<!-- <string name="channel_list"></string> -->

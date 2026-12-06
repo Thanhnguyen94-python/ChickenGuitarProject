@@ -4616,3 +4616,52 @@ van nguyen ven, da dem lai. Chu du an tu xoa hai not do bang tay la nhanh nhat.
 
 Tieu de hien **"Up/Downstroke (brush)"** va nhan **"Direction:"** - tieng Anh.
 Uu tien ngon ngu cua du an la Viet > Anh > Trung. Them vao viec dich chung.
+
+## T91 — XONG 06/12, nhưng KHÔNG phải lỗi tôi tưởng
+
+**Tiền đề brief của tôi SAI.** Tôi nghĩ nhãn ô nối sai lệnh (mis-wiring) và xếp mức
+"nguy hiểm, cách một cú bấm OK là mất ô nhịp". Agent bác, tôi tự kiểm lại và Agent đúng:
+
+- **Không có ô nào nối sai.** 60/60 ô gọi đúng lệnh của nhãn mình. `buildRow` duyệt thẳng
+  đối tượng `GridMenuItem`, nhãn và lệnh lấy từ cùng một đối tượng → lệch là bất khả thi.
+  Giả thuyết `orderByIcon` (T81) của tôi: vô can.
+- **Không có lỗi mất dữ liệu.** Ô "Làm sạch" chạy `TGCleanMeasureListAction` (xoá nốt
+  trong ô nhịp) — đúng nhãn. Không có đường nào dẫn tới xoá ô nhịp.
+- **Giả thuyết "lệch điểm chạm" của Agent T90 cũng sai**, bác bằng phép thử màn hình dọc:
+  toạ độ đổi hẳn mà hành vi y hệt.
+
+**Gốc thật: dịch sai một chuỗi.** `measure_clean_dlg_title` = "Clean Measure" bị dịch
+thành **"Xoá ô nhịp"** — nghĩa *xoá*, và trùng từng chữ với nhãn ô bên cạnh
+(`ctxgrid_measure_remove`). Đọc dọc xuống thành ra giống trượt một ô. Ô đầu tiên trông
+đúng chỉ vì nhãn và tiêu đề của nó tình cờ dùng chung một cụm từ.
+
+**Đã sửa (10 chuỗi, chỉ `values-b+vi/strings.xml`):**
+
+| Khoá | Trước | Sau |
+|---|---|---|
+| measure_clean_dlg_title | Xoá ô nhịp | **Làm sạch ô nhịp** |
+| measure_remove_dlg_title | Bỏ ô nhịp | **Xoá ô nhịp** (khớp nhãn ô) |
+| stroke_dlg_title | *(bị comment)* | Quạt dây lên/xuống |
+| stroke_dlg_direction_label/up/down | *(bị comment)* | Hướng: / Quạt lên / Quạt xuống |
+| pickstroke_dlg_title | *(bị comment)* | Hướng móc dây lên/xuống |
+| pickstroke_dlg_direction_label/up/down | *(bị comment)* | Hướng: / Móc lên / Móc xuống |
+
+**Tôi tự kiểm trên máy thật** (bản debug mới dựng, landscape 2304x1440, 1:1):
+Thêm ô nhịp→"Thêm ô nhịp" · Làm sạch→"Làm sạch ô nhịp" · Xoá ô nhịp→"Xoá ô nhịp" ·
+Quạt dây→"Quạt dây lên/xuống" + "Hướng:". Mọi hộp **huỷ bằng Back, không bấm OK lần nào**
+(máy đang mở bài thật "HOA N. KHÔNG MÀU" 35 ô nhịp, không phải bài nháp như brief tưởng).
+13 tệp `.cg` nguyên vẹn, máy trả về nguyên trạng.
+
+### Nợ mới từ T91
+
+1. **T92 — 105 chuỗi tiếng Việt còn bị comment** trong `values-b+vi/strings.xml`
+   (718 chuỗi vi / 732 chuỗi en). Mỗi chuỗi là một chỗ hiện tiếng Anh. Trái luật
+   ngôn ngữ Việt > Anh > Trung.
+2. **Tiêu đề chết cứng trong layout**: `view_division_type_dialog.xml` ghi thẳng
+   `android:text="Chọn liên âm (Tuplet)"` thay vì `@string/...` → không dịch được sang
+   ngôn ngữ nào, và từ dùng khác nhãn ô ("Chùm ba").
+3. **Lệch từ vựng nhãn↔tiêu đề** (vô hại, chỉ thiếu nhất quán): Thông tin→"Thuộc tính",
+   Hoá biểu→"Đổi ký hiệu khoá", Lặp thay thế→"Lặp khác đi", Văn bản→"Chèn văn bản".
+4. **Mã chết**: `TGMeasureCleanDialog.java` / `TGMeasureRemoveDialog.java` (`TGModalFragment`)
+   không còn được dùng — luồng thật đi qua `...DialogController`. Dễ đánh lừa người đọc sau.
+5. **Unicode lẫn kiểu** → xem BẪY 59. Manh mối cho nợ X2.
