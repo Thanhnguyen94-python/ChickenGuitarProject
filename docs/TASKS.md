@@ -4468,3 +4468,10 @@ san co.
 6. **Nghi van duong T11** (`TGHitTester.findScorePosition` + `paintScoreGhost`
    lech nua bac/nua khoang dong). Duong do hien chua ai goi. Ghi so, chua sua.
 7. Cu chi chua co phan hoi **am thanh** khi doi ngan - y tuong, khong phai loi.
+
+**Dinh chinh no so 2 cua T86b (chu du an 06/12):** *"chuyen huong duoi not la app
+tu xoay theo vi tri khuon nhac de toi uu khong anh huong nhac ly."* Dung - do la
+quy uoc khac nhac: not cao thi duoi quay xuong, not thap thi quay len. **Khong
+phai loi, ha xuong muc "co the bo qua".** Chi con mot ghi chu nho: o **dong
+giua** (cho ca hai huong deu hop le) not mo chon LEN con not that chon XUONG,
+nen vua nha tay thay duoi lat mot cai. Thuan tham my, sua khi nao tien tay.
