@@ -4550,3 +4550,69 @@ nhip, dang xuat. Chup anh tung cai.
 
 **KHONG thuoc viec nay:** khong doi noi dung hop thoai nao, khong doi co chu
 (T82 la viec rieng), khong dong `common/`.
+
+### T90 XONG 06/12/2026 - commit `c3d9457`, da day
+
+**Khong phai 3 hop ro ri - la 9.** Agent ra them 6 cho nua dung AppCompat
+khong truyen theme, khong qua `applyStandardSize`: `TGOpenDocumentAction:35`,
+`TGSaveDocumentAction:38`, `TGSaveDocumentAsAction:36`,
+`TGPickStrokeDialogController:56`, `TGMainDrawer:391`, `LoginActivity.kt:77`.
+
+**Bay ten da xac minh tan goc:** agent mo `material-1.12.0.aar` ra doi chieu -
+`Base.V14.Theme.Material3.Light` dat `alertDialogTheme =
+ThemeOverlay.Material3.Dialog.Alert`, va `Base.ThemeOverlay.Material3.Dialog`
+dat `android:backgroundDimAmount` -> phu toi BAT.
+
+**Agent lam KHAC cach toi nghieng ve, va dung hon toi.** Toi de xuat tro
+`alertDialogTheme` vao `MyCustomAlertDialogTheme`. Lam vay se doi luon bo goc,
+co nut, mau nhan, be rong toi thieu cua ca 9 hop - tuc **doi bo cuc**, dung thu
+brief cam (do la T82). Agent tao lop moi `TGDialog.AppCompatAlert` ke thua dung
+cai Material van tra ve, **chi ghi de mot thuoc tinh**.
+
+**Xoa 291 dong mach chet** trong `TGGlassWindow` (332 -> 69 dong).
+
+**Toi tu kiem (ban dung tu cay nay):** hop **Quat day** (`TGPickStrokeDialog`,
+di qua CONG MOI - day la bang chung agent con thieu) nen **lech 0** o ca 9 diem
+do; hop **Xoa o nhip** (vua go applyBlocking) lech 0; hop **Them o nhip** lech 0.
+
+## T91 - NHAN VA LENH LECH NHAU TRONG BANG CONG CU (NGUY HIEM, uu tien cao)
+
+Toi tu phat hien khi don bai nhap sau T90, **tai hien chac chan**:
+
+| Bam vao o co nhan | Hop thoai mo ra |
+|---|---|
+| "Them o nhip" (x=1656) | **Them o nhip** - DUNG |
+| "Lam sach" (x=1768) | **Xoa o nhip** - SAI |
+| "Xoa o nhip" (x=1880) | **Bo o nhip** - SAI |
+
+Hang "O nhip va ban nhac": **o dau tien dung, tu o thu hai tro di lech mot o**.
+Agent T90 cung gap doc lap (ho ghi la "lech diem cham ~1 o", nhung o dau tien
+dung nen **khong phai lech diem cham** - nhieu kha nang la **sai noi day**).
+
+**Vi sao nguy hiem:** nguoi dung bam "Lam sach" (chi muon xoa not trong o nhip)
+lai duoc hop **xoa o nhip**, chi con mot cu bam OK la mat o nhip that.
+
+**Nghi dau tien, phai kiem:** `TGToolsPaneView.orderByIcon()` (T81) sap xep lai
+**thu tu hien thi** cac o; neu cho gan lenh van dung **chi so goc** thi lech
+dung kieu nay. Nhung o dau tien lai dung, nen co the con thu khac - **dung tin
+suy doan nay, kiem bang ma**.
+
+**KHONG thuoc viec nay:** khong doi nhan, khong doi thu tu o, khong dong T82.
+
+## No moi tu T87a/T90 - BAI NHAP CUA CHU DU AN DANG CO 2 NOT LA
+
+Bai nhap "Chua co ten." hien co **not ngan 9 va ngan 20** o o nhip 1, do agent
+thu nghiem de lai. **Toi KHONG don duoc va da dung lai co y:**
+- Bam Hoan tac 4 lan: **khong an gi** - ngan xep hoan tac khong song qua lan
+  khoi dong app, nhung ban nhap **tu luu thi co** (dung mon no da ghi o T87a).
+- Hai o canh "Lam sach" trong bang Cong cu deu la lenh **xoa o nhip** (T91),
+  bam nham mot cai la mat o nhip duy nhat cua bai. Khong dang lieu voi bai cua
+  chu du an.
+
+Day la **bai nhap khong ten, chua luu, khong phai tep `.cg`** - 13 tep `.cg`
+van nguyen ven, da dem lai. Chu du an tu xoa hai not do bang tay la nhanh nhat.
+
+## No moi - hop Quat day CHUA DICH
+
+Tieu de hien **"Up/Downstroke (brush)"** va nhan **"Direction:"** - tieng Anh.
+Uu tien ngon ngu cua du an la Viet > Anh > Trung. Them vao viec dich chung.
