@@ -18,6 +18,7 @@ import app.chickenguitar.graphics.control.TGLayout;
 import app.chickenguitar.graphics.control.TGMeasureImpl;
 import app.chickenguitar.graphics.control.TGNoteImpl;
 import app.chickenguitar.graphics.control.TGTrackSpacing;
+import app.chickenguitar.graphics.control.painters.TGKeySignaturePainter;
 import app.chickenguitar.graphics.control.painters.TGNotePainter;
 import app.chickenguitar.graphics.control.TGTrackImpl;
 import app.chickenguitar.song.models.TGBeat;
@@ -624,6 +625,9 @@ public class TGNoteDragController {
 			this.paintTabGhost(layout, painter, hit);
 			if( this.fretMode ) {
 				this.paintFretReadout(layout, painter);
+				// T86b: ngan doi thi cao do doi - khuong nhac phai nhich theo
+				// NGAY trong luc keo, khong cho toi luc nha tay.
+				this.paintFretScoreGhost(layout, painter, hit);
 			}
 		} else {
 			this.paintScoreGhost(layout, painter, hit);
@@ -846,6 +850,162 @@ public class TGNoteDragController {
 			painter.drawString(label, x + (lineSpacing * 1.2f), y + (lineSpacing * 1.6f));
 		}
 		painter.setAlpha(255);
+	}
+
+	/**
+	 * T86b - not mo tren KHUONG NHAC trong luc keo ngang (duong T86).
+	 *
+	 * <h3>Vi sao can mot ham rieng, khong dung lai {@link #paintScoreGhost}</h3>
+	 * {@code paintScoreGhost} ve o cho {@code hit.getSnapY()} - toa do do
+	 * {@link TGHitTester} tinh ra TU NGON TAY khi ngon tay o tren khuong nhac.
+	 * Trong cu chi T86 ngon tay LUON o tren khuong tablature, nen snapY la toa do
+	 * mot DAY DAN, khong phai mot bac nhac. Phai tu suy ra bac nhac tu (day, ngan).
+	 *
+	 * <h3>Khong tu tinh nhac ly - dung lai dung phep cua engine</h3>
+	 * Hai buoc, ca hai deu la ma co san:
+	 * <ol>
+	 * <li>(day, ngan) -> cao do MIDI: {@code string.getValue() + fret}, y nguyen
+	 *     {@code TGMeasureManager.getRealNoteValue(note)} - cung mot phep ma
+	 *     {@code TGNotation.computePosition} nhan vao de ve not THAT.
+	 * <li>cao do -> bac tren khuong: {@link TGHitTester#toScorePosition}, duoc
+	 *     viet dung de la phep NGUOC cua {@code TGNotation.computePosition} va co
+	 *     kiem thu vong tron trong {@code TGHitTesterCheck}.
+	 * </ol>
+	 * Nho vay not mo va not that dung CHUNG mot phep tinh cao do: quy uoc guitar
+	 * cua app (day 1 buong doc thanh Mi quang 5) duoc giu nguyen, khong "sua" o day.
+	 *
+	 * <h3>Toa do y: lay dung goc ma not that lay</h3>
+	 * Not that: {@code y1 = fromY + getPaintPosition(POSITION_SCORE_MIDDLE_LINES)
+	 * + computePosition * (scoreLineSpacing / 2)} (xem {@code TGNoteImpl}
+	 * {@code paintScoreNote} + {@code TGBeatGroup.getY1}), roi dau not duoc ve
+	 * bang {@code TGNotePainter.paintNote(painter, x, y1, scoreLineSpacing)}.
+	 * O day lam y HET nhu vay, nen not mo trung dung cho not that se hien ra.
+	 *
+	 * <h3>Muot</h3>
+	 * Moi khung chi them: mot phep chia lay bac, mot phep nhan ra y, va 2-3 duong
+	 * ve. KHONG goi {@code refreshLayoutPainter()}, khong tao doi tuong not, khong
+	 * doc lai mo hinh bai. Cung hang gia nhu {@link #paintTabGhost}.
+	 */
+	private void paintFretScoreGhost(TGLayout layout, UIPainter painter, TGHitPoint hit) {
+		if((layout.getStyle() & TGLayout.DISPLAY_SCORE) == 0 ) {
+			// Nguoi dung tat khuong nhac - khong co cho nao de ve.
+			return;
+		}
+		TGMeasureImpl measure = hit.getMeasure();
+		TGTrackImpl track = hit.getTrack();
+		if( measure == null || measure.getTs() == null || track == null || track.isPercussion() ) {
+			return;
+		}
+		if( this.dropString < 1 || this.dropFret < 0 ) {
+			return;
+		}
+		TGString string = track.getString(this.dropString);
+		if( string == null ) {
+			return;
+		}
+		int midiValue = (string.getValue() + this.dropFret);
+		int position = TGHitTester.toScorePosition(measure.getClef(), measure.getKeySignature(), midiValue);
+
+		float lineSpacing = layout.getScoreLineSpacing();
+		float scoreTop = (measure.getPosY()
+				+ measure.getTs().getPosition(TGTrackSpacing.POSITION_SCORE_MIDDLE_LINES));
+		float x = hit.getSnapX();
+		float y = (scoreTop + (position * (lineSpacing / 2f)));
+
+		painter.setForeground(this.ghostColor);
+		painter.setAlpha(ALPHA_GHOST);
+
+		// Dong ke phu: ra ngoai 5 dong chinh ma khong co dong ke phu thi khong con
+		// gi de dem, nguoi soan doc sai cao do ngay. Engine co ve dong ke phu cho
+		// not that, nen not mo thieu no cung se lech hinh voi not that luc nha tay.
+		this.paintLedgerLines(layout, painter, x, scoreTop, position);
+
+		boolean hollow = (this.durationValue <= TGDuration.HALF);
+		painter.initPath(hollow ? UIPainter.PATH_DRAW : UIPainter.PATH_FILL);
+		TGNotePainter.paintNote(painter, x, y, lineSpacing);
+		painter.closePath();
+
+		// Dau hoa. BAT BUOC co, khong phai trang tri: Do va Do thang nam CUNG
+		// mot bac tren khuong, nen keo tu ngan 5 sang ngan 6 ma khong ve dau
+		// thang thi khuong nhac dung im - dung cai loi T86b sinh ra de chua.
+		// Do tren may that: khong co dong nay, anh ngan 5 va anh ngan 6 giong
+		// nhau tung diem anh o vung khuong nhac.
+		//
+		// BAY: KHONG goi {@code TGMeasureImpl.getNoteAccidental} - ham do CO
+		// TAC DUNG PHU (no ghi vao bang registeredAccidentals cua o nhip de
+		// nho "dau nay da hien roi"). Goi no moi khung hinh trong luc keo se
+		// bam nat so sach do. {@code TGMusicKeyUtils.noteAccidental} la ham
+		// thuan, cho cung ket qua khi trong o nhip chua co dau cung loai.
+		int accidental = TGMusicKeyUtils.noteAccidental(midiValue, measure.getKeySignature());
+		if( accidental != TGMusicKeyUtils.NONE ) {
+			float ax = (x - (lineSpacing - (lineSpacing / 4f)));
+			float ay = (y + (lineSpacing / 2f));
+			painter.initPath(UIPainter.PATH_FILL);
+			painter.setLineWidth(layout.getLineWidth(0));
+			if( accidental == TGMusicKeyUtils.SHARP ) {
+				TGKeySignaturePainter.paintSharp(painter, ax, ay, lineSpacing);
+			} else if( accidental == TGMusicKeyUtils.FLAT ) {
+				TGKeySignaturePainter.paintFlat(painter, ax, ay, lineSpacing);
+			} else if( accidental == TGMusicKeyUtils.NATURAL ) {
+				TGKeySignaturePainter.paintNatural(painter, ax, ay, lineSpacing);
+			}
+			painter.closePath();
+		}
+
+		// Duoi not: not tron khong co duoi. Duoi luon ve len, khong doi theo
+		// huong chum phach - day la not mo, khong phai ban in.
+		if( this.durationValue > TGDuration.WHOLE ) {
+			float stemX = (x + layout.getScoreNoteWidth());
+			float stemTop = (y - (lineSpacing * 3f));
+			painter.initPath(UIPainter.PATH_DRAW);
+			painter.moveTo(stemX, y + (lineSpacing / 2f));
+			painter.lineTo(stemX, stemTop);
+			int flags = this.countFlags();
+			for (int i = 0; i < flags; i++) {
+				float flagY = (stemTop + (i * (lineSpacing * 0.7f)));
+				painter.moveTo(stemX, flagY);
+				painter.lineTo(stemX + (lineSpacing * 0.9f), flagY + (lineSpacing * 0.8f));
+			}
+			painter.closePath();
+		}
+
+		if( this.dotted ) {
+			float dot = (2.5f * layout.getScale());
+			painter.initPath(UIPainter.PATH_FILL);
+			painter.addCircle(x + layout.getScoreNoteWidth() + dot, y + (lineSpacing / 2f), dot);
+			painter.closePath();
+		}
+
+		painter.setAlpha(255);
+	}
+
+	/**
+	 * Dong ke phu cho not mo nam ngoai 5 dong chinh.
+	 *
+	 * <h3>Bac NAO nam tren dong ke - da kiem lai bang mot cao do biet truoc</h3>
+	 * Khoa Sol co {@code clefOffset = 30}. Cao do MIDI 64 cho
+	 * {@code position = 30 - 2 - 7*4 = 0}. Dau not duoc ve voi GOC TREN o
+	 * {@code scoreTop + position * (lineSpacing/2)}, nen TAM dau not o
+	 * {@code scoreTop + (position + 1) * (lineSpacing/2)}; voi bac 0 tam nam
+	 * giua dong tren cung va dong thu hai - dung la mot KHE. Suy ra: bac LE nam
+	 * tren dong ke, bac CHAN nam trong khe. Nam dong chinh la bac -1, 1, 3, 5, 7.
+	 * Vay dong ke phu la bac -3, -5... (phia tren) va 9, 11... (phia duoi).
+	 */
+	private void paintLedgerLines(TGLayout layout, UIPainter painter, float x, float scoreTop, int position) {
+		float half = (layout.getScoreLineSpacing() / 2f);
+		float width = (layout.getScoreNoteWidth() * 2f);
+		painter.initPath(UIPainter.PATH_DRAW);
+		for (int p = -3; p >= position; p -= 2) {
+			float ly = (scoreTop + ((p + 1) * half));
+			painter.moveTo(x - (width / 4f), ly);
+			painter.lineTo(x + width, ly);
+		}
+		for (int p = 9; p <= position; p += 2) {
+			float ly = (scoreTop + ((p + 1) * half));
+			painter.moveTo(x - (width / 4f), ly);
+			painter.lineTo(x + width, ly);
+		}
+		painter.closePath();
 	}
 
 	private int countFlags() {
