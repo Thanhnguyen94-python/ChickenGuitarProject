@@ -1374,6 +1374,23 @@ nên ẢNH CHỤP MỘT BÀI CŨ KHÔNG PHẢI BẰNG CHỨNG LỖI. Đừng nê
 Git Bash nuốt đường dẫn `/sdcard/...` trong lệnh adb → dùng `//sdcard/...`.
 Gói trên máy là `com.jay.chickenguitar` (KHÔNG phải `app.chickenguitar.android.debug`).
 
+## BẪY 58d — ƯU TIÊN CÁP USB (chủ dự án chốt 06/12)
+
+> *"tôi vừa kết nối lại bằng cáp, nếu cáp tốt hơn thì bạn có thể chọn cáp, tuỳ bạn."*
+
+**Cắm cáp thì máy hiện thẳng theo số serial, không có cổng để đổi:**
+
+```
+adb -s R52Y509V2CY shell ...
+```
+
+Vì sao bỏ Wi-Fi làm đường chính: trong **một phiên làm T88**, kết nối không dây đứt
+**ba lần** — cổng đổi 39189 → 41553 → 40705, và một lần máy ngủ làm tắt hẳn gỡ lỗi
+không dây, phải làm phiền chủ dự án đi đọc số. Một đợt kiểm T88 cần ~40 lượt chụp
+liên tục; đứt giữa đợt là mất cả đợt đo.
+
+Chỉ quay về Wi-Fi khi không cắm được cáp — lúc đó dùng BẪY 58c.
+
 ## BẪY 58c — ĐỪNG hỏi chủ dự án địa chỉ wifi, tự tìm bằng mDNS
 
 **Cổng gỡ lỗi không dây đổi mỗi lần máy bật/tắt mục đó**, kể cả khi IP không đổi.

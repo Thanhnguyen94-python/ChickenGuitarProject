@@ -93,7 +93,13 @@ T90 (bỏ hẳn làm mờ nền sau hộp thoại) · T91 (sửa dịch sai tiê
 `TGGestureTable`) · T93 (tự thêm đuôi tệp khi lưu) · T87b (nút mở khoá ở chế độ
 Phát — hàng PLAY mượn hàng VIEW).
 
-**Hai quyết định đã chốt, không đem ra bàn lại:**
+**Ba quyết định đã chốt, không đem ra bàn lại:**
+- **Đĩa thu nhỏ GIỮ TAM GIÁC, không đổi sang hai sọc tạm dừng** dù đang phát (T88,
+  06/12). Chủ dự án hỏi, nghe giải thích rồi chốt: *"bạn giải thích tôi thấy hợp lý
+  nên không cần đổi hình tam giác nữa."* **Lý do phải nhớ:** chạm vào đĩa là **mở
+  bảng điều khiển**, không phải dừng nhạc. Vẽ hai sọc là hứa một việc nó không làm.
+  Trạng thái đang phát nói bằng **nhịp đập + vòng rãnh quay**, không bằng icon.
+  Ai muốn đổi về sau thì phải đổi kèm: chạm lúc đó **dừng nhạc thật**.
 - **Không phóng to khi đang phát nhạc.** Chủ dự án 06/12: *"không chạy được khi
   đang phát, hiện tại tôi thấy đang đúng rồi."*
 - **Chữ Việt thiếu dấu trong các bài hát cũ là DỮ LIỆU CŨ SAI, không phải lỗi mã.**
