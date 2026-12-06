@@ -7,21 +7,21 @@
 
 <resources>
 
-	<!-- <string name="app_name"></string> -->
+	<!-- <string name="app_name"></string> -->  <!-- T92: co y khong dich: ten app -->
 
 	<!-- =================================================================== -->
 	<!-- ========================= GLOBAL ================================== -->
 	<!-- =================================================================== -->
 
-	<!-- <string name="global_error_message"></string> -->
-	<!-- <string name="global_exit_confirm_message"></string> -->
+	<string name="global_error_message">Có lỗi không lường trước</string>
+	<string name="global_exit_confirm_message">Bạn có chắc muốn thoát?</string>
 
-	<!-- <string name="global_button_ok"></string> -->
+	<!-- <string name="global_button_ok"></string> -->  <!-- T92: co y khong dich: "OK" giong nhau -->
 	<string name="global_button_cancel">Thôi</string>
 	<string name="global_button_clean">Dọn</string>
 	<string name="global_button_add">Thêm</string>
 
-	<!-- <string name="global_spinner_select_option"></string> -->
+	<string name="global_spinner_select_option">-- Chọn --</string>
 
 	<!-- =================================================================== -->
 	<!-- ========================== MENU =================================== -->
@@ -31,6 +31,7 @@
 	<string name="action_menu_view">Xem</string>
 	<string name="action_menu_composition">Sáng tác</string>
 	<string name="action_menu_track">Dải</string>
+	<string name="action_track_list">Dải</string>
 	<string name="action_menu_measure">Ô nhịp</string>
 	<string name="action_menu_beat">Phách</string>
 	<string name="action_menu_duration">Trường độ</string>
@@ -50,12 +51,12 @@
 
 	<string name="action_undo">Huỷ bước</string>
 	<string name="action_redo">Làm lại</string>
-	<!-- <string name="action_voice_1"></string> -->
-	<!-- <string name="action_voice_2"></string> -->
+	<string name="action_voice_1">Chọn bè 1</string>
+	<string name="action_voice_2">Chọn bè 2</string>
 	<string name="action_copy">Chép</string>
 	<string name="action_paste">Dán</string>
 
-	<!-- <string name="action_view_channel_list"></string> -->
+	<string name="action_view_channel_list">Nhạc cụ</string>
 	<string name="action_view_layout_show_score">Hiện nốt nhạc</string>
 	<string name="action_view_layout_show_chord_name">Hiện tên hợp âm</string>
 	<string name="action_view_layout_show_chord_diagram">Hiện sơ đồ hợp âm</string>
@@ -72,14 +73,14 @@
 	<string name="action_transport_metronome">Dậm nhịp</string>
 	<string name="action_transport_count_down">Đếm vào</string>
 	<string name="action_transport_mode">Chế độ phát</string>
-	<!-- <string name="action_transport_set_loop_start"></string> -->
-	<!-- <string name="action_transport_set_loop_end"></string> -->
+	<string name="action_transport_set_loop_start">Đặt điểm đầu vùng lặp</string>
+	<string name="action_transport_set_loop_end">Đặt điểm cuối vùng lặp</string>
 	<string name="action_transport_highlight_played_beat">Tô sáng phách đang phát</string>
 
-	<!-- <string name="action_go_up"></string> -->
-	<!-- <string name="action_go_down"></string> -->
-	<!-- <string name="action_go_left"></string> -->
-	<!-- <string name="action_go_right"></string> -->
+	<string name="action_go_up">Đưa con trỏ lên</string>
+	<string name="action_go_down">Đưa con trỏ xuống</string>
+	<string name="action_go_left">Đưa con trỏ sang trái</string>
+	<string name="action_go_right">Đưa con trỏ sang phải</string>
 
 	<string name="action_change_tempo">Đổi nhịp độ</string>
 	<string name="action_change_clef">Đổi khoá</string>
@@ -101,7 +102,7 @@
 	<string name="action_track_move_up">Đưa dải lên</string>
 	<string name="action_track_move_down">Đưa dải xuống</string>
 	<string name="action_track_change_solo">Solo bè</string>
-	<!-- <string name="action_track_change_mute"></string> -->
+	<string name="action_track_change_mute">Tắt tiếng dải</string>
 	<string name="action_track_set_name">Tên</string>
 	<string name="action_track_set_channel">Nhạc cụ</string>
 	<string name="action_track_change_tuning">Lên dây</string>
@@ -114,24 +115,23 @@
 	<string name="action_measure_add">Thêm ô nhịp</string>
 	<string name="action_measure_clean">Xoá ô nhịp</string>
 	<string name="action_measure_remove">Bỏ ô nhịp</string>
-	<!-- <string name="action_fix_voice"></string> -->
 
 	<string name="action_change_tied_note">Nốt luyến</string>
 	<string name="action_clean_beat">Xoá nhịp</string>
 	<string name="action_decrement_note_semitone">Giảm nửa cung</string>
 	<string name="action_increment_note_semitone">Tăng nửa cung</string>
-	<!-- <string name="action_delete_note_or_rest"></string> -->
-	<!-- <string name="action_insert_rest_beat"></string> -->
-	<!-- <string name="action_move_beats_left"></string> -->
-	<!-- <string name="action_move_beats_right"></string> -->
-	<!-- <string name="action_remove_unused_voice"></string> -->
-	<!-- <string name="action_set_voice_auto"></string> -->
-	<!-- <string name="action_set_voice_down"></string> -->
-	<!-- <string name="action_set_voice_up"></string> -->
+	<string name="action_delete_note_or_rest">Xoá nốt hoặc dấu lặng</string>
+	<string name="action_insert_rest_beat">Chèn phách lặng</string>
+	<string name="action_move_beats_left">Dồn một phách sang trái</string>
+	<string name="action_move_beats_right">Dồn một phách sang phải</string>
+	<string name="action_remove_unused_voice">Dọn bè trống</string>
+	<string name="action_set_voice_auto">Bè tự động</string>
+	<string name="action_set_voice_down">Bè dưới</string>
+	<string name="action_set_voice_up">Bè trên</string>
 	<string name="action_shift_note_down">Dịch xuống</string>
 	<string name="action_shift_note_up">Dịch lên</string>
-	<!-- <string name="action_change_stroke"></string> -->
-	<!-- <string name="action_change_pickstroke"></string> -->
+	<string name="action_change_stroke">Quạt dây lên/xuống</string>
+	<string name="action_change_pickstroke">Hướng móc dây lên/xuống</string>
 	<string name="action_change_text">Chèn văn bản</string>
 
 	<string name="action_set_duration_whole">Nốt tròn</string>
@@ -145,16 +145,16 @@
 	<string name="action_set_duration_doubledotted">Hai chấm</string>
 	<string name="action_set_duration_division_type">Chùm ba</string>
 
-	<!-- <string name="action_set_duration_division_type_1"></string> -->
-	<!-- <string name="action_set_duration_division_type_3"></string> -->
-	<!-- <string name="action_set_duration_division_type_5"></string> -->
-	<!-- <string name="action_set_duration_division_type_6"></string> -->
-	<!-- <string name="action_set_duration_division_type_7"></string> -->
-	<!-- <string name="action_set_duration_division_type_9"></string> -->
-	<!-- <string name="action_set_duration_division_type_10"></string> -->
-	<!-- <string name="action_set_duration_division_type_11"></string> -->
-	<!-- <string name="action_set_duration_division_type_12"></string> -->
-	<!-- <string name="action_set_duration_division_type_13"></string> -->
+	<string name="action_set_duration_division_type_1">Không chùm</string>
+	<string name="action_set_duration_division_type_3">3 – Chùm ba</string>
+	<string name="action_set_duration_division_type_5">5 – Chùm năm</string>
+	<string name="action_set_duration_division_type_6">6 – Chùm sáu</string>
+	<string name="action_set_duration_division_type_7">7 – Chùm bảy</string>
+	<string name="action_set_duration_division_type_9">9 – Chùm chín</string>
+	<string name="action_set_duration_division_type_10">10 – Chùm mười</string>
+	<string name="action_set_duration_division_type_11">11 – Chùm mười một</string>
+	<string name="action_set_duration_division_type_12">12 – Chùm mười hai</string>
+	<string name="action_set_duration_division_type_13">13 – Chùm mười ba</string>
 
 	<string name="action_set_velocity_ppp">Cực nhẹ (ppp)</string>
 	<string name="action_set_velocity_pp">Rất nhẹ (pp)</string>
@@ -179,7 +179,7 @@
 	<string name="action_change_trill">Láy rền</string>
 	<string name="action_change_tremolo_picking">Vê 1 nốt</string>
 	<string name="action_change_palm_mute">Chặt tay</string>
-	<!-- <string name="action_change_let_ring"></string> -->
+	<string name="action_change_let_ring">Ngân dài</string>
 	<string name="action_change_staccato">Nốt ngắt âm</string>
 	<string name="action_change_tapping">Chấm ngón</string>
 	<string name="action_change_slapping">Vỗ dây</string>
@@ -189,7 +189,7 @@
 	<string name="action_channel_list_add">Thêm</string>
 	<string name="action_channel_list_item_edit">Sửa</string>
 	<string name="action_channel_list_item_remove">Xoá</string>
-	<!-- <string name="action_channel_list_item_remove_confirm_question"></string> -->
+	<string name="action_channel_list_item_remove_confirm_question">Bạn có chắc muốn xoá nhạc cụ này?</string>
 
 	<string name="action_track_tuning_list_item_edit">Sửa</string>
 	<string name="action_track_tuning_list_item_remove">Xoá</string>
@@ -219,14 +219,14 @@
 	<!-- =================================================================== -->
 
 	<string name="storage_default_filename">Vô đề</string>
-	<!-- <string name="storage_export_to"></string> -->
+	<string name="storage_export_to">Xuất %1$s</string>
 
 	<!-- =================================================================== -->
 	<!-- ======================= SAF Storage =============================== -->
 	<!-- =================================================================== -->
 
-	<!-- <string name="storage_saf_file_format_chooser_title"></string> -->
-	<!-- <string name="storage_saf_assets_provider_title"></string> -->
+	<string name="storage_saf_file_format_chooser_title">Chọn định dạng tệp</string>
+	<string name="storage_saf_assets_provider_title">Bài mẫu</string>
 	<string name="storage_saf_missing_extension_title">Tên tệp không có đuôi</string>
 	<string name="storage_saf_missing_extension_message">Tệp đã được lưu nhưng thiếu đuôi “%1$s”, vì nơi lưu này không cho đổi tên tệp. ChickenGuitar vẫn mở lại được, nhưng các ứng dụng khác có thể không nhận ra tệp này.</string>
 
@@ -236,56 +236,56 @@
 
 	<string name="browser_refresh">Cập nhật</string>
 	<string name="browser_back">Lùi</string>
-	<!-- <string name="browser_root"></string> -->
+	<string name="browser_root">Gốc</string>
 	<string name="browser_settings">Thiết lập</string>
 	<string name="browser_save_label">Lưu</string>
-	<!-- <string name="browser_add_collection"></string> -->
-	<!-- <string name="browser_remove_collection"></string> -->
+	<string name="browser_add_collection">Thêm bộ sưu tập</string>
+	<string name="browser_remove_collection">Xoá bộ sưu tập</string>
 	<string name="browser_file_overwrite_question">Tập tin này có rồi, Bạn có muốn ghi đè lên nó không??</string>
-	<!-- <string name="browser_file_overwrite_readonly_error"></string> -->
-	<!-- <string name="browser_element_icon_description"></string> -->
+	<string name="browser_file_overwrite_readonly_error">Tệp này đã có và không sửa được</string>
+	<string name="browser_element_icon_description">Mục trong trình duyệt tệp</string>
 
 	<!-- collections -->
-	<!-- <string name="browser_collections_dlg_title"></string> -->
-	<!-- <string name="browser_collections_dlg_remove_confirm_question"></string> -->
+	<string name="browser_collections_dlg_title">Bộ sưu tập</string>
+	<string name="browser_collections_dlg_remove_confirm_question">Bạn có chắc muốn xoá bộ sưu tập này?</string>
 
 	<!-- filesystem -->
-	<!-- <string name="browser_settings_fs_mount_point_dlg_title"></string> -->
+	<string name="browser_settings_fs_mount_point_dlg_title">Chọn một nơi lưu</string>
 
 	<string name="browser_settings_fs_dlg_title">Lấy từ hệ tập tin</string>
 	<string name="browser_settings_fs_name_label">Tên:</string>
 	<string name="browser_settings_fs_path_label">Thư mục:</string>
 
 	<string name="browser_settings_fs_error_title">Lỗi</string>
-	<!-- <string name="browser_settings_fs_error_empty_name"></string> -->
-	<!-- <string name="browser_settings_fs_error_empty_path"></string> -->
-	<!-- <string name="browser_settings_fs_error_nonexistent_path"></string> -->
-	<!-- <string name="browser_settings_fs_error_nonfolder_path"></string> -->
+	<string name="browser_settings_fs_error_empty_name">Tên không được để trống</string>
+	<string name="browser_settings_fs_error_empty_path">Hãy chọn một thư mục</string>
+	<string name="browser_settings_fs_error_nonexistent_path">Đường dẫn không tồn tại</string>
+	<string name="browser_settings_fs_error_nonfolder_path">Đường dẫn phải là một thư mục</string>
 
 	<!-- default filesystem location -->
-	<!-- <string name="browser_settings_fs_root_folder_title"></string> -->
-	<!-- <string name="browser_settings_fs_external_storage_title"></string> -->
-	<!-- <string name="browser_settings_fs_secondary_storage_title"></string> -->
+	<string name="browser_settings_fs_root_folder_title">Thư mục gốc</string>
+	<string name="browser_settings_fs_external_storage_title">Bộ nhớ máy</string>
+	<string name="browser_settings_fs_secondary_storage_title">Thẻ nhớ SD</string>
 
 	<!-- =================================================================== -->
 	<!-- ======================= PREFERENCES =============================== -->
 	<!-- =================================================================== -->
 
-	<!-- <string name="preferences_midi_category_title"></string> -->
-	<!-- <string name="preferences_midi_output_port_title"></string> -->
-	<!-- <string name="preferences_midi_output_port_summary"></string> -->
-	<!-- <string name="preferences_midi_output_port_summary_empty"></string> -->
+	<string name="preferences_midi_category_title">Cài đặt MIDI</string>
+	<string name="preferences_midi_output_port_title">Cổng MIDI ra</string>
+	<string name="preferences_midi_output_port_summary">Cổng đang chọn: %1$s</string>
+	<string name="preferences_midi_output_port_summary_empty">Chưa chọn cổng MIDI</string>
 
-	<!-- <string name="preferences_storage_category_title"></string> -->
-	<!-- <string name="preferences_storage_storage_use_saf_provider_title"></string> -->
-	<!-- <string name="preferences_storage_storage_use_saf_provider_summary"></string> -->
+	<string name="preferences_storage_category_title">Cài đặt lưu trữ</string>
+	<string name="preferences_storage_storage_use_saf_provider_title">Dùng trình duyệt tệp của Android (SAF)</string>
+	<string name="preferences_storage_storage_use_saf_provider_summary">Dùng trình quản lý tệp của Android để duyệt tệp</string>
 
 	<!-- =================================================================== -->
 	<!-- ========================= DIALOGS ================================= -->
 	<!-- =================================================================== -->
 
 	<!-- Confirm dialog -->
-	<!-- <string name="confirm_dlg_title"></string> -->
+	<string name="confirm_dlg_title">Xác nhận</string>
 
 	<!-- Tempo dialog -->
 	<string name="tempo_dlg_title">Đổi nhịp độ</string>
@@ -297,10 +297,10 @@
 	<!-- Clef dialog -->
 	<string name="clef_dlg_title">Đổi khoá</string>
 	<string name="clef_dlg_clef_label">Khoá:</string>
-	<string name="clef_dlg_clef_value_treble">Âm bổng</string>
-	<!-- <string name="clef_dlg_clef_value_bass"></string> -->
-	<!-- <string name="clef_dlg_clef_value_tenor"></string> -->
-	<!-- <string name="clef_dlg_clef_value_alto"></string> -->
+	<string name="clef_dlg_clef_value_treble">Khoá Sol (treble)</string>
+	<string name="clef_dlg_clef_value_bass">Khoá Fa (bass)</string>
+	<string name="clef_dlg_clef_value_tenor">Khoá Đô (tenor)</string>
+	<string name="clef_dlg_clef_value_alto">Khoá Đô (alto)</string>
 	<string name="clef_dlg_options_apply_to_end">Dùng khoá này tới hết</string>
 
 	<!-- Key Signature dialog -->
@@ -349,11 +349,11 @@
 	<string name="song_properties_dlg_artist_label">Nghệ sĩ:</string>
 	<string name="song_properties_dlg_album_label">Đĩa:</string>
 	<string name="song_properties_dlg_author_label">Tác giả:</string>
-	<!-- <string name="song_properties_dlg_date_label"></string> -->
-	<!-- <string name="song_properties_dlg_copyright_label"></string> -->
-	<!-- <string name="song_properties_dlg_writer_label"></string> -->
-	<!-- <string name="song_properties_dlg_transcriber_label"></string> -->
-	<!-- <string name="song_properties_dlg_comments_label"></string> -->
+	<string name="song_properties_dlg_date_label">Ngày:</string>
+	<string name="song_properties_dlg_copyright_label">Bản quyền:</string>
+	<string name="song_properties_dlg_writer_label">Người soạn tab:</string>
+	<string name="song_properties_dlg_transcriber_label">Người ký âm:</string>
+	<string name="song_properties_dlg_comments_label">Ghi chú:</string>
 
 	<!-- Track name dialog -->
 	<string name="track_name_dlg_title">Tên</string>
@@ -361,20 +361,20 @@
 
 	<!-- Track channel dialog -->
 	<string name="track_channel_dlg_channel_label">Nhạc cụ:</string>
-	<!-- <string name="track_channel_dlg_settings_label"></string> -->
+	<string name="track_channel_dlg_settings_label">Nhạc cụ</string>
 
 	<!-- Track tuning dialog -->
 	<string name="track_tuning_dlg_title">Lên dây</string>
-	<!-- <string name="track_tuning_dlg_value_label"></string> -->
-	<!-- <string name="track_tuning_dlg_preview_label"></string> -->
-	<!-- <string name="track_tuning_dlg_offset_select_value"></string> -->
-	<!-- <string name="track_tuning_dlg_preset_select_value"></string> -->
+	<string name="track_tuning_dlg_value_label">Giá trị:</string>
+	<string name="track_tuning_dlg_preview_label">Nhãn:</string>
+	<string name="track_tuning_dlg_offset_select_value">Lệch #%1$d</string>
+	<string name="track_tuning_dlg_preset_select_value">-- Mẫu sẵn --</string>
 	<string name="track_tuning_dlg_error_title">Lỗi</string>
-	<!-- <string name="track_tuning_dlg_range_error"></string> -->
-	<!-- <string name="track_tuning_dlg_empty_value_error"></string> -->
+	<string name="track_tuning_dlg_range_error">Số dây phải nằm trong khoảng %1$d đến %2$d</string>
+	<string name="track_tuning_dlg_empty_value_error">Giá trị không được để trống</string>
 
-	<!-- <string name="track_string_count_dlg_title"></string> -->
-	<!-- <string name="track_string_count_dlg_count_label"></string> -->
+	<string name="track_string_count_dlg_title">Số dòng</string>
+	<string name="track_string_count_dlg_count_label">Số dòng:</string>
 
 	<!-- Measure add dialog -->
 	<string name="measure_add_dlg_title">Thêm ô nhịp</string>
@@ -401,7 +401,7 @@
 
 	<!-- Measure paste dialog -->
 	<string name="measure_paste_dlg_title">Dán ô nhịp</string>
-	<!-- <string name="measure_paste_dlg_count_label"></string> -->
+	<string name="measure_paste_dlg_count_label">Số lần dán:</string>
 	<string name="measure_paste_dlg_options_mode_replace">Dán vào ô nhịp hiện tại</string>
 	<string name="measure_paste_dlg_options_mode_insert">Dán vào ô nhịp mới</string>
 
@@ -410,7 +410,7 @@
 
 	<!-- Bend dialog -->
 	<string name="bend_dlg_title">Sửa nhíu dây</string>
-	<!-- <string name="bend_dlg_preset_label"></string> -->
+	<string name="bend_dlg_preset_label">Mẫu sẵn:</string>
 	<string name="bend_dlg_preset_bend">Nhíu dây</string>
 	<string name="bend_dlg_preset_bend_release">Nhíu/Nhả</string>
 	<string name="bend_dlg_preset_bend_release_bend">Nhíu/Nhả/Nhíu</string>
@@ -419,13 +419,13 @@
 
 	<!-- Tremolo Bar dialog -->
 	<string name="tremolo_bar_dlg_title">Dùng cần nhún</string>
-	<!-- <string name="tremolo_bar_dlg_preset_label"></string> -->
+	<string name="tremolo_bar_dlg_preset_label">Mẫu sẵn:</string>
 	<string name="tremolo_bar_dlg_preset_dip">Xuống-Lên</string>
 	<string name="tremolo_bar_dlg_preset_dive">Chỉ xuống</string>
-	<!-- <string name="tremolo_bar_dlg_preset_release_up"></string> -->
-	<!-- <string name="tremolo_bar_dlg_preset_release_down"></string> -->
+	<string name="tremolo_bar_dlg_preset_release_up">Nhả lên</string>
+	<string name="tremolo_bar_dlg_preset_release_down">Nhả xuống</string>
 	<string name="tremolo_bar_dlg_preset_inverted_dip">Lên-Xuống</string>
-	<!-- <string name="tremolo_bar_dlg_preset_return"></string> -->
+	<string name="tremolo_bar_dlg_preset_return">Về chỗ</string>
 
 	<!-- Tremolo picking dialog -->
 	<string name="tremolo_picking_dlg_title">Vê một nốt</string>
@@ -445,8 +445,8 @@
 	<string name="grace_dlg_fret_label">Phím đàn:</string>
 	<string name="grace_dlg_dead_note_label">Nốt câm</string>
 	<string name="grace_dlg_position_label">Vị trí</string>
-	<!-- <string name="grace_dlg_position_before_beat"></string> -->
-	<!-- <string name="grace_dlg_position_on_beat"></string> -->
+	<string name="grace_dlg_position_before_beat">Trước phách</string>
+	<string name="grace_dlg_position_on_beat">Đúng phách</string>
 	<string name="grace_dlg_duration_label">Trường độ</string>
 	<string name="grace_dlg_duration_16">Móc kép</string>
 	<string name="grace_dlg_duration_32">Móc ba</string>
@@ -471,7 +471,7 @@
 	<string name="harmonic_dlg_type_nh">[N.H] Âm bồi tự nhiên</string>
 	<string name="harmonic_dlg_type_ah">[A.H] Âm bồi nhân tạo</string>
 	<string name="harmonic_dlg_type_th">[T.H] Âm bồi do chấm ngón</string>
-	<!-- <string name="harmonic_dlg_type_ph"></string> -->
+	<string name="harmonic_dlg_type_ph">[P.H] Âm bồi kẹp</string>
 	<string name="harmonic_dlg_type_sh">[S.H] Âm bồi nửa</string>
 
 	<!-- Stroke dialog -->
@@ -494,22 +494,22 @@
 	<string name="pickstroke_dlg_direction_down">Móc xuống</string>
 
 	<!-- Channels view -->
-	<!-- <string name="channel_list"></string> -->
+	<string name="channel_list">Nhạc cụ</string>
 
 	<!-- Channel edit dialog -->
 	<string name="channel_edit_dlg_title">Nhạc cụ</string>
 	<string name="channel_edit_dlg_name_label">Tên:</string>
-	<!-- <string name="channel_edit_dlg_program_label"></string> -->
-	<!-- <string name="channel_edit_dlg_program_value"></string> -->
-	<!-- <string name="channel_edit_dlg_bank_label"></string> -->
-	<!-- <string name="channel_edit_dlg_bank_value"></string> -->
-	<!-- <string name="channel_edit_dlg_percussion_label"></string> -->
+	<string name="channel_edit_dlg_program_label">Nhạc cụ:</string>
+	<string name="channel_edit_dlg_program_value">Nhạc cụ #%1$d</string>
+	<string name="channel_edit_dlg_bank_label">Ngân hàng tiếng:</string>
+	<string name="channel_edit_dlg_bank_value">Ngân hàng tiếng #%1$d</string>
+	<string name="channel_edit_dlg_percussion_label">Kênh bộ gõ</string>
 	<string name="channel_edit_dlg_volume_label">Âm lượng:</string>
 	<string name="channel_edit_dlg_balance_label">Cân bằng:</string>
-	<!-- <string name="channel_edit_dlg_chorus_label"></string> -->
-	<!-- <string name="channel_edit_dlg_reverb_label"></string> -->
-	<!-- <string name="channel_edit_dlg_phaser_label"></string> -->
-	<!-- <string name="channel_edit_dlg_tremolo_label"></string> -->
+	<!-- <string name="channel_edit_dlg_chorus_label"></string> -->  <!-- T92: co y khong dich: ten hieu ung am thanh quoc te -->
+	<!-- <string name="channel_edit_dlg_reverb_label"></string> -->  <!-- T92: co y khong dich: ten hieu ung am thanh quoc te -->
+	<!-- <string name="channel_edit_dlg_phaser_label"></string> -->  <!-- T92: co y khong dich: ten hieu ung am thanh quoc te -->
+	<!-- <string name="channel_edit_dlg_tremolo_label"></string> -->  <!-- T92: co y khong dich: ten hieu ung am thanh quoc te -->
 
 	<!-- Play Mode dialog -->
 	<string name="transport_mode_dlg_title">Chế độ phát</string>
@@ -520,11 +520,11 @@
 	<string name="transport_mode_dlg_trainer_tempo_percent_from_label">Nhịp độ:</string>
 	<string name="transport_mode_dlg_trainer_tempo_percent_to_label">Đến:</string>
 	<string name="transport_mode_dlg_trainer_tempo_increment_label">Tăng lên:</string>
-	<!-- <string name="transport_mode_dlg_loop_range_label"></string> -->
-	<!-- <string name="transport_mode_dlg_loop_range_from_label"></string> -->
-	<!-- <string name="transport_mode_dlg_loop_range_from_default"></string> -->
-	<!-- <string name="transport_mode_dlg_loop_range_to_label"></string> -->
-	<!-- <string name="transport_mode_dlg_loop_range_to_default"></string> -->
+	<string name="transport_mode_dlg_loop_range_label">Vùng lặp</string>
+	<string name="transport_mode_dlg_loop_range_from_label">Phát từ:</string>
+	<string name="transport_mode_dlg_loop_range_from_default">Từ đầu bài</string>
+	<string name="transport_mode_dlg_loop_range_to_label">Phát đến:</string>
+	<string name="transport_mode_dlg_loop_range_to_default">Đến hết bài</string>
 
 	<!-- Toast dialog -->
 	<string name="save_success">Lưu thành công</string>

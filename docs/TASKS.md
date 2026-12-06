@@ -48,7 +48,10 @@ Cập nhật 06/12/2026. Một phiên mới chỉ cần bảng này để biết
 | Việc | Trạng thái | Ghi chú |
 |---|---|---|
 | **T88** — thu bảng điều khiển Phát thành **đĩa nhạc 56dp có tam giác phát**, đập theo nhịp thật | **XONG 06/12**, đã kiểm trên máy thật | Chủ dự án xem trang mẫu 3 kiểu rồi **chọn kiểu A (đĩa than)**: https://claude.ai/artifact/TEdF8qDT47BEiexLpeGNq4 · Đã chốt: **chỉ nháy khi đang phát**, và **nháy theo tempo thật của ô nhịp đang trỏ** (`songTempo` × `speedPercent`), không theo chu kỳ cố định |
-| **T82** hộp thoại gọn · **T83** vẽ lại biểu đồ níu dây · **T92** 105 chuỗi chưa dịch | Hàng chờ, chưa mở | T92 gồm cả tiêu đề hộp "Select a File Format" |
+| **T92** — 105 chuỗi tiếng Việt bị bỏ trống | **XONG 06/12**, đã kiểm trong APK và trên máy thật | 98 dịch · 6 cố ý giữ nguyên · 1 khoá chết xoá. Kèm **sửa sai nhạc lý khoá Sol** và **xoá 2 chuỗi chết `about_dlg_*`** |
+| **T94** — ghi công TuxGuitar (LGPL) | **MỞ, chặn phát hành** | Xem mục T94 bên dưới. Phải có trước khi lên store |
+| **T95** — 45 chuỗi viết cứng trong layout | Hàng chờ | Trong đó có cả chuỗi **tiếng Việt viết cứng** → bản tiếng Anh sẽ hiện tiếng Việt |
+| **T82** hộp thoại gọn · **T83** vẽ lại biểu đồ níu dây | Hàng chờ, chưa mở | |
 | **T84** marketing / quảng cáo | Hàng chờ | **Không quảng cáo thật trên máy dev** |
 
 ### T88 — đo được gì trên máy thật (06/12)
@@ -75,6 +78,54 @@ Cập nhật 06/12/2026. Một phiên mới chỉ cần bảng này để biết
 | Nhịp đập tính theo **nốt đen**, nên bài nhịp **6/8** sẽ đập 3 lần mỗi ô thay vì 2 — đúng kỹ thuật, sai cảm giác nhạc. Bài test là 4/4 nên chưa lộ | T88, Claude tự soi |
 | `notifyScoreRelayout()` là **vá**: bảng đẩy cho bản nhạc vẽ lại. Gốc đúng là `TGSongView` tự quan sát bố cục của bảng | T88 |
 | Lúc mở, `contentDescription` chỉ có một nhãn cho cả bảng 5 nút + 2 thanh trượt — TalkBack chưa đủ dùng | T88 |
+
+## T92 — XONG 06/12, 105 chuỗi tiếng Việt bị bỏ trống
+
+**Tình trạng trước:** `values-b+vi/strings.xml` có 618 chuỗi sống, **105 chuỗi
+bị comment rỗng**, và 15 khoá thiếu hẳn so với bản tiếng Anh. Mỗi chuỗi trống là
+một chỗ app rơi về tiếng Anh — trái luật ngôn ngữ **Việt > Anh > Trung**.
+
+**Đã làm:** 98 chuỗi dịch mới · 6 chuỗi **cố ý giữ nguyên, có ghi chú ngay trong
+tệp** (`app_name`, `global_button_ok`, và 4 tên hiệu ứng âm thanh Chorus/Phaser/
+Tremolo/Reverb — dịch ra tiếng Việt thì người dùng khó nhận ra hơn) · 1 khoá chết
+`action_fix_voice` xoá (không tồn tại trong bản tiếng Anh) · `action_track_list`
+được nối vào nút thanh công cụ. Còn 12 khoá cố ý không có bản Việt: 8 ký hiệu
+cường độ `ppp…fff` (ký hiệu nhạc quốc tế), `app_version`, 2 khoá máy khách, và
+`action_lyric` (bản tiếng Anh cũng đang tắt).
+
+**Sửa sai nhạc lý, nằm ngoài 105 chuỗi nhưng bắt buộc phải sửa cùng lúc:**
+`clef_dlg_clef_value_treble` đang ghi **"Âm bổng"**. Đó không phải tên một khoá
+nhạc, mà là mô tả cao độ. Không thể đặt tên ba khoá còn lại (Fa, Đô) cho đúng mà
+để khoá thứ tư sai, nên đã sửa thành **"Khoá Sol (treble)"**, cùng bộ với
+"Khoá Fa (bass)" và "Khoá Đô (alto/tenor)".
+
+**Cách tự kiểm (không phải nhìn mã):** `aapt2 dump resources` trên chính tệp APK
+vừa dựng, rồi so **từng byte** giá trị `(vi)` của 100 chuỗi với bảng dịch, sau khi
+chuẩn hoá NFC. Kết quả **100/100 khớp**. Đây là cách kiểm rẻ và chắc hơn chụp màn
+hình từng hộp thoại, vì nó chứng minh chuỗi đã đi hết đường biên dịch tài nguyên.
+Chụp màn hình vẫn cần, nhưng chỉ để soi **tràn chữ**, không phải để soi nội dung.
+
+### Nợ mới từ T92
+
+| Món nợ | Vì sao |
+|---|---|
+| **T94 — không ghi công TuxGuitar ở bất cứ đâu.** Màn "Giới thiệu" thật kết thúc bằng khẩu hiệu, không có một dòng nào nhắc dự án gốc. Trong kho **không có tệp LICENSE/NOTICE nào**. TuxGuitar là LGPL-2.1, bắt buộc ghi công. **Chặn phát hành.** | T92, Claude tự soi |
+| **T95 — 45 chuỗi viết cứng trong `res/layout/*.xml`** (`android:text`/`contentDescription`/`hint` không qua `@string/`). Nguy hơn: một số là **tiếng Việt viết cứng** ("Đổi mật khẩu", "Quên mật khẩu?", "Lưu vào thư viện") → bản tiếng Anh sẽ hiện tiếng Việt | T92 |
+| **Xung đột từ vựng `dải` ↔ `bè`.** `docs/TU-NGU.md` chốt **TGTrack = "Bè"**, cấm gọi "dải". Nhưng `strings.xml` gọi track là **"Dải"** ở 10+ chỗ, đồng thời gọi **voice** là **"Bè"**. Vậy "bè" đang chỉ hai thứ khác nhau. T92 **theo đúng cái đang chạy trong app** (track = Dải, voice = Bè) để app nhất quán với chính nó, và để chủ dự án quyết | T92 |
+| `grace_dlg_fret_label` ghi **"Phím đàn:"**, trong khi `TU-NGU.md` chốt `fret` = **"Ngăn"** và cấm gọi "phím" | T92 |
+| `action_set_duration_division_type` = **"Chùm ba"** dùng làm nhãn chung cho mọi loại chùm (3…13). Nhãn đúng phải là "Chùm nốt" | T92 |
+
+## T94 — ghi công TuxGuitar, CHẶN PHÁT HÀNH
+
+Phát hiện trong lúc làm T92. Chuỗi `about_dlg_description` trong bản tiếng Anh ghi:
+*"This project is inspired by and references the **ChickenGuitar** open source
+project … Credits to the original **ChickenGuitar** developers"* — một phép đổi tên
+hàng loạt TuxGuitar → ChickenGuitar đã **xoá mất tên dự án gốc** và biến câu ghi
+công thành câu tự nhắc chính mình. Hai chuỗi này **không có nơi nào gọi tới** nên
+đã xoá hẳn; nhưng vì thế **màn Giới thiệu thật không ghi công ai**.
+
+Cần chủ dự án quyết: đặt dòng ghi công ở đâu và viết thế nào. Đề xuất tối thiểu:
+một dòng cuối màn Giới thiệu + một tệp `NOTICE` trong kho.
 
 ### Đã đóng từ 29/11 tới 06/12 — ĐỪNG mở lại, đừng làm lại
 

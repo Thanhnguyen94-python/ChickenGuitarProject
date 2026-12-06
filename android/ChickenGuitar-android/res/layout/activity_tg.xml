@@ -88,7 +88,7 @@
                         android:layout_marginLeft="6dp"
                         android:background="@drawable/toolbar_main_icon_chip"
                         android:foreground="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="Track"
+                        android:contentDescription="@string/action_track_list"
                         android:padding="8dp"
                         android:scaleType="fitCenter"
                         android:clickable="true"

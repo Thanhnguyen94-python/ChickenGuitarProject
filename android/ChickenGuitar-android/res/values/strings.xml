@@ -5,7 +5,7 @@
 	<string name="app_version">1.0.0</string>
 <!--	<string name="action_lyric">Lyrics</string>-->
 	<string name="action_tab_keyboard_toggle">Toggle Keyboard</string>
-	<string name="default_web_client_id">897580847687-ohmsg1m5ai9p2bgd2eldh6mjr6va3m17.apps.googleusercontent.com</string>
+	<string name="default_web_client_id" translatable="false">897580847687-ohmsg1m5ai9p2bgd2eldh6mjr6va3m17.apps.googleusercontent.com</string>
 
 	<!-- =================================================================== -->
 	<!-- ========================= GLOBAL ================================== -->
@@ -541,8 +541,6 @@
 	<string name="transport_mode_dlg_loop_range_to_default">To the end</string>
 
 	<!-- About dialog -->
-	<string name="about_dlg_title">About ChickenGuitar</string>
-	<string name="about_dlg_description">ChickenGuitar is a music score editor for Android. This project is inspired by and references the ChickenGuitar open source project. It aims to provide a convenient tool for music students and creators to write and learn music anywhere.\n\nCredits to the original ChickenGuitar developers for their amazing work.</string>
 
 	<!-- Login dialog -->
 	<string name="login_dlg_button">Login</string>
@@ -647,7 +645,7 @@
 	<string name="subscription_choose_button">Choose Plan</string>
 	<string name="subscription_cancel_button">Cancel</string>
 	<!-- RevenueCat Configuration -->
-	<string name="revenuecat_api_key">goog_QPodajDKGxqRPYFkOmRRrCcVZEk</string>
+	<string name="revenuecat_api_key" translatable="false">goog_QPodajDKGxqRPYFkOmRRrCcVZEk</string>
 
 	<!-- Device Manager -->
 	<string name="device_limit_reached">You have reached the maximum of %d devices.</string>
