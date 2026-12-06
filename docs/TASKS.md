@@ -1,6 +1,6 @@
 # Sổ nhiệm vụ ChickenGuitar
 
-Cập nhật: 29/11/2026. Chủ dự án bổ sung nhiệm vụ trong quá trình làm việc.
+Cập nhật: 06/12/2026. Chủ dự án bổ sung nhiệm vụ trong quá trình làm việc.
 Claude giữ sổ này, giao việc cho tối đa **2 Agent** cùng lúc, và review kết quả
 trước khi báo lại.
 
@@ -40,6 +40,66 @@ commit**. Đây là thứ **duy nhất** một phiên mới đọc để biết 
 Gom ngày 29/11/2026 (T61) từ toàn bộ thân tệp + `ORIENT.md`. Mỗi món **đã kiểm
 lại trên mã nguồn hoặc đối chiếu nhiệm vụ sau**; những món nhiệm vụ sau đã chữa
 rồi thì **không chép vào đây**.
+
+### Đang làm / việc tiếp theo — đọc bảng này TRƯỚC
+
+Cập nhật 06/12/2026. Một phiên mới chỉ cần bảng này để biết đang đứng ở đâu.
+
+| Việc | Trạng thái | Ghi chú |
+|---|---|---|
+| **T88** — thu bảng điều khiển Phát thành **đĩa nhạc 56dp có tam giác phát**, đập theo nhịp thật | **ĐANG LÀM 06/12.** Agent đã nhận brief | Chủ dự án xem trang mẫu 3 kiểu rồi **chọn kiểu A (đĩa than)**: https://claude.ai/artifact/TEdF8qDT47BEiexLpeGNq4 · Đã chốt: **chỉ nháy khi đang phát**, và **nháy theo tempo thật của ô nhịp đang trỏ** (`songTempo` × `speedPercent`), không theo chu kỳ cố định |
+| **T82** hộp thoại gọn · **T83** vẽ lại biểu đồ níu dây · **T92** 105 chuỗi chưa dịch | Hàng chờ, chưa mở | T92 gồm cả tiêu đề hộp "Select a File Format" |
+| **T84** marketing / quảng cáo | Hàng chờ | **Không quảng cáo thật trên máy dev** |
+
+### Đã đóng từ 29/11 tới 06/12 — ĐỪNG mở lại, đừng làm lại
+
+Đây là mục chữa đúng cái bệnh *"loanh quanh các việc lặp lại"* mà chủ dự án đã
+nêu. Trước đây sổ dừng ở 29/11 nên mỗi phiên phải tự suy lại hàng đợi từ ký ức
+và hay bắt tay vào việc đã xong. Lấy từ `git log`, không lấy từ ký ức.
+
+T72 (số 8 dưới khoá Sol) · T74 (không nuốt chữ Việt khi lưu Guitar Pro) ·
+T77 (cửa sổ công cụ nổi cho Soạn) · T78 (bỏ ép xoay ngang, thu thành viên thuốc) ·
+T79 (thẻ Cần đàn) · T80 (thẻ "Công cụ" ba hàng) · T81 (gỡ thanh phụ
+`toolbar_edit_actions`) · T85 (gỡ lưới công cụ nhấn-giữ, trả lại cử chỉ) ·
+T86 + T86b (nhấn giữ → kéo ngang chọn ngăn → nhấc ngón đặt nốt, khuông hiện nốt
+mờ theo thời gian thực) · T87a (chạm đúng ô nhịp khi bản nhạc đang nghiêng) ·
+T90 (bỏ hẳn làm mờ nền sau hộp thoại) · T91 (sửa dịch sai tiêu đề hộp ô nhịp +
+8 chuỗi Quạt dây) · T89 (gom 8 cổng chặn cử chỉ về **một bảng duy nhất**
+`TGGestureTable`) · T93 (tự thêm đuôi tệp khi lưu) · T87b (nút mở khoá ở chế độ
+Phát — hàng PLAY mượn hàng VIEW).
+
+**Hai quyết định đã chốt, không đem ra bàn lại:**
+- **Không phóng to khi đang phát nhạc.** Chủ dự án 06/12: *"không chạy được khi
+  đang phát, hiện tại tôi thấy đang đúng rồi."*
+- **Chữ Việt thiếu dấu trong các bài hát cũ là DỮ LIỆU CŨ SAI, không phải lỗi mã.**
+  Chủ dự án đã nhắc hai lần. Một ảnh chụp bài cũ **không phải** bằng chứng có lỗi.
+
+### Luật test từ 05/12 (BẪY 60)
+
+Chỉ được test trên **`/sdcard/ChickenGuitar-Test/hoa nở không màu.cg`** (36 ô nhịp)
+— bài duy nhất chủ dự án đã tự sửa xong chữ Việt. Thư mục
+`/sdcard/Download/Zalo/ChickenGuitar_new/` (42 tệp) **cấm dùng**: dữ liệu chưa sửa.
+13 tệp `.cg` trong `/sdcard/Download/` là **bất khả xâm phạm** — không đọc, không
+ghi, không mở; đếm lại phải vẫn đúng 13.
+
+### Nợ mới sinh từ T86b → T93 (chưa ai nhận)
+
+| Món nợ | Từ đâu |
+|---|---|
+| `error.unsupported-format` hiện nguyên văn mã lỗi cho người dùng | T93 |
+| Tiêu đề viết cứng trong `view_division_type_dialog.xml` | T91 |
+| Mã chết: `TGMeasureCleanDialog.java`, `TGMeasureRemoveDialog.java` | T91 |
+| `TGSongViewScaleGestureDetector.isInProgress()` chết từ T37 | T89 |
+| Bộ lọc intent trong manifest chỉ khớp theo **đuôi tệp**, và **không có bộ dò nội dung** cho `.gp5/.gp4/.gp3` → xuất ra rồi app không nhận lại được | T93 |
+| Hàng khoá 48dp tụt còn ~44dp trên màn 360dp | T87b |
+| **Không có một test tự động nào** cho bảng cử chỉ T89 lẫn bản sửa T93 | T89, T93 |
+
+### Đã soi lại hôm 06/12 trên mã nguồn — 4 món dưới đây VẪN CÒN ĐÚNG
+
+Không phải tin sổ, mà đã grep: trang **Cài đặt** vẫn không ai tham chiếu
+`TGPreferencesFragmentController`; `TGOpenDocumentAction` **vẫn** tự `new AlertDialog`
+song song với `PremiumFeatureManager`; **`itextpdf` vẫn còn** trong
+`apk/build.gradle:207-208`; **không module nào** khai `testImplementation`.
 
 ### Cao — người dùng gặp phải, hoặc đụng dữ liệu / tiền / tài khoản
 
