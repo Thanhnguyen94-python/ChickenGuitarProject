@@ -4723,3 +4723,50 @@ duong, khong con cho thu hai phai nho sua.
    o nhip trong, khong co gi de cuon. Can mo mot bai nhieu o nhip.
 3. `TGSongViewScaleGestureDetector.isInProgress()` **la ma chet** tu T37. Chua xoa.
 4. Bang moi chua co test tu dong. Khoi `static` khong bat duoc ai ghi sai mot o.
+
+## T93 — LƯU KHÔNG GÕ ĐUÔI thì app KHÔNG MỞ LẠI ĐƯỢC (chủ dự án phát hiện 06/12)
+
+> *"người dùng soạn tên cần lưu mà không .cg thì sẽ thành tệp không đuôi. vậy tệp
+> không đuôi là lỗi? bắt người dùng phải gõ đầy đủ đuôi sao? vô lý"*
+
+**Chủ dự án đúng. Đây là lỗi mất việc, không phải lỗi thẩm mỹ.** Chính họ đã vấp
+phải: tệp `/sdcard/ChickenGuitar-Test/HOA NỞ KHÔNG MÀU` (không đuôi, 4976 byte,
+nội dung giống hệt bản `.cg`) sinh ra đúng theo đường này.
+
+### Chuỗi gây lỗi (đã truy trên mã, không phải suy đoán)
+
+1. `TGSafProvider.MIME_TYPE = "*/*"` (dòng 23), dùng cho `ACTION_CREATE_DOCUMENT`
+   ở `saveDocumentAs(TGFileFormat)` (dòng 53). Android chỉ tự thêm đuôi khi suy
+   được đuôi từ kiểu MIME; `*/*` thì **không suy được gì**.
+2. App có điền sẵn `EXTRA_TITLE = "Untitled.cg"` (`createDefaultFileName`), nhưng
+   người dùng gõ đè tên mình lên là mất đuôi.
+3. Lúc MỞ: `TGUriReadAction:43` lấy định dạng bằng
+   `TGFileFormatUtils.getFileFormatCode(uri.getLastPathSegment())`, mà hàm đó
+   (`TGFileFormatUtils:42`) chỉ **cắt đuôi tên tệp**; không đuôi → trả `null`.
+4. → App không biết đọc tệp bằng bộ đọc nào. **Người dùng lưu xong không mở lại
+   được bài của chính mình.** Và lúc lưu không có một lời cảnh báo nào.
+
+### Phải làm
+
+**(A) Chặn sinh thêm tệp hỏng — việc chính.** Sau khi hộp lưu của Android trả về
+Uri, đọc tên hiển thị thật; nếu thiếu đuôi của định dạng đang lưu thì **tự đổi tên**
+(`DocumentsContract.renameDocument`) rồi mới ghi. Không bắt người dùng gõ gì thêm.
+Nhà cung cấp nào không cho đổi tên thì vẫn ghi, nhưng **phải báo rõ** chứ không im.
+
+**(B) Cứu các tệp đã lỡ sinh ra.** Lúc mở, nếu tên tệp không có đuôi thì **đừng bỏ
+cuộc im lặng**: nhận dạng bằng nội dung. `.cg` là tệp ZIP chứa `content.xml` +
+`version.txt` — dấu hiệu đủ chắc. Đã kiểm tận tay trên tệp thật của chủ dự án.
+
+### KHÔNG thuộc việc này
+
+- Không đổi `MIME_TYPE` thành kiểu cụ thể rồi coi là xong — `.cg` không phải kiểu
+  MIME Android biết, nên nó **sẽ không tự thêm đuôi**. Đừng sửa theo hướng đó rồi
+  báo xong mà chưa thử trên máy thật.
+- Không đụng `SaveLimitManager`, không đụng định dạng tệp.
+- Không đoán định dạng cho tệp có đuôi lạ — chỉ xử lý trường hợp **không có đuôi**.
+
+### Kiểm thế nào
+
+Trên máy thật: Lưu thành → xoá sạch tên gợi ý → gõ `thu khong duoi` → Lưu.
+Tệp sinh ra **phải** là `thu khong duoi.cg`. Rồi đóng bài, mở lại tệp đó, phải ra
+đúng bài. Thử thêm với tệp không đuôi đã có sẵn trên máy.
