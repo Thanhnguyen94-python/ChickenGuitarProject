@@ -772,6 +772,9 @@
 	<!-- T31b: thanh truot hai dau chon doan lap -->
 	<string name="play_deck_loop_range_total">Lặp ô %1$d–%2$d · bài %3$d ô</string>
 	<string name="play_deck_loop_none">Cả bài · %1$d ô</string>
+	<!-- T88: gap ban dieu khien thanh dia nhac -->
+	<string name="play_deck_collapse">Thu nhỏ bảng điều khiển</string>
+	<string name="play_deck_expand">Mở bảng điều khiển</string>
 	<string name="action_view_layout_play_spotlight">Làm tối bản nhạc quanh chỗ đang phát</string>
 
 	<!-- T30: vao app khong can tai khoan + man hinh rong phai noi duoc viec -->

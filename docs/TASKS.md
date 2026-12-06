@@ -47,9 +47,34 @@ Cập nhật 06/12/2026. Một phiên mới chỉ cần bảng này để biết
 
 | Việc | Trạng thái | Ghi chú |
 |---|---|---|
-| **T88** — thu bảng điều khiển Phát thành **đĩa nhạc 56dp có tam giác phát**, đập theo nhịp thật | **ĐANG LÀM 06/12.** Agent đã nhận brief | Chủ dự án xem trang mẫu 3 kiểu rồi **chọn kiểu A (đĩa than)**: https://claude.ai/artifact/TEdF8qDT47BEiexLpeGNq4 · Đã chốt: **chỉ nháy khi đang phát**, và **nháy theo tempo thật của ô nhịp đang trỏ** (`songTempo` × `speedPercent`), không theo chu kỳ cố định |
+| **T88** — thu bảng điều khiển Phát thành **đĩa nhạc 56dp có tam giác phát**, đập theo nhịp thật | **XONG 06/12**, đã kiểm trên máy thật | Chủ dự án xem trang mẫu 3 kiểu rồi **chọn kiểu A (đĩa than)**: https://claude.ai/artifact/TEdF8qDT47BEiexLpeGNq4 · Đã chốt: **chỉ nháy khi đang phát**, và **nháy theo tempo thật của ô nhịp đang trỏ** (`songTempo` × `speedPercent`), không theo chu kỳ cố định |
 | **T82** hộp thoại gọn · **T83** vẽ lại biểu đồ níu dây · **T92** 105 chuỗi chưa dịch | Hàng chờ, chưa mở | T92 gồm cả tiêu đề hộp "Select a File Format" |
 | **T84** marketing / quảng cáo | Hàng chờ | **Không quảng cáo thật trên máy dev** |
+
+### T88 — đo được gì trên máy thật (06/12)
+
+| Phép thử | Kết quả |
+|---|---|
+| Bề rộng bảng trước / sau | **679×427 px không đổi** — nhánh `grip` mới trong `deckWidth()` không làm bảng rộng ra |
+| Gập | ô view **147×147 px = 84×84dp**, đĩa vẽ 56dp ở giữa |
+| Bản nhạc lấy lại chỗ | **~222.000 điểm ảnh đổi**, hiện thêm một khuông — bản vá `notifyScoreRelayout()` chạy |
+| Chạm bản nhạc lúc khoá + đang gập | bảng **tự mở ra** (147 → 679 px) — lỗ hổng đã bịt |
+| Hàng khoá T87b | bấm chữ trái → mở khoá; bấm chữ trạng thái phải → khoá lại; bấm giữa → gập. **Cả ba đúng** |
+| Nhớ trạng thái | ra Xem rồi vào lại Phát → vẫn gập |
+| Tắt hoạt ảnh toàn máy | **0/16 khung** có vòng thở (lúc bật: 14–22/40), nhạc vẫn chạy suốt |
+| Nhịp đập có bám tempo? | Ở 25% (♩=18), giả thuyết “chu kỳ cố định 857ms” bị **bác** (tán mạc 0.970 ≈ ngẫu nhiên); ở 50% khớp nhất rơi vào **1702ms** so với 1714ms dự đoán |
+
+**BA LẦN TÔI KẾT LUẬN SAI vì không kiểm “nhạc có đang chạy không” trước.** Nhạc hết bài thì tự dừng, đĩa ngừng đập — đúng thiết kế, nhưng nhìn giống hệt “tính năng hỏng”. **Luật: trước và sau mỗi đợt đo nhịp đập, phải chụp nút Phát để chứng minh nhạc chạy suốt đợt đó.**
+
+**Phương pháp đo không dùng được:** `screencap` qua Wi-Fi chỉ được ~1 khung/570ms. Mọi phép khớp chu kỳ dưới ~1200ms đều bị chính nhịp chụp đánh lừa (luôn cho ra P ≈ 568ms). Muốn đo nhịp nhanh thì phải hạ tốc độ bài xuống trước, hoặc để mắt chủ dự án quyết.
+
+### Nợ mới từ T88
+
+| Món nợ | Vì sao |
+|---|---|
+| Nhịp đập tính theo **nốt đen**, nên bài nhịp **6/8** sẽ đập 3 lần mỗi ô thay vì 2 — đúng kỹ thuật, sai cảm giác nhạc. Bài test là 4/4 nên chưa lộ | T88, Claude tự soi |
+| `notifyScoreRelayout()` là **vá**: bảng đẩy cho bản nhạc vẽ lại. Gốc đúng là `TGSongView` tự quan sát bố cục của bảng | T88 |
+| Lúc mở, `contentDescription` chỉ có một nhãn cho cả bảng 5 nút + 2 thanh trượt — TalkBack chưa đủ dùng | T88 |
 
 ### Đã đóng từ 29/11 tới 06/12 — ĐỪNG mở lại, đừng làm lại
 

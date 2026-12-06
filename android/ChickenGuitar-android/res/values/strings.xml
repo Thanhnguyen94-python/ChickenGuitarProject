@@ -796,6 +796,9 @@
 	<!-- T31b: thanh truot hai dau chon doan lap -->
 	<string name="play_deck_loop_range_total">Loop bars %1$d–%2$d · of %3$d</string>
 	<string name="play_deck_loop_none">Whole song · %1$d bars</string>
+	<!-- T88: gap ban dieu khien thanh dia nhac -->
+	<string name="play_deck_collapse">Collapse the deck</string>
+	<string name="play_deck_expand">Open the deck</string>
 	<string name="action_view_layout_play_spotlight">Dim the score around the playing bar</string>
 
 	<!-- T30: vao app khong can tai khoan + man hinh rong phai noi duoc viec -->

@@ -3,17 +3,21 @@ package app.chickenguitar.android.view.play;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.DashPathEffect;
 import android.graphics.Outline;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.provider.Settings;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewOutlineProvider;
 import android.view.animation.DecelerateInterpolator;
+import android.view.animation.LinearInterpolator;
 
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.action.impl.transport.TGTransportLoopUtil;
@@ -28,6 +32,8 @@ import app.chickenguitar.android.mode.TGModeManager;
 import app.chickenguitar.editor.action.TGActionProcessor;
 import app.chickenguitar.editor.action.transport.TGTransportMetronomeAction;
 import app.chickenguitar.android.transport.TGTransport;
+import app.chickenguitar.android.view.dialog.viewoptions.TGViewOptionsPrefs;
+import app.chickenguitar.android.view.tablature.TGSongView;
 import app.chickenguitar.player.base.MidiPlayer;
 import app.chickenguitar.player.base.MidiPlayerMode;
 import app.chickenguitar.song.models.TGMeasureHeader;
@@ -87,12 +93,49 @@ public class TGPlayDeckView extends View implements TGModeListener {
 	 */
 	private static final long NUDGE_COMMIT_MS = 350L;
 
+	/**
+	 * T88 - nho trang thai gap qua cac lan mo app. Dung CHUNG kho cua
+	 * {@link TGViewOptionsPrefs} ("app_prefs"), khong tao co che luu thu hai:
+	 * y nhu cua so soan nhac lam voi "compose_window_collapsed" (T79).
+	 */
+	private static final String KEY_COLLAPSED = "play_deck_collapsed";
+
+	/** T88 - duong kinh dia nhac luc gap. */
+	private static final int COLLAPSED_SIZE_DP = 56;
+	/**
+	 * Ca o view luc gap, RONG HON cai dia.
+	 *
+	 * <p>Vong "tho" lan ra toi 1.45 lan ban kinh dia (= 40.6dp). View cua
+	 * Android bi cat dung theo be rong/cao cua chinh no, nen neu do view dung
+	 * 56dp thi vong tho bi CAT mot vanh im lang - khong loi, khong log, chi
+	 * nhin ky moi thay no vuong. Nen do 84dp va ve dia 56dp vao GIUA: phan
+	 * con lai la le trong suot danh cho vong tho.
+	 */
+	private static final int COLLAPSED_BOX_DP = 84;
+
+	/** Vach tay cam: hinh ve 32x4dp, nhung vung cham rong 56dp (xem isInGrip). */
+	private static final int GRIP_BAR_WIDTH_DP = 32;
+	private static final int GRIP_BAR_HEIGHT_DP = 4;
+	private static final int GRIP_TOUCH_WIDTH_DP = 56;
+
+	/** Mot vong ranh dia quay het mot vong trong bao lau. */
+	private static final long GROOVE_SPIN_MS = 3400L;
+	/** Chu ky dap bi kep trong khoang nay: nhanh hon thi nhay, cham hon thi nhu treo. */
+	private static final long BEAT_MIN_MS = 200L;
+	private static final long BEAT_MAX_MS = 2000L;
+	/** Phan dau chu ky danh cho cu phong: 18%, phan con lai dung yen. */
+	private static final float BEAT_ATTACK = 0.18f;
+	private static final float BEAT_SCALE = 0.085f;
+
 	private Paint backgroundPaint;
 	private Paint buttonPaint;
 	private Paint glyphPaint;
 	private Paint textPaint;
 	private RectF rect;
 	private Path path;
+	/** T88 - net ranh dia (net dut). Rieng mot Paint vi no giu DashPathEffect. */
+	private Paint groovePaint;
+	private Path groovePath;
 
 	private float pulse;
 	private ValueAnimator pulseAnimator;
@@ -123,6 +166,27 @@ public class TGPlayDeckView extends View implements TGModeListener {
 
 	/** Co the bi thu nho de vua man hinh hep (xem onMeasure). */
 	private float metricScale = 1f;
+
+	/** T88 - dang gap thanh dia nhac 56dp hay dang mo day du. */
+	private boolean collapsed;
+	/** Ngon tay dang de tren vach tay cam (chi de ve phan hoi cham). */
+	private boolean gripPressed;
+	/** Ngon tay dang de tren dia nhac luc gap. */
+	private boolean collapsedPressed;
+	/**
+	 * Vong lap khung hinh cua nhip dap. CHI de xin khung hinh - pha cua nhip
+	 * tinh tu dong ho ({@link #beatPhase}), khong tinh tu gia tri cua animator.
+	 *
+	 * <p>Vi sao: he so hoat anh cua may (Animator duration scale) NHAN vao
+	 * {@code setDuration}. Neu lay pha tu animator thi may dat he so 0.5 se dap
+	 * nhanh gap doi bai hat - sai nhip ma khong ai thay vi sao. Lay pha tu
+	 * {@code uptimeMillis} thi chu ky luon dung tempo that, he so chi doi so
+	 * khung hinh ve ra.
+	 */
+	private ValueAnimator beatAnimator;
+	/** Chu ky dap dang chay (ms). Doi tempo/toc do thi dat lai moc. */
+	private long beatPeriodMs;
+	private long beatAnchorMs;
 
 	private final Runnable commitLoopTask = new Runnable() {
 		public void run() {
@@ -163,12 +227,33 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		this.rect = new RectF();
 		this.path = new Path();
 
+		// T88: ve net dut bang Path (addCircle) chu khong bang drawCircle - hieu
+		// ung net dut tren drawCircle khong duoc bao dam o moi trinh ve.
+		this.groovePath = new Path();
+		this.groovePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+		this.groovePaint.setStyle(Paint.Style.STROKE);
+		this.groovePaint.setColor(0x55FFFFFF);
+		this.groovePaint.setPathEffect(new DashPathEffect(
+				new float[] { this.dp(5f), this.dp(4f) }, 0f));
+
+		this.collapsed = TGViewOptionsPrefs.getBoolean(this.getContext(), KEY_COLLAPSED, false);
+
 		this.setVisibility(GONE);
 		// Do bong bang elevation (GPU). setShadowLayer bat ve bang CPU - dat hon
 		// ma nhin khong khac gi o kich thuoc nay.
 		this.setElevation(this.dp(10f));
 		this.setOutlineProvider(new ViewOutlineProvider() {
 			public void getOutline(View view, Outline outline) {
+				// T88: luc gap, bong phai la bong cua HINH TRON 56dp o giua o view 84dp.
+				// De nguyen roundRect ca o view thi bong ra hinh vuong quanh cai tron.
+				if( TGPlayDeckView.this.collapsed ) {
+					float r = (TGPlayDeckView.this.dp(COLLAPSED_SIZE_DP) / 2f);
+					float cx = (view.getWidth() / 2f);
+					float cy = (view.getHeight() / 2f);
+					outline.setOval(Math.round(cx - r), Math.round(cy - r),
+							Math.round(cx + r), Math.round(cy + r));
+					return;
+				}
 				outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), Math.round(TGPlayDeckView.this.dp(26f)));
 			}
 		});
@@ -182,6 +267,9 @@ public class TGPlayDeckView extends View implements TGModeListener {
 			manager.addListener(this);
 			this.applyMode(manager.getMode(), false);
 		}
+		// Dat nhan doc man hinh theo trang thai gap da nho tu lan truoc.
+		this.setContentDescription(this.getResources().getString(this.collapsed
+				? R.string.play_deck_expand : R.string.play_deck_collapse));
 	}
 
 	@Override
@@ -194,6 +282,8 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		this.handler.removeCallbacks(this.commitLoopTask);
 		this.stop(this.pulseAnimator);
 		this.stop(this.slideAnimator);
+		this.stop(this.beatAnimator);
+		this.beatAnimator = null;
 		super.onDetachedFromWindow();
 	}
 
@@ -210,6 +300,13 @@ public class TGPlayDeckView extends View implements TGModeListener {
 	@Override
 	protected void onMeasure(int widthSpec, int heightSpec) {
 		this.metricScale = 1f;
+		// T88: gap lai thi khong co hang nao de do - ca ban la mot o vuong
+		// 84dp chua cai dia 56dp. Khong ap he so thu nho: 84dp vua moi man hinh.
+		if( this.collapsed ) {
+			int size = Math.round(this.dp(COLLAPSED_BOX_DP));
+			this.setMeasuredDimension(size, size);
+			return;
+		}
 		// Da do that o 360dp: cha truyen AT_MOST 1080px, dung bang be rong man.
 		// Van chan them bang be rong man hinh that, phong khi co duong nao do do
 		// ban bang UNSPECIFIED - luc do getSize() vo nghia va ban se do ra rong
@@ -235,7 +332,15 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		this.syncTextSize();
 		float buttons = (this.pad() * 2f) + this.mainButton() + (this.sideButton() * 4f) + (this.gap() * 4f);
 		float text = (this.pad() * 2f) + this.lockRowWidth() + this.dp(120f);
-		return Math.max(buttons, text);
+		// T88: vach tay cam nam GIUA dai tren cung, giua dong chu khoa (ben trai)
+		// va dong chu trang thai (ben phai). De no khong bao gio de len chu o bat
+		// ky ngon ngu nao: do THAT ca hai ben, lay ben dai hon, cong khe 10dp va
+		// nua be rong vung cham cua tay cam, roi nhan hai (vi tay cam can giua).
+		// Khong doan bang mot con so cung - do la dung cai bay da lam
+		// lockRowWidth() phai do CA HAI dong chu khoa.
+		float grip = (this.pad() + Math.max(this.lockRowWidth(), this.statusWidth()) + this.dp(10f)
+				+ (this.dp(GRIP_TOUCH_WIDTH_DP) / 2f)) * 2f;
+		return Math.max(buttons, Math.max(text, grip));
 	}
 
 	/**
@@ -248,6 +353,21 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		float locked = this.textPaint.measureText(this.getContext().getString(R.string.play_deck_lock_on));
 		float unlocked = this.textPaint.measureText(this.getContext().getString(R.string.play_deck_lock_off));
 		return (Math.max(locked, unlocked) + (glyphSize * 2f) + this.dp(8f));
+	}
+
+	/**
+	 * T88 - be rong dong chu trang thai, do o truong hop DAI NHAT co the: moi
+	 * so trong chuoi thay bang so o nhip cuoi bai (so lon nhat ma hai chuoi nay
+	 * bao gio in ra). Do mot chuoi voi so hien tai la sai: dang o o nhip 9 thi
+	 * do ra ngan, toi o nhip 128 thi chu dai ra va de len tay cam.
+	 */
+	private float statusWidth() {
+		int widest = Math.max(1, this.measureCount);
+		float playing = this.textPaint.measureText(
+				this.getContext().getString(R.string.play_deck_playing_at, widest));
+		float start = this.textPaint.measureText(
+				this.getContext().getString(R.string.play_deck_start_at, widest));
+		return Math.max(playing, start);
 	}
 
 	private float deckHeight() {
@@ -386,11 +506,19 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		float w = this.getWidth();
 		float h = this.getHeight();
 
+		if( this.collapsed ) {
+			this.drawCollapsed(canvas, w, h);
+			return;
+		}
+
 		this.syncTextSize();
 		this.rect.set(0f, 0f, w, h);
 		canvas.drawRoundRect(this.rect, this.dp(26f), this.dp(26f), this.backgroundPaint);
 
 		this.drawLockRow(canvas, w);
+		// Ve SAU hang khoa: vet nen phan hoi cham cua hang khoa phu ca be ngang
+		// ban, ve tay cam truoc thi no bi vet do trum len.
+		this.drawGrip(canvas, w);
 		this.drawSpeedRow(canvas);
 		this.drawLoopRow(canvas);
 
@@ -745,12 +873,7 @@ public class TGPlayDeckView extends View implements TGModeListener {
 				this.rect.set((cx + (g * 0.25f)), (cy - g), (cx + g), (cy + g));
 				canvas.drawRoundRect(this.rect, this.dp(2f), this.dp(2f), this.glyphPaint);
 			} else {
-				this.path.reset();
-				this.path.moveTo((cx - (g * 0.7f)), (cy - g));
-				this.path.lineTo((cx + g), cy);
-				this.path.lineTo((cx - (g * 0.7f)), (cy + g));
-				this.path.close();
-				canvas.drawPath(this.path, this.glyphPaint);
+				this.drawPlayTriangle(canvas, cx, cy, g, glyphColor);
 			}
 		} else if( index == BTN_STOP ) {
 			this.rect.set((cx - (g * 0.8f)), (cy - (g * 0.8f)), (cx + (g * 0.8f)), (cy + (g * 0.8f)));
@@ -770,15 +893,258 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		}
 	}
 
+	/**
+	 * T88 - tam giac PHAT. Mot hinh, mot cho: nut Phat lon va dia nhac luc gap
+	 * deu goi ham nay. Hai ban sao cua cung mot hinh la dung loai rac ma
+	 * app-intake cam - sua mot ben quen ben kia la chuyen chac chan se xay ra.
+	 */
+	private void drawPlayTriangle(Canvas canvas, float cx, float cy, float g, int color) {
+		this.glyphPaint.setColor(color);
+		this.glyphPaint.setStyle(Paint.Style.FILL);
+		this.path.reset();
+		this.path.moveTo((cx - (g * 0.7f)), (cy - g));
+		this.path.lineTo((cx + g), cy);
+		this.path.lineTo((cx - (g * 0.7f)), (cy + g));
+		this.path.close();
+		canvas.drawPath(this.path, this.glyphPaint);
+	}
+
+	// ------------------------------------------------------- T88: gap / mo lai
+
+	/**
+	 * Vach tay cam o GIUA dai tren cung cua ban.
+	 *
+	 * <p>Ve o {@code cy = 9dp} - trong khoang le 16dp sat mep tren, dung cho ma
+	 * tay cam cua cua so soan nhac (T78) dung, de hai noi trong app nhin giong
+	 * nhau. Vung cham thi cao het dai tren cung 48dp (xem {@link #isInGrip}).
+	 */
+	private void drawGrip(Canvas canvas, float w) {
+		float cx = (w / 2f);
+		float half = (this.dp(GRIP_TOUCH_WIDTH_DP) / 2f);
+		if( this.gripPressed ) {
+			this.buttonPaint.setStyle(Paint.Style.FILL);
+			this.buttonPaint.setColor(0x44FFFFFF);
+			this.rect.set((cx - half), this.dp(4f), (cx + half), (this.speedRowTop() - this.dp(4f)));
+			canvas.drawRoundRect(this.rect, this.dp(10f), this.dp(10f), this.buttonPaint);
+		}
+		float bw = this.dp(GRIP_BAR_WIDTH_DP);
+		float bh = this.dp(GRIP_BAR_HEIGHT_DP);
+		float cy = this.dp(9f);
+		this.buttonPaint.setStyle(Paint.Style.FILL);
+		this.buttonPaint.setColor(COLOR_LOCK);
+		this.rect.set((cx - (bw / 2f)), (cy - (bh / 2f)), (cx + (bw / 2f)), (cy + (bh / 2f)));
+		canvas.drawRoundRect(this.rect, (bh / 2f), (bh / 2f), this.buttonPaint);
+	}
+
+	/**
+	 * Dia nhac luc gap: nen xanh dac, hai vong ranh net dut quay cham, tam giac
+	 * phat trang o giua. Dang phat thi ca dia dap theo nhip that cua bai.
+	 */
+	private void drawCollapsed(Canvas canvas, float w, float h) {
+		float cx = (w / 2f);
+		float cy = (h / 2f);
+		float r = (this.dp(COLLAPSED_SIZE_DP) / 2f);
+		boolean beating = (this.beatAnimator != null);
+		float phase = this.beatPhase();
+
+		if( beating ) {
+			// "Nut tho": mot vong xanh mo lan ra ngoai roi tan, cung mot chu ky
+			// voi cu phong - nen mat doc ra MOT nhip, khong phai hai thu roi nhau.
+			float ring = (r * (0.72f + (phase * (1.45f - 0.72f))));
+			int alpha = Math.round(255f * 0.55f * (1f - phase));
+			this.buttonPaint.setStyle(Paint.Style.STROKE);
+			this.buttonPaint.setStrokeWidth(this.dp(2f));
+			this.buttonPaint.setColor((alpha << 24) | (COLOR_ACCENT & 0x00FFFFFF));
+			canvas.drawCircle(cx, cy, ring, this.buttonPaint);
+		}
+
+		float scale = 1f;
+		if( beating && phase < BEAT_ATTACK ) {
+			scale = (1f + (BEAT_SCALE * (float) Math.sin(Math.PI * (phase / BEAT_ATTACK))));
+		}
+		float dr = (r * scale);
+
+		this.buttonPaint.setStyle(Paint.Style.FILL);
+		this.buttonPaint.setColor(this.collapsedPressed
+				? blend(COLOR_ACCENT, 0xFF000000, 0.14f) : COLOR_ACCENT);
+		canvas.drawCircle(cx, cy, dr, this.buttonPaint);
+
+		// Hai vong ranh dia. Net dut + quay = mat thay no DANG QUAY; net lien
+		// quay thi khong khac gi dung yen.
+		this.groovePaint.setStrokeWidth(this.dp(1.2f));
+		canvas.save();
+		canvas.rotate(this.grooveAngle(), cx, cy);
+		this.groovePath.reset();
+		this.groovePath.addCircle(cx, cy, (dr * 0.62f), Path.Direction.CW);
+		this.groovePath.addCircle(cx, cy, (dr * 0.48f), Path.Direction.CW);
+		canvas.drawPath(this.groovePath, this.groovePaint);
+		canvas.restore();
+
+		this.drawPlayTriangle(canvas, cx, cy, (dr * 0.42f), 0xFFFFFFFF);
+	}
+
+	/** Dang gap hay khong - cho ben ngoai hoi, khong de ai giu ban sao thu hai. */
+	public boolean isCollapsed() {
+		return this.collapsed;
+	}
+
+	private void setCollapsed(boolean value) {
+		if( this.collapsed == value ) {
+			return;
+		}
+		this.collapsed = value;
+		TGViewOptionsPrefs.save(this.getContext(), KEY_COLLAPSED, value);
+		// Nha moi trang thai cham dang treo: gap roi ma con "dang keo dau lap"
+		// thi vong hoi 200ms se khong bao gio doc lai tu mode.
+		this.gripPressed = false;
+		this.collapsedPressed = false;
+		this.lockPressed = false;
+		this.speedDragging = false;
+		this.pressedButton = -1;
+		this.pressedNudge = 0;
+		this.dragHandle = HANDLE_NONE;
+		this.applyCollapsed();
+	}
+
+	private void applyCollapsed() {
+		this.setContentDescription(this.getResources().getString(this.collapsed
+				? R.string.play_deck_expand : R.string.play_deck_collapse));
+		this.requestLayout();
+		this.invalidateOutline();
+		this.invalidate();
+		this.syncBeat();
+		this.notifyScoreRelayout();
+	}
+
+	/**
+	 * Ban nhac TU lay lai cho (xem {@code TGSongView.getPlayDeckInset}) - nhung
+	 * chi o lan VE TOI. Luc dung nhac khong co gi ve lai ban nhac ca, nen doi
+	 * trang thai gap roi khong cuon tay thi ban nhac dung im o cho cu. Day la
+	 * cai dap toi thieu: sau khi bo cuc xong thi xin ban nhac ve lai MOT lan.
+	 */
+	private void notifyScoreRelayout() {
+		this.post(new Runnable() {
+			public void run() {
+				View root = TGPlayDeckView.this.getRootView();
+				if( root == null ) {
+					return;
+				}
+				View found = root.findViewById(R.id.tgSongView);
+				if( found instanceof TGSongView ) {
+					((TGSongView) found).redraw();
+				}
+			}
+		});
+	}
+
+	/** Chu ky mot nhip theo tempo cua O NHIP DANG TRO va thanh toc do. */
+	private long beatPeriodMs() {
+		float bpm = ((this.songTempo * this.speedPercent) / 100f);
+		if( bpm <= 0f ) {
+			return BEAT_MAX_MS;
+		}
+		long period = Math.round(60000f / bpm);
+		return Math.max(BEAT_MIN_MS, Math.min(BEAT_MAX_MS, period));
+	}
+
+	/** 0 -> 1 trong mot nhip. Khong dap thi luon 0 (dia dung im). */
+	private float beatPhase() {
+		if( this.beatAnimator == null || this.beatPeriodMs <= 0L ) {
+			return 0f;
+		}
+		long elapsed = (SystemClock.uptimeMillis() - this.beatAnchorMs);
+		if( elapsed < 0L ) {
+			return 0f;
+		}
+		return ((elapsed % this.beatPeriodMs) / (float) this.beatPeriodMs);
+	}
+
+	private float grooveAngle() {
+		if( this.beatAnimator == null ) {
+			return 0f;
+		}
+		return (((SystemClock.uptimeMillis() % GROOVE_SPIN_MS) / (float) GROOVE_SPIN_MS) * 360f);
+	}
+
+	/**
+	 * Bat / tat / dat lai vong lap khung hinh cua nhip dap.
+	 *
+	 * <p>Chi dap khi DANG GAP va DANG PHAT. Dung nhac hay mo ban ra la huy
+	 * animator - khong de no chay khong tai (view nay da co tien le huy trong
+	 * {@code onDetachedFromWindow}).
+	 *
+	 * <p>May tat hoat anh (Animator duration scale = Off) thi khong chay vong
+	 * nao ca: ve tinh.
+	 */
+	private void syncBeat() {
+		boolean wanted = (this.collapsed && this.playing && this.getVisibility() == VISIBLE
+				&& this.animationsEnabled());
+		if(!wanted ) {
+			this.stopBeat();
+			return;
+		}
+		long period = this.beatPeriodMs();
+		if( this.beatAnimator != null && this.beatAnimator.isRunning() ) {
+			if( period == this.beatPeriodMs ) {
+				return;
+			}
+			// Tempo hoac phan tram vua doi: dat lai chu ky va moc ngay, neu khong
+			// bai cham van dap theo nhip cu.
+			this.beatPeriodMs = period;
+			this.beatAnchorMs = SystemClock.uptimeMillis();
+			return;
+		}
+		this.stopBeat();
+		this.beatPeriodMs = period;
+		this.beatAnchorMs = SystemClock.uptimeMillis();
+		this.beatAnimator = ValueAnimator.ofFloat(0f, 1f);
+		this.beatAnimator.setDuration(1000L);
+		this.beatAnimator.setRepeatCount(ValueAnimator.INFINITE);
+		this.beatAnimator.setInterpolator(new LinearInterpolator());
+		this.beatAnimator.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+			public void onAnimationUpdate(ValueAnimator animation) {
+				TGPlayDeckView.this.invalidate();
+			}
+		});
+		this.beatAnimator.start();
+	}
+
+	private void stopBeat() {
+		this.stop(this.beatAnimator);
+		if( this.beatAnimator != null ) {
+			this.beatAnimator = null;
+			this.invalidate();
+		}
+	}
+
+	private boolean animationsEnabled() {
+		try {
+			return (Settings.Global.getFloat(this.getContext().getContentResolver(),
+					Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f);
+		} catch (Throwable throwable) {
+			return true;
+		}
+	}
+
 	@Override
 	public boolean onTouchEvent(MotionEvent event) {
 		int action = event.getActionMasked();
+		if( this.collapsed ) {
+			return this.onCollapsedTouch(action, event.getX(), event.getY());
+		}
 		if( action == MotionEvent.ACTION_DOWN ) {
+			// T88: tay cam hoi TRUOC hang khoa. No nam trong dai 48dp cua hang khoa
+			// theo chieu doc, nen thu tu nay la ca co che tach hai vung cham.
+			if( this.isInGrip(event.getX(), event.getY()) ) {
+				this.gripPressed = true;
+				this.invalidate();
+				return true;
+			}
 			// T87b: hang khoa hoi TRUOC. No la hang tren cung va khong cham
 			// vung nao cua hai hang kia (isInSpeedRow bat dau dung o
 			// speedRowTop), nen them vao day khong lam hong hang toc do hay
 			// thanh doan lap.
-			if( this.isInLockRow(event.getY()) ) {
+			if( this.isInLockRow(event.getX(), event.getY()) ) {
 				this.lockPressed = true;
 				this.invalidate();
 				return true;
@@ -815,11 +1181,22 @@ public class TGPlayDeckView extends View implements TGModeListener {
 			return true;
 		}
 		if( action == MotionEvent.ACTION_UP ) {
+			if( this.gripPressed ) {
+				this.gripPressed = false;
+				// Nha tay NGOAI tay cam thi huy - duong thoat cua nguoi bam nham,
+				// y nhu hang khoa va cac nut lam.
+				if( this.isInGrip(event.getX(), event.getY()) ) {
+					this.setCollapsed(true);
+					return true;
+				}
+				this.invalidate();
+				return true;
+			}
 			if( this.lockPressed ) {
 				this.lockPressed = false;
 				// Nha tay NGOAI hang khoa thi huy, giong cach cac nut lam: do la
 				// duong thoat cua nguoi bam nham.
-				if( this.isInLockRow(event.getY()) ) {
+				if( this.isInLockRow(event.getX(), event.getY()) ) {
 					this.toggleLock();
 				}
 				this.invalidate();
@@ -858,6 +1235,7 @@ public class TGPlayDeckView extends View implements TGModeListener {
 			return true;
 		}
 		if( action == MotionEvent.ACTION_CANCEL ) {
+			this.gripPressed = false;
 			this.lockPressed = false;
 			this.speedDragging = false;
 			this.pressedButton = -1;
@@ -875,8 +1253,72 @@ public class TGPlayDeckView extends View implements TGModeListener {
 	 * khong chi lay dung hang chu: khoang le do khong co ai dung, va lay no
 	 * khong phai phong to hinh ve len.
 	 */
-	private boolean isInLockRow(float y) {
-		return (y >= 0f && y < this.speedRowTop());
+	private boolean isInLockRow(float x, float y) {
+		// T88: tru ra vung cham cua tay cam o GIUA dai. Khong doi gi khac cua
+		// hang khoa T87b: hinh o khoa + chu o ben trai va dong chu trang thai o
+		// ben phai deu con bam duoc, va deckWidth() bao dam cho trong o giua
+		// khong bao gio an vao chu o ngon ngu nao.
+		return (y >= 0f && y < this.speedRowTop() && !this.isInGrip(x, y));
+	}
+
+	/**
+	 * Vung cham cua tay cam: rong 56dp o GIUA, cao het dai tren cung (48dp).
+	 *
+	 * <p><b>Vi sao khong them mot hang tay cam rieng phia tren.</b> Hai vung
+	 * cham xep DOC, moi cai 48dp, la 96dp - ban dieu khien se cao them 48dp
+	 * (244dp -> 292dp) va che them ban nhac dung o trang thai MAC DINH (gap
+	 * mac dinh la tat). Viec nay la de ban che IT hon, nen lam ban cao hon de
+	 * doi lay cho gap la di nguoc muc dich. Xep NGANG thi khong ton them mot
+	 * dp chieu cao nao, va cho trong o giua dai tren cung von da co san (hai
+	 * dong chu hai ben chi an hai dau).
+	 */
+	private boolean isInGrip(float x, float y) {
+		if( y < 0f || y >= this.speedRowTop() ) {
+			return false;
+		}
+		float half = (this.dp(GRIP_TOUCH_WIDTH_DP) / 2f);
+		float cx = (this.getWidth() / 2f);
+		return (x >= (cx - half) && x <= (cx + half));
+	}
+
+	/**
+	 * Cham vao dia nhac luc gap thi mo ban ra.
+	 *
+	 * <p>Tra {@code false} khi cham NGOAI hinh tron: o view luc gap la hinh
+	 * vuong 84dp, bon goc cua no trong suot va nam tren ban nhac. An cu cham o
+	 * do la nguoi dung cham vao ban nhac ma khong co gi xay ra.
+	 */
+	private boolean onCollapsedTouch(int action, float x, float y) {
+		float cx = (this.getWidth() / 2f);
+		float cy = (this.getHeight() / 2f);
+		// Vung cham rong them 4dp: duong kinh 64dp, vuot han 48dp.
+		float r = ((this.dp(COLLAPSED_SIZE_DP) / 2f) + this.dp(4f));
+		float dx = (x - cx);
+		float dy = (y - cy);
+		boolean inside = (((dx * dx) + (dy * dy)) <= (r * r));
+		if( action == MotionEvent.ACTION_DOWN ) {
+			if(!inside ) {
+				return false;
+			}
+			this.collapsedPressed = true;
+			this.invalidate();
+			return true;
+		}
+		if( action == MotionEvent.ACTION_UP ) {
+			boolean pressed = this.collapsedPressed;
+			this.collapsedPressed = false;
+			if( pressed && inside ) {
+				this.setCollapsed(false);
+			} else {
+				this.invalidate();
+			}
+			return true;
+		}
+		if( action == MotionEvent.ACTION_CANCEL ) {
+			this.collapsedPressed = false;
+			this.invalidate();
+		}
+		return true;
 	}
 
 	private boolean isInSpeedRow(float y) {
@@ -1095,6 +1537,12 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		if( this.getVisibility() != VISIBLE ) {
 			return;
 		}
+		// T88: dang gap thi hang khoa KHONG duoc ve - nhay cai dia xanh len la
+		// mot cau tra loi vo nghia. Cau tra loi nam o hang khoa, nen mo ban ra
+		// truoc roi moi chay pulse: nguoi dung thay ngay cho noi "dang khoa".
+		if( this.collapsed ) {
+			this.setCollapsed(false);
+		}
 		if( this.pulseAnimator != null && this.pulseAnimator.isRunning() ) {
 			return;
 		}
@@ -1122,6 +1570,9 @@ public class TGPlayDeckView extends View implements TGModeListener {
 			this.handler.postDelayed(this.poll, POLL_MS);
 		} else {
 			this.handler.removeCallbacks(this.poll);
+			// Ra khoi Phat: khong de vong lap khung hinh chay khong tai sau mot
+			// ban da an.
+			this.stopBeat();
 		}
 		if( wanted == (this.getVisibility() == VISIBLE) ) {
 			return;
@@ -1211,6 +1662,10 @@ public class TGPlayDeckView extends View implements TGModeListener {
 			}
 			this.invalidate();
 		}
+		// T88: goi MOI vong hoi, khong chi khi co gi doi. Ham tu so sanh chu ky
+		// roi tra ve ngay neu khong can lam gi. Dat o day chu khong them mot
+		// vong poll thu hai: nhip that da nam san trong vong nay.
+		this.syncBeat();
 	}
 
 	private static int blend(int from, int to, float ratio) {
