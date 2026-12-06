@@ -1374,6 +1374,25 @@ nên ẢNH CHỤP MỘT BÀI CŨ KHÔNG PHẢI BẰNG CHỨNG LỖI. Đừng nê
 Git Bash nuốt đường dẫn `/sdcard/...` trong lệnh adb → dùng `//sdcard/...`.
 Gói trên máy là `com.jay.chickenguitar` (KHÔNG phải `app.chickenguitar.android.debug`).
 
+## BẪY 58c — ĐỪNG hỏi chủ dự án địa chỉ wifi, tự tìm bằng mDNS
+
+**Cổng gỡ lỗi không dây đổi mỗi lần máy bật/tắt mục đó**, kể cả khi IP không đổi.
+06/12 trong cùng một phiên: `39189` → `41553`, IP vẫn `192.168.1.8`.
+
+Trước khi làm phiền chủ dự án đi đọc số trên máy, chạy:
+
+```
+adb mdns services
+# adb-R52Y509V2CY-MxMLyf  _adb-tls-connect._tcp  192.168.1.8:41553
+```
+
+Máy đã ghép đôi (pair) rồi thì nó tự quảng bá địa chỉ hiện tại qua mDNS, lấy xong
+`adb connect <ip>:<cong>` là vào. **Luôn xác minh bằng `getprop ro.serialno` phải
+ra `R52Y509V2CY`** — kết nối đúng cổng mà sai máy thì mọi kết luận sau đó là rác.
+
+Chỉ hỏi chủ dự án khi `adb mdns services` ra danh sách rỗng (lúc đó máy thật sự
+đã tắt gỡ lỗi không dây, hoặc không cùng mạng).
+
 ## BẪY 60 — CHỈ ĐƯỢC TEST TRÊN MỘT BÀI DUY NHẤT (chủ dự án chốt 06/12)
 
 > *"bài đó tôi đã sửa lỗi hiển thị Tiếng Việt. bây giờ dùng bài đó làm bài hát
