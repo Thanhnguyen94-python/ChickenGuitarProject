@@ -1394,7 +1394,7 @@ Trong thư mục có sẵn tệp `DOC-TRUOC-KHI-TEST.txt` nhắc lại luật n�
 | Chỗ | Vì sao |
 |---|---|
 | `/sdcard/Download/*.cg` (13 tệp) | Tài sản chủ dự án, **bất khả xâm phạm**. Đếm trước và sau mỗi phiên, phải luôn là 13 |
-| `/sdcard/Download/Zalo/ChickenGuitar_new/` (**43 tệp**, mới biết 06/12) | **Chưa sửa lỗi tiếng Việt.** Test trên đó sẽ ra kết luận sai |
+| `/sdcard/Download/Zalo/ChickenGuitar_new/` (**42 tệp**, mới biết 06/12) | **Chưa sửa lỗi tiếng Việt.** Test trên đó sẽ ra kết luận sai |
 
 **Bản `.gp5` gốc của chính bài test** vẫn nằm trong thư mục Zalo đó
 (`HOA NỞ KHÔNG MÀU.gp5`, ngày 01/05/2026) — **đừng mở bản đó**. Định dạng `.gp5`
@@ -1410,3 +1410,15 @@ liệu sai**, không phải bằng chứng lỗi.
 bài đang mở sau khi khởi động lại** (`files/recovery` rỗng). Nên sau mỗi lần cài,
 phải **tự mở lại bài test** rồi mới đo — đừng đo trên bài trống "Chưa có tên."
 rồi kết luận "cuộn không có gì xảy ra".
+
+## BẪY 61 — kapt hỏng lần đầu sau khi THÊM tệp Java mới
+
+Thêm một tệp `.java` mới vào `ChickenGuitar-android` rồi chạy
+`./gradlew :apk:assembleDebug` lần đầu có thể hỏng với:
+
+```
+kaptGenerateStubsDebugKotlin: unresolved supertypes: TGActivityResultHandler
+```
+
+**Chạy lại ngay, không sửa gì, là BUILD SUCCESSFUL.** Sự cố nhất thời của kapt,
+không phải lỗi mã. Nó trông y như lỗi thật nên dễ làm người ta đi sửa nhầm.

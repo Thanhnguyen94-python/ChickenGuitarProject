@@ -4770,3 +4770,60 @@ cuộc im lặng**: nhận dạng bằng nội dung. `.cg` là tệp ZIP chứa 
 Trên máy thật: Lưu thành → xoá sạch tên gợi ý → gõ `thu khong duoi` → Lưu.
 Tệp sinh ra **phải** là `thu khong duoi.cg`. Rồi đóng bài, mở lại tệp đó, phải ra
 đúng bài. Thử thêm với tệp không đuôi đã có sẵn trên máy.
+
+### T93 — XONG 06/12, nhưng phần (B) của brief tôi là THỪA
+
+**Tiền đề số 4 trong brief của tôi SAI** ("app không mở lại được tệp vừa lưu").
+Agent bác, tôi tự kiểm lại và Agent đúng: app **đã** nhận dạng `.cg` bằng
+**nội dung** từ trước, không phụ thuộc đuôi tên.
+
+- `common/.../io/base/TGSongReaderHelper.java:20-22` — `handle.getFormat()` null
+  thì gọi `detectFileFormat()`, chạy **các bộ dò nội dung TRƯỚC** đuôi tên.
+- `common/.../io/tg/TGFileFormatDetectorImpl.java` — giải nén `version.txt` trong
+  ZIP, đọc `ChickenGuitar_file_format 2.x.x` → trả `TG_FORMAT`.
+
+Nên **không sửa gì cho (B)**, và **không đụng `common/`**. Thêm bộ dò nữa là mã chết.
+
+**Thiệt hại thật của lỗi** không phải "ChickenGuitar không mở được", mà là:
+tệp vô danh với mọi app khác và với chính bộ lọc intent của app (manifest khớp
+theo đuôi `.cg`/`.tg`); và **với định dạng xuất không phải `.cg`/`.tg` thì mất
+hẳn** — chỉ `.cg`/`.tg` có bộ dò nội dung, `.gp5`/`.gp4`/`.gp3` thì không.
+
+**Đã sửa (A): tự thêm đuôi, phía Android, không đụng `common/`.**
+Mới `storage/saf/TGSafDocumentName.java`; sửa `TGSafSaveHandler` (đổi tên TRƯỚC
+khi ghi), `TGSafActionHandler.callMessageDialog` (hộp thoại sẵn có, không Toast),
+2 chuỗi mới ở cả `values/` và `values-b+vi/`.
+
+Đặt ở `TGSafSaveHandler` vì nó nằm **dưới** chỗ rẽ nhánh của
+`saveDocumentAs()` — **cả hai lối vào** (có hộp chọn, và `options.size()==1` gọi
+thẳng) đều đi qua một chỗ sửa duy nhất.
+
+**Chỗ đáng nói, do chủ dự án chỉ ra:** app hỏi người dùng muốn lưu định dạng nào
+rồi **vứt câu trả lời đó đi** lúc đặt tên tệp. Nó không thiếu thông tin — nó có
+mà không dùng. Bản sửa chỉ là dùng lại.
+
+### Tôi tự kiểm trên máy (bản tôi tự dựng, không dùng APK của Agent)
+
+| Phép thử | Kết quả |
+|---|---|
+| Lưu dạng → ChickenGuitar 2.0 → gõ `mgr-thu-khong-duoi` | ra **`mgr-thu-khong-duoi.cg`** |
+| Đối chứng: gõ sẵn `mgr-co-duoi.cg` | ra **`mgr-co-duoi.cg`**, KHÔNG `.cg.cg` |
+| Tệp sinh ra có hợp lệ không | ZIP đúng cấu trúc: `version.txt` + `content.xml` |
+| Trường tên gợi ý | đúng là `Vô đề.cg` như chủ dự án mô tả |
+
+Hai tệp thử của tôi đã xoá. 13 tệp `.cg` ở Download nguyên vẹn, máy trả nguyên trạng.
+
+### Nợ mới từ T93
+
+1. **`error.unsupported-format` hiện nguyên khoá kỹ thuật cho người dùng** khi mở
+   tệp app không đọc được. Không dịch, không giải thích. Lỗi nhìn thấy được.
+2. **Tiêu đề hộp chọn định dạng còn tiếng Anh**: "Select a File Format"
+   (`storage_saf_file_format_chooser_title`). Gộp vào T92.
+3. **Định dạng không phải `.cg`/`.tg` không có bộ dò nội dung** — tệp gp5 đã lỡ
+   lưu thiếu đuôi thì không cứu được. Bản sửa chỉ chặn sinh thêm.
+4. **Bộ lọc intent trong manifest khớp theo đuôi tệp** — tệp không đuôi thì trình
+   quản lý tệp không mời ChickenGuitar mở.
+5. **Chưa thử được**: nhánh `options.size()==1` (bản này có 9 định dạng ghi nên
+   không chạm tới được); nhà cung cấp không cho đổi tên (Drive) nên đường cảnh
+   báo chưa chạy lần nào; lưu đè lên tệp cùng tên.
+6. Bản sửa chưa có test tự động.

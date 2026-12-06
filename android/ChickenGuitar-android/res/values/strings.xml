@@ -236,6 +236,8 @@
 
 	<string name="storage_saf_file_format_chooser_title">Select a File Format</string>
 	<string name="storage_saf_assets_provider_title">Demo Songs</string>
+	<string name="storage_saf_missing_extension_title">File name has no extension</string>
+	<string name="storage_saf_missing_extension_message">This file was saved without the “%1$s” extension, because this storage location does not allow renaming. ChickenGuitar can still open it, but other apps may not recognise it.</string>
 
 	<!-- =================================================================== -->
 	<!-- ========================= BROWSER ================================= -->

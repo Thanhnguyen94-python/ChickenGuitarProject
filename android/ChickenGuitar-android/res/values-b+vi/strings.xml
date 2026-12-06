@@ -227,6 +227,8 @@
 
 	<!-- <string name="storage_saf_file_format_chooser_title"></string> -->
 	<!-- <string name="storage_saf_assets_provider_title"></string> -->
+	<string name="storage_saf_missing_extension_title">Tên tệp không có đuôi</string>
+	<string name="storage_saf_missing_extension_message">Tệp đã được lưu nhưng thiếu đuôi “%1$s”, vì nơi lưu này không cho đổi tên tệp. ChickenGuitar vẫn mở lại được, nhưng các ứng dụng khác có thể không nhận ra tệp này.</string>
 
 	<!-- =================================================================== -->
 	<!-- ========================= BROWSER ================================= -->

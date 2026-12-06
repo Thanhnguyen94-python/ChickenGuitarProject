@@ -12,6 +12,7 @@ import app.chickenguitar.android.activity.TGActivityController;
 import app.chickenguitar.android.view.dialog.chooser.TGChooserDialogController;
 import app.chickenguitar.android.view.dialog.chooser.TGChooserDialogHandler;
 import app.chickenguitar.android.view.dialog.chooser.TGChooserDialogOption;
+import app.chickenguitar.android.view.dialog.message.TGMessageDialogController;
 import app.chickenguitar.editor.action.TGActionProcessor;
 import app.chickenguitar.editor.action.file.TGWriteSongAction;
 import app.chickenguitar.io.base.TGFileFormat;
@@ -50,6 +51,18 @@ public class TGSafActionHandler {
 		TGActionProcessor tgActionProcessor = this.createActionProcessor(TGUriWriteAction.NAME);
 		tgActionProcessor.setAttribute(TGUriWriteAction.ATTRIBUTE_URI, uri);
 		tgActionProcessor.setAttribute(TGWriteSongAction.ATTRIBUTE_FORMAT, fileFormat);
+		tgActionProcessor.process();
+	}
+
+	/**
+	 * T93: bao mot viec da xay ra, khong hoi gi. Dung hop thoai san co cua app
+	 * (`TGMessageDialog`), KHONG dung Toast.
+	 */
+	public void callMessageDialog(String title, String message) {
+		TGActionProcessor tgActionProcessor = this.createActionProcessor(TGOpenDialogAction.NAME);
+		tgActionProcessor.setAttribute(TGOpenDialogAction.ATTRIBUTE_DIALOG_CONTROLLER, new TGMessageDialogController());
+		tgActionProcessor.setAttribute(TGMessageDialogController.ATTRIBUTE_TITLE, title);
+		tgActionProcessor.setAttribute(TGMessageDialogController.ATTRIBUTE_MESSAGE, message);
 		tgActionProcessor.process();
 	}
 
