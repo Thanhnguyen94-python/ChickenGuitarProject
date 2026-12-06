@@ -330,10 +330,22 @@ public class TGSongViewController implements TGController {
 					|| (pm.getLoopEHeader() == -1 && measureHeader.getNumber() == measureHeader.getSong().countMeasureHeaders())) );
 	}
 
+	/**
+	 * Dieu kien LUC CHAY cho viec doi muc phong. <b>Khong phai cau hoi ve che
+	 * do</b> - xem {@code TGGestureTable} (T89).
+	 *
+	 * <p>Hai thu o day deu bat/tat trong CUNG mot che do: trinh soan co dang
+	 * khoa khong, va nhac co dang chay khong. Chung la mot truc khac han truc
+	 * che do. Noi goi hoi bang cu chi TRUOC roi hoi ham nay SAU
+	 * ({@code TGSongViewScaleGestureDetector.allowsZoom}). Dung keo
+	 * {@code MidiPlayer.isRunning()} vao bang: lam vay la ep hai truc thanh mot
+	 * va se doi hanh vi that.
+	 */
 	public boolean isScaleActionAvailable() {
 		return (!TGEditorManager.getInstance(getContext()).isLocked() && !MidiPlayer.getInstance(getContext()).isRunning());
 	}
 
+	/** Dieu kien LUC CHAY cho viec cuon - xem {@link #isScaleActionAvailable()}. */
 	public boolean isScrollActionAvailable() {
 		return (!TGEditorManager.getInstance(getContext()).isLocked());
 	}

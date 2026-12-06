@@ -57,18 +57,32 @@ public class TGModeManager {
 		return this.mode;
 	}
 
-	/** Dang o che do cho sua ban nhac? Day la CAU HOI DUY NHAT ve quyen sua. */
+	/**
+	 * Dang o che do cho sua ban nhac? Day la CAU HOI DUY NHAT ve quyen sua.
+	 *
+	 * <p><b>KHONG dung cho cu chi ngon tay nua (T89).</b> Cau nay danh cho lenh
+	 * menu, nut bam, bang cong cu - nhung cho chi can biet "co duoc sua khong".
+	 * Mot cu chi phai hoi {@link #allows(TGGesture)}: hai cu chi cung can quyen
+	 * sua van co the khac nhau theo che do, va chi co bang moi noi duoc dieu do.
+	 */
 	public boolean canEdit() {
 		return this.mode.isEditable();
 	}
 
 	/**
-	 * Cham mot phat len ban nhac co duoc dua con tro soan toi do khong?
+	 * CU CHI nay co song o che do hien tai khong? Cau tra loi nam o
+	 * {@link TGGestureTable}, khong o day va khong o noi goi (T89).
 	 *
-	 * <p>Khong phai la "sua" - con tro chi la cho dang nhin - nhung van phai hoi
-	 * vi che do PHAT: ban nhac tu cuon theo not dang phat, cham doi con tro se
-	 * danh nhau voi vong cuon do. Mo lai cham o Phat la viec cua T87b, va can
-	 * mot nut mo khoa ro rang chu khong phai bo cong nay.
+	 * <p>Chi tra loi truc CHE DO. Dieu kien luc chay (dang phat nhac, trinh soan
+	 * dang khoa) la mot truc khac, phai hoi RIENG va hoi SAU - xem javadoc cua
+	 * {@link TGGestureTable}.
+	 *
+	 * <p><b>Lich su cho ai di tim:</b> truoc T89 cho nay co mot ham rieng
+	 * {@code canPointAtScore()} phuc vu dung mot cu chi (cham dat con tro). No
+	 * da thanh hang {@link TGGesture#TAP_MOVE_CARET} cua bang; gia tri khong
+	 * doi. Ly do "khong cham duoc o Phat" van the: ban nhac tu cuon theo not
+	 * dang phat, cham doi con tro se danh nhau voi vong cuon do. Mo lai cham o
+	 * Phat la viec cua T87b va can mot nut mo khoa ro rang.
 	 *
 	 * <p><b>T87a - khong con hoi phoi canh nua.</b> Truoc day cong nay dong o
 	 * che do Xem khi dang bat phoi canh, vi anh bi bop meo luc dan len man hinh
@@ -79,8 +93,16 @@ public class TGModeManager {
 	 * - nghich dao cua DUNG ma tran da dan khung hinh dang nhin - nen hai ben
 	 * ve cung mot he toa do truoc khi hoi o nhip.
 	 */
-	public boolean canPointAtScore() {
-		return (this.mode != TGAppMode.PLAY);
+	public boolean allows(TGGesture gesture) {
+		return TGGestureTable.allows(this.mode, gesture);
+	}
+
+	/**
+	 * Che do hien tai con cu chi NAO song khong? Xem
+	 * {@link TGGestureTable#allowsAny(TGAppMode)}.
+	 */
+	public boolean allowsAnyGesture() {
+		return TGGestureTable.allowsAny(this.mode);
 	}
 
 	/**
@@ -92,14 +114,14 @@ public class TGModeManager {
 	 * roi lech khoi not nham - cang ra mep phai cang lech. Dieu do chi gay hai
 	 * khi nguoi dung DANG SUA ban nhac bang cach cham. <b>Khong ai sua nhac
 	 * trong luc dang phat</b>: o che do Phat man hinh khoa cham hoan toan va
-	 * {@link #canPointAtScore()} van tra false o do, nen khong co cu cham nao
-	 * de ma lech.
+	 * hang PLAY cua {@link TGGestureTable} tat ca deu KHONG, nen khong co cu
+	 * cham nao de ma lech.
 	 *
 	 * <p>Nen cam phoi canh o Phat la cat mat thu de nhin nhat dung vao luc no
 	 * dang dep nhat - luc ban nhac tu troi qua. Sua lai: chi Soan moi phang.
 	 *
 	 * <p><b>T87a dinh chinh ly do, KHONG doi gia tri tra ve.</b> Cu cham khong
-	 * con lech nua: xem {@link #canPointAtScore()}. Nay che do Soan ep phang
+	 * con lech nua: xem {@link TGGesture#TAP_MOVE_CARET}. Nay che do Soan ep phang
 	 * chi vi mot le duy nhat con lai - o Soan nguoi dung dat not vao tung ngan
 	 * dan, can ban nhac dung ty le that, khong phai vi phep do toa do. Ai muon
 	 * mo phoi canh o Soan thi day la cho sua, va phai tu kiem lai T69/T86 tren

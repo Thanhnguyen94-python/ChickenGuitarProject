@@ -8,6 +8,7 @@ import android.view.View;
 
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.action.impl.note.TGDropNoteAction;
+import app.chickenguitar.android.mode.TGGesture;
 import app.chickenguitar.android.mode.TGModeManager;
 import app.chickenguitar.document.TGDocumentContextAttributes;
 import app.chickenguitar.editor.action.TGActionProcessor;
@@ -166,10 +167,11 @@ public class TGNoteDragController {
 	 * Bat dau keo. {@code durationValue} theo cac hang so cua {@code TGDuration}.
 	 *
 	 * Chi che do Soan moi keo duoc (T24): o che do khac, ve mot not mo roi cuoi
-	 * cung tu choi chen la lua nguoi dung.
+	 * cung tu choi chen la lua nguoi dung. Cau tra loi lay o BANG CU CHI (T89),
+	 * lop nay khong tu biet che do nao duoc keo.
 	 */
 	public void startDrag(int durationValue, boolean dotted, boolean rest) {
-		if(!TGModeManager.getInstance(this.controller.getContext()).canEdit() ) {
+		if(!TGModeManager.getInstance(this.controller.getContext()).allows(TGGesture.NOTE_CIRCLE_DRAG) ) {
 			return;
 		}
 		this.dragging = true;
@@ -204,7 +206,8 @@ public class TGNoteDragController {
 	 *         Xem/Phat) va nguoi goi phai de duong cu chay nhu truoc.
 	 */
 	public boolean startFretDrag(float x, float y, int durationValue, boolean dotted) {
-		if(!TGModeManager.getInstance(this.controller.getContext()).canEdit() ) {
+		// BANG CU CHI (T89) - khong tu hoi "co duoc sua khong" nua.
+		if(!TGModeManager.getInstance(this.controller.getContext()).allows(TGGesture.LONG_PRESS_FRET_DRAG) ) {
 			return false;
 		}
 		TGLayout layout = this.controller.getLayout();

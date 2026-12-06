@@ -7,6 +7,7 @@ import java.util.List;
 import android.content.Context;
 
 import app.chickenguitar.android.action.impl.note.TGDropNoteAction;
+import app.chickenguitar.android.mode.TGGesture;
 import app.chickenguitar.android.mode.TGModeManager;
 import app.chickenguitar.android.view.dialog.viewoptions.TGViewOptionsPrefs;
 import app.chickenguitar.document.TGDocumentContextAttributes;
@@ -96,10 +97,10 @@ public class TGTapNoteController {
 	 *         tiep viec cu.
 	 */
 	public boolean tap(float x, float y) {
-		// Che do Xem/Phat: tuyet doi khong chen gi. Hoi canEdit() chu khong
-		// requireEditable() - cu cham o che do Xem la cu cham di con tro hop le,
-		// nhay chip che do len la bao loi oan cho nguoi dung.
-		if (!TGModeManager.getInstance(this.controller.getContext()).canEdit()) {
+		// Che do Xem/Phat: tuyet doi khong chen gi. Hoi BANG CU CHI (T89) chu
+		// khong goi requireEditable() - cu cham o che do Xem la cu cham di con
+		// tro hop le, nhay chip che do len la bao loi oan cho nguoi dung.
+		if (!TGModeManager.getInstance(this.controller.getContext()).allows(TGGesture.TAP_INSERT_NOTE)) {
 			return false;
 		}
 		TGLayout layout = this.controller.getLayout();

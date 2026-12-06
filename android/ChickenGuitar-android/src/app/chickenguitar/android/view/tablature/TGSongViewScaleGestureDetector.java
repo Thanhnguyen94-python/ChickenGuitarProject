@@ -2,7 +2,10 @@ package app.chickenguitar.android.view.tablature;
 
 import app.chickenguitar.android.action.impl.layout.TGSetLayoutScaleAction;
 import app.chickenguitar.android.application.TGApplicationUtil;
+import app.chickenguitar.android.mode.TGGesture;
+import app.chickenguitar.android.mode.TGModeManager;
 import app.chickenguitar.editor.action.TGActionProcessor;
+import app.chickenguitar.util.TGContext;
 
 import android.content.Context;
 import android.view.MotionEvent;
@@ -57,18 +60,43 @@ public class TGSongViewScaleGestureDetector implements ScaleGestureDetector.OnSc
 		this.songView = songView;
 	}
 
+	/**
+	 * HAI TRUC, hoi theo dung thu tu (T89).
+	 *
+	 * <ol>
+	 * <li><b>Truc che do</b> - bang cu chi: che do nay co cho phong hai ngon
+	 *     khong. Hoi TRUOC.
+	 * <li><b>Truc luc chay</b> - {@code isScaleActionAvailable}: trinh soan dang
+	 *     khoa, hoac DANG PHAT NHAC. Hoi SAU, va giu nguyen khong dong vao.
+	 * </ol>
+	 *
+	 * <p><b>Vi sao khong gop {@code MidiPlayer.isRunning()} vao bang:</b> no
+	 * khong phai thuoc tinh cua che do. Nhac co the dang chay hoac khong trong
+	 * CUNG mot che do, va nguoc lai mot che do khong noi len duoc nhac co chay
+	 * hay khong. Nhet no thanh mot o cua bang la ep hai thu khac nhau vao mot
+	 * truc, va se doi hanh vi that.
+	 */
 	public boolean processTouchEvent(MotionEvent event) {
-		if( this.songView.getController().isScaleActionAvailable() ) {
+		if( this.allowsZoom() ) {
 			return this.gestureDetector.onTouchEvent(event);
 		}
 		return false;
 	}
 
 	public boolean isInProgress() {
-		if( this.songView.getController().isScaleActionAvailable() ) {
+		if( this.allowsZoom() ) {
 			return this.gestureDetector.isInProgress();
 		}
 		return false;
+	}
+
+	/** Bang cu chi TRUOC, dieu kien luc chay SAU - xem {@link #processTouchEvent}. */
+	private boolean allowsZoom() {
+		TGContext tgContext = TGApplicationUtil.findContext(this.songView);
+		if( tgContext != null && !TGModeManager.getInstance(tgContext).allows(TGGesture.PINCH_ZOOM) ) {
+			return false;
+		}
+		return this.songView.getController().isScaleActionAvailable();
 	}
 
 	@Override

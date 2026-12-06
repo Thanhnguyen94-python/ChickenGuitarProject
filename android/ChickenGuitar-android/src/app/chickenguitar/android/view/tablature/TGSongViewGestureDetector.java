@@ -2,6 +2,7 @@ package app.chickenguitar.android.view.tablature;
 
 import app.chickenguitar.android.action.impl.caret.TGMoveToAxisPositionAction;
 import app.chickenguitar.android.application.TGApplicationUtil;
+import app.chickenguitar.android.mode.TGGesture;
 import app.chickenguitar.android.mode.TGModeManager;
 import app.chickenguitar.editor.action.TGActionProcessor;
 import app.chickenguitar.ui.resource.UIRectangle;
@@ -204,6 +205,27 @@ public class TGSongViewGestureDetector extends GestureDetector.SimpleOnGestureLi
 		this.panFocusY = this.focus(event, skipIndex, false);
 	}
 
+	/**
+	 * Hoi BANG CU CHI (T89) - che do hien tai co cho cu chi nay song khong.
+	 *
+	 * <p>Khong tim duoc {@code TGContext} thi tra ve true: trong app that khong
+	 * xay ra, va "khong hoi duoc" khong phai ly do de tu nhien giet mot cu chi
+	 * von van chay truoc T89. Rieng {@link #onSingleTapUp} giu cai chan chat hon
+	 * cua no (khong co context thi khong dich con tro) - do la hanh vi co tu
+	 * truoc, khong doi o day.
+	 *
+	 * <p>Day chi la truc CHE DO. Dieu kien luc chay (trinh soan dang khoa, dang
+	 * phat nhac) van hoi rieng ngay sau, qua
+	 * {@code TGSongViewController.isScrollActionAvailable}.
+	 */
+	private boolean allows(TGGesture gesture) {
+		TGContext tgContext = TGApplicationUtil.findContext(this.songView);
+		if( tgContext == null ) {
+			return true;
+		}
+		return TGModeManager.getInstance(tgContext).allows(gesture);
+	}
+
 	/** Cuon ban nhac theo do dich cua tam cac ngon ke tu buoc truoc. */
 	private void panByFocus(MotionEvent event) {
 		float focusX = this.focus(event, -1, true);
@@ -214,6 +236,9 @@ public class TGSongViewGestureDetector extends GestureDetector.SimpleOnGestureLi
 		this.panFocusX = focusX;
 		this.panFocusY = focusY;
 
+		if(!this.allows(TGGesture.SCROLL_TWO_FINGER) ) {
+			return;
+		}
 		if( this.songView.getController().isScrollActionAvailable() ) {
 			this.updateAxis(this.songView.getController().getScroll().getX(), distanceX);
 			this.updateAxis(this.songView.getController().getScroll().getY(), distanceY);
@@ -263,11 +288,11 @@ public class TGSongViewGestureDetector extends GestureDetector.SimpleOnGestureLi
 	 *     thi dang xoe hai ngon de phong to lai dat ra mot not. Cai chan nay
 	 *     sinh ra tu mot loi THAT thay tren may - xem javadoc T37 o
 	 *     {@link #processTouchEvent}.
-	 * <li>Che do: {@code TGNoteDragController.startFretDrag} tu hoi
-	 *     {@code canEdit()} va tra false o Xem/Phat. Hoi {@code canEdit()} chu
-	 *     khong {@code requireEditable()}: nhan giu o che do Xem la mot cu cham
-	 *     binh thuong, nhay chip che do len la bao loi oan cho nguoi dung - cung
-	 *     ly do {@code TGTapNoteController.tap} dang dung.
+	 * <li>Che do: {@code TGNoteDragController.startFretDrag} tu hoi bang cu chi
+	 *     ({@code TGGesture.LONG_PRESS_FRET_DRAG}) va tra false o Xem/Phat. Hoi
+	 *     bang chu khong goi {@code requireEditable()}: nhan giu o che do Xem la
+	 *     mot cu cham binh thuong, nhay chip che do len la bao loi oan cho nguoi
+	 *     dung - cung ly do {@code TGTapNoteController.tap} dang dung.
 	 * </ul>
 	 *
 	 * <h3>Cong tac DAU LANG tren hang truong do KHONG duoc hoi o day</h3>
@@ -323,10 +348,10 @@ public class TGSongViewGestureDetector extends GestureDetector.SimpleOnGestureLi
 		this.songView.getController().getMarqueeController().clearSelection();
 
 		// Dua con tro soan toi cho vua cham. Khong phai sua ban nhac, nhung van
-		// phai hoi che do: luc dang phat thi ban nhac tu cuon (cham se danh nhau
-		// voi no), va luc bat phoi canh thi toa do cham khong khop not that.
+		// phai hoi BANG CU CHI (T89): luc dang phat thi ban nhac tu cuon va cu
+		// cham se danh nhau voi vong cuon do.
 		TGContext tgContext = TGApplicationUtil.findContext(this.songView);
-		if( tgContext == null || !TGModeManager.getInstance(tgContext).canPointAtScore() ) {
+		if( tgContext == null || !TGModeManager.getInstance(tgContext).allows(TGGesture.TAP_MOVE_CARET) ) {
 			return true;
 		}
 
@@ -370,6 +395,9 @@ public class TGSongViewGestureDetector extends GestureDetector.SimpleOnGestureLi
 		// Tu hai ngon tro len thi panByFocus da cuon roi - cuon them o day la
 		// cuon hai lan moi buoc.
 		if( this.multiTouchPan ) {
+			return true;
+		}
+		if(!this.allows(TGGesture.SCROLL_ONE_FINGER) ) {
 			return true;
 		}
 		if( this.songView.getController().isScrollActionAvailable() ) {

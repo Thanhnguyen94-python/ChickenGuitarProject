@@ -15,6 +15,7 @@ import app.chickenguitar.android.action.impl.selection.TGMoveSelectionAction;
 import app.chickenguitar.android.action.impl.selection.TGSetSelectionDurationAction;
 import app.chickenguitar.android.action.impl.selection.TGTransposeSelectionAction;
 import app.chickenguitar.android.action.impl.selection.TGSelectionActionUtil;
+import app.chickenguitar.android.mode.TGGesture;
 import app.chickenguitar.android.mode.TGModeManager;
 import app.chickenguitar.editor.action.TGActionProcessor;
 import app.chickenguitar.graphics.control.TGHitPoint;
@@ -40,7 +41,7 @@ import app.chickenguitar.ui.resource.UIRectangle;
  * </ul>
  *
  * <h3>Chi song o che do Soan</h3>
- * Cong duy nhat la {@link TGModeManager#canEdit()}. Hoi o {@link #begin} (de khong
+ * Cong duy nhat la bang cu chi, hang {@code MARQUEE_SELECT} (T89). Hoi o {@link #begin} (de khong
  * arm) va o {@link #draw} (de khong con gi tren man hinh neu nguoi dung doi che do
  * giua duong). Hoi o hai cho vi mot cu doi che do co the xay ra giua luc dang keo.
  *
@@ -809,12 +810,12 @@ public class TGMarqueeController {
 		}
 	}
 
-	/** Cong duy nhat: chi che do Soan moi duoc quet chon. */
+	/** Cong duy nhat: BANG CU CHI noi che do nao duoc quet chon (T89). */
 	private boolean canSelect() {
 		if( this.controller == null || this.controller.isDisposed() || this.controller.getContext() == null ) {
 			return false;
 		}
-		return TGModeManager.getInstance(this.controller.getContext()).canEdit();
+		return TGModeManager.getInstance(this.controller.getContext()).allows(TGGesture.MARQUEE_SELECT);
 	}
 
 	private void loadPaints() {

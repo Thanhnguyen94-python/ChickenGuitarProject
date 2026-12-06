@@ -877,7 +877,12 @@ public class TGSongView extends View {
 		// voi long ban tay quet phai. Chan o day chu khong chan trong
 		// TGSongViewGestureDetector: chan som hon thi ca cuon lan phong to cung
 		// chet theo - dung y do, khong con cu chi nao cua ban nhac song o Phat.
-		if (this.isPlayMode()) {
+		//
+		// T89: khong con tu biet "dang o Phat" nua ma HOI BANG CU CHI. Ket qua
+		// y het (hang PLAY hien tat ca deu KHONG), nhung hom nao T87b mo hang do
+		// ra thi cai chan som nay tu nhuong duong - khong con mot cho thu hai
+		// phai nho sua.
+		if (this.isTouchLocked()) {
 			if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
 				// Khong im lang: lam dong chu "da khoa cham" tren ban dieu khien
 				// sang len. Khong dung toast - luat T24.
@@ -891,12 +896,30 @@ public class TGSongView extends View {
 		return true;
 	}
 
-	/** Dang o che do Phat? Day la cho duy nhat lop nay hoi ve che do. */
+	/**
+	 * Dang o che do Phat? CHI dung cho viec VE (den roi, not dang phat) - do la
+	 * thuoc tinh cua che do Phat that su, khong phai cua quyen cham.
+	 */
 	private boolean isPlayMode() {
 		if (this.context == null) {
 			return false;
 		}
 		return (TGModeManager.getInstance(this.context).getMode() == TGAppMode.PLAY);
+	}
+
+	/**
+	 * Che do hien tai co khoa SACH moi cu chi khong?
+	 *
+	 * <p>T89: cau hoi nay KHAC {@link #isPlayMode()} du hom nay hai ben cho cung
+	 * mot ket qua. "Dang phat" la chuyen cua viec VE; "khoa cham" la chuyen cua
+	 * bang cu chi. T87b se mo hang PLAY ra ma van giu nguyen cach ve - luc do
+	 * hai cau nay tach doi, va day la ly do khong gop chung lam mot.
+	 */
+	private boolean isTouchLocked() {
+		if (this.context == null) {
+			return false;
+		}
+		return !TGModeManager.getInstance(this.context).allowsAnyGesture();
 	}
 
 	/**

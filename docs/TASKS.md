@@ -4665,3 +4665,61 @@ Quạt dây→"Quạt dây lên/xuống" + "Hướng:". Mọi hộp **huỷ bằ
 4. **Mã chết**: `TGMeasureCleanDialog.java` / `TGMeasureRemoveDialog.java` (`TGModalFragment`)
    không còn được dùng — luồng thật đi qua `...DialogController`. Dễ đánh lừa người đọc sau.
 5. **Unicode lẫn kiểu** → xem BẪY 59. Manh mối cho nợ X2.
+
+## T89 — XONG 06/12, mot bang cu chi duy nhat cho moi che do
+
+Chu du an phan bien: *"neu che do khac nhau thi cac cu chi cung tra lai chu?
+chu tao ra cac mode de lam gi?"* Day la cau tra loi.
+
+**Tien de brief cua toi sai: toi dem 4 cong chan, thuc te co 8.** Chinh viec
+toi dem thieu mot nua la trieu chung cua can benh T89 chua. Bon noi toi bo sot:
+`TGMarqueeController.canSelect` (goi o 10 diem), `TGTapNoteController.tap`,
+`TGSongViewScaleGestureDetector`, `TGSongViewGestureDetector.onScroll/panByFocus`.
+Va `TGNoteDragController` goi `canEdit()` o **hai** cho khac nhau (keo tu vong
+chon not, va nhan giu T86) chu khong phai mot.
+
+**Bang moi:** `mode/TGGesture.java` (8 cu chi = 8 hang) + `mode/TGGestureTable.java`.
+
+```
+                           Xem    Soan   Phat
+ cham dat con tro           CO     CO    khong
+ cham mot phat ra not      khong   CO    khong
+ nhan giu -> keo ngan      khong   CO    khong
+ keo tu vong chon not      khong   CO    khong
+ quet chon / keo vung chon khong   CO    khong
+ cuon mot ngon              CO     CO    khong
+ cuon hai ngon              CO     CO    khong
+ phong hai ngon             CO     CO    khong
+```
+
+`canPointAtScore()` bien mat (thanh hang TAP_MOVE_CARET). `canEdit()` giu lai
+nhung chi cho lenh menu / nut bam, khong cho cu chi.
+
+**Quyet dinh ve `MidiPlayer.isRunning()`: giu lam TRUC RIENG, hoi SAU bang.**
+Nhac co the chay hoac khong trong cung mot che do → hai truc khac nhau, ep vao
+mot bang la doi hanh vi that.
+
+**Cho san cho T87b:** mo khoa o Phat = hang PLAY muon hang VIEW, sua dung mot cho.
+`TGSongView.onTouchEvent` nay hoi `allowsAnyGesture()` nen cong chan som tu nhuong
+duong, khong con cho thu hai phai nho sua.
+
+### Toi tu kiem
+
+- Thu tu enum `TGAppMode` = VIEW, EDIT, PLAY, **khop dung thu tu cot cua bang**.
+  Day la rui ro lon nhat: khoi `static` chi bat thieu cot, khong bat sai thu tu.
+- Tung cho noi hoi dung cu chi cua minh (doc tung dong diff), moi cong cu deu
+  cho ra gia tri y het cong cu.
+- Dung bang debug, cai len may, che do Phat van khoa cham, dong "Da khoa cham
+  vao ban nhac" van sang. 13 tep `.cg` nguyen ven.
+- Agent chay A/B 26 buoc: **25/26 anh diff = 0 diem anh**. Anh lech duy nhat la
+  dong chu khoa dang nhap nhay; da do nhieu cua chinh ban moi 3 lan (434/2002/2198
+  px, cung bbox) → lech pha hoat anh, khong phai doi hanh vi.
+
+### No moi
+
+1. **Cuon/phong hai ngon chua thu duoc tren may** — may khong root, `sendevent`
+   bi tu choi. Chi bao dam bang doc ma.
+2. **Cuon mot ngon chua chung minh duoc la con song** — tai lieu thu chi co mot
+   o nhip trong, khong co gi de cuon. Can mo mot bai nhieu o nhip.
+3. `TGSongViewScaleGestureDetector.isInProgress()` **la ma chet** tu T37. Chua xoa.
+4. Bang moi chua co test tu dong. Khoi `static` khong bat duoc ai ghi sai mot o.
