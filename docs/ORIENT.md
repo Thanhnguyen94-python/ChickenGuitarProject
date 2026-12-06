@@ -1362,10 +1362,10 @@ báo "không tìm thấy" dù mắt nhìn thấy đúng chữ đó.
 Cách làm đúng: **khoá theo tên chuỗi (ASCII)**, không khoá theo giá trị tiếng Việt —
 `<string name="abc">.*?</string>` rồi thay cả dòng.
 
-Nghi ngờ mạnh: đây có thể là gốc của nợ **X2** (mất chữ tiếng Việt có dấu kép).
-Ảnh chụp 06/12 trên bài "HOA N. KHÔNG MÀU" cho thấy lời bài hát mất chữ:
-hiện "Ch là ni nh mãi ng" thay vì "Chỉ là người nhớ mãi...", và chính tiêu đề bài
-cũng mất dấu. Chưa kiểm chứng nhân quả — mới là manh mối.
+KHÔNG liên quan nợ X2. Chủ dự án đã xác nhận 06/12: chữ tiếng Việt hiện
+thiếu trong một số bài là do **dữ liệu bài cũ đã sai sẵn**, không phải lỗi mã.
+Sửa dữ liệu bài rồi mở lại thì hiển thị bình thường. Các bài trong máy chưa sửa hết,
+nên ẢNH CHỤP MỘT BÀI CŨ KHÔNG PHẢI BẰNG CHỨNG LỖI. Đừng nêu lại chuyện này.
 
 ## BẪY 58b — địa chỉ wifi đổi theo mạng
 
