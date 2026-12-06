@@ -1473,3 +1473,49 @@ kaptGenerateStubsDebugKotlin: unresolved supertypes: TGActivityResultHandler
 
 **Chạy lại ngay, không sửa gì, là BUILD SUCCESSFUL.** Sự cố nhất thời của kapt,
 không phải lỗi mã. Nó trông y như lỗi thật nên dễ làm người ta đi sửa nhầm.
+
+
+## BẪY 63 — giá trị mặc định trong mã Java KHÔNG phải giá trị app đang chạy
+
+Module `ChickenGuitar-gtp` có `GTPSettings.DEFAULT_CHARSET = "UTF-8"` và
+`GTPSettingsManager` lấy `System.getProperty("file.encoding")` làm mặc định. Đọc mã
+thì tưởng app chạy bằng UTF-8. **Sai.** Tệp cấu hình đóng gói kèm app,
+`common/ChickenGuitar-gtp/share/chickenguitar-gtp.cfg`, ghi sẵn:
+
+```
+charset=ISO-8859-15
+```
+
+và nó **đè lên** mọi mặc định trong mã. Mỗi module trong `common/*/share/*.cfg` đều có
+thể làm việc này.
+
+**Luật:** trước khi kết luận "app đang dùng giá trị X" vì đọc thấy trong mã Java,
+phải tìm `share/*.cfg` của module đó. Giá trị thật chỉ biết được bằng cách **đo trên
+máy chạy**, không phải bằng cách đọc hằng số.
+
+## BẪY 64 — đừng tự tạo ra điều kiện hỏng rồi tưởng mình tìm ra lỗi
+
+Dựng khung thử trên PC để kiểm một nghi vấn là tốt. Nhưng ở T97 tôi chạy khung thử đó
+với `-Dfile.encoding=UTF-8` — một tham số **tôi tự thêm vào** vì tôi *tin* Android là
+UTF-8. Khung thử ra đúng triệu chứng tôi dự đoán, tôi sửa mã, rồi còn chạy phép hoàn
+nguyên và thấy "trước hỏng, sau hết hỏng". Mọi dấu hiệu đều nói tôi đúng.
+
+Máy thật bác bỏ sạch: bản **chưa sửa** vẫn chạy đúng.
+
+**Luật:** mọi tham số môi trường mà tôi tự đặt trong khung thử (`-D...`, biến môi
+trường, bảng mã, múi giờ, ngôn ngữ) đều là **giả thiết chưa kiểm**, không phải sự
+thật. Trước khi tin kết quả khung thử, phải **đo chính giá trị đó trên thiết bị**.
+Và phép hoàn nguyên chỉ có giá trị **trên thiết bị thật** — hoàn nguyên bên trong một
+khung thử sai chỉ chứng minh khung thử nhất quán với chính nó.
+
+Cách đo giá trị thật trên máy, không cần sửa app:
+
+```bash
+javac -d dex Enc.java && d8 --output dex dex/Enc.class
+adb -s <serial> push dex/classes.dex //data/local/tmp/enc.dex
+adb -s <serial> shell "CLASSPATH=/data/local/tmp/enc.dex app_process / Enc"
+```
+
+Lưu ý: cái này chạy **ngoài** tiến trình app, nên nó cho biết giá trị của hệ điều
+hành chứ **không** cho biết giá trị app đang dùng (xem BẪY 63 — tệp `.cfg` đè lên).
+Muốn biết app dùng gì thì phải đặt một dòng `System.out.println` tạm rồi đọc `logcat`.

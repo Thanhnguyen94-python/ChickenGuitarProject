@@ -256,7 +256,7 @@ song song với `PremiumFeatureManager`; **`itextpdf` vẫn còn** trong
 | Trước khi phát hành phải kiểm lại **ba cờ của bản debug**: `FORCE_TEST_ADS=false`, giới hạn 3 lần lưu còn nguyên, Premium không tự mở | T42, T43 | Hai `BuildConfig.DEBUG` đang nới giới hạn lưu và mở Premium. Lọt lên bản release là mất tiền thật. Chưa có checklist chạy được, chỉ là ghi chú rải trong sổ |
 | Đường Premium của người **đã đăng nhập** chưa ai kiểm nổi: đăng xuất, giới hạn 2 máy, `DEVICE_LIMIT_REACHED`, `DEVICE_DISABLED` | T30 | **HẾT CHẶN 29/11: máy thử và tài khoản Google của chủ dự án đã được cấp quyền kiểm thử trên Google Play.** Kiểm được rồi — không còn lý do hoãn |
 | Nhập tệp `.gp5` **xoá lặng 4 dòng lời** (định dạng chứa 5 dòng, app lấy 1 rồi vứt 4). Mở ra lưu lại là mất vĩnh viễn, không báo gì | T12 | Đã kiểm còn đúng (`GP5InputStream.readLyrics`, vòng `for i<4` đọc rồi bỏ). Phải sửa từ tầng dữ liệu (`TGTrack` chứa **danh sách** `TGLyric`) + định dạng `.cg` → việc riêng, chưa mở |
-| **CẦN XÁC MINH** — nghi mất chữ Việt **hai dấu** khi nhập `.gp5`: tên bài ra "ANH CÒN N EM" (mất Ợ), tác giả "Anh Bng" (mất ằ); chữ một dấu (Ò) bình thường | chủ dự án 28/11 | Nghi bảng mã lúc đọc GP5. Đã tra: `GTPSettings` mặc định lấy `System.getProperty("file.encoding")`, và `readString` nhận **độ dài theo byte** — chữ Việt hai dấu là 3 byte UTF-8, chữ một dấu 2 byte, khớp với triệu chứng. **Chưa dựng lại được**, và trang Cài đặt (`KEY_CHARSET`) **không có đường vào** (xem mức Vừa) |
+| ~~nghi mất chữ Việt **hai dấu** khi nhập `.gp5`~~ — **ĐÃ ĐÓNG 06/12, KHÔNG PHẢI LỖI CỦA APP** | chủ dự án 28/11 | Đã đo bằng byte thật (xem mục T97 phía dưới). Chữ hai dấu **mất ngay trong tệp gốc**: bảng mã một byte của Guitar Pro không chứa Ợ nên chính Guitar Pro ghi dấu `?` (byte 63) vào đó. Không phần mềm nào đoán lại được. Nhánh đọc tệp cũ của app **đang chạy đúng** (ISO-8859-15), chữ một dấu còn nguyên — đã chụp ảnh máy thật |
 | Lỗi đua nhau `TGTransportCache.getPlayBeat()` → hộp thoại "Error: TGBeat.countVoices() on a null object" đập vào mặt **giữa lúc đang phát nhạc** | T32, BẪY 17 | Đã kiểm: trong tệp **không có một chữ `synchronized` nào**. Bên trong lại chờ khoá của luồng phát → thêm một monitor nữa là công thức deadlock. Phải làm riêng, cẩn thận |
 | Cuộn và phát tốn **19–20 ms/khung** (~50 fps), mốc dự án là 16 ms. `BRIEF.md`: tụt dưới 60 fps là **lỗi**, không phải "tạm chấp nhận" | T7c, ORIENT mục 4 | Mỗi bước cuộn vẽ lại ảnh đệm cả bản nhạc bằng Canvas phần mềm. Cách chữa đã nghĩ ra (ảnh đệm rộng hơn màn hình ~25%) nhưng tốn 12–18 MB và sai toạ độ một chút là **mất trắng bản nhạc** → phải là commit riêng, lùi được độc lập |
 | Bỏ **làm mờ nền toàn màn hình** khi mở hộp thoại, và **đẩy hộp thoại "áp dụng tại chỗ" ra mép màn hình** để còn thấy bản nhạc | T21 (chủ dự án nêu 15/11) | Nằm im hai tuần vì bị gộp vào một đợt không bao giờ chạy. Đợt hộp thoại đang chạy (Agent khác) chỉ gộp kiểu kính — **phần đẩy ra mép vẫn còn nợ kể cả sau đợt đó** |
@@ -5110,3 +5110,63 @@ từ chối). Bảo đảm bằng đọc mã.
 
 *"tôi đã kiểm tra hoạt động OK"* — gồm cả **phóng hai ngón**, thứ duy nhất tôi
 không tự thử được (máy không root). Nợ “chưa kiểm được” của T87b **đóng**.
+
+
+## T97 — NGHI VẤN "MẤT CHỮ VIỆT HAI DẤU KHI NHẬP .gp5": ĐÃ ĐO, KHÔNG PHẢI LỖI CỦA APP (06/12)
+
+Chủ dự án báo hôm 28/11: mở `Anh còn nợ em.gp5` thì tên bài ra **"ANH CÒN N EM"**
+(mất Ợ), tác giả **"Anh Bng"** (mất ằ), còn chữ một dấu (Ò) bình thường. Món này
+nằm trong sổ nợ mức Cao suốt tám ngày với trạng thái "chưa dựng lại được".
+
+### Cách đo
+
+Tệp `.gp5` gốc của chủ dự án **không còn trên máy**, nên tôi dựng lại điều kiện:
+
+1. Dịch hai module `ChickenGuitar-lib` + `ChickenGuitar-gtp` bằng `javac` trên PC
+   (phải thêm `gm-utils`, `midi`, `compat`, hai jar `commons-compress 1.26.0` và
+   `commons-io 2.16.1`, và một lớp giả cho `TGTransportProperties`).
+2. Đọc tệp thử `hoa nở không màu.cg` → ghi ra `.gp5` bằng **chính** `GP5OutputStream`.
+3. Lấy tệp đó, **đổi riêng trường tên bài sang bảng mã một byte** (cp1252), tính lại
+   hai trường độ dài — tức là dựng ra đúng một "tệp Guitar Pro cũ".
+4. Mở tệp đó trên **máy thật**, chụp ảnh thanh tiêu đề.
+
+### Kết quả
+
+| Đo gì | Kết quả |
+|---|---|
+| Byte thứ 10 của trường tên bài trong tệp cũ | **63** = dấu `?` |
+| Vòng tròn `.cg → .gp5 → đọc lại` (UTF-8) | Nguyên vẹn, kể cả Ở (U+1EDE) |
+| Mở tệp bảng mã cũ trên máy thật | **"HOA N? KHÔNG MÀU"** — Ô và À đúng, chỉ mất chữ hai dấu |
+| Bảng mã thật mà nhánh "tệp cũ" đang dùng | **ISO-8859-15** (đo bằng nhật ký tạm trong máy) |
+
+**Hai kết luận tách bạch:**
+
+1. **Chữ hai dấu mất ngay tại tệp gốc.** Bảng mã một byte không chứa Ợ, nên chính
+   Guitar Pro đã ghi `?` vào tệp. Byte đó là `63`, không phải byte hỏng — không có
+   cách nào đoán lại. **Không phải lỗi của app, và không sửa được.**
+2. **Nhánh đọc tệp cũ đang chạy đúng.** Chữ một dấu còn nguyên, như chủ dự án đã
+   nhận xét. Phần ghi (T74) cũng đúng: tệp do app ghi ra là UTF-8, không mất gì.
+
+### Tôi đã đi sai một nhánh, ghi lại để không lặp
+
+Đọc mã xong tôi **kết luận có lỗi sống**: `GTPSettings.DEFAULT_CHARSET = "UTF-8"` và
+`GTPSettingsManager` lấy `System.getProperty("file.encoding")` (trên Android là UTF-8),
+nên nhánh "tệp cũ" có vẻ giải mã UTF-8 **lần thứ hai** và biến mọi byte lạ thành `U+FFFD`.
+Tôi dựng được phép thử trên PC cho ra đúng triệu chứng đó, đã sửa mã và đã tự khen là
+"chứng minh bằng hoàn nguyên".
+
+**Máy thật bác bỏ.** Bản *chưa sửa* vẫn hiện "KHÔNG MÀU" đúng dấu. Lý do: tệp cấu hình
+đi kèm app, `common/ChickenGuitar-gtp/share/chickenguitar-gtp.cfg`, ghi sẵn
+`charset=ISO-8859-15` và **đè lên** giá trị mặc định trong mã Java. Phép thử trên PC
+của tôi ra lỗi chỉ vì tôi **tự ép** `-Dfile.encoding=UTF-8` — tôi đã tạo ra điều kiện
+hỏng rồi tưởng mình tìm ra nó.
+
+Toàn bộ bản sửa đã **gỡ bỏ** (`git checkout`), không commit dòng nào.
+
+### Nợ mới phát hiện trong lúc đo
+
+| Món | Chỗ | Vì sao đáng ghi |
+|---|---|---|
+| `MidiPlayer` nằm trong module dùng chung lại `import app.chickenguitar.android.transport.TGTransportProperties` | `common/ChickenGuitar-lib/.../player/base/MidiPlayer.java:9` | Thư viện gọi ngược lên tầng Android. Vì nó mà không dịch nổi module dùng chung nếu không có lớp giả |
+| Nhánh "tệp cũ" dùng **ISO-8859-15**, nhưng Guitar Pro trên Windows ghi **cp1252** | `share/chickenguitar-gtp.cfg` | Hai bảng mã khác nhau ở dải 0x80–0x9F. Tệp cũ có dấu nháy cong `’` (0x92) sẽ ra ký tự điều khiển. **Chưa có ca hỏng thật** — chỉ là ứng viên, không sửa khi chưa có bằng chứng |
+| Trang Cài đặt không có đường vào → không ai đổi được `KEY_CHARSET` | đã có trong sổ nợ mức Vừa | Nay biết thêm: giá trị thật đến từ tệp `.cfg` đóng gói, không phải từ `file.encoding` |
