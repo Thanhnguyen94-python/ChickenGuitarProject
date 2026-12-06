@@ -705,6 +705,7 @@
 	<string name="about_feedback_hint">Your feedback helps us improve...</string>
 	<string name="about_feedback_send">Send feedback</string>
 	<string name="about_footer">ChickenGuitar – Compose your own melody!</string>
+	<string name="about_credits">ChickenGuitar is built on the TuxGuitar open source project (LGPL-2.1). Thanks to the TuxGuitar developers for their work.</string>
 
 	<!-- Shortcuts help dialog -->
 	<string name="shortcuts_header_key">Shortcut</string>

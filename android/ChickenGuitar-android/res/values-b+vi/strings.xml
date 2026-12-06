@@ -679,6 +679,7 @@
 	<string name="about_feedback_hint">Ý kiến của bạn giúp chúng tôi hoàn thiện hơn...</string>
 	<string name="about_feedback_send">Gửi phản hồi</string>
 	<string name="about_footer">ChickenGuitar – Viết nên giai điệu của riêng bạn!</string>
+	<string name="about_credits">ChickenGuitar dựng trên nền dự án nguồn mở TuxGuitar (giấy phép LGPL-2.1). Xin cảm ơn những người làm nên TuxGuitar.</string>
 
 	<!-- Shortcuts help dialog -->
 	<string name="shortcuts_header_key">Phím tắt</string>

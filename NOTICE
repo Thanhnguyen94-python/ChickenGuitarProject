@@ -1,0 +1,38 @@
+NOTICE
+======
+
+ChickenGuitar
+Copyright (c) ChickenGuitar contributors
+
+This product is built on the TuxGuitar open source project.
+
+--------------------------------------------------------------------------
+TuxGuitar
+--------------------------------------------------------------------------
+ChickenGuitar is a derivative work of TuxGuitar, a multitrack guitar
+tablature editor and player.
+
+    Project : TuxGuitar - https://sourceforge.net/projects/tuxguitar/
+    License : GNU Lesser General Public License, version 2.1 or later
+              (LGPL-2.1-or-later)
+
+The full licence text is in LICENSE.LGPL-2.1 next to this notice.
+Changes made by ChickenGuitar to the original TuxGuitar source are tracked
+in this repository's git history.
+
+--------------------------------------------------------------------------
+Third-party libraries
+--------------------------------------------------------------------------
+AndroidX (appcompat, gridlayout, lifecycle)        Apache License 2.0
+Google Android Material Components                 Apache License 2.0
+Google Play Services (ads, auth)                   Android Software
+                                                   Development Kit Licence
+Kotlin coroutines (JetBrains)                      Apache License 2.0
+Apache Commons IO / Compress / Lang3               Apache License 2.0
+RevenueCat Purchases SDK                           MIT License
+iText PDF 5.5.13 and XML Worker                    GNU Affero General
+                                                   Public License v3
+
+NOTE: iText is licensed under the AGPLv3, which is not compatible with the
+intended distribution terms of this application. Its removal is tracked as
+an open task; this notice must be updated when the dependency is dropped.

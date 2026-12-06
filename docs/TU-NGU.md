@@ -79,8 +79,9 @@ cùng một thứ.
 
 | Tôi gọi là | Trong mã tên là | ĐỪNG gọi là |
 |---|---|---|
-| **Bè** — một nhạc cụ / một dòng nhạc trong bài | `TGTrack` | track · kênh · dòng |
-| **Kênh** — cổng âm thanh MIDI mà bè gửi tiếng ra. **Không phải bè** | `TGChannel` | bè |
+| ✱ **Dải** — một nhạc cụ / một dòng nhạc trong bài | `TGTrack` | bè · track · dòng |
+| ✱ **Bè** — hai lớp nốt chồng nhau trong cùng một ô nhịp (đuôi lên / đuôi xuống) | `TGVoice` | dải · giọng |
+| **Kênh** — cổng âm thanh MIDI mà dải gửi tiếng ra. **Không phải dải**. Trên màn hình đang hiện là "Nhạc cụ" | `TGChannel` | dải |
 | **Ô nhịp** — một khoang giữa hai vạch nhịp | `TGMeasure` | khuông · nhịp |
 | **Phách** (hay **cụm nốt**) — các nốt vang lên cùng một thời điểm | `TGBeat` | nốt · nhịp |
 | **Nốt** — một con số trên tab, nằm trên một dây | `TGNote` | phách |
@@ -93,6 +94,13 @@ cùng một thứ.
 | **Âm lượng** — to nhỏ của cả **kênh** | `volume` | cường độ |
 | **Khuông nhạc** — năm dòng kẻ, nốt tròn có đuôi | bit `DISPLAY_SCORE` | tab · sheet |
 | **Tab** — các con số trên sáu dòng dây | bit `DISPLAY_TABLATURE` | khuông nhạc · sheet |
+
+**Sự cố ✱ (T92):** sổ này từng chốt `TGTrack` = **"Bè"** và cấm gọi "dải", nhưng
+app đã hiện **"Dải"** ở hơn 10 nhãn suốt nhiều tháng, đồng thời dùng **"Bè"** cho
+`TGVoice`. Tức là sổ và app nói ngược nhau, và chữ "bè" chỉ hai thứ. Ngày 06/12
+chủ dự án chốt **giữ nguyên cách app đang chạy** (Dải = `TGTrack`, Bè = `TGVoice`)
+và sửa sổ cho khớp app, **không sửa app**. Lý do: không đổi chữ trên màn hình mà
+chủ dự án đã quen mặt. Ai muốn đổi lại phải mở việc riêng, đổi cả 10+ nhãn một lượt.
 
 **Sự cố ✱ (T39):** brief gọi nút mới là **"chấm đôi"**. Thuộc tính lệnh thật là
 `dotted` = **chấm dôi, một chấm**; `doubleDotted` là thứ khác và chưa ai nối giao

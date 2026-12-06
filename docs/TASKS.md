@@ -49,7 +49,7 @@ Cập nhật 06/12/2026. Một phiên mới chỉ cần bảng này để biết
 |---|---|---|
 | **T88** — thu bảng điều khiển Phát thành **đĩa nhạc 56dp có tam giác phát**, đập theo nhịp thật | **XONG 06/12**, đã kiểm trên máy thật | Chủ dự án xem trang mẫu 3 kiểu rồi **chọn kiểu A (đĩa than)**: https://claude.ai/artifact/TEdF8qDT47BEiexLpeGNq4 · Đã chốt: **chỉ nháy khi đang phát**, và **nháy theo tempo thật của ô nhịp đang trỏ** (`songTempo` × `speedPercent`), không theo chu kỳ cố định |
 | **T92** — 105 chuỗi tiếng Việt bị bỏ trống | **XONG 06/12**, đã kiểm trong APK và trên máy thật | 98 dịch · 6 cố ý giữ nguyên · 1 khoá chết xoá. Kèm **sửa sai nhạc lý khoá Sol** và **xoá 2 chuỗi chết `about_dlg_*`** |
-| **T94** — ghi công TuxGuitar (LGPL) | **MỞ, chặn phát hành** | Xem mục T94 bên dưới. Phải có trước khi lên store |
+| **T94** — ghi công TuxGuitar (LGPL) | **XONG 06/12**, đã thấy dòng ghi công trên máy thật | Một dòng cuối màn Giới thiệu + `NOTICE` + `LICENSE.LGPL-2.1` (bản chính thức tải từ gnu.org, 501 dòng) |
 | **T95** — 45 chuỗi viết cứng trong layout | Hàng chờ | Trong đó có cả chuỗi **tiếng Việt viết cứng** → bản tiếng Anh sẽ hiện tiếng Việt |
 | **T82** hộp thoại gọn · **T83** vẽ lại biểu đồ níu dây | Hàng chờ, chưa mở | |
 | **T84** marketing / quảng cáo | Hàng chờ | **Không quảng cáo thật trên máy dev** |
@@ -124,8 +124,18 @@ hàng loạt TuxGuitar → ChickenGuitar đã **xoá mất tên dự án gốc**
 công thành câu tự nhắc chính mình. Hai chuỗi này **không có nơi nào gọi tới** nên
 đã xoá hẳn; nhưng vì thế **màn Giới thiệu thật không ghi công ai**.
 
-Cần chủ dự án quyết: đặt dòng ghi công ở đâu và viết thế nào. Đề xuất tối thiểu:
-một dòng cuối màn Giới thiệu + một tệp `NOTICE` trong kho.
+**Chủ dự án chốt 06/12: một dòng cuối màn Giới thiệu + tệp NOTICE.** Đã làm:
+
+- `about_credits` (en + vi) đặt ngay dưới khẩu hiệu trong `view_about_dialog.xml`,
+  chữ 11sp màu `#777777` — đọc được nhưng không giành chỗ với phần giới thiệu.
+- `NOTICE` ở gốc kho: nêu ChickenGuitar là **tác phẩm phái sinh của TuxGuitar**
+  (LGPL-2.1-or-later), và liệt kê giấy phép của 7 nhóm thư viện bên thứ ba.
+- `LICENSE.LGPL-2.1`: **toàn văn chính thức tải từ gnu.org**, không gõ lại từ trí
+  nhớ. NOTICE trỏ đúng tên tệp này, không hứa suông.
+- Đã kiểm trên máy thật: dòng ghi công hiện đủ, một dòng, không bị cắt chữ.
+
+**NOTICE còn một mục phải sửa khi gỡ xong `itextpdf`** — hiện đang ghi trung thực
+là iText 5.5.13 theo **AGPLv3**, không hợp với cách app định phát hành.
 
 ### Đã đóng từ 29/11 tới 06/12 — ĐỪNG mở lại, đừng làm lại
 
