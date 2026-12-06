@@ -50,6 +50,7 @@ Cập nhật 06/12/2026. Một phiên mới chỉ cần bảng này để biết
 | **T88** — thu bảng điều khiển Phát thành **đĩa nhạc 56dp có tam giác phát**, đập theo nhịp thật | **XONG 06/12**, đã kiểm trên máy thật | Chủ dự án xem trang mẫu 3 kiểu rồi **chọn kiểu A (đĩa than)**: https://claude.ai/artifact/TEdF8qDT47BEiexLpeGNq4 · Đã chốt: **chỉ nháy khi đang phát**, và **nháy theo tempo thật của ô nhịp đang trỏ** (`songTempo` × `speedPercent`), không theo chu kỳ cố định |
 | **T92** — 105 chuỗi tiếng Việt bị bỏ trống | **XONG 06/12**, đã kiểm trong APK và trên máy thật | 98 dịch · 6 cố ý giữ nguyên · 1 khoá chết xoá. Kèm **sửa sai nhạc lý khoá Sol** và **xoá 2 chuỗi chết `about_dlg_*`** |
 | **T94** — ghi công TuxGuitar (LGPL) | **XONG 06/12**, đã thấy dòng ghi công trên máy thật | Một dòng cuối màn Giới thiệu + `NOTICE` + `LICENSE.LGPL-2.1` (bản chính thức tải từ gnu.org, 501 dòng) |
+| **T96** — gỡ hẳn `itextpdf` (AGPLv3), giữ xuất PDF | **XONG 06/12**, đã mở PDF ra xem tận mắt | **Thứ duy nhất đang thật sự chặn phát hành thương mại.** Xem QĐ2 trong `docs/QUYET-DINH.md`. Thay bằng `android.graphics.pdf.PdfDocument`, không thêm phụ thuộc |
 | **T95** — 45 chuỗi viết cứng trong layout | Hàng chờ | Trong đó có cả chuỗi **tiếng Việt viết cứng** → bản tiếng Anh sẽ hiện tiếng Việt |
 | **T82** hộp thoại gọn · **T83** vẽ lại biểu đồ níu dây | Hàng chờ, chưa mở | |
 | **T84** marketing / quảng cáo | Hàng chờ | **Không quảng cáo thật trên máy dev** |
@@ -114,6 +115,60 @@ Chụp màn hình vẫn cần, nhưng chỉ để soi **tràn chữ**, không ph
 | **Xung đột từ vựng `dải` ↔ `bè`.** `docs/TU-NGU.md` chốt **TGTrack = "Bè"**, cấm gọi "dải". Nhưng `strings.xml` gọi track là **"Dải"** ở 10+ chỗ, đồng thời gọi **voice** là **"Bè"**. Vậy "bè" đang chỉ hai thứ khác nhau. T92 **theo đúng cái đang chạy trong app** (track = Dải, voice = Bè) để app nhất quán với chính nó, và để chủ dự án quyết | T92 |
 | `grace_dlg_fret_label` ghi **"Phím đàn:"**, trong khi `TU-NGU.md` chốt `fret` = **"Ngăn"** và cấm gọi "phím" | T92 |
 | `action_set_duration_division_type` = **"Chùm ba"** dùng làm nhãn chung cho mọi loại chùm (3…13). Nhãn đúng phải là "Chùm nốt" | T92 |
+
+## T96 — XONG 06/12, gỡ hẳn iText và chữa luôn lỗi mất dấu tiếng Việt
+
+Xem QĐ2. `itextpdf` 5.5.13 theo **AGPLv3** là thứ duy nhất thật sự chặn phát hành
+thương mại. Thay bằng `android.graphics.pdf.PdfDocument` + `Canvas`/`Paint`/`Path`
+/`Typeface` — **không thêm phụ thuộc nào**, nên không sinh vấn đề giấy phép mới.
+
+**Đo được trên máy thật (Tab S10 FE, bài thử 36 ô nhịp, có lời tiếng Việt):**
+
+| Phép thử | Kết quả |
+|---|---|
+| iText còn trong mã nguồn | **0** (chỉ còn tên trong 3 dòng chú thích) |
+| iText còn trong APK | **0 lần** trong cả 33 tệp `.dex`; `android/graphics/pdf/PdfDocument` thì có |
+| Cỡ APK | 33,77 MB → **32,30 MB**, nhẹ đi **1,47 MB** (đo thật, không suy từ cỡ jar) |
+| Số trang PDF | 6 trang, **bằng đúng bản cũ** |
+| Bản nhạc có lộn ngược không | **Không.** Tiêu đề trên, số trang dưới phải, đúng chiều |
+| Dấu tiếng Việt | **Đây là phần được nhất.** Xem bên dưới |
+| Lệch vị trí so với bản cũ | **+1 đến +3 điểm** trên 80 đoạn chữ — chỉ là chênh lệch tự nhiên giữa hai bộ chữ |
+
+**Bản cũ xuất PDF HỎNG mà chưa ai biết.** `PDFFont` ép bảng mã `BaseFont.CP1252`,
+bảng này không có chỗ cho chữ Việt, nên iText **âm thầm bỏ hẳn** mọi ký tự nó
+không mã hoá được. Đo trên cùng một bài:
+
+- Tiêu đề: bản cũ ra `HOA N KHÔNG MÀU` (mất chữ "Ở") · bản mới `HOA NỞ KHÔNG MÀU`
+- Lời: bản cũ ra `Ch là ni nh mãi ng / sau cuc tình ã / l.` · bản mới
+  `Chỉ là nỗi nhớ mãi đứng / sau cuộc tình đã / lỡ.`
+
+Tức là tính năng xuất PDF **vốn vô dụng với người dùng Việt**. Gỡ iText chữa luôn.
+
+**Một lỗi tôi tự gây ra rồi tự bắt được.** Bản Agent giao đổi phép đo chữ sang quy
+ước của `TGPainterImpl` (ascent **âm**, theo điểm). Quy ước đó đúng cho màn hình,
+nhưng **bộ dàn trang bản in** đã được căn theo quy ước cũ của iText (ascent
+**dương**). Hậu quả đo được: tiêu đề tụt lên `y = -3,2` tức **tràn khỏi mép giấy,
+cắt mất dấu**, và tên hợp âm chui vào trong khung thế bấm (lệch −11,9). Đã sửa
+bằng cách đảo dấu trong `getFMAscent()` và trả `getFMHeight()`/`getFMMiddleLine()`
+về đúng công thức cũ. Sau khi sửa, tiêu đề nằm ở `y = 13,5` (bản cũ 9,5).
+
+**BẪY 62 — cài lại APK là xoá phiên làm việc.** Lần so sánh đầu tiên của tôi **vô
+giá trị**: sau khi `adb install -r` bản cũ, app mở lại thành bài trống "Chưa có
+tên." ♩=120, nên bản PDF "cũ" tôi đem ra so chỉ là một trang giấy trắng. Suýt nữa
+tôi kết luận bản cũ hỏng hoàn toàn. **Luật: sau mỗi lần cài lại, phải chụp thanh
+tiêu đề để chứng minh đang mở đúng bài, trước khi đo bất cứ thứ gì.** Đây đúng là
+luật tôi đã tự viết ở T88 mà vẫn sa vào lần nữa.
+
+**Phụ thu:** xuất PDF **không bị trừ** vào giới hạn 3 lần lưu/ngày (đã đọc
+`save_limit.xml` trước và sau: không đổi). Bỏ `getFMDescent()` vì không ai gọi.
+
+### Nợ mới từ T96
+
+| Món nợ | Vì sao |
+|---|---|
+| **Chưa thật sự mở mã nguồn cho người dùng.** LGPL đòi người cài app được lấy mã phần kế thừa. `NOTICE` + `LICENSE.LGPL-2.1` đã có, nhưng đường để người dùng **lấy mã** thì chưa | QĐ2 |
+| Chưa chạy `assembleRelease` (ProGuard/R8) sau khi gỡ thư viện | T96 |
+| `drawImage` trong `PDFPainter` vẫn là hàm rỗng như trước — PDF không có ảnh nào | T96, vốn có từ trước |
 
 ## T94 — ghi công TuxGuitar, CHẶN PHÁT HÀNH
 

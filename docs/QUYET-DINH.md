@@ -10,6 +10,45 @@ File này do Claude (vai điều phối) giữ. Agent làm nhiệm vụ **không
 
 ---
 
+## QĐ2 — Chiến lược giấy phép: sống chung với LGPL, cắt sạch AGPL (06/12/2026)
+
+**Vấn đề.** Chủ dự án hỏi thẳng: *"nếu vậy kế hoạch marketing thương mại không
+được sao?"* Câu hỏi nảy ra sau khi T94 phát hiện app không ghi công TuxGuitar.
+
+**Sự thật đã kiểm, không phải phỏng đoán.** 1259 tệp `.java`, gói đã đổi tên từ
+`org.herac.tuxguitar` sang `app.chickenguitar`, tệp như `TGSong.java` còn ghi
+ngày tạo `23-nov-2005`. Đây là **bản rẽ nhánh thật** của TuxGuitar, tức tác phẩm
+phái sinh, không phải chỉ gọi thư viện từ bên ngoài.
+
+**Đã chốt — hai điều tách bạch:**
+
+1. **LGPL-2.1 không cấm bán.** Được bán app, bán Premium, chạy quảng cáo, thu
+   tiền trên Google Play. LGPL không nói gì về tiền. Cái nó đòi là **mã nguồn
+   phần kế thừa** phải mở cho người dùng. Vì đây là bản rẽ nhánh nên phần phải
+   mở gần như là toàn bộ mã hiện tại. **Chấp nhận.**
+2. **AGPLv3 thì không sống chung được.** `itextpdf` 5.5.13 theo AGPLv3, đòi
+   **toàn bộ** tác phẩm kết hợp mang AGPL, kể cả với người dùng qua mạng. Đây mới
+   là thứ xung khắc thật với phát hành thương mại → **gỡ, thành T96**, ưu tiên
+   trên cả T82/T83/T95.
+
+**Đã loại:** đổi sang một thư viện PDF khác có giấy phép dễ chịu (Apache/MIT).
+Vẫn là thêm một phụ thuộc, trong khi Android đã có sẵn `android.graphics.pdf.
+PdfDocument` làm đúng việc đó, không giấy phép, không tốn dung lượng APK.
+
+**Hệ quả phải chấp nhận:**
+
+1. **Không giữ được độc quyền mã.** Người khác lấy mã, đổi tên, đăng store cũng
+   được. Hào của dự án **không nằm ở mã**, mà ở bản dịch và từ vựng nhạc lý tiếng
+   Việt, thương hiệu, kênh hỗ trợ, tài khoản và máy chủ. Ai định dựng kế hoạch
+   kinh doanh dựa trên "mã là bí mật" thì sai ngay từ đầu.
+2. **Phải thật sự mở mã khi phát hành** — kèm giấy phép LGPL. `NOTICE` và
+   `LICENSE.LGPL-2.1` đã có từ T94, nhưng *đưa mã cho người dùng* là việc còn nợ.
+3. Mọi phụ thuộc thêm vào về sau **phải soát giấy phép trước khi thêm**. Cấm
+   AGPL và GPL; LGPL thì được nhưng kém hơn phương án không phụ thuộc.
+4. **Claude không phải luật sư.** Trước ngày bật thu tiền thật, nên hỏi luật sư
+   đúng hai chữ "LGPL" và "AGPL". Mục này là ghi chép kỹ thuật, không phải tư vấn
+   pháp lý.
+
 ## QĐ1 — Lớp kính hộp thoại đi theo chế độ sáng/tối (28/11/2026)
 
 **Vấn đề.** Tấm kính của hộp thoại là trong suốt, nên thứ nằm sau chữ chính là

@@ -1,12 +1,9 @@
 package app.chickenguitar.io.pdf;
 
-import java.io.IOException;
+import android.graphics.Typeface;
 
 import app.chickenguitar.ui.resource.UIFont;
 import app.chickenguitar.ui.resource.UIFontModel;
-
-import com.itextpdf.text.DocumentException;
-import com.itextpdf.text.pdf.BaseFont;
 
 public class PDFFont extends UIFontModel implements UIFont {
 
@@ -32,13 +29,13 @@ public class PDFFont extends UIFontModel implements UIFont {
 		return this.disposed;
 	}
 
-	public BaseFont createHandle() {
-		try {
-			return BaseFont.createFont(this.getName(), BaseFont.CP1252, BaseFont.NOT_EMBEDDED);
-		} catch (DocumentException e) {
-			throw new PDFRuntimeException(e.getMessage(), e);
-		} catch (IOException e) {
-			throw new PDFRuntimeException(e.getMessage(), e);
+	// Typeface xu ly Unicode san, khong con bi gioi han bang ma CP1252 nhu BaseFont cua iText
+	public Typeface createHandle() {
+		int style = (this.isBold() ? Typeface.BOLD : 0) | (this.isItalic() ? Typeface.ITALIC : 0);
+		Typeface typeface = Typeface.create(this.getName(), style);
+		if( typeface == null ) {
+			typeface = Typeface.defaultFromStyle(style);
 		}
+		return typeface;
 	}
 }

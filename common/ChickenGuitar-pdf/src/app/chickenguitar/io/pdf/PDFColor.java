@@ -1,9 +1,9 @@
 package app.chickenguitar.io.pdf;
 
+import android.graphics.Color;
+
 import app.chickenguitar.ui.resource.UIColor;
 import app.chickenguitar.ui.resource.UIColorModel;
-
-import com.itextpdf.text.BaseColor;
 
 public class PDFColor extends UIColorModel implements UIColor {
 
@@ -29,7 +29,12 @@ public class PDFColor extends UIColorModel implements UIColor {
 		return this.disposed;
 	}
 
-	public BaseColor createHandle() {
-		return new BaseColor(Math.round(getRed()), Math.round(getGreen()), Math.round(getBlue()));
+	// tra ve mau dang so nguyen ARGB cua Android, thay cho BaseColor cua iText
+	public int createHandle() {
+		return this.createHandle(0xff);
+	}
+
+	public int createHandle(int alpha) {
+		return Color.argb(alpha, Math.round(getRed()), Math.round(getGreen()), Math.round(getBlue()));
 	}
 }

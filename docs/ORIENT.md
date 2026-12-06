@@ -1374,6 +1374,21 @@ nên ẢNH CHỤP MỘT BÀI CŨ KHÔNG PHẢI BẰNG CHỨNG LỖI. Đừng nê
 Git Bash nuốt đường dẫn `/sdcard/...` trong lệnh adb → dùng `//sdcard/...`.
 Gói trên máy là `com.jay.chickenguitar` (KHÔNG phải `app.chickenguitar.android.debug`).
 
+
+## BẪY 62 — `adb install -r` xoá phiên làm việc, app mở lại thành bài trống
+
+Sau khi cài lại APK, ChickenGuitar **không** khôi phục bài đang mở; nó mở một bài
+trống tên "Chưa có tên." ở ♩=120. Nhìn thoáng qua rất giống app vẫn đang mở bài cũ.
+
+Ngày 06/12 tôi so hai bản PDF cũ/mới để xem việc gỡ iText có làm hỏng gì không.
+Bản "cũ" ra một trang giấy gần trắng, và suýt nữa tôi kết luận "bản cũ hỏng hoàn
+toàn" — trong khi thật ra nó xuất đúng **bài trống** đang mở.
+
+**Luật: sau mỗi lần `adb install`, chụp thanh tiêu đề để chứng minh đang mở đúng
+bài, TRƯỚC khi đo bất cứ thứ gì.** Đây là cùng một căn bệnh với luật đã ghi ở T88
+(phải chụp nút Phát trước và sau mỗi đợt đo nhịp) — chứng minh trạng thái trước,
+rồi mới đo.
+
 ## BẪY 58d — ƯU TIÊN CÁP USB (chủ dự án chốt 06/12)
 
 > *"tôi vừa kết nối lại bằng cáp, nếu cáp tốt hơn thì bạn có thể chọn cáp, tuỳ bạn."*

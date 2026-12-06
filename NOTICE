@@ -30,9 +30,6 @@ Google Play Services (ads, auth)                   Android Software
 Kotlin coroutines (JetBrains)                      Apache License 2.0
 Apache Commons IO / Compress / Lang3               Apache License 2.0
 RevenueCat Purchases SDK                           MIT License
-iText PDF 5.5.13 and XML Worker                    GNU Affero General
-                                                   Public License v3
 
-NOTE: iText is licensed under the AGPLv3, which is not compatible with the
-intended distribution terms of this application. Its removal is tracked as
-an open task; this notice must be updated when the dependency is dropped.
+PDF export uses android.graphics.pdf.PdfDocument from the Android framework;
+no third-party PDF library is bundled.

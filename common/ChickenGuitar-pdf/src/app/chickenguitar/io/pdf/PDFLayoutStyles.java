@@ -5,9 +5,12 @@ import app.chickenguitar.ui.resource.UIColorModel;
 import app.chickenguitar.ui.resource.UIFontModel;
 import app.chickenguitar.util.TGContext;
 
-import com.itextpdf.text.pdf.BaseFont;
-
 public class PDFLayoutStyles extends TGLayoutStyles {
+
+	// ten ho font cua Android, thay cho cac hang so BaseFont cua iText
+	public static final String FONT_SERIF = "serif";
+
+	public static final String FONT_SANS_SERIF = "sans-serif";
 
 	public PDFLayoutStyles(TGContext context) {
 		PDFSettingsManager settingsMgr = PDFSettingsManager.getInstance(context);
@@ -40,14 +43,14 @@ public class PDFLayoutStyles extends TGLayoutStyles {
 
 		this.setLineWidths(new float[] {0, 1, 2, 3, 4, 5});
 		this.setDurationWidths(new float[] {18f, 18f, 16f, 15f, 14f});
-		this.setDefaultFont(new UIFontModel(BaseFont.TIMES_ROMAN, 8, false, false));
-		this.setNoteFont(new UIFontModel(BaseFont.TIMES_BOLD, 9, true, false));
-		this.setLyricFont(new UIFontModel(BaseFont.TIMES_ROMAN, 8, false, false));
-		this.setTextFont(new UIFontModel(BaseFont.TIMES_ROMAN, 8, false, false));
-		this.setGraceFont(new UIFontModel(BaseFont.TIMES_ROMAN, 8, false, false));
-		this.setChordFont(new UIFontModel(BaseFont.TIMES_ROMAN, 8, false, false));
-		this.setChordFretFont(new UIFontModel(BaseFont.TIMES_ROMAN, 8, false, false));
-		this.setMarkerFont(new UIFontModel(BaseFont.TIMES_ROMAN, 8, false, false));
+		this.setDefaultFont(new UIFontModel(FONT_SERIF, 8, false, false));
+		this.setNoteFont(new UIFontModel(FONT_SERIF, 9, true, false));
+		this.setLyricFont(new UIFontModel(FONT_SERIF, 8, false, false));
+		this.setTextFont(new UIFontModel(FONT_SERIF, 8, false, false));
+		this.setGraceFont(new UIFontModel(FONT_SERIF, 8, false, false));
+		this.setChordFont(new UIFontModel(FONT_SERIF, 8, false, false));
+		this.setChordFretFont(new UIFontModel(FONT_SERIF, 8, false, false));
+		this.setMarkerFont(new UIFontModel(FONT_SERIF, 8, false, false));
 		this.setForegroundColor(new UIColorModel(0x00,0x00,0x00));
 		this.setBackgroundColor(new UIColorModel(0xff,0xff,0xff));
 		this.setLineColor(new UIColorModel(0x00,0x00,0x00));
