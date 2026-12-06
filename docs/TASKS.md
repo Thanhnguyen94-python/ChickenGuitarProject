@@ -4886,10 +4886,20 @@ từ chối). Bảo đảm bằng đọc mã.
 
 ### Nợ mới
 
-1. **Phóng to KHÔNG chạy trong lúc nhạc đang phát, kể cả đã mở khoá.**
+1. ~~Phóng to không chạy khi đang phát~~ → **ĐÓNG 06/12: chủ dự án chốt GIỮ NGUYÊN.**
+   *"không chạy được khi đang phát, hiện tại tôi thấy đang đúng rồi."*
+   Đừng ai đem ra bàn lại. Chi tiết kỹ thuật giữ lại dưới đây để biết vì sao.
+
+   **Phóng to KHÔNG chạy trong lúc nhạc đang phát, kể cả đã mở khoá.**
    `isScaleActionAvailable()` = `!editorLocked && !MidiPlayer.isRunning()` — đó là
    **trục thứ hai** mà T89 cố ý tách khỏi bảng, nên không tự sửa. Hệ quả: mở khoá
    mà **đã dừng nhạc** thì phóng được; **đang phát** thì không. Câu của chủ dự án
    không nói rõ trường hợp nào. **Cần chủ dự án quyết.**
 2. Vùng chạm 48dp đúng ở máy này; màn 360dp bảng thu nhỏ còn ~44dp (cùng mức
    nhượng bộ T31b đã chấp nhận).
+
+
+## T87b — CHỦ DỰ ÁN ĐÃ XÁC NHẬN TRÊN MÁY (06/12)
+
+*"tôi đã kiểm tra hoạt động OK"* — gồm cả **phóng hai ngón**, thứ duy nhất tôi
+không tự thử được (máy không root). Nợ “chưa kiểm được” của T87b **đóng**.
