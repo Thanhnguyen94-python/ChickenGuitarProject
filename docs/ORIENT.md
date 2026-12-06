@@ -1373,3 +1373,40 @@ nên ẢNH CHỤP MỘT BÀI CŨ KHÔNG PHẢI BẰNG CHỨNG LỖI. Đừng nê
 `adb` không nằm trong PATH mặc định: `export PATH="$PATH:/c/Users/THANH/AppData/Local/Android/Sdk/platform-tools"`.
 Git Bash nuốt đường dẫn `/sdcard/...` trong lệnh adb → dùng `//sdcard/...`.
 Gói trên máy là `com.jay.chickenguitar` (KHÔNG phải `app.chickenguitar.android.debug`).
+
+## BẪY 60 — CHỈ ĐƯỢC TEST TRÊN MỘT BÀI DUY NHẤT (chủ dự án chốt 06/12)
+
+> *"bài đó tôi đã sửa lỗi hiển thị Tiếng Việt. bây giờ dùng bài đó làm bài hát
+> test. các bài khác chưa sửa thì không được dùng test tránh nhầm lẫn."*
+
+**Bài test duy nhất:**
+
+```
+/sdcard/ChickenGuitar-Test/hoa nở không màu.cg
+```
+
+Chủ dự án tự tay sửa lỗi hiển thị tiếng Việt cho bài này rồi lưu lại 06/12/2026.
+Đã kiểm: tiêu đề `HOA NỞ KHÔNG MÀU` và toàn bộ lời đủ dấu, tệp dạng NFC sạch.
+Trong thư mục có sẵn tệp `DOC-TRUOC-KHI-TEST.txt` nhắc lại luật này ngay trên máy.
+
+**CẤM dùng để test:**
+
+| Chỗ | Vì sao |
+|---|---|
+| `/sdcard/Download/*.cg` (13 tệp) | Tài sản chủ dự án, **bất khả xâm phạm**. Đếm trước và sau mỗi phiên, phải luôn là 13 |
+| `/sdcard/Download/Zalo/ChickenGuitar_new/` (**43 tệp**, mới biết 06/12) | **Chưa sửa lỗi tiếng Việt.** Test trên đó sẽ ra kết luận sai |
+
+**Bản `.gp5` gốc của chính bài test** vẫn nằm trong thư mục Zalo đó
+(`HOA NỞ KHÔNG MÀU.gp5`, ngày 01/05/2026) — **đừng mở bản đó**. Định dạng `.gp5`
+làm mất chữ tiếng Việt hai dấu lúc đọc vào, nên mở nó ra là quay lại đúng dữ liệu
+hỏng. Luôn dùng bản `.cg`.
+
+**Vì sao chuyện này quan trọng hơn nó trông:** trước 06/12 các Agent test trên bài
+bất kỳ đang mở sẵn, rồi nhìn thấy chữ mất dấu và **tưởng là lỗi mã**. Tôi đã nêu
+nhầm đúng chuyện đó với chủ dự án một lần. Chữ mất dấu trên một bài CŨ là **dữ
+liệu sai**, không phải bằng chứng lỗi.
+
+**Lưu ý khi cài bản thử:** cài APK là giết tiến trình, và app **không khôi phục
+bài đang mở sau khi khởi động lại** (`files/recovery` rỗng). Nên sau mỗi lần cài,
+phải **tự mở lại bài test** rồi mới đo — đừng đo trên bài trống "Chưa có tên."
+rồi kết luận "cuộn không có gì xảy ra".
