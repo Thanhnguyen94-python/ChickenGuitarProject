@@ -55,9 +55,9 @@ public class TGDialogUIUtils {
         //     nhung hop thoai mo thao tac thi sheet nhac cung cap nhat ngay, vi
         //     bi mo nen nguoi dung khong nhin thay su thay doi."
         //
-        //     Hop thoai CO Y chan thao tac (xac nhan xoa, dang xuat, go may,
-        //     hop dung toi tien) thi tu goi TGGlassWindow.applyBlocking() tai
-        //     chinh no. Dat o day la ap cho tat ca - dung cai vua phai bo.
+        //     T90: ke ca hop thoai CO Y chan thao tac (xac nhan xoa, dang
+        //     xuat, go may, hop dung toi tien) cung KHONG lam mo nua. Duong
+        //     lam mo (TGGlassWindow.applyBlocking) da bi xoa han.
         TGGlassWindow.applyPlain(dialog);
 
         // 3. Giới hạn Chiều cao tối đa (Max Height)

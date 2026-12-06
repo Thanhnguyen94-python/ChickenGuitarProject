@@ -15,6 +15,21 @@
 	-->
 	<style name="AppBaseTheme" parent="Theme.Material3.DayNight.NoActionBar">
 		<item name="android:alertDialogTheme">@style/MyCustomAlertDialogTheme</item>
+		<!-- T90 - BAY TEN: dong tren la thuoc tinh cua HE THONG
+		     (android.R.attr.alertDialogTheme). AlertDialog.Builder cua AppCompat
+		     (androidx.appcompat.app.AlertDialog) KHONG doc no - no doc thuoc tinh
+		     cua thu vien, ten y nguyen nhung KHONG co tien to `android:`. Hai ten
+		     khac nhau dung 8 ky tu va Android khong bao loi, nen truoc T90 moi hop
+		     thoai dung AppCompat ma khong truyen theme (TGConfirmDialog,
+		     TGChooserDialog, TGBrowserSettingsMountPointDialog, TGPickStroke...,
+		     TGOpenDocumentAction, TGSaveDocument(As)Action, TGMainDrawer,
+		     LoginActivity) lang le roi ve @style/ThemeOverlay.Material3.Dialog.Alert
+		     cua Material - noi PHU TOI dang BAT. Do la 9 cho ro ri lam mo nen.
+		     Da do trong material-1.12.0: Base.V14.Theme.Material3.Light dat
+		     alertDialogTheme = ThemeOverlay.Material3.Dialog.Alert, va
+		     Base.ThemeOverlay.Material3.Dialog dat android:backgroundDimAmount.
+		     Giu nguyen dong `android:` o tren (co hop thoai cua he thong dung no). -->
+		<item name="alertDialogTheme">@style/TGDialog.AppCompatAlert</item>
 
 		<item name="colorPrimary">@color/colorPrimary</item>
 		<item name="colorOnPrimary">@color/onPrimary</item>
@@ -578,6 +593,16 @@
 
 	<!-- Ba ten goi cu - CUNG MOT kieu. Dung ten nao cung ra ket qua giong nhau;
 	     cho viet moi hay dung @style/MyCustomAlertDialogTheme. -->
+	<!-- T90: chi TAT PHU TOI cho cac hop thoai AppCompat khong truyen theme.
+	     CO Y khong tro `alertDialogTheme` vao MyCustomAlertDialogTheme: lam vay
+	     se doi luon bo goc, co nut, mau nhan, be rong toi thieu cua 9 hop thoai
+	     noi tren - tuc doi bo cuc, viec ma T90 khong duoc lam (xem muc 3 cua
+	     brief T90; viec do thuoc T82). Lop nay ke thua DUNG cai ma Material van
+	     tra ve cho chung, chi ghi de mot thuoc tinh duy nhat. -->
+	<style name="TGDialog.AppCompatAlert" parent="ThemeOverlay.Material3.Dialog.Alert">
+		<item name="android:backgroundDimEnabled">false</item>
+	</style>
+
 	<style name="MyCustomAlertDialogTheme" parent="TGDialog.Alert" />
 	<style name="MyCustomAlertDialogTheme_2" parent="TGDialog.Alert" />
 	<style name="MyCustomAlertDialogTheme_3" parent="TGDialog.Alert" />
