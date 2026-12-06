@@ -1321,3 +1321,30 @@ im lặng, không báo lỗi.
 **Luật: trước mỗi lần sửa tiếng Việt trong tài liệu, ĐO dạng của chính tệp đó
 ngay lúc ấy, đừng tra ghi chú.** Và luôn `assert` số lần khớp thay vì tin là có.
 Nếu chỉ nối thêm vào cuối tệp thì không vướng chuyện này.
+
+## BAY 58 - Noi may qua Wi-Fi: TEN MAY DOI, moi brief cu deu sai
+
+06/12/2026: cap USB cua chu du an hong. Chuyen sang go loi qua Wi-Fi. Ket noi
+duoc, nhung **ten dung de goi may da doi**:
+
+- Qua cap:  `adb -s R52Y509V2CY ...`
+- Qua Wi-Fi: `adb -s 192.168.120.80:37775 ...`
+
+Ten cu **khong con dung duoc**: `adb -s R52Y509V2CY shell echo` tra ve
+`device 'R52Y509V2CY' not found`. Moi brief tu T80 den T89 deu ghi ten cu - phai
+sua truoc khi giao viec, neu khong agent se tuong may khong cam.
+
+**Cach noi lai (may nay DA ghep noi tu truoc, khong can ma):**
+1. Tren tablet: Cai dat -> Tuy chon nha phat trien -> **bam vao CHU** "Go loi
+   qua Wi-Fi" (khong phai nut gat) -> doc dong "Dia chi IP va Cong".
+2. `adb connect <IP>:<cong>` roi `adb devices -l` de xac nhan.
+3. Doi chieu dung may: `adb -s <IP>:<cong> shell getprop ro.serialno` phai ra
+   `R52Y509V2CY`. **Luon lam buoc nay** - dia chi IP khong noi len may nao.
+
+**Cong DOI moi lan tat/bat go loi khong day hoac khoi dong lai may.** Thay
+`device not found` giua chung thi hoi lai chu du an so cong moi, dung doan.
+
+**Khong doan cong:** 5555 / 5037 / 39000 deu bi tu choi. "Connection refused"
+la tin TOT (hai may thay nhau, sai cong); "timed out" moi la hong mang.
+
+May: Galaxy Tab S10 FE (`SM_X520`, `gts10fewifi`), Android **16**.
