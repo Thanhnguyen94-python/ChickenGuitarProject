@@ -4475,3 +4475,78 @@ quy uoc khac nhac: not cao thi duoi quay xuong, not thap thi quay len. **Khong
 phai loi, ha xuong muc "co the bo qua".** Chi con mot ghi chu nho: o **dong
 giua** (cho ca hai huong deu hop le) not mo chon LEN con not that chon XUONG,
 nen vua nha tay thay duoi lat mot cai. Thuan tham my, sua khi nao tien tay.
+
+### T87a XONG 06/12/2026 - commit `cc60170`, da day
+
+Phoi canh la **phep bop 4 diem** (`Matrix.setPolyToPoly`) ap len anh dem; lop do
+toa do tinh theo toa do **chua bop**. `TGDepthRenderer` nay **nho nghich dao**
+cua ma tran vua dan va mo mot cong duy nhat `mapTouchToScore()`.
+`canPointAtScore()` rut gon con `mode != PLAY`.
+
+**Sai so con lai: <= 1 diem anh** o ca trai / giua / sat mep phai (1 diem anh la
+san do, vi `input tap` chi nhan so nguyen). Neu KHONG nghich dao thi lech
+**215px** o trai, **246px** o giua, **74px** o mep phai. May chu du an dang de
+phoi canh **manh nhat** (`rightScale ~ 0.644`, = `MIN_RIGHT_SCALE`).
+
+**Mot bay that da ne duoc:** phai **bo** lenh chan som `rightScale >= 0.999f`
+trong `TGSongView.paintPerspective`. Chan som thi cu cham **dau tien** ngay sau
+khi nguoi dung TAT phoi canh van bi doi toa do theo ma tran cu - loi im lang.
+Ai dua lenh chan do lai la bay quay lai ngay. Javadoc da ghi canh bao tai cho.
+
+**Tien de cua toi bi bac:** toi canh bao "nghi van lech nua bac se gay hai khi
+mo cua cham". **Sai** - duong con tro o Xem di qua `TGSongViewAxisSelector`,
+chi dung `measure.getPosX()`/`beat.getPosX()`, **khong goi** `TGHitTester`.
+Ba cho goi `TGHitTester` deu bi `canEdit()` chan -> chi song o Soan, noi phoi
+canh von tat. Duong T11 va nghi van nua bac **van ngu yen**.
+
+**Toi tu kiem lai (ban dung tu cay nay, khong dung ban agent cai):** Xem +
+phoi canh bat, cham phach 1/5/8 -> con tro nhay dung ca ba; Soan T86 van chay,
+hoan tac diff = None; Phat cham van tro, diff = None. 13 tep `.cg` nguyen.
+
+#### No moi
+
+1. **"Them o nhip" KHONG hoan tac duoc qua phien app.** Them o nhip, app khoi
+   dong lai, bam "Huy buoc" 8 lan khong go duoc - phai dung "Bo o nhip". Ngan
+   xep hoan tac khong song qua lan khoi dong, **nhung ban nhap tu luu thi CO**.
+   Tuc la: nguoi dung sua bai -> app chet -> mo lai -> **bai da doi ma khong
+   hoan tac duoc**. Dang lo, khong thuoc T87a.
+2. **T69 (cham-mot-phat ra not) khong chay bang `input tap`** - ca ban cu lan
+   ban moi, giong nhau tung diem anh, nen **khong phai loi moi**. Co the do
+   `input tap` qua ngan so voi tay nguoi that. **Chu du an cham thu bang tay
+   mot cai de phan dinh.**
+3. **Chum hai ngon that chua thu duoc** (may khong root, `sendevent` bi tu
+   choi). Da thay bang doi muc phong qua chinh `TGSetLayoutScaleAction`.
+   Chu du an nen tu chum tay thu mot cai.
+
+## T90 - BO HAN LAM MO NEN SAU HOP THOAI (chu du an 06/12: *"bo lam mo nhe"*)
+
+Chu du an mo mot hop thoai trong luc agent chay va thay **van con lam mo nen**,
+trong khi ho da chot bo tu T60. Toi tra ma, ra **hai chuyen khac nhau**:
+
+**A. Nam hop CO Y giu lam mo** - `TGGlassWindow.applyBlocking()`: go thiet bi,
+dang xuat, **don o nhip**, **bo o nhip**, hop goi thue bao. Agent vua mo "Bo o
+nhip" de don ban thu, **rat co the day la cai chu du an thay**. T60 giu lai
+chung co chu y (viec kho dao nguoc / dinh tien).
+**Chu du an 06/12 noi "bo lam mo nhe" SAU KHI nghe giai thich ca hai truong
+hop** -> hieu la bo het, ke ca nam hop nay. Neu agent thay cach hieu nay sai
+thi DUNG va hoi, dung tu quyet.
+
+**B. RO RI THAT - ba hop khong di qua cong nao.** Chan lam mo co hai cong:
+bo chu de (`TGDialog.Alert` dat `android:backgroundDimEnabled=false`) va
+`TGDialogUIUtils.applyStandardSize -> TGGlassWindow.applyPlain()`.
+Ba hop nay khong qua cong nao: `TGConfirmDialog` (thoat app, xin quyen, nhieu
+trinh don), `TGChooserDialog`, `TGBrowserSettingsMountPointDialog`.
+
+**Goc re - BAY TEN THUOC TINH, dung loai bay da can du an nay truoc day:**
+`AppBaseTheme` (styles.xml:17) khai bao **`android:alertDialogTheme`** - ban cua
+**he thong**. Ba hop do dung `androidx.appcompat.app.AlertDialog.Builder`, ma
+AppCompat chi doc **`alertDialogTheme`** (KHONG co tien to `android:`). Hai ten
+khac dung tam ky tu, Android **khong bao loi**, no lang le roi ve chu de mac
+dinh cua thu vien - noi lam mo dang BAT.
+
+**Kiem the nao:** mo tung hop thoai tren may that, nen phia sau **ro nguyen**,
+khong toi di. Phai mo du: hop xac nhan thoat app, hop chon, bo o nhip, don o
+nhip, dang xuat. Chup anh tung cai.
+
+**KHONG thuoc viec nay:** khong doi noi dung hop thoai nao, khong doi co chu
+(T82 la viec rieng), khong dong `common/`.
