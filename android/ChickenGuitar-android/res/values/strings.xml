@@ -783,8 +783,9 @@
 	<string name="app_mode_play">Play</string>
 	<string name="app_mode_view_hint">View mode: the score cannot be changed. Tap Edit to make changes.</string>
 	<string name="app_mode_edit_hint">Edit mode: every editing gesture is live.</string>
-	<string name="app_mode_play_locked">Score touch is locked</string>
-	<string name="app_mode_play_hint">Play mode: everything is locked except the playback controls. Tap Edit to make changes.</string>
+	<string name="play_deck_lock_on">Locked</string>
+	<string name="play_deck_lock_off">Unlocked</string>
+	<string name="app_mode_play_hint">Play mode: the score cannot be changed. Tap the lock row on the deck to unlock scrolling, zoom and bar picking.</string>
 
 	<!-- T31: ban dieu khien che do Phat -->
 	<string name="play_deck_speed">%1$d%%  ♩=%2$d</string>

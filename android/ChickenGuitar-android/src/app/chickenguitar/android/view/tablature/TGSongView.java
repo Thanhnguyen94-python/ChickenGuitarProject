@@ -280,10 +280,17 @@ public class TGSongView extends View {
 		TGMeasureImpl measure = transportCache.getPlayMeasure();
 		TGBeatImpl beat = transportCache.getPlayBeat();
 		if (measure != null && measure.hasTrack(this.controller.getCaret().getTrack().getNumber())) {
-			if ((this.controller.getLayout().getStyle() & TGLayout.CONTINUOUS_SCROLL) != 0) {
-				this.moveScrollToCenter(measure, beat, visible);
-			} else {
-				this.moveScrollTo(measure, visible);
+			// T87b: DA MO KHOA thi vong tu cuon nay NHUONG DUONG. Khong nhuong
+			// thi nguoi dung vuot di dau cung bi nem ve not dang phat trong
+			// vong 16ms - cu vuot nhin nhu khong an gi, con chuc nang mo khoa
+			// thanh vo dung. Chi tat phan CUON; vung sang va den roi ben duoi
+			// van ve nhu cu, nguoi dung phai thay nhac dang chay den dau.
+			if (!this.isPlayUnlocked()) {
+				if ((this.controller.getLayout().getStyle() & TGLayout.CONTINUOUS_SCROLL) != 0) {
+					this.moveScrollToCenter(measure, beat, visible);
+				} else {
+					this.moveScrollTo(measure, visible);
+				}
 			}
 
 			// Vung sang tinh TAI DAY, tu chinh o nhip/not ma lop ve vua dung.
@@ -920,6 +927,20 @@ public class TGSongView extends View {
 			return false;
 		}
 		return !TGModeManager.getInstance(this.context).allowsAnyGesture();
+	}
+
+	/**
+	 * T87b - che do Phat dang MO KHOA? Dung cho dung mot viec: cho vong tu cuon
+	 * theo not dang phat nhuong duong (xem {@link #paintTablaturePlayMode}).
+	 *
+	 * <p>Khong dung cho quyen cham: cau do la {@link #isTouchLocked()}, va no di
+	 * qua bang cu chi.
+	 */
+	private boolean isPlayUnlocked() {
+		if (this.context == null) {
+			return false;
+		}
+		return TGModeManager.getInstance(this.context).isPlayUnlocked();
 	}
 
 	/**

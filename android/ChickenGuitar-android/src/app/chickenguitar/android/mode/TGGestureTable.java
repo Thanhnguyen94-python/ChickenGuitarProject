@@ -35,10 +35,19 @@ package app.chickenguitar.android.mode;
  * ({@code TGSongViewController.isScaleActionAvailable} /
  * {@code isScrollActionAvailable} van giu nguyen vai tro do).
  *
- * <h3>Cho san cho T87b (nut mo khoa)</h3>
- * "Mo khoa o che do Phat" se la: hang PLAY muon tam hang VIEW. Mot cho sua duy
- * nhat o day, khong phai rai co "dang mo khoa" ra bon noi. Dung thay the viec do
- * bang cach noi long tung o mot.
+ * <h3>T87b - nut mo khoa: hang PLAY MUON hang VIEW</h3>
+ * Da lam, dung nhu cho san o day: xem
+ * {@link #allows(TGAppMode, TGGesture, boolean)}. Mo khoa KHONG them o nao vao
+ * bang - no chi doi CHE DO DUOC TRA CUU tu PLAY sang VIEW. Nho vay khong o nao
+ * bi noi long rai rac, va cau "mo khoa khong phai la cho sua" tu dung: hang
+ * VIEW von da KHONG cho ca bon cu chi sua (cham mot phat ra not, nhan giu keo
+ * ngan, keo tu vong chon not, quet chon), nen muon NGUYEN hang do thi khong the
+ * lot mot cu chi sua nao vao che do Phat. Them hay bot so voi hang VIEW la pha
+ * dung tinh chat do - dung lam.
+ *
+ * <p>Trang thai "dang mo khoa" song o {@link TGModeManager}, khong o day: bang
+ * la mot hang so, con mo khoa la trang thai luc chay va phai tat moi lan doi
+ * che do.
  *
  * <p><b>Luat:</b> khong noi nao duoc tu ket luan ve che do nua. Noi nao can biet
  * thi hoi {@link TGModeManager#allows(TGGesture)}.
@@ -90,6 +99,19 @@ public final class TGGestureTable {
 	}
 
 	/**
+	 * T87b - cau hoi co ke theo trang thai mo khoa. <b>Day la CHO SUA DUY NHAT
+	 * cua viec mo khoa trong toan bo du an.</b>
+	 *
+	 * @param playUnlocked nguoi dung da bam nut mo khoa o ban dieu khien Phat.
+	 *                     Chi co nghia khi {@code mode == PLAY}; o hai che do
+	 *                     kia khong anh huong gi (khong co gi dang khoa de ma
+	 *                     mo). Luc do hang PLAY muon nguyen hang VIEW.
+	 */
+	public static boolean allows(TGAppMode mode, TGGesture gesture, boolean playUnlocked) {
+		return allows(lookupMode(mode, playUnlocked), gesture);
+	}
+
+	/**
 	 * Che do nay co con cu chi NAO song khong?
 	 *
 	 * <p>Dung cho cho chan som nhat - {@code TGSongView.onTouchEvent}. Hoi bang
@@ -103,5 +125,18 @@ public final class TGGestureTable {
 			}
 		}
 		return false;
+	}
+
+	/** T87b - ban co ke mo khoa cua {@link #allowsAny(TGAppMode)}. */
+	public static boolean allowsAny(TGAppMode mode, boolean playUnlocked) {
+		return allowsAny(lookupMode(mode, playUnlocked));
+	}
+
+	/**
+	 * Hang nao cua bang duoc tra cuu. Mo khoa o Phat = tra cuu hang VIEW; moi
+	 * truong hop khac = tra cuu dung hang cua che do dang o.
+	 */
+	private static TGAppMode lookupMode(TGAppMode mode, boolean playUnlocked) {
+		return ((playUnlocked && mode == TGAppMode.PLAY) ? TGAppMode.VIEW : mode);
 	}
 }

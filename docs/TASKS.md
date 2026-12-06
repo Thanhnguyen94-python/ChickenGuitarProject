@@ -4827,3 +4827,69 @@ Hai tệp thử của tôi đã xoá. 13 tệp `.cg` ở Download nguyên vẹn,
    không chạm tới được); nhà cung cấp không cho đổi tên (Drive) nên đường cảnh
    báo chưa chạy lần nào; lưu đè lên tệp cùng tên.
 6. Bản sửa chưa có test tự động.
+
+## T87b — XONG 06/12, nút mở khoá ở chế độ Phát
+
+> *"khi người dùng bấm mở khoá để điều khiển thì: có thể zoom, có thể vuốt 1 ngón
+> để tìm đến measure cần xem hoặc cần bắt đầu (A) và chọn A."*
+
+**T89 trả công ngay tại đây.** Mở khoá **không thêm một ô nào** vào bảng cử chỉ —
+nó chỉ đổi **hàng được tra cứu** từ PLAY sang VIEW. Nhờ vậy câu "mở khoá không
+phải là cho sửa" **tự đúng về mặt cấu trúc**: hàng VIEW vốn đã KHÔNG cho cả bốn
+cử chỉ sửa, nên mượn nguyên hàng đó thì không thể lọt cử chỉ sửa nào vào Phát.
+Chỗ sửa của việc mở khoá: **đúng một hàm** `TGGestureTable.allows(mode, gesture, playUnlocked)`.
+
+### Đã làm (6 tệp)
+
+- `mode/TGGestureTable.java` — bản có kể trạng thái mở khoá; `lookupMode()` đổi hàng.
+- `mode/TGModeManager.java` — cờ `playUnlocked`, **xoá mỗi lần đổi chế độ**.
+- `view/play/TGPlayDeckView.java` — hàng khoá bấm được, hai dạng ổ khoá, vết nhấn.
+- `view/tablature/TGSongView.java` — tự cuộn theo nốt đang phát **nhường đường**
+  khi mở khoá (chỉ tắt phần CUỘN; vùng sáng và nốt đỏ vẫn chạy).
+- Hai tệp chuỗi.
+
+### Tiền đề brief tôi sai / thiếu
+
+- **Vùng chạm thiếu thật:** `lockRowHeight()` 20dp → vùng chạm chỉ **42dp**. Đã nới
+  hàng lên 26dp cho đủ 48dp, **không phóng to hình vẽ hay chữ**.
+- `allowsAnyGesture()` **không tự nhường đường**; vẫn phải truyền cờ xuống. Một
+  chỗ sửa, nhưng không phải "không đụng gì" như tôi viết.
+- Bài test **36 ô nhịp**, không phải 35.
+- **(C) A/B không phải sửa gì** — `TGTransport.getFocusMeasureNumber()` khi không
+  phát đã lấy thẳng `caret.getMeasure()` từ T31.
+
+### Chủ dự án chốt chữ trên nút (06/12)
+
+Chỉ "Khoá" / "Mở khoá", không câu dài. `app_mode_play_locked` **xoá hẳn**; thay
+bằng `play_deck_lock_on` / `play_deck_lock_off`. Câu dài giữ ở `app_mode_play_hint`,
+đã sửa cho đúng sự thật mới. Cả hai tệp chuỗi, giá trị tiếng Việt dạng NFC (BẪY 59).
+
+### Tôi tự kiểm trên máy (bản tôi tự dựng, bài test 36 ô)
+
+| Phép thử | Kết quả |
+|---|---|
+| Bấm hàng khoá | ổ khoá xám-đóng → **xanh-bật quai**, chữ "Khoá" → "Mở khoá" |
+| **Mở khoá: nhấn giữ 1,3s rồi kéo** | **0 điểm ảnh đổi** — KHÔNG ra nốt |
+| Đối chứng: vuốt một ngón khi mở khoá | **116.363 điểm ảnh** — cuộn thật, sự kiện CÓ tới view |
+| Mở khoá: chạm ô nhịp | con trỏ nhảy, bảng ghi "Bắt đầu từ ô 4" |
+| Mở khoá: bấm A | **"Lặp ô 4–36"** — đúng ô con trỏ |
+| Khoá lại: vuốt | **0 điểm ảnh** — trở về y hệt |
+| Rời Phát → Xem → về Phát | **khoá trở lại**, không nhớ trạng thái |
+
+Mốc lặp A đã trả về "Cả bài · 36 ô". 13 tệp `.cg` nguyên vẹn, thư mục test nguyên
+si, máy trả nguyên trạng, không lưu bài.
+
+### CẦN CHỦ DỰ ÁN XÁC NHẬN BẰNG TAY
+
+**Phóng hai ngón** — không mô phỏng được bằng adb (máy không root, `sendevent` bị
+từ chối). Bảo đảm bằng đọc mã.
+
+### Nợ mới
+
+1. **Phóng to KHÔNG chạy trong lúc nhạc đang phát, kể cả đã mở khoá.**
+   `isScaleActionAvailable()` = `!editorLocked && !MidiPlayer.isRunning()` — đó là
+   **trục thứ hai** mà T89 cố ý tách khỏi bảng, nên không tự sửa. Hệ quả: mở khoá
+   mà **đã dừng nhạc** thì phóng được; **đang phát** thì không. Câu của chủ dự án
+   không nói rõ trường hợp nào. **Cần chủ dự án quyết.**
+2. Vùng chạm 48dp đúng ở máy này; màn 360dp bảng thu nhỏ còn ~44dp (cùng mức
+   nhượng bộ T31b đã chấp nhận).

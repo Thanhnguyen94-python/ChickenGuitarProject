@@ -759,8 +759,9 @@
 	<string name="app_mode_play">Phát</string>
 	<string name="app_mode_view_hint">Chế độ Xem: không sửa được bản nhạc. Chạm Soạn để sửa.</string>
 	<string name="app_mode_edit_hint">Chế độ Soạn: mọi cử chỉ sửa nhạc đều sống.</string>
-	<string name="app_mode_play_locked">Đã khoá chạm vào bản nhạc</string>
-	<string name="app_mode_play_hint">Chế độ Phát: khoá hết trừ nút điều khiển phát. Chạm Soạn để sửa.</string>
+	<string name="play_deck_lock_on">Khoá</string>
+	<string name="play_deck_lock_off">Mở khoá</string>
+	<string name="app_mode_play_hint">Chế độ Phát: không sửa được bản nhạc. Chạm hàng khoá trên bảng điều khiển để mở cuộn, phóng to và chọn ô nhịp.</string>
 
 	<!-- T31: ban dieu khien che do Phat -->
 	<string name="play_deck_speed">%1$d%%  ♩=%2$d</string>

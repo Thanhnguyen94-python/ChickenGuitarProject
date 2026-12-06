@@ -47,6 +47,19 @@ public class TGModeManager {
 	private boolean continuousScrollRestore;
 	private boolean continuousScrollForced;
 
+	/**
+	 * T87b - nguoi dung da bam nut mo khoa o ban dieu khien Phat.
+	 *
+	 * <p><b>KHONG song sot qua mot lan doi che do</b> (xem {@link #setMode}): mo
+	 * khoa la mot hanh dong co chu y cho lan nay, khong phai mot tuy chon duoc
+	 * nho. Roi Phat roi vao lai la khoa tro lai.
+	 *
+	 * <p>Co nay khong phai "duoc sua". No chi lam bang cu chi tra cuu hang VIEW
+	 * thay cho hang PLAY - xem {@link TGGestureTable}. Hang VIEW khong co cu chi
+	 * sua nao, nen mo khoa roi van khong dat duoc not.
+	 */
+	private boolean playUnlocked;
+
 	private TGModeManager(TGContext context) {
 		this.context = context;
 		this.mode = TGAppMode.VIEW;
@@ -94,7 +107,7 @@ public class TGModeManager {
 	 * ve cung mot he toa do truoc khi hoi o nhip.
 	 */
 	public boolean allows(TGGesture gesture) {
-		return TGGestureTable.allows(this.mode, gesture);
+		return TGGestureTable.allows(this.mode, gesture, this.playUnlocked);
 	}
 
 	/**
@@ -102,7 +115,35 @@ public class TGModeManager {
 	 * {@link TGGestureTable#allowsAny(TGAppMode)}.
 	 */
 	public boolean allowsAnyGesture() {
-		return TGGestureTable.allowsAny(this.mode);
+		return TGGestureTable.allowsAny(this.mode, this.playUnlocked);
+	}
+
+	/**
+	 * T87b - dang o che do Phat VA da mo khoa?
+	 *
+	 * <p>Hoi cau nay khi can biet "nguoi dung dang tu dieu khien khung nhin" -
+	 * cu the la de vong TU CUON theo not dang phat nhuong duong
+	 * ({@code TGSongView.paintTablaturePlayMode}). <b>Dung hoi cau nay de quyet
+	 * dinh mot cu chi co song khong</b> - cu chi hoi {@link #allows(TGGesture)},
+	 * neu khong la quay lai dung canh "rai co mo khoa ra bon noi" ma T89 vua
+	 * dap bo.
+	 */
+	public boolean isPlayUnlocked() {
+		return (this.mode == TGAppMode.PLAY && this.playUnlocked);
+	}
+
+	/**
+	 * Bam nut mo khoa / khoa lai tren ban dieu khien Phat.
+	 *
+	 * @return trang thai sau khi bam.
+	 */
+	public boolean togglePlayUnlocked() {
+		if( this.mode != TGAppMode.PLAY ) {
+			return false;
+		}
+		this.playUnlocked = !this.playUnlocked;
+		this.redraw();
+		return this.playUnlocked;
 	}
 
 	/**
@@ -153,6 +194,9 @@ public class TGModeManager {
 		}
 		TGAppMode previous = this.mode;
 		this.mode = next;
+		// T87b: moi lan doi che do la mat trang thai mo khoa. Doi ngay o day, de
+		// cac listener ben duoi (ban dieu khien Phat) ve lai theo trang thai moi.
+		this.playUnlocked = false;
 
 		if( previous == TGAppMode.EDIT ) {
 			this.cancelPendingEdit();
@@ -172,6 +216,7 @@ public class TGModeManager {
 	public void reset() {
 		this.mode = TGAppMode.VIEW;
 		this.continuousScrollForced = false;
+		this.playUnlocked = false;
 	}
 
 	/**

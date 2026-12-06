@@ -101,6 +101,8 @@ public class TGPlayDeckView extends View implements TGModeListener {
 	private boolean playing;
 	private boolean metronome;
 	private int pressedButton = -1;
+	/** T87b: ngon tay dang de tren hang khoa (chi de ve phan hoi cham). */
+	private boolean lockPressed;
 
 	/** T31: trang thai cua hang toc do + hang doan lap. */
 	private int speedPercent = 100;
@@ -236,9 +238,16 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		return Math.max(buttons, text);
 	}
 
+	/**
+	 * T87b: do CA HAI dong chu (dang khoa / da mo khoa) va lay dong dai hon.
+	 * Do mot dong roi bam mo khoa la dong kia dai ra va bi cat cut - dung loi ma
+	 * logcat khong he bao.
+	 */
 	private float lockRowWidth() {
 		float glyphSize = this.dp(7f);
-		return (this.textPaint.measureText(this.getContext().getString(R.string.app_mode_play_locked)) + (glyphSize * 2f) + this.dp(8f));
+		float locked = this.textPaint.measureText(this.getContext().getString(R.string.play_deck_lock_on));
+		float unlocked = this.textPaint.measureText(this.getContext().getString(R.string.play_deck_lock_off));
+		return (Math.max(locked, unlocked) + (glyphSize * 2f) + this.dp(8f));
 	}
 
 	private float deckHeight() {
@@ -330,8 +339,23 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		return this.dp(56f);
 	}
 
+	/**
+	 * T87b - 20dp -> 26dp. Hang khoa gio la mot NUT BAM, nen vung cham phai du
+	 * 48dp (luat app-ui-touch). Vung cham la ca dai tu mep tren ban xuong het
+	 * khoang trong truoc hang toc do: {@code pad(16) + 26 + khe(6) = 48dp}
+	 * (xem {@link #isInLockRow}).
+	 *
+	 * <p>Chi KHOANG CHO cao len 6dp - hinh o khoa van {@code dp(7f)} va chu van
+	 * 12.5dp, khong phong to mot net nao. Lam the vi phong hinh ve len cho du
+	 * 48dp se bien dong thong tin nen thanh thu to nhat tren ban dieu khien.
+	 *
+	 * <p><b>Vung cham khong phu thuoc vao do dai cua chu.</b> Chu rut con
+	 * "Khoá"/"Mở khoá" lam {@link #lockRowWidth()} ngan di, nhung chieu CAO
+	 * va be rong vung cham (ca be ngang ban) khong doi - do la ly do 48dp duoc
+	 * tinh bang chieu cao hang chu khong phai bang o chu nhat bao quanh chu.
+	 */
 	private float lockRowHeight() {
-		return this.dp(20f);
+		return this.dp(26f);
 	}
 
 	private float buttonSize(int index) {
@@ -594,18 +618,31 @@ public class TGPlayDeckView extends View implements TGModeListener {
 	 * sang len mau cam roi mo dan ve: dung luc do no MOI la thu dang duoc chu y.
 	 */
 	private void drawLockRow(Canvas canvas, float w) {
-		int color = COLOR_LOCK;
+		boolean unlocked = this.isUnlocked();
+		int color = (unlocked ? COLOR_ACCENT : COLOR_LOCK);
 		if( this.pulse > 0f ) {
-			color = blend(COLOR_LOCK, 0xFFFFB300, this.pulse);
+			color = blend(color, 0xFFFFB300, this.pulse);
 		}
+
+		// T87b: hang nay bam duoc, nen luc ngon tay de len phai co phan hoi.
+		// Ve mot vet nen mo thay vi doi mau chu: doi mau chu o day se danh nhau
+		// voi hai mau da co y nghia (xam = dang khoa, xanh = da mo khoa).
+		if( this.lockPressed ) {
+			this.buttonPaint.setStyle(Paint.Style.FILL);
+			this.buttonPaint.setColor(0x332F3A42);
+			this.rect.set(this.dp(8f), this.dp(6f), (w - this.dp(8f)), (this.pad() + this.lockRowHeight() + this.dp(6f)));
+			canvas.drawRoundRect(this.rect, this.dp(10f), this.dp(10f), this.buttonPaint);
+		}
+
 		this.textPaint.setColor(color);
 
-		String label = this.getContext().getString(R.string.app_mode_play_locked);
+		String label = this.getContext().getString(unlocked
+				? R.string.play_deck_lock_off : R.string.play_deck_lock_on);
 		float glyphSize = this.dp(7f);
 		float left = this.pad();
 		float cy = (this.pad() + (this.lockRowHeight() / 2f));
 
-		this.drawLockGlyph(canvas, (left + glyphSize), cy, glyphSize, color);
+		this.drawLockGlyph(canvas, (left + glyphSize), cy, glyphSize, color, unlocked);
 		canvas.drawText(label, (left + (glyphSize * 2f) + this.dp(8f)), (cy + this.dp(4.5f)), this.textPaint);
 
 		// Ben phai cung hang: dang lap o nhip nao, hoac bam phat se bat dau tu
@@ -621,7 +658,14 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		return (this.loopStart > 0 || this.loopEnd > 0);
 	}
 
-	private void drawLockGlyph(Canvas canvas, float cx, float cy, float r, int color) {
+	/**
+	 * Hinh o khoa. Than khoa khong doi; chi CAI QUAI doi (T87b).
+	 *
+	 * <p>Khoa dong: quai cam hai dau xuong than. Khoa mo: quai bat ra, chan
+	 * phai nhac len khoi than va nghieng sang trai - dung ky hieu o khoa mo moi
+	 * nguoi doc duoc, khong phai mot icon moi phai hoc.
+	 */
+	private void drawLockGlyph(Canvas canvas, float cx, float cy, float r, int color, boolean unlocked) {
 		this.glyphPaint.setColor(color);
 		this.glyphPaint.setStyle(Paint.Style.FILL);
 		this.rect.set((cx - r), (cy - (r * 0.15f)), (cx + r), (cy + (r * 1.1f)));
@@ -630,10 +674,18 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		this.glyphPaint.setStyle(Paint.Style.STROKE);
 		this.glyphPaint.setStrokeWidth(this.dp(1.5f));
 		this.path.reset();
-		this.path.moveTo((cx - (r * 0.55f)), (cy - (r * 0.1f)));
-		this.path.lineTo((cx - (r * 0.55f)), (cy - (r * 0.75f)));
-		this.path.quadTo(cx, (cy - (r * 1.7f)), (cx + (r * 0.55f)), (cy - (r * 0.75f)));
-		this.path.lineTo((cx + (r * 0.55f)), (cy - (r * 0.1f)));
+		if( unlocked ) {
+			// Quai mo: chan trai van cam vao than, than quai keo cao hon va chan
+			// phai dung lai tren than, lech sang trai.
+			this.path.moveTo((cx - (r * 0.55f)), (cy - (r * 0.1f)));
+			this.path.lineTo((cx - (r * 0.55f)), (cy - (r * 0.95f)));
+			this.path.quadTo((cx - (r * 0.15f)), (cy - (r * 2.1f)), (cx + (r * 0.3f)), (cy - (r * 1.25f)));
+		} else {
+			this.path.moveTo((cx - (r * 0.55f)), (cy - (r * 0.1f)));
+			this.path.lineTo((cx - (r * 0.55f)), (cy - (r * 0.75f)));
+			this.path.quadTo(cx, (cy - (r * 1.7f)), (cx + (r * 0.55f)), (cy - (r * 0.75f)));
+			this.path.lineTo((cx + (r * 0.55f)), (cy - (r * 0.1f)));
+		}
 		canvas.drawPath(this.path, this.glyphPaint);
 	}
 
@@ -722,6 +774,15 @@ public class TGPlayDeckView extends View implements TGModeListener {
 	public boolean onTouchEvent(MotionEvent event) {
 		int action = event.getActionMasked();
 		if( action == MotionEvent.ACTION_DOWN ) {
+			// T87b: hang khoa hoi TRUOC. No la hang tren cung va khong cham
+			// vung nao cua hai hang kia (isInSpeedRow bat dau dung o
+			// speedRowTop), nen them vao day khong lam hong hang toc do hay
+			// thanh doan lap.
+			if( this.isInLockRow(event.getY()) ) {
+				this.lockPressed = true;
+				this.invalidate();
+				return true;
+			}
 			// Ca hang toc do (cao 34dp, tu mep trai toi so phan tram) deu bat
 			// duoc cu keo, khong phai nham dung vao dau keo.
 			if( this.isInSpeedRow(event.getY()) ) {
@@ -754,6 +815,16 @@ public class TGPlayDeckView extends View implements TGModeListener {
 			return true;
 		}
 		if( action == MotionEvent.ACTION_UP ) {
+			if( this.lockPressed ) {
+				this.lockPressed = false;
+				// Nha tay NGOAI hang khoa thi huy, giong cach cac nut lam: do la
+				// duong thoat cua nguoi bam nham.
+				if( this.isInLockRow(event.getY()) ) {
+					this.toggleLock();
+				}
+				this.invalidate();
+				return true;
+			}
 			if( this.pressedNudge != 0 ) {
 				this.pressedNudge = 0;
 				this.invalidate();
@@ -787,6 +858,7 @@ public class TGPlayDeckView extends View implements TGModeListener {
 			return true;
 		}
 		if( action == MotionEvent.ACTION_CANCEL ) {
+			this.lockPressed = false;
 			this.speedDragging = false;
 			this.pressedButton = -1;
 			this.pressedNudge = 0;
@@ -794,6 +866,17 @@ public class TGPlayDeckView extends View implements TGModeListener {
 			this.invalidate();
 		}
 		return true;
+	}
+
+	/**
+	 * Vung cham cua hang khoa: tu mep TREN cua ban xuong het khe truoc hang toc
+	 * do. Do la {@code pad(16) + lockRowHeight(26) + khe(6) = 48dp} - vua dung
+	 * han toi thieu cua luat app-ui-touch. Lay ca phan {@code pad} o tren chu
+	 * khong chi lay dung hang chu: khoang le do khong co ai dung, va lay no
+	 * khong phai phong to hinh ve len.
+	 */
+	private boolean isInLockRow(float y) {
+		return (y >= 0f && y < this.speedRowTop());
 	}
 
 	private boolean isInSpeedRow(float y) {
@@ -969,7 +1052,34 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		}, 60L);
 	}
 
+	/**
+	 * T87b - bam hang khoa: khoa <-> mo khoa.
+	 *
+	 * <p>Khong co bien trang thai nao o lop nay. Nguon su that duy nhat la
+	 * {@link TGModeManager}, vi chinh no la noi bang cu chi doc ra - giu them
+	 * mot ban sao o day la mo ra canh "ban dieu khien ve khoa mo ma cu chi van
+	 * bi chan".
+	 */
+	private void toggleLock() {
+		TGModeManager manager = this.findManager();
+		if( manager == null ) {
+			return;
+		}
+		manager.togglePlayUnlocked();
+		this.invalidate();
+	}
+
+	/** Dang mo khoa? Hoi {@link TGModeManager}, khong nho o day. */
+	private boolean isUnlocked() {
+		TGModeManager manager = this.findManager();
+		return (manager != null && manager.isPlayUnlocked());
+	}
+
 	public void onModeChanged(TGAppMode mode) {
+		// Doi che do la {@code TGModeManager} tu xoa trang thai mo khoa - ve lai
+		// de hinh o khoa khong con dang mo trong khi that ra da khoa tro lai.
+		this.lockPressed = false;
+		this.invalidate();
 		this.applyMode(mode, true);
 	}
 
