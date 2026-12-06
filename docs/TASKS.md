@@ -4413,3 +4413,58 @@ sanh truoc/sau. Muot la yeu cau cot loi cua du an.
 
 **KHONG thuoc viec nay:** khong doi cu chi T86, khong doi so ngan/trong do,
 khong dong `common/`.
+
+### T86b XONG 06/12/2026 - commit `45e8a25`, da day
+
+**Goc van de khac han brief cua toi.** Lop da co san `paintScoreGhost` ve not mo
+tren khuong nhac day du. No khong chay vi `paint()` la **hoac/hoac**:
+`if (hit.getRegion() == REGION_TABLATURE) { ...tab... } else { paintScoreGhost }`.
+Cu chi T86 chot ngon tren hang TAB nen vung luon la TABLATURE -> nhanh `else`
+khong bao gio chay. Khong phai "thieu duong ve".
+
+Cung khong **dung lai** duoc `paintScoreGhost`: no ve tai `hit.getSnapY()`, ma
+trong T86 `snapY` la toa do **mot day dan**, khong phai mot bac nhac. Agent viet
+ham rieng `paintFretScoreGhost`, khong dung ham cu.
+
+**Phep tinh cao do: tai su dung engine, khong tu tinh.**
+`string.getValue() + fret` (nhu `TGMeasureManager.getRealNoteValue`) ->
+`TGHitTester.toScorePosition(clef, keySignature, midi)` (phep nghich cua
+`TGNotation.computePosition`, co kiem thu vong tron trong `TGHitTesterCheck`).
+
+**Dau hoa - thu brief khong nhac den, va la cho suyt hong.** Ban dau khong co
+dau hoa thi keo **ngan 5 -> ngan 6** (Do -> Do thang) cho ra anh khuong nhac
+**giong het nhau tung diem anh**, vi hai cao do do cung mot bac. Da them bang
+`TGMusicKeyUtils.noteAccidental()` + `TGKeySignaturePainter`.
+**BAY: KHONG goi `TGMeasureImpl.getNoteAccidental()`** du no dung hon - ham do
+co **tac dung phu**, ghi vao bang `registeredAccidentals` cua o nhip; goi moi
+khung hinh trong luc keo se bam nat so sach dau hoa.
+
+**Hieu nang:** truoc 50%=21-22ms / 90%=24-25ms; sau 50%=21-23ms / 90%=25-26ms.
+Chenh nam trong nhieu do. 50th = 21ms o **ca hai** ben - do la no `paintBuffer`
+san co.
+
+**Hai tien de cua toi bi bac, ghi lai keo lap lai:**
+- Toi ghi so T86 do duoc "50%=23 / 90%=28 / 99%=42". Do lai tren chinh HEAD:
+  **21-22 / 24-25 / 25-31**. So cu nang hon thuc te.
+- Toi ghi "anh 2304x1440 hien thi o 2000x1250 -> nhan 1.15". Khong phai luc nao
+  cung the: anh agent chup ve la **1:1**. Phai kiem tung phien, dung nhan bua.
+
+#### No moi cua T86b
+
+1. **Dau not mo rong hon not that 3px.** Not that ve dau voi co
+   `scoreLineSpacing - scale/10` va lech x `0.6*scale/10`; not mo dung thang
+   `scoreLineSpacing`. Truc doc (= cao do) trung khit, chi mep phai thua ra.
+2. **DUOI NOT MO NGUOC HUONG voi not that** - toi tu phat hien khi soi anh
+   phong to, agent khong bao: not mo duoi quay LEN, not that duoi quay XUONG
+   (cung mot not o dong giua). Chi la hinh thuc, nhung mat nhat quan.
+3. **Dau hoa cua not mo co the thua.** `noteAccidental` khong biet o nhip da
+   hien dau cung loai o truoc chua. Sua dung phai doc `registeredAccidentals`
+   **khong ghi** -> dung `common/`, dang bi cam.
+4. **Dong ke phu chua chay lan nao tren may.** Bai thu la day 3, bac roi vao
+   1..5 nen nhanh `paintLedgerLines` khong duoc kich hoat. Phai thu day 6 ngan
+   thap hoac day 1 ngan cao.
+5. Chua thu: bai co san not, hoa bieu co thang/giang, bass/ukulele, tat hien
+   thi khuong nhac trong Tuy chon.
+6. **Nghi van duong T11** (`TGHitTester.findScorePosition` + `paintScoreGhost`
+   lech nua bac/nua khoang dong). Duong do hien chua ai goi. Ghi so, chua sua.
+7. Cu chi chua co phan hoi **am thanh** khi doi ngan - y tuong, khong phai loi.
