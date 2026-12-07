@@ -30,14 +30,19 @@ import app.chickenguitar.android.view.util.TGDialogUIUtils;
  * {@code language_name_en}, co y giong nhau o ca hai tep strings): nguoi dang
  * lac trong mot giao dien minh khong doc duoc van nhan ra dong can chon.
  *
- * <p>BAY da do va BAO cho chu du an (T101): {@code setApplicationLocales} lam
- * Activity bi TAO LAI. Duong khoi phuc bai dang soan trong
- * {@code TGActivity.onCreate} bi chan boi dieu kien
- * {@code savedInstanceState == null}, ma lan tao lai nay co
- * {@code savedInstanceState} khac null - nen man hinh tro ve mot ban nhac
- * TRONG. File khoi phuc tren dia van con (onPause/onDestroy da
- * {@code flushNow()}), nhung chi duoc doc o lan mo app nguoi lanh ke tiep.
- * Chua sua gi o day: cho chu du an quyet.
+ * <p>BAY DA SUA (T101 viec A): {@code setApplicationLocales} lam Activity bi
+ * TAO LAI, va {@code TGContext} (keo theo {@code TGDocumentManager}) la cua
+ * tung the hien Activity - nen ban nhac trong bo nho mat. Truoc khi sua, duong
+ * khoi phuc trong {@code TGActivity.onCreate} con bi chan boi
+ * {@code savedInstanceState == null} (lan tao lai nay CO savedInstanceState),
+ * nen nguoi dung nhan mot to nhac TRANG; neu ho go lai thi cu go do ghi de
+ * {@code session.cg} va bai cu mat han. Da do tren may that.
+ *
+ * <p>Nay {@link TGActivity#prepareLanguageChange()} duoc goi NGAY TRUOC khi doi
+ * ngon ngu: no ep ghi ban nhac xuong file khoi phuc va dat mot co trong
+ * {@code SharedPreferences}. {@code onCreate} doc-va-xoa co do roi cho
+ * {@code restorePendingSession()} chay dung mot lan. Thu tu bat buoc la
+ * chuan bi TRUOC, doi ngon ngu SAU.
  */
 public class TGLanguageDialogController implements TGDialogController {
 
@@ -59,6 +64,10 @@ public class TGLanguageDialogController implements TGDialogController {
 		builder.setSingleChoiceItems(labels, findCheckedIndex(), (dialog, which) -> {
 			dialog.dismiss();
 			activity.resetDialogState();
+
+			// Thu tu quan trong: chuan bi TRUOC, doi ngon ngu SAU. Sau dong duoi
+			// Activity nay coi nhu da chet.
+			activity.prepareLanguageChange();
 			applyLanguage(LANGUAGE_TAGS[which]);
 		});
 		builder.setOnDismissListener(dialog -> activity.resetDialogState());

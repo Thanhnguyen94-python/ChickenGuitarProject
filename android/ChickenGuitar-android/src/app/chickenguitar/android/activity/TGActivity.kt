@@ -383,9 +383,25 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         //
         // Khong khoi phuc khi mo app bang Intent VIEW: luc do nguoi dung dang doi
         // hoi mot file cu the, dua bai khac len la sai y ho.
-        val restoredPendingSession = (savedInstanceState == null
+        // T101. Doc-va-xoa co "vua doi ngon ngu" NGAY o day, khong dieu kien:
+        // co phai chet trong moi duong di cua onCreate, ke ca duong ACTION_VIEW
+        // va duong khoi phuc that bai. Mot co ngon ngu ket lai se bien MOI lan
+        // mo app sau do thanh mot lan khoi phuc - do la cai bay nang hon chinh
+        // loi dang sua.
+        val languageChangeRestart = consumeLanguageChangePendingFlag()
+
+        // T54. Khoi phuc bai dang soan do cua lan truoc, NEU lan truoc bi dung giua
+        // duong ma chua luu.
+        //
+        // T101 noi them mot khe DUY NHAT: `savedInstanceState != null` van chan
+        // khoi phuc nhu truoc o moi truong hop khac, nhung lan tao lai do doi ngon
+        // ngu thi duoc di qua. `setApplicationLocales` lam Activity bi tao lai va
+        // lan tao lai do CO savedInstanceState, trong khi TGContext (va theo no la
+        // TGDocumentManager) la cua tung the hien Activity nen ban nhac trong bo
+        // nho da mat - khong mo khe nay thi nguoi dung nhan mot to nhac trang.
+        val restoredPendingSession = ((savedInstanceState == null || languageChangeRestart)
                 && Intent.ACTION_VIEW != intent?.action
-                && restorePendingSession())
+                && restorePendingSession(silent = languageChangeRestart))
 
         if (savedInstanceState == null && TGDocumentManager.getInstance(findContext()).song == null) {
             loadDefaultSong()
@@ -788,6 +804,54 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     }
 
     /**
+     * T101. Danh dau "lan tao lai Activity sap toi la do doi ngon ngu", va ghi
+     * ban nhac dang soan xuong dia truoc khi Activity chet.
+     *
+     * Goi NGAY TRUOC `AppCompatDelegate.setApplicationLocales`. Xem
+     * `TGLanguageDialogController`.
+     *
+     * `markDirty()` roi `flushNow()`, khong chi `flushNow()`: bo khoi phuc chi ghi
+     * khi co "ban", nen mot ban nhac vua mo ma chua sua se KHONG co file khoi phuc
+     * va nguoi dung van nhan to nhac trang sau khi doi ngon ngu. Ep ghi mot lan la
+     * dam bao cai dang nhin thay chac chan co tren dia.
+     *
+     * KHONG goi `TGSaveDocumentAction` va KHONG cham `SaveLimitManager`: doi ngon
+     * ngu khong duoc tinh mot lan luu vao han muc 3 lan/ngay cua nguoi dung. Day
+     * la file khoi phuc noi bo, khong phai mot ban luu cua ho.
+     *
+     * `commit()` chu khong `apply()`: ngay sau ham nay Activity (va o API 33 tro
+     * len co the ca tien trinh) bi dung lai; `apply()` ghi dia bat dong bo nen co
+     * the chet truoc khi kip xuong dia.
+     */
+    fun prepareLanguageChange() {
+        recoveryManager?.let {
+            it.markDirty()
+            it.flushNow()
+        }
+        getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(PREF_LANGUAGE_CHANGE_PENDING, true)
+            .commit()
+    }
+
+    /**
+     * T101. Doc co "vua doi ngon ngu" va XOA no trong cung mot nhip.
+     *
+     * Xoa o day - truoc khi khoi phuc, khong phai sau khi khoi phuc thanh cong -
+     * la co y: khoi phuc co the that bai (file hong, bo nho thieu, nguoi dung mo
+     * app bang Intent VIEW) va mot co khong duoc xoa se lam MOI lan mo app sau do
+     * di nhanh khoi phuc. Co nay chi duoc song dung mot lan tao lai Activity.
+     */
+    private fun consumeLanguageChangePendingFlag(): Boolean {
+        val prefs = getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE)
+        if (!prefs.getBoolean(PREF_LANGUAGE_CHANGE_PENDING, false)) {
+            return false
+        }
+        prefs.edit().remove(PREF_LANGUAGE_CHANGE_PENDING).commit()
+        return true
+    }
+
+    /**
      * Nap bai mau qua chinh he lenh (`action.song.load`), khong goi thang
      * `TGDocumentManager.setSong`: co the ho mo ban nhac theo dung duong ma moi
      * ban nhac khac di qua, nen bo cap nhat giao dien va lich su chay day du.
@@ -823,7 +887,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
      * Nap qua chinh `action.song.load` nhu `loadWelcomeSong` - khong goi thang
      * `TGDocumentManager.setSong` - de bo cap nhat giao dien chay day du.
      */
-    private fun restorePendingSession(): Boolean {
+    private fun restorePendingSession(silent: Boolean = false): Boolean {
         val recovery = recoveryManager ?: return false
         if (!recovery.hasRecovery()) {
             return false
@@ -845,7 +909,13 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             recovery.setRestoring(false)
             // BAY: setOnFinish chay tren LUONG NEN. Moi thu cham vao giao dien
             // phai day qua luong chinh, neu khong Toast/Snackbar lam app chet that.
-            runOnUiThread { showRecoveryNotice(songName) }
+            //
+            // T101: khi day la lan tao lai do doi ngon ngu thi IM LANG. Nguoi dung
+            // khong he mat gi - ho vua bam doi ngon ngu - noi "da khoi phuc ban
+            // nhac" chi lam ho tuong app vua sap.
+            if (!silent) {
+                runOnUiThread { showRecoveryNotice(songName) }
+            }
         }
         processor.process()
         return true
@@ -964,5 +1034,15 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         // T30: dau hieu "da tung mo app tren may nay". Nam chung kho "app_prefs"
         // voi TGLayoutManager / TGViewOptionsPrefs de khong sinh them mot kho nua.
         private const val PREF_FIRST_RUN_DONE = "t30_first_run_done"
+
+        /**
+         * T101: dau hieu "lan tao lai Activity sap toi la do NGUOI DUNG vua doi
+         * ngon ngu". Nam chung kho "app_prefs" voi PREF_FIRST_RUN_DONE.
+         *
+         * Phai la SharedPreferences chu KHONG duoc la bien tinh: doi ngon ngu tu
+         * API 33 tro len di qua LocaleManager cua he thong, va duong do co the
+         * khoi dong lai han tien trinh - bien tinh se mat.
+         */
+        private const val PREF_LANGUAGE_CHANGE_PENDING = "t101_language_change_pending"
     }
 }
