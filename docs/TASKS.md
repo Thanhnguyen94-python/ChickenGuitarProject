@@ -5604,3 +5604,49 @@ tối `auto`, ngôn ngữ app `vi`, không còn nốt lạc trong phiên khôi p
 - Lịch sử hoàn tác vẫn mất khi đổi ngôn ngữ.
 - Con trỏ vẫn nhảy về ô nhịp 1 (có thể đi nhờ cùng cặp khoá T102).
 - Hàng YouTube trong Giới thiệu vẫn cao 24dp.
+
+---
+
+## T103 — Ba việc nhỏ còn lại của T101
+
+Chủ dự án chọn: **không** làm phần lưu lịch sử hoàn tác (quá nặng — xem BẪY 67),
+thay vào đó **báo trước cho người dùng** rồi để họ tự quyết.
+
+| Phần | Việc | Commit |
+|---|---|---|
+| 1 | Hàng YouTube trong Giới thiệu đủ cao để bấm | `3c7685d` |
+| 2 | Hỏi xác nhận trước khi đổi ngôn ngữ | `d095139` |
+| 3 | Giữ vị trí con trỏ khi đổi ngôn ngữ | `05cfd93` |
+
+### Đã tự kiểm trên máy thật (Galaxy Tab S10 FE, 07/12/2026)
+
+| Phép thử | Kết quả |
+|---|---|
+| Chiều cao hàng YouTube, đo bằng `uiautomator` | 84 px ÷ 1,75 = **đúng 48dp** ✓ |
+| Bấm lại đúng ngôn ngữ đang dùng | app **không** khởi động lại (pid không đổi) ✓ |
+| Chọn ngôn ngữ khác | hộp xác nhận hiện ra, lời Việt tự nhiên ✓ |
+| Bấm "Thôi" | không đổi gì: pid, ngôn ngữ, chế độ, con trỏ đều nguyên ✓ |
+| Bấm "Đổi ngôn ngữ" | đổi đúng, **chế độ Soạn và con trỏ ở ô nhịp 3 đều giữ nguyên** ✓ (3 lần) |
+| Tương phản chế độ sáng | tiêu đề 6,33:1 · thân 16,60:1 · nút 4,90:1 — đều đạt ✓ |
+| Tương phản chế độ tối | tiêu đề 8,75:1 · thân 13,61:1 · nút 8,75:1 ✓ |
+| Hộp chọn ngôn ngữ ở chế độ tối | tiêu đề 8,75:1 · hai dòng chọn 15,83:1 ✓ |
+| Mở app lúc sáng rồi bật tối giữa chừng, mới mở hộp thoại | vẫn đúng màu ✓ |
+
+Tương phản đo bằng cách **lấy pixel thật từ ảnh chụp máy** rồi tính theo công thức
+WCAG, không tra bảng chú thích — đúng luật BẪY 66.
+
+### Một chuyện quan sát được, CHƯA sửa
+
+Khi `setApplicationLocales` làm chết tiến trình (BẪY 67), app khởi động lại **ở nền**
+và người dùng bị bỏ lại ở màn hình chính. Chuyện này **có từ trước T103** — đã gặp
+đúng triệu chứng đó trong lúc kiểm T102, trước khi có hộp xác nhận. Không phải lỗi
+mới sinh ra, nhưng là một việc đáng làm: T104.
+
+Khi tiến trình sống thì app ở lại màn hình bình thường (đã thấy 3/5 lần).
+
+### Việc còn lại, chưa làm
+
+- **Khung nhìn không cuộn theo con trỏ.** Con trỏ đặt đúng ô nhịp 10 vẫn nằm ngoài
+  màn hình vì `SONG_LOADED` cuộn về đầu bài. Dự án chưa có hàm "cuộn đến con trỏ",
+  và tự viết sẽ đâm vào đường neo khung nhìn T38 — phải bàn riêng.
+- Lịch sử hoàn tác vẫn mất (cố ý, theo quyết định của chủ dự án).

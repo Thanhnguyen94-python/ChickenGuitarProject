@@ -1606,17 +1606,20 @@ tương phản**, đừng tra bảng chú thích. Lệch tới 0,7 điểm là �
 
 ---
 
-## BẪY 67 — Đổi ngôn ngữ GIẾT HẲN tiến trình app, không chỉ tạo lại Activity
+## BẪY 67 — Đổi ngôn ngữ CÓ THỂ giết hẳn tiến trình app, và không đoán trước được
 
-Đo trên Galaxy Tab S10 FE, Android 16, 07/12/2026:
+Đo trên Galaxy Tab S10 FE, Android 16, 07/12/2026 — **năm lần, hai kết quả khác nhau**:
 
-```
-pid trước khi đổi ngôn ngữ: 16442
-pid sau khi đổi sang English: 17452
-```
+| Lần | pid trước | pid sau | Tiến trình |
+|---|---|---|---|
+| 1 | 16442 | 17452 | **chết** |
+| 2 | 20904 | 21626 | **chết** |
+| 3 | 21626 | 21626 | sống |
+| 4 | 22758 | 22758 | sống |
+| 5 | 25537 | 25537 | sống |
 
-Mã tiến trình **đổi**, nghĩa là `AppCompatDelegate.setApplicationLocales` không chỉ làm
-Activity bị tạo lại — cả tiến trình bị giết rồi khởi động lại.
+Cùng một thao tác, cùng một máy, cùng một bản dựng. Nên **không có cách nào biết trước**
+lần này app sẽ sống hay chết, và phải viết mã như thể nó LUÔN chết.
 
 **Hệ quả phải nhớ:**
 
