@@ -5766,3 +5766,50 @@ chế độ sáng tụt xuống 1,01:1** (BẪY 70).
 
 Ba commit đó một mình là đổi một lỗi lấy một lỗi, nên tôi giữ lại trên máy, không đẩy.
 T107 chữa đúng gốc; đẩy cả chuỗi sau khi T107 được nghiệm thu trên máy.
+
+## T107 / T108 — đã nghiệm thu trên máy thật
+
+Bản dựng `ChickenGuitar-1.0.261207.1826-debug.apk`, Galaxy Tab S10 FE, Android 16.
+
+### Icon trình đơn ba chấm
+
+| Tình huống | Trước | Sau |
+|---|---|---|
+| Chế độ sáng, mở app sạch | 1,01:1 ✗ | **14,87:1** ✓ |
+| Chế độ tối, mở app sạch | 14,03:1 ✓ | 14,03:1 ✓ |
+| Đang chạy, đổi tối → sáng | 1,01:1 ✗ | **14,87:1** ✓ |
+| Đang chạy, đổi sáng → tối | 1,01:1 ✗ | **14,03:1** ✓ |
+| Icon thanh công cụ (phải y nguyên) | 10,28 / 11,85:1 | 10,28 / 11,85:1 ✓ |
+
+### Hộp thoại Giới thiệu
+
+| Chỗ | Chế độ | Trước | Sau |
+|---|---|---|---|
+| Chữ gõ vào ô góp ý | tối | **1,16:1** | **10,96:1** ✓ |
+| Chữ gõ vào ô góp ý | sáng | 17,05:1 | 17,14:1 ✓ |
+| Dòng ghi công | tối | 3,53:1 | **7,15:1** ✓ |
+| Dòng ghi công | sáng | 4,34:1 | **6,32:1** ✓ |
+
+### Không vỡ chỗ khác
+
+- Đang ở chế độ **Soạn** rồi đổi sáng/tối → **vẫn ở Soạn**, bàn phím soạn nhạc còn nguyên.
+  (`invalidateOptionsMenu()` thổi lại trình đơn nhưng `TGMainMenu.inflate` gọi `applyMode`
+  nên chế độ được áp lại đúng.)
+- **T24 còn nguyên**: mở app sạch vẫn vào chế độ **Xem**.
+- Thanh công cụ vẫn là nền gỗ tối ở cả hai chế độ, icon trắng — không đổi.
+
+### T108 — lỗi tìm được nhờ không tin con số đầu tiên
+
+Lần đo đầu sau T107 ra 1,05:1 ở chế độ tối. Thay vì kết luận T107 hỏng, tôi khởi động lại
+app rồi đo lại → 14,03:1. Hoá ra trình đơn cũ còn sót. Nhưng chính chỗ đó mới là lỗi thật:
+`AndroidManifest.xml` khai `configChanges="...|uiMode"` nên Activity không dựng lại khi đổi
+chế độ, mà trình đơn thì chỉ được thổi phồng **một lần** — nên ba icon giữ màu của chế độ cũ
+cho tới khi mở lại app. Tình huống đời thật: máy tự chuyển sang tối lúc chạng vạng trong khi
+app đang mở.
+
+Mọi thứ khác trong app **đã** đổi theo ngay (T45a/T59 lo việc đó), chỉ trình đơn là sót.
+T108 thêm `invalidateOptionsMenu()` vào đúng khối đó.
+
+### Thiết bị đã trả về nguyên trạng
+Chế độ đêm → `auto`; ngôn ngữ app → `vi`; 13 tệp `.cg` trong `/sdcard/Download/` còn đủ;
+đã xoá 19 tệp `ui*.xml` tạm mà tôi để lại trên máy từ các phiên trước.
