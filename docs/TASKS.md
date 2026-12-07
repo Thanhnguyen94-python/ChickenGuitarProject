@@ -5440,3 +5440,68 @@ Hai URL viết cứng trong layout đã chuyển sang `@string/about_sample_song
   là cố ý, theo quyết định ở trên.
 - Chưa xem màn này ở bản **tiếng Anh**: máy đang `vi-VN` và app **không có nút đổi ngôn
   ngữ trong app**. Rủi ro: vài chuỗi Anh mới dài hơn bản Việt.
+
+---
+
+## T100 — Máy gõ nhịp câm trước lần phát đầu tiên (XONG 07/12, đã đo trên máy)
+
+**Chủ dự án phát hiện, nguyên văn:** *"tôi phát hiện khi mới mở app (chưa run sheet nhạc)
+mà mở cửa sổ metronome bấm phát thì metronome không phát âm thanh, chỉ khi phát sheet
+nhạc một lần rồi quay lại cửa sổ phát lại metronome mới nghe thấy âm thanh."*
+
+### Gốc
+
+Lúc khởi động cổng âm thanh chưa mở được nên **không kênh MIDI nào được nối vào router**;
+nốt gửi đi bị `MidiChannelRouter` bỏ qua trong im lặng. Chi tiết đầy đủ kèm số đo:
+**BẪY 65** trong `docs/ORIENT.md`.
+
+### Sửa
+
+`995798d` — `MidiPlayer.loadOutputPort()`: gọi `updateChannels()` ngay sau
+`setMidiSynthesizer(...)`, bọc `try/catch` riêng. **Một tệp, 8 dòng thêm.**
+
+### Nghiệm thu (cùng phép đo đã bắt được lỗi)
+
+Khởi động nguội, chưa phát bản nhạc lần nào:
+
+| | trước | sau |
+|---|---|---|
+| `routed` | `false` | `true` |
+| `routerIds` | `[]` | `[1, 2]` |
+
+Dựng bản sạch (đã gỡ log), cài, mở hộp Máy gõ nhịp bấm phát: chạy, thanh nhịp nhảy,
+không lỗi `FATAL`/`AndroidRuntime`. `.cg` trong `/sdcard/Download/`: **13 → 13**.
+
+**Chưa kiểm được bằng tai** — tôi không nghe được máy. Đã nhờ chủ dự án xác nhận.
+
+### Quy trình đã dùng (đáng giữ)
+
+Ba vòng Agent: **đặt máy đo → (tôi đo trên máy) → sửa → (tôi nghiệm thu) → gỡ máy đo**.
+Hai giả thuyết đầu của tôi bị chính số đo bác bỏ. Nếu sửa theo giả thuyết thì đã có thêm
+một lần "sửa rồi hoàn nguyên" — đúng cái chủ dự án đã phàn nàn ba lần.
+
+Log tạm gỡ bằng `git revert --no-commit` hai commit log rồi gộp (`3b1e22f`) — sạch hơn
+sửa tay, không sót dòng nào. `git grep CGMETRO` không còn kết quả.
+
+### Còn nợ từ việc này
+
+- `MidiPlayerCountDown` (đếm nhịp vào bài) và tiếng thử khi chạm nốt lúc soạn nhạc **cũng
+  câm** trước lần phát đầu vì cùng gốc. Bản sửa lẽ ra chữa luôn cả hai, nhưng **tôi chưa
+  kiểm chứng riêng** từng cái. Việc nhỏ, nên làm.
+- `MidiChannelRouter.sendNoteOn` bỏ qua im lặng. Nên có một dòng log mức `warn` ở đó để
+  lần sau lỗi loại này tự lộ ra. Chưa làm, chưa giao.
+
+---
+
+## T100b — Liên kết kênh YouTube (XONG 07/12)
+
+`f4cae09` — chủ dự án gửi `https://www.youtube.com/@ChickenGuitar-j2u`. Trước đó hàng
+YouTube trong màn Giới thiệu chỉ có chữ "Kênh youtube." và **không có địa chỉ nào cả** —
+người dùng không có đường nào tới kênh. Nay hiện thẳng địa chỉ, giống hàng Drive và hàng
+chính sách quyền riêng tư.
+
+**Hàng TikTok vẫn là chữ "Kênh tiktok."** — chủ dự án chưa gửi địa chỉ. Khi có thì sửa
+đúng một dòng.
+
+Chưa ai bấm thử ba liên kết này trên máy. Và chúng **không bấm được** — chỉ là chữ.
+Biến thành liên kết bấm được là việc riêng, chưa giao.

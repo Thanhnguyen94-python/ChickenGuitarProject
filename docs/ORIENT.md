@@ -1519,3 +1519,68 @@ adb -s <serial> shell "CLASSPATH=/data/local/tmp/enc.dex app_process / Enc"
 Lưu ý: cái này chạy **ngoài** tiến trình app, nên nó cho biết giá trị của hệ điều
 hành chứ **không** cho biết giá trị app đang dùng (xem BẪY 63 — tệp `.cfg` đè lên).
 Muốn biết app dùng gì thì phải đặt một dòng `System.out.println` tạm rồi đọc `logcat`.
+
+---
+
+## BẪY 65 — âm thanh câm mà KHÔNG lỗi: router kênh MIDI rỗng trước lần phát đầu
+
+**Đã cắn một lần (T100, 07/12), chủ dự án là người phát hiện.**
+
+Triệu chứng: mới mở app, chưa phát bản nhạc lần nào → mở hộp **Máy gõ nhịp**, bấm phát
+→ **không có tiếng**. Phát bản nhạc một lần rồi quay lại → kêu bình thường.
+
+### Vì sao khó tìm
+
+`MidiChannelRouter.sendNoteOn` **im lặng bỏ qua** khi không có kênh cho `channelId`.
+Không ngoại lệ, không log, không gì cả. Và `AudioTrack` của app **vẫn ở trạng thái
+`started`** nên nhìn `dumpsys audio` thì tưởng âm thanh đang chạy tốt.
+
+Thêm một lớp đánh lừa nữa: `playSingleBeat` có câu
+`if (percChannel >= 0 && getOutputTransmitter() != null)`. Cả hai vế đều **đúng** lúc
+câm — `percChannel=2` hợp lệ, transmitter không bao giờ null (nó tự tạo). Nên đọc mã
+thì thấy mọi thứ ổn.
+
+### Gốc thật (đo trên máy, không phải suy luận)
+
+```
+loadSettings xong              | outputPort=false | routerIds=[]
+loadedSong truoc resetChannels | outputPort=false | routerIds=[]
+loadedSong sau ensurePercussion| outputPort=false | routerIds=[] | songChannels=2
+```
+
+Lúc khởi động, `TGTransportAdapter.loadSettings()` gọi `openOutputPort(...)` nhưng
+**không mở được cổng nào** — plugin `MidiOutputPortProvider` nối vào sau đó. Không cổng
+⇒ không bộ phát âm ⇒ `MidiPlayer.updateChannels()` gọi `openChannel()` trả `null` cho
+**mọi** kênh ⇒ không kênh nào vào router. Và `loadOutputPort()` lúc mở được cổng thì
+**không hề nối lại kênh**.
+
+Sửa: trong `MidiPlayer.loadOutputPort()`, gọi `updateChannels()` ngay sau
+`setMidiSynthesizer(...)`, bọc `try/catch` riêng để lỗi nối kênh không làm vứt bỏ một
+cổng đang tốt. Đây là **điểm duy nhất** trong dự án mà "bộ phát âm vừa sẵn sàng" xảy ra.
+
+Sau khi sửa, cùng phép đo: `routed=true | routerIds=[1, 2]`.
+
+### Luật rút ra
+
+1. **Không chỉ máy gõ nhịp.** Mọi thứ phát tiếng qua router đều câm trước lần phát đầu:
+   `MidiPlayerCountDown` (đếm nhịp vào bài), tiếng thử khi chạm nốt lúc soạn nhạc. Lần
+   sau gặp báo lỗi "không có tiếng" nào, **kiểm `getChannelRouter().getMidiChannelIds()`
+   TRƯỚC** mọi thứ khác.
+2. **`AudioTrack started` KHÔNG chứng minh app đang ra tiếng.** Nó chỉ chứng minh đường
+   ống mở. Đừng dùng `dumpsys audio` để kết luận "âm thanh chạy tốt".
+3. Hai điều kiện `percChannel >= 0` và `transmitter != null` **không đủ** để nốt tới nơi.
+   Thiếu vế thứ ba: router phải có kênh.
+
+### Và luật về cách làm, quan trọng hơn cả lỗi này
+
+Lần này làm **đúng thứ tự: đặt máy đo → đo → mới sửa**. Hai giả thuyết đầu của tôi đều
+bị chính số đo bác bỏ:
+
+| Giả thuyết | Số đo bác thế nào |
+|---|---|
+| "chưa mở bộ tiếng" | `AudioTrack state:started` — đường âm thanh đang sống |
+| "sai thứ tự `resetChannels` / `ensurePercussionChannel`" | nếu vậy `routerIds` phải là `[1]`, đo ra `[]` — **không kênh nào** được nối |
+
+Nếu sửa theo giả thuyết thứ hai thì đã đổi thứ tự lệnh trong
+`TGUpdateLoadedSongController`, lỗi vẫn còn, và lại thêm một lần "sửa rồi hoàn nguyên".
+**Máy đo rẻ hơn một lần hoàn nguyên.** Xem thêm BẪY 64.
