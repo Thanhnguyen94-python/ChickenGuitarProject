@@ -99,14 +99,41 @@ public class TGMainMenu implements TGMenuController {
 			}
 
 			// 2. Vô hiệu hóa Tinting để giữ màu gốc của Icon
+			//
+			// T106 - MIEN BA MUC TRAN KHOI VIEC XOA MAU NHUOM.
+			// Ba muc tran (ba cham) nam tren nen popup doi theo che do sang/toi,
+			// nen icon cua chung PHAI doi mau theo; con cac muc hien thang tren
+			// thanh cong cu nam tren nen go mau toi o CA HAI che do va dung dung
+			// mau goc - vi the khoi nay van phai chay cho chung.
+			//
+			// Mau nhuom cua ba muc duoc mien do `app:iconTint="?attr/colorOnSurface"`
+			// trong res/menu/menu_main.xml quy dinh (dat o T105). Hai cho nay di
+			// voi nhau: goi setTintList(null) o day se xoa sach mau ma thuoc tinh
+			// kia vua dat, va do chinh la ly do T105 mot minh khong an.
 			for (int i = 0; i < menu.size(); i++) {
 				MenuItem item = menu.getItem(i);
+				if (isTintedOverflowItem(item.getItemId())) {
+					continue;
+				}
 				if (item.getIcon() != null) {
 					item.getIcon().mutate();
 					item.getIcon().setTintList(null);
 				}
 			}
 		}
+	}
+
+	/**
+	 * T106 - muc nay co giu mau nhuom cua `app:iconTint` hay khong.
+	 *
+	 * <p>Chi ba muc TRAN duoc mien; moi muc khac van bi xoa mau nhuom trong
+	 * {@link #forceShowIcons(Menu)}. Danh sach id o day phai trung voi nhung
+	 * muc co `app:iconTint` trong res/menu/menu_main.xml.
+	 */
+	private boolean isTintedOverflowItem(int itemId) {
+		return (itemId == R.id.action_overflow_shortcuts
+			|| itemId == R.id.action_overflow_language
+			|| itemId == R.id.action_overflow_about);
 	}
 
 	public void initializeItems(Menu menu) {
