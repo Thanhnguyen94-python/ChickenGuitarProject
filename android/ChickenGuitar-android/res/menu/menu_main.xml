@@ -55,21 +55,21 @@
         android:id="@+id/action_overflow_shortcuts"
         android:icon="@drawable/cg_keyboard"
         android:title="@string/action_menu_shortcuts_help"
-        app:iconTint="?attr/colorOnSurface"
+        app:iconTint="@color/overflow_icon_tint"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/action_overflow_language"
         android:icon="@drawable/cg_translate"
         android:title="@string/action_menu_language"
-        app:iconTint="?attr/colorOnSurface"
+        app:iconTint="@color/overflow_icon_tint"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/action_overflow_about"
         android:icon="@drawable/cg_seal_question"
         android:title="@string/action_menu_about"
-        app:iconTint="?attr/colorOnSurface"
+        app:iconTint="@color/overflow_icon_tint"
         app:showAsAction="never" />
 
 </menu>
