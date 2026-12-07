@@ -948,6 +948,14 @@ public class MidiPlayer{
 			this.outputPort = port;
 			this.outputPort.open();
 			this.getSynthesizerProxy().setMidiSynthesizer(this.outputPort.getSynthesizer());
+
+			// T100: bo phat am vua san sang -> noi lai kenh ngay, de router khong rong truoc lan phat dau tien.
+			// Try/catch rieng: loi noi kenh khong duoc lam vut bo cong dang tot.
+			try {
+				this.updateChannels();
+			} catch(Throwable channelsThrowable) {
+				// bo qua
+			}
 		} catch(Throwable throwable) {
 			this.outputPort = null;
 
