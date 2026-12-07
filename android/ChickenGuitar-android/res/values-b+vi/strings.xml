@@ -965,7 +965,7 @@
 	<string name="subscription_price_loading">Đang tải...</string>
 	<string name="subscription_monthly_price_loading">~Đang tải / tháng</string>
 	<!-- T95b: chuoi co tham so thay cho chuoi ghep trong ma -->
-	<string name="chord_fret_range_format">Ngăn %1$d–%2$d   •   vuốt thanh bên phải để đi dọc cần đàn</string>
+	<string name="chord_fret_range_format">"Ngăn %1$d–%2$d   •   vuốt thanh bên phải để đi dọc cần đàn"</string>
 	<string name="subscription_period_3_months_format">%1$s / 3 tháng</string>
 	<string name="subscription_period_6_months_format">%1$s / 6 tháng</string>
 	<string name="subscription_monthly_price_format">~%1$s / tháng</string>
