@@ -5505,3 +5505,53 @@ chính sách quyền riêng tư.
 
 Chưa ai bấm thử ba liên kết này trên máy. Và chúng **không bấm được** — chỉ là chữ.
 Biến thành liên kết bấm được là việc riêng, chưa giao.
+
+---
+
+## T101 — Đổi ngôn ngữ trong app (ĐÃ NGHIỆM THU TRÊN MÁY 07/12)
+
+Chủ dự án chốt: nút nằm trong trình đơn ba chấm, chỉ **Tiếng Việt** và **English**.
+
+| Commit | Làm gì |
+|---|---|
+| `9f5c848` | Nền tảng: `locales_config.xml`, `android:localeConfig`, `AppLocalesMetadataHolderService` ở **cả hai** manifest |
+| `bdc982d` | Mục "Ngôn ngữ" trong trình đơn + hộp chọn `TGLanguageDialogController` |
+| `3c76855` | **Việc A** — hết mất bản nhạc khi đổi ngôn ngữ |
+| `0df8993` | **Việc B** — ba liên kết màn Giới thiệu bấm được |
+
+### Việc A — gốc của lỗi mất bản nhạc
+
+Đổi ngôn ngữ là một lần **dựng lại Activity**. `TGActivity.onCreate` khoá
+`restorePendingSession()` sau điều kiện `savedInstanceState == null`, mà lần dựng lại này
+`savedInstanceState != null` → không khôi phục → tờ nhạc trắng.
+
+Sửa: một cờ trong `SharedPreferences` (`t101_language_change_pending`), ghi bằng
+`commit()` chứ không `apply()` — vì từ API 33 tiến trình có thể chết ngay sau
+`setApplicationLocales`, `apply()` ghi không kịp. Cờ được **xoá trước** khi thử khôi
+phục, bằng một lệnh gán đứng riêng (không nằm trong chuỗi `&&`, nếu không đường
+`ACTION_VIEW` sẽ bỏ qua và cờ kẹt lại).
+
+### Đã tự kiểm trên máy thật (Galaxy Tab S10 FE, 07/12/2026)
+
+| Phép thử | Kết quả |
+|---|---|
+| Gõ nốt `7` ở ô nhịp 3 → đổi Anh→Việt | **Nốt còn nguyên**, không có thông báo nào |
+| Cờ `t101_language_change_pending` sau khi đổi | **đã bị xoá khỏi `app_prefs.xml`** |
+| Giết app rồi mở lại | Hiện đúng "Đã khôi phục bài đang soạn dở…", nốt `7` còn |
+| Ba liên kết (YouTube · Drive · chính sách) | Mở đúng app ngoài: YouTube, Drive, Edge |
+| Hàng TikTok | **Trơ, bấm không ra gì** — đúng chốt chặn trong `bindLink` |
+| Chế độ sáng và tối | Liên kết gạch chân, màu hổ phách, đọc rõ cả hai |
+
+Máy đã trả về nguyên trạng: 13 tệp `.cg`, chế độ màu `auto`, ngôn ngữ `vi`.
+
+### Hai điều còn chưa hoàn hảo (chưa sửa, cần quyết)
+
+1. **Đổi ngôn ngữ xong thì chế độ nhảy từ Soạn về Xem**, con trỏ về ô nhịp 1. Bản nhạc
+   không mất, nhưng người đang soạn phải bấm lại "Soạn". Chưa thuộc phạm vi Việc A.
+2. **Lịch sử Hoàn tác mất sạch sau khi đổi ngôn ngữ.** Bấm Hoàn tác không gỡ được nốt
+   vừa gõ trước lúc đổi. Hợp lý về kỹ thuật (bài được nạp lại từ tệp khôi phục) nhưng
+   người dùng không đoán được.
+3. **Hàng YouTube chỉ cao 24dp**, mỏng bằng nửa ngưỡng 48dp của `app-ui-touch`.
+   Chữa một dòng: `android:minHeight="48dp"` vào `about_youtube_row`.
+
+Bẫy mới rút ra: **BẪY 66** trong `docs/ORIENT.md`.
