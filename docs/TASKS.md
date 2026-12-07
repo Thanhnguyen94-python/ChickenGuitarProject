@@ -5320,3 +5320,62 @@ Máy trả nguyên trạng: 13 tệp `.cg`, thư mục thử 3 mục, bộ đế
 | Món | Ghi chú |
 |---|---|
 | **Hai bản màn Giới thiệu song song**: `TGAboutDialog.java` và `TGAboutDialogController.java` cùng vẽ một màn, cùng gán số phiên bản và cùng xử lý góp ý | Một trong hai nhiều khả năng là mã chết. Phải tra ai gọi cái nào rồi **xoá bản thừa** — đúng luật "mã không có đường vào thì không giữ" |
+
+
+## T98 — XONG 07/12: xoá bản màn Giới thiệu thừa
+
+Commit `7847db1`. Chủ dự án bảo *"kiểm tra xoá bản thừa đi"*.
+
+`TGAboutDialog.java` (115 dòng) là **mã chết**: không tệp `.java`/`.kt`/`.xml` nào
+tham chiếu, `share/META-INF` không có, không phản chiếu. Bản đang chạy thật là
+`TGAboutDialogController`, gọi từ `TGMainMenu.java`. Đã xoá hẳn, kèm một `import`
+thừa trong `TGActivity.kt`. **−116 dòng.**
+
+Không chuỗi tài nguyên nào thành chuỗi chết: mọi khoá tệp đó dùng đều còn chỗ dùng
+khác (đã kiểm từng khoá).
+
+**Đã kiểm trên máy thật:** dựng lại, cài, mở menu → Giới thiệu — màn hình vẫn mở
+bình thường, hiện "Phiên bản 1.0.261207.0806".
+
+Nợ kèm: `docs/audit/CODE-HEALTH.md` còn liệt kê tệp đã xoá, cần cập nhật.
+
+## T99 — Nội dung màn Giới thiệu đã lạc hậu so với app (đo 07/12, CHƯA SỬA)
+
+Đo bằng cách đối chiếu 22 chuỗi `about_*` với `activity_tg.xml` và `docs/TU-NGU.md`.
+
+### Mục "1. THANH CÔNG CỤ NHANH" mô tả một thanh công cụ không còn tồn tại
+
+Thanh công cụ hôm nay có **6 nút** (`activity_tg.xml`): đổi bố cục · Xem · **Dải** ·
+Trình phát · Máy gõ nhịp · Lưu nhanh.
+
+Màn Giới thiệu liệt kê **11 mục**, trong đó có Chèn thông tin bài hát · Lời bài hát ·
+Tắt tiếng · Sao chép & Dán · Xoá · Chèn văn bản — những thứ nay nằm trong **bảng công
+cụ của chế độ Soạn**, không phải trên thanh công cụ.
+
+### Không hề nhắc tới những thứ lớn nhất của đợt cải biên này
+
+| Thứ có trong app | Màn Giới thiệu |
+|---|---|
+| Ba chế độ **Xem / Soạn / Phát** | không nhắc |
+| Nút **Dải** | không nhắc |
+| **Bảng công cụ** soạn nhạc | không nhắc |
+| **Thư viện thế bấm** hợp âm | không nhắc |
+| **Xuất PDF** | không nhắc |
+| **Giới hạn 3 lần lưu/ngày** | không nhắc |
+| Đĩa nhạc đập theo nhịp (T88) | không nhắc |
+
+### Từ ngữ lệch từ điển
+
+| Đang dùng | `docs/TU-NGU.md` |
+|---|---|
+| `Track` | **Dải** |
+| `Tempo` | **Nhịp độ** |
+| `Xóa` | **Xoá** |
+| `View` | **Xem** |
+
+### Cần chủ dự án quyết trước khi viết lại
+
+- Ba liên kết ngoài (YouTube · TikTok · thư mục Google Drive bài hát mẫu) còn đúng không.
+- Có nói thẳng giới hạn 3 lần lưu/ngày trong app không (trang bán hàng đang ghi "không
+  giới hạn" — món nợ đã có trong sổ).
+- Số điện thoại cá nhân `0962.953.260` có tiếp tục công khai trong app không.
