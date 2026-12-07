@@ -51,7 +51,7 @@ Cập nhật 06/12/2026. Một phiên mới chỉ cần bảng này để biết
 | **T92** — 105 chuỗi tiếng Việt bị bỏ trống | **XONG 06/12**, đã kiểm trong APK và trên máy thật | 98 dịch · 6 cố ý giữ nguyên · 1 khoá chết xoá. Kèm **sửa sai nhạc lý khoá Sol** và **xoá 2 chuỗi chết `about_dlg_*`** |
 | **T94** — ghi công TuxGuitar (LGPL) | **XONG 06/12**, đã thấy dòng ghi công trên máy thật | Một dòng cuối màn Giới thiệu + `NOTICE` + `LICENSE.LGPL-2.1` (bản chính thức tải từ gnu.org, 501 dòng) |
 | **T96** — gỡ hẳn `itextpdf` (AGPLv3), giữ xuất PDF | **XONG 06/12**, đã mở PDF ra xem tận mắt | **Thứ duy nhất đang thật sự chặn phát hành thương mại.** Xem QĐ2 trong `docs/QUYET-DINH.md`. Thay bằng `android.graphics.pdf.PdfDocument`, không thêm phụ thuộc |
-| **T95** — 45 chuỗi viết cứng trong layout | Hàng chờ | Trong đó có cả chuỗi **tiếng Việt viết cứng** → bản tiếng Anh sẽ hiện tiếng Việt |
+| **T95** — chuỗi viết cứng | **XONG 07/12**, đã kiểm trong APK và trên máy thật | Thực tế **65** chuỗi chứ không phải 45, nhưng phần lớn **không nên dịch**. Đã xử lý **17 chuỗi layout + 5 mảnh ghép trong Java**. Còn ~20 chuỗi viết cứng khác trong `src/` — xem mục T95 phía dưới, **chưa mở** |
 | **T82** hộp thoại gọn · **T83** vẽ lại biểu đồ níu dây | Hàng chờ, chưa mở | |
 | **T84** marketing / quảng cáo | Hàng chờ | **Không quảng cáo thật trên máy dev** |
 
@@ -5170,3 +5170,90 @@ Toàn bộ bản sửa đã **gỡ bỏ** (`git checkout`), không commit dòng 
 | `MidiPlayer` nằm trong module dùng chung lại `import app.chickenguitar.android.transport.TGTransportProperties` | `common/ChickenGuitar-lib/.../player/base/MidiPlayer.java:9` | Thư viện gọi ngược lên tầng Android. Vì nó mà không dịch nổi module dùng chung nếu không có lớp giả |
 | Nhánh "tệp cũ" dùng **ISO-8859-15**, nhưng Guitar Pro trên Windows ghi **cp1252** | `share/chickenguitar-gtp.cfg` | Hai bảng mã khác nhau ở dải 0x80–0x9F. Tệp cũ có dấu nháy cong `’` (0x92) sẽ ra ký tự điều khiển. **Chưa có ca hỏng thật** — chỉ là ứng viên, không sửa khi chưa có bằng chứng |
 | Trang Cài đặt không có đường vào → không ai đổi được `KEY_CHARSET` | đã có trong sổ nợ mức Vừa | Nay biết thêm: giá trị thật đến từ tệp `.cfg` đóng gói, không phải từ `file.encoding` |
+
+
+## T95 — XONG 07/12: gỡ chuỗi viết cứng, bản tiếng Anh thôi hiện tiếng Việt
+
+Ba commit: `41699d2` (layout) · `934c9cf` (Java + từ điển) · `e5533a7` (sửa lỗi khoảng trắng).
+
+### Con số trong sổ đã sai
+
+Sổ ghi "45 chuỗi". Đo lại: **65 chuỗi** trong **11 tệp** layout. Nhưng phần lớn
+**không được dịch**, và đó mới là phần quan trọng của việc này:
+
+| Nhóm | Số lượng | Xử lý |
+|---|---|---|
+| Tiếng Việt viết cứng | 8 | → `@string/`, thêm bản Anh |
+| `contentDescription` tiếng Anh (thanh công cụ chính) | 5 | → `@string/`, thêm bản Việt. Sửa luôn lỗi chính tả `Metronom` |
+| Chữ chờ tiếng Anh trong hộp thoại gói trả phí | 4 | → `@string/` dùng chung 2 khoá |
+| Chữ mẫu `Email: user@example.com` | 1 | → `tools:text` (mã đã gán lại lúc chạy, không cần khoá dịch) |
+| **Số, URL, tên phím tắt, tên thương hiệu** | 47 | **Cố ý không chạm** — dịch `Ctrl + S` hay `120` là sai |
+
+### Phạm vi brief của tôi thiếu — Agent tìm ra
+
+Khoanh ở layout là **chưa đủ**: nửa nặng hơn nằm trong Java, và nó hiện ra ở
+**trạng thái bình thường**, không phải lúc chờ.
+
+| Chỗ | Trước | Hậu quả |
+|---|---|---|
+| `SubscriptionDialogController.java` ×4 | ghép thẳng `" / month"`, `" / 3 months"`, `" / 6 months"` | Người Việt thấy **"/ month"** sau khi giá tải xong |
+| `TGChordDialogController.java:195` | ghép thẳng `"Ngăn " + số` **và** đuôi `"vuốt thanh bên phải để đi dọc cần đàn"` | Bản tiếng Anh vẫn hiện tiếng Việt |
+
+Cả hai nay dùng chuỗi **có tham số** (`%1$s`, `%1$d`), phần tiền và số do mã sinh
+ra được truyền vào chứ không bị dịch.
+
+### Từ điển thắng: "Nhịp" → "Số chỉ nhịp"
+
+Agent đối chiếu `docs/TU-NGU.md` mục 2 và hỏi lại trước khi tự đổi. Từ điển ghi rõ
+**"Số chỉ nhịp"** cho 4/4, 3/4, và dặn tránh chữ "nhịp" trần vì lẫn với nhịp độ và
+ô nhịp. Đã đổi. Trên máy thật nhãn hiện đủ, **không bị cắt chữ**.
+
+### Một lỗi chỉ sản phẩm đã dựng mới lộ ra
+
+Agent báo đủ ba số đo và đều đạt — nhưng cả ba đều nhìn vào **tệp nguồn**. Tôi dựng
+APK rồi đọc ngược tài nguyên bằng `aapt2 dump resources`, so byte‑đúng 14 chuỗi
+tiếng Việt: **13/14**. Chuỗi còn lại:
+
+```
+nguồn:  Ngăn %1$d–%2$d   •   vuốt thanh bên phải...
+APK:    Ngăn %1$d–%2$d • vuốt thanh bên phải...
+```
+
+Trình dựng tài nguyên Android **gộp khoảng trắng liên tiếp** trong giá trị chuỗi.
+Bản cũ là chuỗi Java thật nên giữ nguyên ba dấu cách. Chữa bằng cách **bọc cả giá
+trị trong dấu nháy kép**. Sau khi chữa: **14/14 khớp byte‑đúng**.
+
+> **Luật rút ra:** chuỗi tiếng Việt chuyển từ Java sang `strings.xml` mà có **hai
+> dấu cách liên tiếp** thì phải bọc nháy kép, nếu không hình thức bị đổi âm thầm.
+
+### Đã kiểm trên máy thật (Galaxy Tab R52Y509V2CY, 07/12)
+
+| Màn hình | Kết quả |
+|---|---|
+| Hộp **Máy gõ nhịp** | Nhãn **"Số chỉ nhịp"** hiện đủ phía trên ô `4/4`, không cắt chữ |
+| Hộp **Hợp âm** | `Tên hợp âm` · `Thư viện thế bấm — chạm để chọn, giữ lâu để xoá` · `Ngăn 1–5  •  vuốt thanh bên phải để đi dọc cần đàn` · `Lưu vào thư viện` — đủ chữ, đúng khoảng cách quanh `•`, không tràn |
+| APK | 14/14 chuỗi tiếng Việt khớp byte‑đúng (chuẩn hoá NFC) |
+
+Máy trả nguyên trạng: 13 tệp `.cg`, thư mục thử 3 mục, bộ đếm lưu không đổi.
+
+### Nợ mới — CHƯA MỞ, cần chủ dự án quyết phạm vi
+
+**~20 chuỗi hiển thị viết cứng còn lại trong `src/`:**
+
+| Tệp | Chuỗi |
+|---|---|
+| `TGChordDialogController.java` | `ÁP DỤNG` · `ĐÓNG` · `Thế bấm có sẵn, không xoá được` · `Xoá khỏi thư viện?` + nội dung + `Thôi`/`Xoá` · `Đã xoá ` · `Đặt tên cho thế bấm trước khi lưu` · `Chưa chọn thế bấm nào trên cần đàn` · `Đã lưu ... vào thư viện` |
+| `TGAboutDialog.java` / `TGAboutDialogController.java` | `"Version " + version` (Anh) · `Vui lòng nhập nội dung góp ý` (đã có khoá `feedback_empty_message` cùng nghĩa!) · `Cảm ơn bạn đã góp ý!` · `"Lỗi: " + e.getMessage()` |
+| `TGChordPlaybackOverlayPanel.java` | `Hợp âm` · `Kế:` |
+| `TGActionProcessingView.java` | `Processing` (Anh) |
+| `SubscriptionDialogController.java` | `Contact support` ×4 · `Not available` ×2 (Anh) |
+
+Agent lưu ý danh sách này **có thể chưa đủ** — nó grep theo `setText`/`setTitle`/
+`setMessage`/`Toast` nên bỏ sót cách ghép qua biến trung gian hoặc `String.format`.
+
+**Hai món khác thấy trong lúc làm:**
+
+| Món | Ghi chú |
+|---|---|
+| Cùng một thứ, app gọi **hai tên**: nút thanh công cụ `action_transport_metronome` = "Dậm nhịp", bảng nó mở ra `metronome_dialog_title` = "Máy gõ nhịp" | Từ điển dùng "máy gõ nhịp". Đổi là đổi nhãn chủ dự án nhìn hằng ngày → **để chủ dự án chọn**, không tự đổi |
+| `play_deck_speed` = `%1$d%%  ♩=%2$d` có **hai dấu cách**, đang bị gộp thành một trong APK | Có sẵn từ trước T95, chỉ là hình thức. Chữa bằng nháy kép như trên |
