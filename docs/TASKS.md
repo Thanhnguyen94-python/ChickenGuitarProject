@@ -5257,3 +5257,66 @@ Agent lưu ý danh sách này **có thể chưa đủ** — nó grep theo `setTe
 |---|---|
 | Cùng một thứ, app gọi **hai tên**: nút thanh công cụ `action_transport_metronome` = "Dậm nhịp", bảng nó mở ra `metronome_dialog_title` = "Máy gõ nhịp" | Từ điển dùng "máy gõ nhịp". Đổi là đổi nhãn chủ dự án nhìn hằng ngày → **để chủ dự án chọn**, không tự đổi |
 | `play_deck_speed` = `%1$d%%  ♩=%2$d` có **hai dấu cách**, đang bị gộp thành một trong APK | Có sẵn từ trước T95, chỉ là hình thức. Chữa bằng nháy kép như trên |
+
+
+## T95d — XONG 07/12: gỡ nốt chuỗi hiển thị viết cứng trong mã Java
+
+Commit `08aad6e`. Chủ dự án bảo *"sửa luôn"* sau khi xem danh sách nợ của T95.
+
+**17 khoá mới + 4 khoá dùng lại**, trong 6 tệp Java: hộp thoại hợp âm (nhãn nút và
+toàn bộ thông báo xoá/lưu), màn Giới thiệu, bảng hợp âm khi phát, màn đang xử lý,
+hộp gói trả phí.
+
+| Nhóm | Trước | Sau |
+|---|---|---|
+| Nhãn nút hộp hợp âm | `ÁP DỤNG` `ĐÓNG` `XÓA` viết cứng | `@string`, bản Anh `APPLY` `CLOSE` `DELETE` |
+| 8 thông báo/toast hợp âm | tiếng Việt viết cứng, ghép bằng `+` | chuỗi có tham số `%1$s` |
+| `"Version " + version` ×2 | tiếng Anh viết cứng | dùng lại `about_version` → **"Phiên bản 1.0.…"** |
+| 3 toast góp ý | viết cứng, **trùng nội dung** với khoá đã có | dùng lại `feedback_*` |
+| `Hợp âm` · `Kế:` (bảng hợp âm khi phát) | tiếng Việt viết cứng | `@string`, bản Anh `Chord` · `Next:` |
+| `Processing` | tiếng Anh viết cứng | → **"Đang xử lý"** |
+| `Contact support` ×4 · `Not available` ×2 | tiếng Anh viết cứng | → "Liên hệ hỗ trợ" · "Không khả dụng" |
+
+### Đóng luôn món nợ chính tả "Xóa"/"Xoá"
+
+`values-b+vi/strings.xml` dùng **`Xoá`** ở cả 4 chỗ, không chỗ nào `Xóa`; nhưng mã
+viết cứng là `XÓA`. Đây là chỗ **duy nhất** được phép đổi mặt chữ trong việc này,
+và đã đổi thành `XOÁ` — đã nhìn trên máy.
+
+### Agent đính chính brief của tôi (đúng)
+
+Tôi định cho tạo khoá mới cho `Version`, `Cảm ơn bạn đã góp ý!` và `Lỗi: …`.
+Agent tìm ra **đã có sẵn** `about_version`, `feedback_thank_you`, `feedback_error_prefix`
+đúng y nghĩa ở cả hai ngôn ngữ, nên dùng lại. Nó mô tả chúng là "chưa ai dùng" —
+**không chính xác**: `TGAboutDialog.java` đã dùng hai khoá `feedback_*` từ trước, còn
+`TGAboutDialogController.java` viết cứng bản sao. Việc dùng lại vẫn **đúng**, và nay
+hai tệp nhất quán.
+
+Nó cũng **từ chối** dùng lại `chord_saved_to_library` / `chord_enter_name_to_save` vì
+chữ khác với chữ đang hiện — đúng luật "không đổi cách trình bày".
+
+### Đã kiểm (07/12)
+
+| Phép đo | Kết quả |
+|---|---|
+| 20 chuỗi tiếng Việt trong APK, so byte‑đúng (NFC) | **20/20** |
+| Hàng nút hộp hợp âm trên máy thật | `XOÁ` · `ĐÓNG` · `ÁP DỤNG` — đủ chữ, không cắt |
+| Toast "Đặt tên cho thế bấm trước khi lưu" | hiện đúng, lấy từ tài nguyên |
+| Màn Giới thiệu | **"Phiên bản 1.0.261207.0748"** (trước là "Version …") |
+
+Máy trả nguyên trạng: 13 tệp `.cg`, thư mục thử 3 mục, bộ đếm lưu không đổi.
+
+### Chưa kiểm được
+
+- Bản **tiếng Anh** chưa xem trên máy (máy đang đặt `vi-VN`). Rủi ro còn lại:
+  `DELETE` (6 chữ) dài hơn `XOÁ` (3 chữ) trong hàng nút hộp hợp âm — Agent nêu, tôi
+  chưa dựng lại được vì **không có đường đổi ngôn ngữ trong app** (món nợ có sẵn).
+- Hai nhãn `Liên hệ hỗ trợ` / `Không khả dụng` chỉ hiện khi RevenueCat không trả gói —
+  chưa ép được tình huống đó.
+- Màn "Đang xử lý" chưa bắt được lúc nó hiện.
+
+### Nợ mới
+
+| Món | Ghi chú |
+|---|---|
+| **Hai bản màn Giới thiệu song song**: `TGAboutDialog.java` và `TGAboutDialogController.java` cùng vẽ một màn, cùng gán số phiên bản và cùng xử lý góp ý | Một trong hai nhiều khả năng là mã chết. Phải tra ai gọi cái nào rồi **xoá bản thừa** — đúng luật "mã không có đường vào thì không giữ" |

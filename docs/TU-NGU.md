@@ -34,10 +34,24 @@ nhiệm vụ.
 | Tôi gọi là | Trong mã tên là | ĐỪNG gọi là |
 |---|---|---|
 | ✱ **Máy gõ nhịp** — bảng **độc lập**, không theo bài đang mở: nhịp độ riêng, số chỉ nhịp, đèn báo phách, chọn tiếng gõ, âm lượng | `TGMetronomeDialogController` | nhịp · metronome · tap tempo |
-| ✱ **Tiếng gõ nhịp của bài** — gõ theo đúng bài đang phát, bật/tắt trong bảng điều khiển phát | `TGTransportMetronomeAction` | máy gõ nhịp |
+| ✱ **Tiếng gõ nhịp của bài** — gõ theo đúng bài đang phát, bật/tắt trong bảng điều khiển phát. **Trên màn hình ghi là "Dậm nhịp"** (`action_transport_metronome`) | `TGTransportMetronomeAction` | máy gõ nhịp |
 | **Nhịp độ** — nhanh chậm, tính bằng BPM | `tempo`, `TGTempoDialog` | nhịp · tốc độ (tốc độ là cái %) |
 | **Tốc độ phát** — phần trăm so với nhịp độ gốc, để tập chậm lại | `simplePercent` trong `MidiPlayerMode` | nhịp độ · tempo |
 | **Số chỉ nhịp** — 4/4, 3/4 | `TGTimeSignature` | nhịp · ô nhịp |
+
+**⚠ Bẫy đã lừa người đọc mã (07/12/2026).** Nút máy gõ nhịp trên thanh công cụ
+mang `id` là `action_transport_metronome` — **trùng tên với chức năng kia**. Nhưng
+`TGMetronomeManager.kt` cho thấy nút đó **không bật/tắt gì cả, nó mở bảng Máy gõ
+nhịp**. Cái `id` là tàn dư từ thời nút này còn là công tắc.
+
+Tôi đã suy từ cái `id` đó mà báo với chủ dự án rằng "app gọi một thứ bằng hai tên".
+**Sai.** Chủ dự án đính chính ngay: *"dậm nhịp là dùng cho phát nhịp theo sheet
+nhạc, máy gõ nhịp là khi mở hộp thoại metronome để phát không theo sheet"* — đúng
+y những gì bảng trên đã ghi sẵn. Hai chức năng khác nhau, hai tên khác nhau, cả
+hai đang đúng.
+
+**Luật:** `id` và tên hằng số **không** nói lên chức năng. Phải đọc chỗ gán sự kiện
+mới biết nút làm gì. Và tra bảng này trước khi kết luận app dùng từ sai.
 
 **⚠ Trong dự án KHÔNG CÓ "tap tempo"** (gõ tay vài nhịp để app đo ra BPM). Tài
 liệu cũ từng ghi có — **ghi sai**. Đừng đi tìm, và đừng hứa với người dùng.
