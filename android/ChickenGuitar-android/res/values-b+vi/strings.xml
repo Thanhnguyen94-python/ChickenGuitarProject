@@ -954,7 +954,7 @@
 	</string-array>
 	<!-- T95: go chuoi viet cung trong res/layout -->
 	<string name="login_forgot_password">Quên mật khẩu?</string>
-	<string name="metronome_dialog_time_signature_hint">Nhịp</string>
+	<string name="metronome_dialog_time_signature_hint">Số chỉ nhịp</string>
 	<string name="chord_name_hint">Tên hợp âm</string>
 	<string name="chord_library_hint">Thư viện thế bấm — chạm để chọn, giữ lâu để xoá</string>
 	<string name="chord_fret_range_label">Ngăn 1–5</string>
@@ -964,4 +964,9 @@
 	<string name="toolbar_loop_options_desc">Tuỳ chọn phát lặp</string>
 	<string name="subscription_price_loading">Đang tải...</string>
 	<string name="subscription_monthly_price_loading">~Đang tải / tháng</string>
+	<!-- T95b: chuoi co tham so thay cho chuoi ghep trong ma -->
+	<string name="chord_fret_range_format">Ngăn %1$d–%2$d   •   vuốt thanh bên phải để đi dọc cần đàn</string>
+	<string name="subscription_period_3_months_format">%1$s / 3 tháng</string>
+	<string name="subscription_period_6_months_format">%1$s / 6 tháng</string>
+	<string name="subscription_monthly_price_format">~%1$s / tháng</string>
 </resources>

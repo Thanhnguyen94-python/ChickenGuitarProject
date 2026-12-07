@@ -962,4 +962,9 @@
 	<string name="toolbar_loop_options_desc">Loop options</string>
 	<string name="subscription_price_loading">Loading...</string>
 	<string name="subscription_monthly_price_loading">~Loading / month</string>
+	<!-- T95b: chuoi co tham so thay cho chuoi ghep trong ma -->
+	<string name="chord_fret_range_format">Frets %1$d–%2$d   •   swipe the right bar to move along the neck</string>
+	<string name="subscription_period_3_months_format">%1$s / 3 months</string>
+	<string name="subscription_period_6_months_format">%1$s / 6 months</string>
+	<string name="subscription_monthly_price_format">~%1$s / month</string>
 </resources>

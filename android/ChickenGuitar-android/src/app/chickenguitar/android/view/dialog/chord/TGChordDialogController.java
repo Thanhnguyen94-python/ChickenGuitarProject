@@ -192,8 +192,8 @@ public class TGChordDialogController implements TGDialogController {
 
     private void updateHint(float topFret) {
         int first = Math.round(topFret);
-        hint.setText("Ngăn " + first + "–" + (first + ChordShape.WINDOW_FRETS - 1)
-                + "   •   vuốt thanh bên phải để đi dọc cần đàn");
+        hint.setText(hint.getContext().getString(R.string.chord_fret_range_format,
+                first, first + ChordShape.WINDOW_FRETS - 1));
     }
 
     // ------------------------------------------------------------ thu vien

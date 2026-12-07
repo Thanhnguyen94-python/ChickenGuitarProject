@@ -145,9 +145,10 @@ public class SubscriptionDialogController implements TGDialogController {
                     Price price3 = product3.getPrice();
                     // price3.getFormatted() → "$5.00", price3.getAmountMicros() / 1_000_000.0 → 5.0
                     String priceString = price3.getFormatted();
-                    String periodText = priceString + " / 3 months";
+                    String periodText = price3Month.getContext().getString(R.string.subscription_period_3_months_format, priceString);
                     double monthlyPrice3 = price3.getAmountMicros() / 1_000_000.0 / 3.0;
-                    String monthlyString = "~" + formatCurrency(monthlyPrice3, price3.getCurrencyCode()) + " / month";
+                    String monthlyString = pricePerMonth3.getContext().getString(R.string.subscription_monthly_price_format,
+                            formatCurrency(monthlyPrice3, price3.getCurrencyCode()));
                     Log.d(TAG, "3-Month - Total: " + priceString + ", Monthly: " + monthlyString);
                     updateUIOnMainThread(price3Month, periodText, pricePerMonth3, monthlyString);
                 } else {
@@ -159,9 +160,10 @@ public class SubscriptionDialogController implements TGDialogController {
                     StoreProduct product6 = pkg6Month.getProduct();
                     Price price6 = product6.getPrice();
                     String priceString = price6.getFormatted();
-                    String periodText = priceString + " / 6 months";
+                    String periodText = price6Month.getContext().getString(R.string.subscription_period_6_months_format, priceString);
                     double monthlyPrice6 = price6.getAmountMicros() / 1_000_000.0 / 6.0;
-                    String monthlyString = "~" + formatCurrency(monthlyPrice6, price6.getCurrencyCode()) + " / month";
+                    String monthlyString = pricePerMonth6.getContext().getString(R.string.subscription_monthly_price_format,
+                            formatCurrency(monthlyPrice6, price6.getCurrencyCode()));
                     Log.d(TAG, "6-Month - Total: " + priceString + ", Monthly: " + monthlyString);
                     updateUIOnMainThread(price6Month, periodText, pricePerMonth6, monthlyString);
                 } else {
