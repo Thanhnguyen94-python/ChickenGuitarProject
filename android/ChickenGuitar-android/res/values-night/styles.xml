@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  T104 - BAN TOI cua cac style PHAI DOI theo che do. Doc chu thich day du o
+  values/styles.xml (muc T104).
+
+  Chi ghi o day nhung style PHAI DOI theo che do; style khong co o day thi
+  van lay nguyen dinh nghia o values/styles.xml.
+-->
+<resources>
+	<!-- Trinh don tran cua thanh cong cu (app:popupTheme o
+	     res/layout/activity_tg.xml - cho DUY NHAT trong du an dung thuoc tinh
+	     nay). O che do toi, nen cua so popup la nen toi, nen chu phai lay bang
+	     mau cua ban Dark; ghi cung ban Light nhu truoc T104 thi ra chu toi
+	     tren nen toi (1,29:1). Chi doi PARENT, khong dat lai textColor. -->
+	<style name="TGToolbarPopupTheme" parent="ThemeOverlay.AppCompat.Dark" />
+</resources>

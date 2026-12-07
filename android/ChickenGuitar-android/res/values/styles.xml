@@ -626,4 +626,27 @@
 		<item name="android:textColor">@color/dim_gray</item>
 	</style>
 
+	<!-- T104 - THEME CUA TRINH DON TRAN TREN THANH CONG CU                -->
+	<!-- Day la cho DUY NHAT trong ca du an dung `app:popupTheme` (da grep
+	     ca res/ va src/): thanh cong cu o res/layout/activity_tg.xml.
+
+	     Truoc T104, dong do ghi cung `ThemeOverlay.AppCompat.Light`. Ghi cung
+	     ban Light la SAI: `popupTheme` chi quyet dinh mau CHU va mau icon cua
+	     trinh don, con nen cua cua so popup van do he thong ve theo che do
+	     sang/toi. O che do toi, chu lay mau toi cua ban Light trong khi nen la
+	     nen toi -> chu toi tren nen toi. Do tren may that 07/12/2026: nen
+	     #211F25, chu #000000, tuong phan 1,29:1 - duoi han nguong 4,5:1 cua
+	     du an, nguoi dung bao "chu cung toi, khong doc duoc".
+
+	     Cach sua: MOT ten style, HAI parent, chon theo thu muc tai nguyen -
+	     Light o values/, Dark o values-night/, Android tu chon (cung loi lam
+	     nhu `colorPrimary` o muc T45a ben tren). KHONG tu dat
+	     `android:textColor`: de he mau cua `ThemeOverlay` lo, de khoi co them
+	     mot cho phai nho dong bo tay.
+
+	     BAY: dung lan sang `app:theme` o dong ben canh. Cai do danh cho CHINH
+	     thanh cong cu (nen go cam, chu sang) va luon la ban Dark o CA HAI che
+	     do - dung roi, khong duoc doi theo che do. -->
+	<style name="TGToolbarPopupTheme" parent="ThemeOverlay.AppCompat.Light" />
+
 </resources>
