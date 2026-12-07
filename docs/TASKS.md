@@ -5650,3 +5650,33 @@ Khi tiến trình sống thì app ở lại màn hình bình thường (đã th�
   màn hình vì `SONG_LOADED` cuộn về đầu bài. Dự án chưa có hàm "cuộn đến con trỏ",
   và tự viết sẽ đâm vào đường neo khung nhìn T38 — phải bàn riêng.
 - Lịch sử hoàn tác vẫn mất (cố ý, theo quyết định của chủ dự án).
+
+---
+
+## T104 — Trình đơn ba chấm không đọc được ở chế độ tối
+
+**Chủ dự án phát hiện bằng mắt**, sau khi tôi đã báo "chế độ tối đều đạt". Lỗi
+**có từ trước**, không phải do T101–T103 sinh ra; nó nằm im vì chưa ai mở trình
+đơn đó trong lúc máy đang ở chế độ tối.
+
+**Gốc:** `res/layout/activity_tg.xml` dòng 26 ghi cứng
+`app:popupTheme="@style/ThemeOverlay.AppCompat.Light"`. Thuộc tính này chỉ quyết
+định màu **chữ**, còn **nền** cửa sổ trình đơn vẫn do hệ thống vẽ theo chế độ
+sáng/tối. Ở chế độ tối thành ra chữ tối trên nền tối. Xem BẪY 68.
+
+**Cách chữa:** một tên style `TGToolbarPopupTheme`, hai parent — bản Light trong
+`res/values/styles.xml`, bản Dark trong `res/values-night/styles.xml` (tệp mới).
+Android tự chọn theo thư mục. Không tự đặt `android:textColor`.
+
+**Commit:** `2534d6a` — ba tệp, 40 dòng thêm, 1 dòng đổi.
+
+### Đã tự đo trên máy thật (07/12/2026)
+
+| Trình đơn ba chấm | Trước | Sau |
+|---|---|---|
+| Chế độ **tối** | nền `#211F25`, chữ `#000000` — **1,26:1 hỏng** | nền `#211F25`, chữ `#FFFFFF` — **16,31:1 đạt** |
+| Chế độ **sáng** | 14,29:1 đạt | 14,29:1 — không đổi ✓ |
+
+Cả ba mục (Phím tắt, Ngôn ngữ, Giới thiệu) đều đo riêng, đều cùng kết quả.
+
+**Máy đã trả nguyên trạng:** 13 tệp `.cg`, Tiếng Việt, chế độ tối `auto`.
