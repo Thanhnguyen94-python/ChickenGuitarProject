@@ -63,7 +63,6 @@ Mỗi dialog đã được viết lại thành `*DialogController` dùng `AlertD
 | clef/TGClefDialog.java | 102 |
 | grace/TGGraceDialog.java | 286 |
 | harmonic/TGHarmonicDialog.java | 230 |
-| info/TGAboutDialog.java | 115 |
 | info/TGShortcutsHelpDialog.java | 18 |
 | info/TGSongInfoDialog.java | 85 |
 | keySignature/TGKeySignatureDialog.java | 109 |

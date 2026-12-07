@@ -5339,7 +5339,7 @@ bình thường, hiện "Phiên bản 1.0.261207.0806".
 
 Nợ kèm: `docs/audit/CODE-HEALTH.md` còn liệt kê tệp đã xoá, cần cập nhật.
 
-## T99 — Nội dung màn Giới thiệu đã lạc hậu so với app (đo 07/12, CHƯA SỬA)
+## T99 — Viết lại nội dung màn Giới thiệu cho khớp app (XONG 07/12, đã xem trên máy)
 
 Đo bằng cách đối chiếu 22 chuỗi `about_*` với `activity_tg.xml` và `docs/TU-NGU.md`.
 
@@ -5373,9 +5373,70 @@ cụ của chế độ Soạn**, không phải trên thanh công cụ.
 | `Xóa` | **Xoá** |
 | `View` | **Xem** |
 
-### Cần chủ dự án quyết trước khi viết lại
+### Chủ dự án đã quyết (07/12)
 
-- Ba liên kết ngoài (YouTube · TikTok · thư mục Google Drive bài hát mẫu) còn đúng không.
-- Có nói thẳng giới hạn 3 lần lưu/ngày trong app không (trang bán hàng đang ghi "không
-  giới hạn" — món nợ đã có trong sổ).
-- Số điện thoại cá nhân `0962.953.260` có tiếp tục công khai trong app không.
+| Câu hỏi | Quyết |
+|---|---|
+| Ba liên kết ngoài còn đúng không | **Có cái hỏng, sẽ gửi lại sau.** Giữ nguyên cả ba URL, không chạm. Khi biết cái nào hỏng thì đổi một dòng |
+| Nói thẳng giới hạn 3 lần lưu/ngày | **Để bàn sau, cùng việc thương mại.** Màn Giới thiệu không nhắc |
+| Số điện thoại `0962.953.260` | **Bỏ hẳn, không thay bằng email.** Chủ dự án hỏi tôi tạo hộp thư hỗ trợ — tôi không tạo được tài khoản thay họ, và hộp thư ít dùng thì bị treo, lúc đó app ghi một địa chỉ chết còn tệ hơn. Mục Hỗ trợ kỹ thuật nay chỉ xuống ô Gửi phản hồi ngay bên dưới |
+
+**Vì sao bỏ được liên hệ mà không mất đường nhận phản hồi:** ô Gửi phản hồi trong chính
+màn này ghi thẳng vào Firestore (`collection "feedbacks"`, kèm `uid`, `content`,
+`timestamp`) — xem `TGAboutDialogController.sendFeedbackToFirestore`. Chủ dự án đọc trên
+Firebase Console. **Google Play vẫn bắt buộc email liên hệ ở trang bán hàng trên store** —
+chỗ đó nằm ngoài app, không bỏ được, và không đụng tới trong nhiệm vụ này.
+
+### Đã làm
+
+Hai commit: `c8ba853` (chuỗi, cả hai ngôn ngữ) và `ceaa586` (layout).
+
+| | trước | sau |
+|---|---|---|
+| `<string>` tiếng Anh | 769 | 776 |
+| `<string>` tiếng Việt | 757 | 764 |
+
+−6 khoá chết (`about_lyrics`, `about_mute`, `about_copy_paste`, `about_delete`,
+`about_insert_text`, `about_loop`), +13 khoá mới, 12 khoá đổi giá trị.
+
+Mục mới trong màn hình: **1. BA CHẾ ĐỘ: XEM · SOẠN · PHÁT** (3 hàng) · **2. THANH CÔNG CỤ**
+(rút từ 11 mục bịa xuống **6 nút thật**, icon lấy đúng từ `activity_tg.xml`) ·
+**3. SOẠN NHẠC** (bàn phím soạn nhạc, thông tin bài hát, hoàn tác/làm lại, phím tắt,
+thư viện thế bấm, xuất PDF). Bốn mục cũ lùi số thành 4·5·6.
+
+Hai URL viết cứng trong layout đã chuyển sang `@string/about_sample_songs_url` và
+`@string/about_privacy_url` (cùng họ với T95).
+
+### Tôi đã kiểm chứng thế nào
+
+1. `git show --stat` hai commit — khớp.
+2. Tự đếm lại `<string>` ở cả hai tệp — khớp báo cáo của Agent.
+3. **`aapt2 dump resources`** trên APK: 34/34 khoá `about_*` một dòng khớp **từng byte**
+   sau khi chuẩn hoá NFC; ba chuỗi nhiều dòng (`about_why_desc`, `about_tips_desc`,
+   `about_support_desc`) kiểm riêng bằng mắt trên bản dump — đúng.
+4. Dựng, cài bản **debug**, mở menu ⋮ → Giới thiệu trên máy thật, cuộn hết màn hình,
+   chụp 6 ảnh. Mục 2 đúng 6 hàng, icon trùng khít thanh công cụ thật trong cùng ảnh.
+   Số điện thoại đã biến mất.
+5. Đếm `.cg` trong `/sdcard/Download/` trước và sau: **13 → 13**. Đã `force-stop` app.
+
+### Hai chỗ tôi tự bắt được trước khi viết vào brief
+
+- **Nhãn nút nhịp KHÔNG sai.** Tôi định báo là sai. Đo lại: nút trên thanh công cụ dùng
+  `android:contentDescription="@string/metronome_dialog_title"` = "Máy gõ nhịp" (T95 đã
+  sửa), còn `action_transport_metronome` = "Dậm nhịp" là nhãn của mục trong **menu trình
+  phát** — chỗ bật tiếng gõ chạy theo bài. Đúng cả hai, đúng y định nghĩa chủ dự án đưa.
+- **App CÓ xuất PDF.** Tôi định ghi là không có, vì chỉ grep trong
+  `android/ChickenGuitar-android/src`. Thật ra nó nằm ở `common/ChickenGuitar-pdf/`
+  (dùng `android.graphics.pdf.PdfDocument`) và có trong `apk/build.gradle`. T96 ngày
+  06/12 đã mở tệp PDF ra xem. → thêm hàng xuất PDF vào mục 3.
+
+**Bài học, lặp lại lần thứ tư trong dự án này:** grep một module rồi kết luận cho cả dự
+án là sai. Dự án có `android/` và `common/` — luôn grep cả hai.
+
+### Còn nợ, không thuộc T99
+
+- Ba liên kết ngoài chưa ai thử bấm. Chờ chủ dự án.
+- Đĩa nhạc đập theo nhịp (T88) và giới hạn 3 lần lưu/ngày vẫn không được nhắc — cái sau
+  là cố ý, theo quyết định ở trên.
+- Chưa xem màn này ở bản **tiếng Anh**: máy đang `vi-VN` và app **không có nút đổi ngôn
+  ngữ trong app**. Rủi ro: vài chuỗi Anh mới dài hơn bản Việt.
