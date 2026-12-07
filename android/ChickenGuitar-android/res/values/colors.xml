@@ -190,4 +190,19 @@
     <color name="chord_chip_user_fill">#26A85C00</color>
     <color name="chord_action_fill">#8A5A2E</color>
     <color name="chord_action_stroke">#D8C39A</color>
+
+    <!-- T107: cap mau co ban (ban SANG) cho trinh don tran va hop Gioi thieu.
+         Cap doi values-night/colors.xml cung ten. Dung @color/ vi no giai theo
+         cau hinh ngay/dem cua tai nguyen, KHONG theo theme thoi phong
+         (ThemeOverlay.AppCompat.Dark.ActionBar luon ra mau kem).
+         Ty so tuong phan da do:
+           overflow_icon_tint: 14,79:1 tren popup sang #F2EDF6
+           about_text_muted:    6,33:1 tren than hop thoai sang #FEFBF6
+           feedback_hint:       6,39:1 tren o nhap sang #FFFFFF -->
+    <color name="overflow_icon_tint">#241A12</color>
+    <color name="about_text_muted">#6B5B48</color>
+    <color name="about_divider">#DDDDDD</color>
+    <color name="feedback_input_fill">#FFFFFF</color>
+    <color name="feedback_input_stroke">#DADCE0</color>
+    <color name="feedback_hint">#5F5F5F</color>
 </resources>

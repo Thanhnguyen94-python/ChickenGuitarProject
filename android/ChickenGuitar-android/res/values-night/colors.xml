@@ -116,5 +116,15 @@
          nen. O che do sang thi nguoc lai, no la mang toi noi tren giay kem. -->
     <color name="mode_chip_bg">#F03A2E24</color>
 
-
+    <!-- T107: cap mau co ban (ban TOI) cho trinh don tran va hop Gioi thieu.
+         Cap doi values/colors.xml cung ten. Ty so tuong phan da do:
+           overflow_icon_tint: 14,05:1 tren popup toi #211F25
+           about_text_muted:    7,18:1 tren than hop thoai toi #29211A
+           feedback_hint:       5,76:1 tren o nhap toi #3A312A -->
+    <color name="overflow_icon_tint">#F5EDE1</color>
+    <color name="about_text_muted">#B8ADA0</color>
+    <color name="about_divider">#5A4A38</color>
+    <color name="feedback_input_fill">#3A312A</color>
+    <color name="feedback_input_stroke">#5A4A38</color>
+    <color name="feedback_hint">#B8ADA0</color>
 </resources>
