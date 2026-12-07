@@ -35,22 +35,41 @@
 
          T57b - "May go nhip" DA BO khoi day: nut nhip tren thanh cong cu
          chung mo thang bang do bang MOT cham. Xem TGMetronomeManager. -->
+    <!-- T105 - NHUOM ICON CUA BA MUC TRAN THEO CHE DO SANG/TOI
+         Ba tep vector cg_keyboard / cg_translate / cg_seal_question ve cung
+         mot mau den (`fillColor="#000000"`). T104 da cho mau CHU cua trinh don
+         di theo che do, nhung mau ICON thi KHONG: do pixel tren may that
+         07/12/2026 thay icon van #000000 tren nen popup toi #211F25 = 1,29:1,
+         duoi nguong 4,5:1 cua du an.
+
+         `app:iconTint` (appcompat >= 1.1, du an dung 1.6.1) nhuom icon ngay o
+         tang MenuItem nen KHONG phai sua ba tep drawable - cg_keyboard con
+         duoc hop Gioi thieu dung va o do no da duoc nhuom dung roi
+         (res/layout/view_about_dialog.xml, `app:tint="?attr/colorOnSurface"`).
+         Dung dung thuoc tinh do o day cho khoi phat sinh mot bang mau thu hai.
+
+         CHI ba muc TRAN. Cac muc hien thang tren thanh cong cu (cg_pen,
+         cg_play, cg_arrow_u_up_left/right) nam tren nen go mau toi o CA HAI
+         che do va dang dung - dung lam chung doi theo che do. -->
     <item
         android:id="@+id/action_overflow_shortcuts"
         android:icon="@drawable/cg_keyboard"
         android:title="@string/action_menu_shortcuts_help"
+        app:iconTint="?attr/colorOnSurface"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/action_overflow_language"
         android:icon="@drawable/cg_translate"
         android:title="@string/action_menu_language"
+        app:iconTint="?attr/colorOnSurface"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/action_overflow_about"
         android:icon="@drawable/cg_seal_question"
         android:title="@string/action_menu_about"
+        app:iconTint="?attr/colorOnSurface"
         app:showAsAction="never" />
 
 </menu>
