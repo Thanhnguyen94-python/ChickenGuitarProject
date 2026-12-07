@@ -37,7 +37,7 @@
                 android:layout_width="140dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:hint="Nhịp"
+                android:hint="@string/metronome_dialog_time_signature_hint"
                 android:textColorHint="@color/text_color_white"
                 app:hintTextColor="@color/text_color_white"
                 app:boxStrokeColor="@color/text_color_white">

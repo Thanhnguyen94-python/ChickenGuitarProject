@@ -24,7 +24,7 @@
             android:id="@+id/chord_name_edit"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Tên hợp âm"
+            android:hint="@string/chord_name_hint"
             android:inputType="textCapCharacters"
             android:maxLines="1"
             android:textColor="@color/ivory"
@@ -39,7 +39,7 @@
             android:id="@+id/chord_library_label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Thư viện thế bấm — chạm để chọn, giữ lâu để xoá"
+            android:text="@string/chord_library_hint"
             android:textColor="@color/steel_on_wood"
             android:textSize="11sp"
             android:layout_marginBottom="6dp" />
@@ -88,7 +88,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Ngăn 1–5"
+                android:text="@string/chord_fret_range_label"
                 android:textColor="@color/ivory"
                 android:textSize="12sp" />
 
@@ -96,7 +96,7 @@
                 android:id="@+id/btn_save_to_library"
                 android:layout_width="wrap_content"
                 android:layout_height="48dp"
-                android:text="Lưu vào thư viện"
+                android:text="@string/chord_save_to_library_button"
                 android:textAllCaps="false"
                 android:textSize="13sp"
                 android:background="@drawable/chord_action_btn"

@@ -950,4 +950,16 @@
 		<item>La</item>
 		<item>Si</item>
 	</string-array>
+	<!-- T95: go chuoi viet cung trong res/layout -->
+	<string name="login_forgot_password">Forgot password?</string>
+	<string name="metronome_dialog_time_signature_hint">Time signature</string>
+	<string name="chord_name_hint">Chord name</string>
+	<string name="chord_library_hint">Chord library - tap to choose, long-press to delete</string>
+	<string name="chord_fret_range_label">Frets 1–5</string>
+	<string name="chord_save_to_library_button">Save to library</string>
+	<string name="division_type_dialog_title">Choose tuplet</string>
+	<string name="toolbar_toggle_layout_desc">Toggle layout</string>
+	<string name="toolbar_loop_options_desc">Loop options</string>
+	<string name="subscription_price_loading">Loading...</string>
+	<string name="subscription_monthly_price_loading">~Loading / month</string>
 </resources>

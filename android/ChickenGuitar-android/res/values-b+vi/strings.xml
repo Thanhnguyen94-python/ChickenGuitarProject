@@ -952,4 +952,16 @@
 		<item>La</item>
 		<item>Si</item>
 	</string-array>
+	<!-- T95: go chuoi viet cung trong res/layout -->
+	<string name="login_forgot_password">Quên mật khẩu?</string>
+	<string name="metronome_dialog_time_signature_hint">Nhịp</string>
+	<string name="chord_name_hint">Tên hợp âm</string>
+	<string name="chord_library_hint">Thư viện thế bấm — chạm để chọn, giữ lâu để xoá</string>
+	<string name="chord_fret_range_label">Ngăn 1–5</string>
+	<string name="chord_save_to_library_button">Lưu vào thư viện</string>
+	<string name="division_type_dialog_title">Chọn liên âm (Tuplet)</string>
+	<string name="toolbar_toggle_layout_desc">Đổi bố cục</string>
+	<string name="toolbar_loop_options_desc">Tuỳ chọn phát lặp</string>
+	<string name="subscription_price_loading">Đang tải...</string>
+	<string name="subscription_monthly_price_loading">~Đang tải / tháng</string>
 </resources>

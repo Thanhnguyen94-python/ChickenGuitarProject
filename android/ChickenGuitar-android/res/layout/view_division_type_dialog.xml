@@ -10,7 +10,7 @@
     <TextView
         style="@style/TGDialogTitle"
         android:id="@+id/division_dlg_title"
-        android:text="Chọn liên âm (Tuplet)" />
+        android:text="@string/division_type_dialog_title" />
 
     <ScrollView
         style="?attr/dialogStyle"
