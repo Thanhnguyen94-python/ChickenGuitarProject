@@ -247,7 +247,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         // doi tai mot lan doi che do moi lo.
         nightModeFlags = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         applyThemeColors()
-        setupManagers(savedInstanceState, languageChangeRestart != null)
+        setupManagers(savedInstanceState, languageChangeRestart)
 
         premiumManager.checkAndNotifySubscriptionStatus()
         syncSignedInUserSession()
@@ -365,7 +365,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         // Nay chung nam trong trinh don tran (ba cham) cua thanh chinh - luon
         // voi toi duoc o ca ba che do. Xem TGMainMenu.
     }
-    private fun setupManagers(savedInstanceState: Bundle?, languageChangeRestart: Boolean) {
+    private fun setupManagers(savedInstanceState: Bundle?, languageChangeRestart: LanguageChangeRestart?) {
         registerForContextMenu(findViewById(R.id.root_layout))
 
         val bundle = TGResourceBundle.getBundle(context, LANGUAGE_RESOURCE, Locale.getDefault())
@@ -416,9 +416,17 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         // lan tao lai do CO savedInstanceState, trong khi TGContext (va theo no la
         // TGDocumentManager) la cua tung the hien Activity nen ban nhac trong bo
         // nho da mat - khong mo khe nay thi nguoi dung nhan mot to nhac trang.
-        val restoredPendingSession = ((savedInstanceState == null || languageChangeRestart)
+        // T103: `restoreCaret` chi khac `null` tren DUNG mot duong - lan tao lai
+        // do doi ngon ngu. Luat T24 giu nguyen o moi duong khac: mo app binh
+        // thuong, mo lai sau khi bi giet, xoay man hinh, Intent VIEW deu khong co
+        // cum khoa nay nen con tro o lai o nhip 1 nhu cu.
+        val isLanguageChangeRestart = (languageChangeRestart != null)
+        val restoredPendingSession = ((savedInstanceState == null || isLanguageChangeRestart)
                 && Intent.ACTION_VIEW != intent?.action
-                && restorePendingSession(silent = languageChangeRestart))
+                && restorePendingSession(
+                    silent = isLanguageChangeRestart,
+                    restoreCaret = languageChangeRestart?.savedCaret
+                ))
 
         if (savedInstanceState == null && TGDocumentManager.getInstance(findContext()).song == null) {
             loadDefaultSong()
@@ -851,6 +859,11 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         //
         // Luu `name` chu khong `ordinal`: them hay doi thu tu mot gia tri trong
         // `TGAppMode` se bien so cu thanh mot che do khac ma khong ai thay.
+        // T103: vi tri con tro di CUNG cum khoa do, cung mot lan `commit()`.
+        // Doc TRUOC khi mo `edit()` de neu doc con tro nem thi khong de lai mot
+        // lan ghi nua vo.
+        val caret = findCaretSnapshot()
+
         getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE)
             .edit()
             .putBoolean(PREF_LANGUAGE_CHANGE_PENDING, true)
@@ -858,7 +871,40 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
                 PREF_LANGUAGE_CHANGE_MODE,
                 TGModeManager.getInstance(findContext()).mode.name
             )
+            .putInt(PREF_LANGUAGE_CHANGE_CARET_TRACK, caret?.track ?: CARET_ABSENT)
+            .putLong(PREF_LANGUAGE_CHANGE_CARET_POSITION, caret?.position ?: -1L)
+            .putInt(PREF_LANGUAGE_CHANGE_CARET_STRING, caret?.string ?: CARET_ABSENT)
             .commit()
+    }
+
+    /**
+     * T103. Ba so du de dat lai con tro: so track, vi tri (tick) trong bai, va
+     * so day dan.
+     *
+     * Vi sao ba truong nay: `TGUndoableCaretState` - cho duy nhat trong du an da
+     * phai dinh vi lai con tro - cung luu dung bo nay roi goi
+     * `TGCaret.update(track, position, string, velocity)`. Khong luu `velocity`
+     * va `duration`: hai cai do la "nhip va do manh sap go" chu khong phai vi
+     * tri, va chung duoc dat lai tu ban nhac khi con tro dap vao mot beat.
+     *
+     * Luu `position` (tick) chu khong phai so thu tu o nhip: tick la dung thu
+     * `TGCaret` nhan, va no dinh vi den TRONG o nhip chu khong chi dung o dau o.
+     *
+     * Tra `null` khi chua co con tro that (chua co track hay chua chon day) -
+     * luc do khong co gi dang luu.
+     */
+    private fun findCaretSnapshot(): SavedCaret? {
+        return try {
+            val caret = TGSongViewController.getInstance(findContext()).caret
+            val trackNumber = caret.track?.number ?: return null
+            val stringNumber = caret.selectedString?.number ?: return null
+            SavedCaret(trackNumber, caret.position, stringNumber)
+        } catch (e: Throwable) {
+            // Khong co con tro thi mat mot tien nghi. Khong duoc keo theo ca
+            // duong doi ngon ngu xuong.
+            e.printStackTrace()
+            null
+        }
     }
 
     /**
@@ -873,6 +919,11 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         val prefs = getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE)
         val pending = prefs.getBoolean(PREF_LANGUAGE_CHANGE_PENDING, false)
         val savedModeName = prefs.getString(PREF_LANGUAGE_CHANGE_MODE, null)
+        // T103: ba khoa con tro thuoc CUNG cum nay - doc chung o day, xoa chung
+        // o duoi, khong them mot cum thu hai de hai cum khoi lech nhau.
+        val caretTrack = prefs.getInt(PREF_LANGUAGE_CHANGE_CARET_TRACK, CARET_ABSENT)
+        val caretPosition = prefs.getLong(PREF_LANGUAGE_CHANGE_CARET_POSITION, -1L)
+        val caretString = prefs.getInt(PREF_LANGUAGE_CHANGE_CARET_STRING, CARET_ABSENT)
 
         // T102: xoa CA HAI khoa trong cung mot nhip, va xoa truoc khi tra ve -
         // truoc ca luc biet chuoi che do co doc duoc thanh `TGAppMode` khong.
@@ -880,10 +931,13 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         // cai luat T24 dap bo. Xoa ca khi `pending` la false: neu mot lan nao do
         // tien trinh chet giua duong va chi con lai gia tri che do mo coi thi no
         // cung bien mat ngay o lan `onCreate` dau tien.
-        if (pending || savedModeName != null) {
+        if (pending || savedModeName != null || caretTrack != CARET_ABSENT) {
             prefs.edit()
                 .remove(PREF_LANGUAGE_CHANGE_PENDING)
                 .remove(PREF_LANGUAGE_CHANGE_MODE)
+                .remove(PREF_LANGUAGE_CHANGE_CARET_TRACK)
+                .remove(PREF_LANGUAGE_CHANGE_CARET_POSITION)
+                .remove(PREF_LANGUAGE_CHANGE_CARET_STRING)
                 .commit()
         }
         if (!pending) {
@@ -895,7 +949,20 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         // mat ban nhac.
         val savedMode = app.chickenguitar.android.mode.TGAppMode.values()
             .firstOrNull { it.name == savedModeName }
-        return LanguageChangeRestart(savedMode)
+
+        // T103: ba so doc tu prefs KHONG duoc tin. Ban cu cua app khong ghi
+        // chung (ra so mac dinh), va prefs co the bi sua tay. Chi cac so hop le
+        // ve HINH THUC moi di tiep; con viec chung co tro vao mot cho THAT CO
+        // trong ban nhac khong thi `applySavedCaret` kiem, vi luc nay ban nhac
+        // con chua duoc nap.
+        val savedCaret = (
+            if (caretTrack >= 1 && caretPosition >= 0L && caretString >= 1) {
+                SavedCaret(caretTrack, caretPosition, caretString)
+            } else {
+                null
+            }
+            )
+        return LanguageChangeRestart(savedMode, savedCaret)
     }
 
     /**
@@ -904,9 +971,25 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
      *
      * `savedMode` co the `null` ngay khi co bat: khi do chi khoi phuc ban nhac
      * (T101), con che do o lai Xem.
+     *
+     * `savedCaret` (T103) cung co the `null` doc lap voi `savedMode`: khi do
+     * ban nhac va che do van ve dung cho, chi con tro o lai o nhip 1.
      */
     private data class LanguageChangeRestart(
-        val savedMode: app.chickenguitar.android.mode.TGAppMode?
+        val savedMode: app.chickenguitar.android.mode.TGAppMode?,
+        val savedCaret: SavedCaret?
+    )
+
+    /**
+     * T103. Vi tri con tro do duoc ngay truoc khi doi ngon ngu.
+     *
+     * `position` la tick trong bai, khong phai so thu tu o nhip - xem
+     * {@link findCaretSnapshot}.
+     */
+    private data class SavedCaret(
+        val track: Int,
+        val position: Long,
+        val string: Int
     )
 
     /**
@@ -945,7 +1028,10 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
      * Nap qua chinh `action.song.load` nhu `loadWelcomeSong` - khong goi thang
      * `TGDocumentManager.setSong` - de bo cap nhat giao dien chay day du.
      */
-    private fun restorePendingSession(silent: Boolean = false): Boolean {
+    private fun restorePendingSession(
+        silent: Boolean = false,
+        restoreCaret: SavedCaret? = null
+    ): Boolean {
         val recovery = recoveryManager ?: return false
         if (!recovery.hasRecovery()) {
             return false
@@ -974,9 +1060,70 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             if (!silent) {
                 runOnUiThread { showRecoveryNotice(songName) }
             }
+            // T103. Dat lai con tro O DAY va khong som hon mot nhip nao.
+            //
+            // `setOnFinish` chay SAU khi `action.song.load` da thuc su chay xong,
+            // nen ban nhac da nam trong `TGDocumentManager` - dat con tro truoc do
+            // la dat vao ban nhac TRONG ma `TGDocumentManager` tao san trong ham
+            // dung, va con tro se bi day ve o nhip 1 ngay sau do.
+            //
+            // Vi sao phai qua `runOnUiThread`: `action.song.load` phat
+            // `TGUpdateEvent.SONG_LOADED`, va `TGSongViewEventListener` xu ly su
+            // kien do bang `resetScroll()` + `resetCaret()` - chinh
+            // `resetCaret()` la thu day con tro ve track 1 / o nhip 1. Viec do
+            // duoc `TGSynchronizer` xep vao Handler cua LUONG CHINH. `runOnUiThread`
+            // xep vao cung hang doi do, va xep SAU, nen no chay sau `resetCaret()`
+            // chu khong bi `resetCaret()` ghi de len.
+            restoreCaret?.let { caret -> runOnUiThread { applySavedCaret(caret) } }
         }
         processor.process()
         return true
+    }
+
+    /**
+     * T103. Dat con tro ve dung cho cu, hoac khong lam gi ca.
+     *
+     * Ba so nay den tu `SharedPreferences` nen co the tro vao mot cho KHONG CON
+     * TON TAI: nguoi dung sua bai tren may khac roi dong bo lai, bai bi cat bot o
+     * nhip, hoac prefs bi sua tay. Quy tac la IM LANG BO QUA - con tro o lai cho
+     * mac dinh, khong nem ngoai le, va tuyet doi khong keo `onCreate` xuong theo.
+     *
+     * Khong du hai bang `TGCaret.update` tu lo: ham do co san duong lui "khong
+     * tim thay thi lay track dau / o nhip dau / beat dau", nghia la mot so rac se
+     * bi lam tron thanh "o nhip 1" - dung cai ma viec nay sinh ra de tranh, va
+     * lang le keo con tro di mot cho khong ai yeu cau. Nen kiem TRUOC, va khong
+     * cham vao con tro neu kiem khong qua.
+     */
+    private fun applySavedCaret(saved: SavedCaret) {
+        try {
+            val controller = TGSongViewController.getInstance(findContext())
+            val documentManager = TGDocumentManager.getInstance(findContext())
+            val songManager = documentManager.songManager
+            val song = documentManager.song ?: return
+
+            // Bai da doi: it track hon truoc, hoac it o nhip hon truoc.
+            val track = songManager.getTrack(song, saved.track) ?: return
+            songManager.trackManager.getMeasureAt(track, saved.position) ?: return
+
+            // So day dan cung co the da doi (doi bo go). Kep lai thay vi bo han:
+            // o nhip dung roi thi nguoi dung da ve gan dung cho, mot day lech
+            // khong dang de ho mat ca cho.
+            val stringCount = track.stringCount()
+            if (stringCount < 1) {
+                return
+            }
+            val stringNumber = saved.string.coerceIn(1, stringCount)
+
+            controller.caret.update(saved.track, saved.position, stringNumber)
+            // Hai buoc nay la cach `TGUpdateEvent.SELECTION` tu lam khi con tro
+            // doi cho (xem `TGSongViewEventListener`): xoa anh dem cu roi xin ve
+            // lai. Thieu chung thi con tro da o cho moi nhung man hinh van ve o
+            // vuong o cho cu.
+            controller.updateSelection()
+            controller.redraw()
+        } catch (e: Throwable) {
+            e.printStackTrace()
+        }
     }
 
     /**
@@ -1112,5 +1259,25 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
          * doi ngon ngu co the khoi dong lai han tien trinh.
          */
         private const val PREF_LANGUAGE_CHANGE_MODE = "t102_language_change_mode"
+
+        /**
+         * T103: vi tri con tro NGAY TRUOC khi nguoi dung doi ngon ngu - so track,
+         * vi tri (tick) trong bai, so day dan.
+         *
+         * Cung kho "app_prefs", cung MOT lan `commit()` voi hai khoa tren, va bi
+         * xoa cung luc voi chung. Ba khoa chu khong mot chuoi ghep: ghep roi phai
+         * tach, va mot chuoi ghep hong (ban cu, prefs bi sua) de nem ngoai le
+         * ngay trong `onCreate`.
+         *
+         * Cung ly do nhu hai co tren: KHONG duoc la bien tinh / companion, vi tu
+         * API 33 duong doi ngon ngu co the khoi dong lai han tien trinh va bien
+         * do bay.
+         */
+        private const val PREF_LANGUAGE_CHANGE_CARET_TRACK = "t103_language_change_caret_track"
+        private const val PREF_LANGUAGE_CHANGE_CARET_POSITION = "t103_language_change_caret_position"
+        private const val PREF_LANGUAGE_CHANGE_CARET_STRING = "t103_language_change_caret_string"
+
+        /** Khong co so con tro nao duoc ghi. So track va so day dan dem tu 1. */
+        private const val CARET_ABSENT = -1
     }
 }
