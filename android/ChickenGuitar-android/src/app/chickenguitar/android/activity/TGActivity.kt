@@ -49,7 +49,6 @@ import app.chickenguitar.android.synchronizer.TGSynchronizerControllerImpl
 import app.chickenguitar.android.transport.TGTransportAdapter
 import app.chickenguitar.android.variables.TGVarAdapter
 import app.chickenguitar.android.view.dialog.TGDialogController
-import app.chickenguitar.android.view.dialog.info.TGAboutDialogController
 import app.chickenguitar.android.view.dialog.info.TGShortcutsHelpDialogController
 import app.chickenguitar.android.view.dialog.metronome.TGMetronomeDialogController
 import app.chickenguitar.android.view.dialog.track.TGTrackManagerDialogController
