@@ -1584,3 +1584,22 @@ bị chính số đo bác bỏ:
 Nếu sửa theo giả thuyết thứ hai thì đã đổi thứ tự lệnh trong
 `TGUpdateLoadedSongController`, lỗi vẫn còn, và lại thêm một lần "sửa rồi hoàn nguyên".
 **Máy đo rẻ hơn một lần hoàn nguyên.** Xem thêm BẪY 64.
+
+---
+
+## BẪY 66 — con số tương phản ghi trong `colors.xml` KHÔNG đúng cho hộp thoại kính
+
+Chú thích ở đầu `res/values/colors.xml` ghi tỉ lệ tương phản của từng màu chữ. Những con
+số đó tính trên **nền giấy** `#FFFBF5`. Mọi hộp thoại của app lại dùng nền kính
+`rounded_dialog_bg_16dp_20per` — `#EBF4EBD9` (sáng) và `#EB3A2E24` (tối), tức kính **92%
+đục**, nên màu nền thật là kính **dán lên** cái gì đang nằm dưới, không phải màu giấy.
+
+Nền thật sau khi dán, đo 07/12/2026:
+
+| Chế độ | Nền kính thật | `colorPrimary` `#A85C00` | `colorSecondary` |
+|---|---|---|---|
+| Sáng | `#F5ECDB` | **4,27:1 — KHÔNG ĐẠT** (chú thích ghi 5,0:1) | 5,48:1 đạt |
+| Tối | `#392D23` | — | 9,02:1 đạt |
+
+**Luật:** sắp đặt màu chữ trong một hộp thoại thì **tự dán kính lên nền thật rồi mới tính
+tương phản**, đừng tra bảng chú thích. Lệch tới 0,7 điểm là đủ để rơi từ đạt xuống không đạt.
