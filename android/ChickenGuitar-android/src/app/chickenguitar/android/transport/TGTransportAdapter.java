@@ -68,6 +68,8 @@ public class TGTransportAdapter {
 
 		String outputPortKey = tgTransportProperties.getMidiOutputPort();
 		MidiPlayer.getInstance(this.context).openOutputPort(outputPortKey, (outputPortKey == null));
+		// TAM THOI (T100) - go sau khi do xong
+		try { MidiPlayer cgP = MidiPlayer.getInstance(this.context); android.util.Log.i("CGMETRO", "loadSettings xong | outputPort=" + (cgP.getOutputPort() != null) + " | routerIds=" + cgP.getChannelRouter().getMidiChannelIds()); } catch (Throwable cgT) { android.util.Log.i("CGMETRO", "loadSettings xong | unknown"); }
 	}
 
 	public static TGTransportAdapter getInstance(TGContext context) {
