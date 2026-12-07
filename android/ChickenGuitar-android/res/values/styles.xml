@@ -631,12 +631,20 @@
 	     ca res/ va src/): thanh cong cu o res/layout/activity_tg.xml.
 
 	     Truoc T104, dong do ghi cung `ThemeOverlay.AppCompat.Light`. Ghi cung
-	     ban Light la SAI: `popupTheme` chi quyet dinh mau CHU va mau icon cua
-	     trinh don, con nen cua cua so popup van do he thong ve theo che do
-	     sang/toi. O che do toi, chu lay mau toi cua ban Light trong khi nen la
+	     ban Light la SAI: `popupTheme` quyet dinh mau CHU cua trinh don, con
+	     nen cua cua so popup van do he thong ve theo che do sang/toi. O che do
+	     toi, chu lay mau toi cua ban Light trong khi nen la
 	     nen toi -> chu toi tren nen toi. Do tren may that 07/12/2026: nen
 	     #211F25, chu #000000, tuong phan 1,29:1 - duoi han nguong 4,5:1 cua
 	     du an, nguoi dung bao "chu cung toi, khong doc duoc".
+
+	     SUA LAI (T106): ban dau cho nay ghi `popupTheme` quyet dinh ca mau
+	     ICON - SAI. Mau icon KHONG di theo `popupTheme`: so do pixel chung
+	     minh dieu do, sau T104 mau chu doi tu #040405 sang #FFFFFF nhung icon
+	     van #000000. Ly do: ba tep vector cua ba muc tran ve cung mau den, va
+	     mau nhuom con bi `TGMainMenu.forceShowIcons` xoa sach ngay sau khi
+	     inflate. Do la viec rieng, xu ly o T105 (dat `app:iconTint` trong
+	     res/menu/menu_main.xml) + T106 (mien ba muc do khoi forceShowIcons).
 
 	     Cach sua: MOT ten style, HAI parent, chon theo thu muc tai nguyen -
 	     Light o values/, Dark o values-night/, Android tu chon (cung loi lam
