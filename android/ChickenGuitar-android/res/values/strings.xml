@@ -1000,6 +1000,13 @@
 	<string name="language_name_vi">Tiếng Việt</string>
 	<string name="language_name_en">English</string>
 
+	<!-- T103 - hop xac nhan truoc khi doi ngon ngu. Doi ngon ngu lam app mo
+	     lai han; ban nhac va che do duoc giu (T101/T102) nhung lich su hoan
+	     tac thi khong, nen phai noi truoc dung cai do, khong noi vong vo. -->
+	<string name="language_change_confirm_title">Change language?</string>
+	<string name="language_change_confirm_message">The app will reopen. Your song and the mode you are working in are kept, but your undo history will be lost — after the change you can no longer step back through what you have just done.</string>
+	<string name="language_change_confirm_apply">Change language</string>
+
 	<!-- T101-B: ba lien ket trong man Gioi thieu mo bang trinh duyet ngoai. -->
 	<string name="about_link_open_failed">No app available to open this link</string>
 </resources>

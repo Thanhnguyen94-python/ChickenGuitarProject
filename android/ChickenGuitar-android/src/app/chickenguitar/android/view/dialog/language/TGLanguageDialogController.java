@@ -43,6 +43,23 @@ import app.chickenguitar.android.view.util.TGDialogUIUtils;
  * {@code SharedPreferences}. {@code onCreate} doc-va-xoa co do roi cho
  * {@code restorePendingSession()} chay dung mot lan. Thu tu bat buoc la
  * chuan bi TRUOC, doi ngon ngu SAU.
+ *
+ * <p>T103. Chon mot ngon ngu KHONG con doi ngay. Hai thay doi:
+ *
+ * <ul>
+ * <li>Bam dung ngon ngu DANG dung thi chi dong hop thoai. Truoc day no van
+ * khoi dong lai app - nguoi dung tra gia mot lan tao lai Activity de doi sang
+ * dung cai ho dang co.
+ * <li>Chon ngon ngu khac thi hoi mot cau truoc. Ban nhac va che do duoc giu
+ * (T101/T102) nhung lich su hoan tac thi khong - no chi nam trong bo nho va
+ * tien trinh bi giet han khi doi ngon ngu. Lam bo luu lich su hoan tac qua
+ * nang, nen chu du an chon duong noi truoc de nguoi dung tu quyet. Hop xac
+ * nhan noi DUNG cai se mat, khong noi vong vo "co the mat du lieu".
+ * </ul>
+ *
+ * <p>Nut dong y ghi ro hanh dong ("Doi ngon ngu") chu khong phai "OK": mot
+ * nguoi dang lac trong giao dien minh khong doc duoc can thay viec minh sap
+ * lam, khong phai hai chu trung tinh.
  */
 public class TGLanguageDialogController implements TGDialogController {
 
@@ -59,16 +76,58 @@ public class TGLanguageDialogController implements TGDialogController {
 			activity.getString(R.string.language_name_en),
 		};
 
+		final int checkedIndex = findCheckedIndex();
+
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
 		builder.setTitle(R.string.language_dialog_title);
-		builder.setSingleChoiceItems(labels, findCheckedIndex(), (dialog, which) -> {
+		builder.setSingleChoiceItems(labels, checkedIndex, (dialog, which) -> {
+			dialog.dismiss();
+			activity.resetDialogState();
+
+			// T103. Bam lai dung ngon ngu dang dung la khong co gi phai lam.
+			// KHONG goi `prepareLanguageChange()` va KHONG goi `applyLanguage()`:
+			// ca hai deu co gia - mot lan ep ghi file khoi phuc, va mot lan tao
+			// lai Activity lam mat lich su hoan tac - de doi lay dung cai da co.
+			if (which == checkedIndex) {
+				return;
+			}
+
+			showChangeConfirmation(activity, LANGUAGE_TAGS[which]);
+		});
+		builder.setOnDismissListener(dialog -> activity.resetDialogState());
+
+		AlertDialog dialog = builder.create();
+		dialog.show();
+
+		TGDialogUIUtils.applyStandardSize(activity, dialog);
+	}
+
+	/**
+	 * T103. Hoi truoc khi doi, roi moi doi.
+	 *
+	 * <p>Dung {@code R.style.MyCustomAlertDialogTheme} va
+	 * {@code TGDialogUIUtils.applyStandardSize} y nhu hop chon ngon ngu o tren,
+	 * de hai hop nhin cung mot he thay vi mot hop kinh mo va mot hop la.
+	 *
+	 * <p>BAY 66: khong tu dat mau chu nao o day. Hop thoai cua app nam tren nen
+	 * kinh mo, tren do {@code ?attr/colorPrimary} chi dat 4.27:1 - duoi nguong.
+	 * Mau mac dinh cua theme da dung, nen cho no yen.
+	 *
+	 * <p>Nut cua {@code AlertDialog} mac dinh da cao hon 48dp; khong thu nho no.
+	 */
+	private void showChangeConfirmation(final TGActivity activity, final String languageTag) {
+		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
+		builder.setTitle(R.string.language_change_confirm_title);
+		builder.setMessage(R.string.language_change_confirm_message);
+		builder.setNegativeButton(R.string.global_button_cancel, (dialog, which) -> dialog.dismiss());
+		builder.setPositiveButton(R.string.language_change_confirm_apply, (dialog, which) -> {
 			dialog.dismiss();
 			activity.resetDialogState();
 
 			// Thu tu quan trong: chuan bi TRUOC, doi ngon ngu SAU. Sau dong duoi
 			// Activity nay coi nhu da chet.
 			activity.prepareLanguageChange();
-			applyLanguage(LANGUAGE_TAGS[which]);
+			applyLanguage(languageTag);
 		});
 		builder.setOnDismissListener(dialog -> activity.resetDialogState());
 

@@ -1002,6 +1002,13 @@
 	<string name="language_name_vi">Tiếng Việt</string>
 	<string name="language_name_en">English</string>
 
+	<!-- T103 - hop xac nhan truoc khi doi ngon ngu. Doi ngon ngu lam app mo
+	     lai han; ban nhac va che do duoc giu (T101/T102) nhung lich su hoan
+	     tac thi khong, nen phai noi truoc dung cai do, khong noi vong vo. -->
+	<string name="language_change_confirm_title">Đổi ngôn ngữ?</string>
+	<string name="language_change_confirm_message">App sẽ mở lại. Bài nhạc và chế độ bạn đang làm vẫn được giữ nguyên, nhưng lịch sử hoàn tác sẽ mất — đổi rồi thì không lùi lại được những bước bạn vừa làm.</string>
+	<string name="language_change_confirm_apply">Đổi ngôn ngữ</string>
+
 	<!-- T101-B: ba lien ket trong man Gioi thieu mo bang trinh duyet ngoai. -->
 	<string name="about_link_open_failed">Không có ứng dụng nào mở được liên kết này</string>
 </resources>
