@@ -361,19 +361,6 @@ public class TGMetronomeDialogController implements TGDialogController {
         try {
             final MidiPlayer player = MidiPlayer.getInstance(currentActivity.findContext());
             int percChannel = player.getPercussionChannelId();
-            // TAM THOI (T100) - go sau khi do xong
-            String cgRouted;
-            String cgRouterIds;
-            try {
-                cgRouted = String.valueOf(player.getChannelRouter().getMidiChannel(percChannel) != null);
-                cgRouterIds = String.valueOf(player.getChannelRouter().getMidiChannelIds());
-            } catch (Throwable t) {
-                cgRouted = "routedUnknown";
-                cgRouterIds = "routerIdsUnknown";
-            }
-            int cgSongChannels = -1;
-            try { cgSongChannels = player.getSong().countChannels(); } catch (Throwable ignored) {}
-            android.util.Log.i("CGMETRO", "percChannel=" + percChannel + " | transmitter=" + (player.getOutputTransmitter() != null) + " | routed=" + cgRouted + " | routerIds=" + cgRouterIds + " | songChannels=" + cgSongChannels); // TAM THOI (T100)
             if (percChannel >= 0 && player.getOutputTransmitter() != null) {
                 int calculatedVelocity = 100 * volumePercent / 100;
                 calculatedVelocity = Math.max(1, Math.min(127, calculatedVelocity));
@@ -387,8 +374,6 @@ public class TGMetronomeDialogController implements TGDialogController {
                         } catch (Exception ignored) {}
                     }
                 }, 80);
-            } else {
-                android.util.Log.i("CGMETRO", "CGMETRO bo qua: dieu kien if khong thoa"); // TAM THOI (T100) - go sau khi do xong
             }
         } catch (Exception e) {
             e.printStackTrace();

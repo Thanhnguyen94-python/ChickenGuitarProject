@@ -19,8 +19,6 @@ public class TGUpdateLoadedSongController extends TGUpdateItemsController {
 		MidiPlayer midiPlayer = MidiPlayer.getInstance(context);
 		midiPlayer.reset();
 		midiPlayer.getMode().clear();
-		// TAM THOI (T100) - go sau khi do xong
-		try { MidiPlayer cgP = MidiPlayer.getInstance(context); android.util.Log.i("CGMETRO", "loadedSong truoc resetChannels | outputPort=" + (cgP.getOutputPort() != null) + " | routerIds=" + cgP.getChannelRouter().getMidiChannelIds()); } catch (Throwable cgT) { android.util.Log.i("CGMETRO", "loadedSong truoc resetChannels | unknown"); }
 		midiPlayer.resetChannels();
 
 		TGUndoableManager.getInstance(context).discardAllEdits();
@@ -31,8 +29,6 @@ public class TGUpdateLoadedSongController extends TGUpdateItemsController {
 			TGSong song = actionContext.getAttribute(TGDocumentContextAttributes.ATTRIBUTE_SONG);
 			if (song != null) {
 				mgr.ensurePercussionChannel(song);
-				// TAM THOI (T100) - go sau khi do xong
-				try { MidiPlayer cgP = MidiPlayer.getInstance(context); android.util.Log.i("CGMETRO", "loadedSong sau ensurePercussion | outputPort=" + (cgP.getOutputPort() != null) + " | routerIds=" + cgP.getChannelRouter().getMidiChannelIds() + " | songChannels=" + song.countChannels()); } catch (Throwable cgT) { android.util.Log.i("CGMETRO", "loadedSong sau ensurePercussion | unknown"); }
 			}
 		}
 
