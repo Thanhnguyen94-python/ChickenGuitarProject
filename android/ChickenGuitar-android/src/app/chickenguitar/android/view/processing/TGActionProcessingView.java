@@ -1,5 +1,6 @@
 package app.chickenguitar.android.view.processing;
 
+import app.chickenguitar.android.R;
 import android.app.ProgressDialog;
 
 import app.chickenguitar.android.activity.TGActivity;
@@ -21,7 +22,7 @@ public class TGActionProcessingView {
 	private void createProgressDialog() {
 		if(!this.isDestroyed() && !this.isVisible()) {
 			this.dialog = new ProgressDialog(this.activity);
-			this.dialog.setMessage("Processing");
+			this.dialog.setMessage(this.activity.getString(R.string.processing_message));
 			this.dialog.setIndeterminate(true);
 			this.dialog.setCancelable(false);
 			this.dialog.show();

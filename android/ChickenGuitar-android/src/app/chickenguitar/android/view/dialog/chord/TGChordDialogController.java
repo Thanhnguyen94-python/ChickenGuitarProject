@@ -118,7 +118,7 @@ public class TGChordDialogController implements TGDialogController {
 
         AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme_3);
         builder.setView(view);
-        builder.setPositiveButton("ÁP DỤNG", (dialog, which) -> {
+        builder.setPositiveButton(R.string.chord_dialog_apply, (dialog, which) -> {
             ChordShape current = fretboard.getShape();
             current.name = nameEdit.getText().toString().trim();
 
@@ -160,7 +160,7 @@ public class TGChordDialogController implements TGDialogController {
             activity.resetDialogState();
         });
 
-        builder.setNeutralButton("XÓA", (dialog, which) -> {
+        builder.setNeutralButton(R.string.chord_dialog_delete, (dialog, which) -> {
             TGActionProcessor processor = new TGActionProcessor(activity.findContext(), TGRemoveChordAction.NAME);
             processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_MEASURE, measure);
             processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_BEAT, beat);
@@ -169,7 +169,7 @@ public class TGChordDialogController implements TGDialogController {
             activity.resetDialogState();
         });
 
-        builder.setNegativeButton("ĐÓNG", (dialog, which) -> activity.resetDialogState());
+        builder.setNegativeButton(R.string.chord_dialog_close, (dialog, which) -> activity.resetDialogState());
         builder.setOnDismissListener(dialog -> activity.resetDialogState());
         builder.show();
     }
@@ -252,7 +252,7 @@ public class TGChordDialogController implements TGDialogController {
         chip.setOnClickListener(v -> applyShape(s));
         chip.setOnLongClickListener(v -> {
             if (!s.userDefined) {
-                Toast.makeText(activity, "Thế bấm có sẵn, không xoá được", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, activity.getString(R.string.chord_builtin_cannot_delete), Toast.LENGTH_SHORT).show();
                 return true;
             }
             confirmDelete(activity, s);
@@ -271,14 +271,14 @@ public class TGChordDialogController implements TGDialogController {
 
     private void confirmDelete(TGActivity activity, ChordShape s) {
         new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme_3)
-                .setTitle("Xoá khỏi thư viện?")
-                .setMessage("Xoá thế bấm \"" + s.name + "\" khỏi thư viện cá nhân.")
-                .setNegativeButton("Thôi", null)
-                .setPositiveButton("Xoá", (d, w) -> {
+                .setTitle(R.string.chord_delete_confirm_title)
+                .setMessage(activity.getString(R.string.chord_delete_confirm_message, s.name))
+                .setNegativeButton(R.string.chord_delete_cancel, null)
+                .setPositiveButton(R.string.chord_delete_confirm_button, (d, w) -> {
                     repository.removeChord(s.name);
                     repository.clearCache();
                     buildLibraryRow(activity);
-                    Toast.makeText(activity, "Đã xoá " + s.name, Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, activity.getString(R.string.chord_deleted_toast, s.name), Toast.LENGTH_SHORT).show();
                 })
                 .show();
     }
@@ -287,11 +287,11 @@ public class TGChordDialogController implements TGDialogController {
         String name = nameEdit.getText().toString().trim();
         ChordShape current = fretboard.getShape();
         if (TextUtils.isEmpty(name)) {
-            Toast.makeText(activity, "Đặt tên cho thế bấm trước khi lưu", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, activity.getString(R.string.chord_name_required_to_save), Toast.LENGTH_SHORT).show();
             return;
         }
         if (current.isEmpty()) {
-            Toast.makeText(activity, "Chưa chọn thế bấm nào trên cần đàn", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, activity.getString(R.string.chord_shape_empty), Toast.LENGTH_SHORT).show();
             return;
         }
         current.name = name;
@@ -300,7 +300,7 @@ public class TGChordDialogController implements TGDialogController {
         repository.addChord(ChordLibraryRepository.toEntry(current));
         repository.clearCache();
         buildLibraryRow(activity);
-        Toast.makeText(activity, "Đã lưu " + name + " vào thư viện", Toast.LENGTH_SHORT).show();
+        Toast.makeText(activity, activity.getString(R.string.chord_saved_named_toast, name), Toast.LENGTH_SHORT).show();
     }
 
     private int dp(TGActivity activity, float v) {

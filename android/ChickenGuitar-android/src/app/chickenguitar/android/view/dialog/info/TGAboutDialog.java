@@ -48,7 +48,7 @@ public class TGAboutDialog extends TGModalFragment {
 					if (context != null) {
 						PackageInfo pInfo = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
 						String version = pInfo.versionName;
-						versionText.setText("Version " + version);
+						versionText.setText(context.getString(R.string.about_version, version));
 					}
 				} catch (PackageManager.NameNotFoundException e) {
 					e.printStackTrace();

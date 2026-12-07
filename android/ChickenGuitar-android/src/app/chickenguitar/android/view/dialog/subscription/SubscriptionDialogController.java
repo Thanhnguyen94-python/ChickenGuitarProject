@@ -117,8 +117,8 @@ public class SubscriptionDialogController implements TGDialogController {
 
                 if (offering == null) {
                     Log.w(TAG, "No current offering found in RevenueCat");
-                    updateUIOnMainThread(price3Month, "Contact support", pricePerMonth3, "");
-                    updateUIOnMainThread(price6Month, "Contact support", pricePerMonth6, "");
+                    updateUIOnMainThread(price3Month, price3Month.getContext().getString(R.string.subscription_contact_support), pricePerMonth3, "");
+                    updateUIOnMainThread(price6Month, price6Month.getContext().getString(R.string.subscription_contact_support), pricePerMonth6, "");
                     return;
                 }
 
@@ -152,7 +152,7 @@ public class SubscriptionDialogController implements TGDialogController {
                     Log.d(TAG, "3-Month - Total: " + priceString + ", Monthly: " + monthlyString);
                     updateUIOnMainThread(price3Month, periodText, pricePerMonth3, monthlyString);
                 } else {
-                    updateUIOnMainThread(price3Month, "Not available", pricePerMonth3, "");
+                    updateUIOnMainThread(price3Month, price3Month.getContext().getString(R.string.subscription_not_available), pricePerMonth3, "");
                 }
 
                 // Process 6-month plan
@@ -167,15 +167,15 @@ public class SubscriptionDialogController implements TGDialogController {
                     Log.d(TAG, "6-Month - Total: " + priceString + ", Monthly: " + monthlyString);
                     updateUIOnMainThread(price6Month, periodText, pricePerMonth6, monthlyString);
                 } else {
-                    updateUIOnMainThread(price6Month, "Not available", pricePerMonth6, "");
+                    updateUIOnMainThread(price6Month, price6Month.getContext().getString(R.string.subscription_not_available), pricePerMonth6, "");
                 }
             }
 
             @Override
             public void onError(@NonNull PurchasesError error) {
                 Log.e(TAG, "Error fetching offerings: " + error.getMessage());
-                updateUIOnMainThread(price3Month, "Contact support", pricePerMonth3, "");
-                updateUIOnMainThread(price6Month, "Contact support", pricePerMonth6, "");
+                updateUIOnMainThread(price3Month, price3Month.getContext().getString(R.string.subscription_contact_support), pricePerMonth3, "");
+                updateUIOnMainThread(price6Month, price6Month.getContext().getString(R.string.subscription_contact_support), pricePerMonth6, "");
             }
         });
     }

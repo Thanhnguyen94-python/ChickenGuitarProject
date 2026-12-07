@@ -1,5 +1,6 @@
 package app.chickenguitar.android.view.overlay;
 
+import app.chickenguitar.android.R;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -109,7 +110,7 @@ public class TGChordPlaybackOverlayPanel extends FrameLayout {
         headerTitle.setTextColor(Color.WHITE);
         headerTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         headerTitle.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        headerTitle.setText("Hợp âm");
+        headerTitle.setText(R.string.chord_overlay_title);
         headerTitle.setLayoutParams(new LinearLayout.LayoutParams(
             0, LinearLayout.LayoutParams.MATCH_PARENT, 1f
         ));
@@ -173,7 +174,7 @@ public class TGChordPlaybackOverlayPanel extends FrameLayout {
         nextChordLabel = new TextView(context);
         nextChordLabel.setTextColor(Color.parseColor("#BDBDBD"));
         nextChordLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
-        nextChordLabel.setText("Kế:");
+        nextChordLabel.setText(R.string.chord_overlay_next);
         nextChordLabel.setGravity(android.view.Gravity.CENTER_VERTICAL);
         nextChordLabel.setLayoutParams(new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT,

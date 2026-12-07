@@ -967,4 +967,21 @@
 	<string name="subscription_period_3_months_format">%1$s / 3 months</string>
 	<string name="subscription_period_6_months_format">%1$s / 6 months</string>
 	<string name="subscription_monthly_price_format">~%1$s / month</string>
+	<string name="chord_dialog_apply">APPLY</string>
+	<string name="chord_dialog_close">CLOSE</string>
+	<string name="chord_dialog_delete">DELETE</string>
+	<string name="chord_builtin_cannot_delete">Built-in chord shape cannot be deleted</string>
+	<string name="chord_delete_confirm_title">Delete from library?</string>
+	<string name="chord_delete_confirm_message">Delete chord shape \"%1$s\" from your personal library.</string>
+	<string name="chord_delete_cancel">Cancel</string>
+	<string name="chord_delete_confirm_button">Delete</string>
+	<string name="chord_deleted_toast">Deleted %1$s</string>
+	<string name="chord_name_required_to_save">Name the chord shape before saving</string>
+	<string name="chord_shape_empty">No chord shape selected on the fretboard</string>
+	<string name="chord_saved_named_toast">Saved %1$s to library</string>
+	<string name="chord_overlay_title">Chord</string>
+	<string name="chord_overlay_next">Next:</string>
+	<string name="processing_message">Processing</string>
+	<string name="subscription_contact_support">Contact support</string>
+	<string name="subscription_not_available">Not available</string>
 </resources>

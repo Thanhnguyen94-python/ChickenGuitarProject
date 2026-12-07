@@ -969,4 +969,21 @@
 	<string name="subscription_period_3_months_format">%1$s / 3 tháng</string>
 	<string name="subscription_period_6_months_format">%1$s / 6 tháng</string>
 	<string name="subscription_monthly_price_format">~%1$s / tháng</string>
+	<string name="chord_dialog_apply">ÁP DỤNG</string>
+	<string name="chord_dialog_close">ĐÓNG</string>
+	<string name="chord_dialog_delete">XOÁ</string>
+	<string name="chord_builtin_cannot_delete">Thế bấm có sẵn, không xoá được</string>
+	<string name="chord_delete_confirm_title">Xoá khỏi thư viện?</string>
+	<string name="chord_delete_confirm_message">Xoá thế bấm \"%1$s\" khỏi thư viện cá nhân.</string>
+	<string name="chord_delete_cancel">Thôi</string>
+	<string name="chord_delete_confirm_button">Xoá</string>
+	<string name="chord_deleted_toast">Đã xoá %1$s</string>
+	<string name="chord_name_required_to_save">Đặt tên cho thế bấm trước khi lưu</string>
+	<string name="chord_shape_empty">Chưa chọn thế bấm nào trên cần đàn</string>
+	<string name="chord_saved_named_toast">Đã lưu %1$s vào thư viện</string>
+	<string name="chord_overlay_title">Hợp âm</string>
+	<string name="chord_overlay_next">Kế:</string>
+	<string name="processing_message">Đang xử lý</string>
+	<string name="subscription_contact_support">Liên hệ hỗ trợ</string>
+	<string name="subscription_not_available">Không khả dụng</string>
 </resources>

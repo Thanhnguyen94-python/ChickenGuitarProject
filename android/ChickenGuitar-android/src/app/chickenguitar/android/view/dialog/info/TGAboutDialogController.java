@@ -102,7 +102,7 @@ public class TGAboutDialogController implements TGDialogController {
 			try {
 				PackageInfo pInfo = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
 				String version = pInfo.versionName;
-				versionText.setText("Version " + version);
+				versionText.setText(context.getString(R.string.about_version, version));
 			} catch (PackageManager.NameNotFoundException e) {
 				e.printStackTrace();
 			}
@@ -119,7 +119,7 @@ public class TGAboutDialogController implements TGDialogController {
 				if (!message.isEmpty()) {
 					sendFeedbackToFirestore(context, message, feedbackEditText, sendFeedbackButton);
 				} else {
-					Toast.makeText(context, "Vui lòng nhập nội dung góp ý", Toast.LENGTH_SHORT).show();
+					Toast.makeText(context, context.getString(R.string.feedback_empty_message), Toast.LENGTH_SHORT).show();
 				}
 			});
 		}
@@ -141,12 +141,12 @@ public class TGAboutDialogController implements TGDialogController {
 		db.collection("feedbacks")
 				.add(feedback)
 				.addOnSuccessListener(documentReference -> {
-					Toast.makeText(context, "Cảm ơn bạn đã góp ý!", Toast.LENGTH_LONG).show();
+					Toast.makeText(context, context.getString(R.string.feedback_thank_you), Toast.LENGTH_LONG).show();
 					feedbackEditText.setText("");
 					sendButton.setEnabled(true);
 				})
 				.addOnFailureListener(e -> {
-					Toast.makeText(context, "Lỗi: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+					Toast.makeText(context, context.getString(R.string.feedback_error_prefix, e.getMessage()), Toast.LENGTH_SHORT).show();
 					sendButton.setEnabled(true);
 				});
 	}
