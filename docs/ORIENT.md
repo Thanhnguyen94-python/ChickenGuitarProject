@@ -1662,3 +1662,56 @@ ngược. Chỉ khi in cả một hàng pixel ra xem mới thấy **chữ tối 
 thì **đừng giả định bên nào sáng hơn**: lấy cả dải pixel ra nhìn trước.
 
 Người phát hiện: chủ dự án, bằng mắt, sau khi tôi đã báo "chế độ tối đều đạt".
+
+---
+
+## BẪY 69 — `TGMainMenu.forceShowIcons` xoá sạch màu nhuộm của MỌI icon menu
+
+`src/app/chickenguitar/android/menu/controller/impl/fragment/TGMainMenu.java`, hàm
+`forceShowIcons(Menu)`, được gọi ngay sau `inflater.inflate(R.menu.menu_main, menu)`.
+Khối thứ hai của nó duyệt **mọi** mục rồi gọi:
+
+```java
+item.getIcon().mutate();
+item.getIcon().setTintList(null);
+```
+
+Nghĩa là **mọi `app:iconTint` đặt trong `res/menu/menu_main.xml` đều bị xoá ngay lập tức.**
+
+Đây là lý do T105 (đặt `app:iconTint` cho ba mục tràn) **không có tác dụng nào trên máy**,
+dù mã trông đúng và build thành công. T106 mở ngoại lệ cho đúng ba mục tràn, giữ nguyên
+việc xoá cho các mục hiện thẳng trên thanh công cụ (chúng nằm trên nền gỗ tối ở cả hai
+chế độ nên phải dùng màu gốc).
+
+**Luật rút ra:** trước khi đặt bất kỳ thuộc tính tạo kiểu nào trong `menu_main.xml`, kiểm
+xem `forceShowIcons` có xoá nó không. Và không bao giờ kết luận "đã sửa" từ việc build xong.
+
+---
+
+## BẪY 70 — `?attr/...` trong `menu_main.xml` được giải theo theme THANH CÔNG CỤ, không theo chế độ sáng/tối
+
+`res/layout/activity_tg.xml` dòng 27 đặt `app:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"`
+cho thanh công cụ. Đó là **cố ý** (thanh công cụ luôn là nền gỗ tối ở cả hai chế độ) và
+không được đổi.
+
+Hệ quả ít ai ngờ: trình đơn tràn được thổi phồng dưới theme đó, nên một thuộc tính như
+`?attr/colorOnSurface` trong `menu_main.xml` **luôn** giải ra bảng màu sáng-trên-tối —
+tức màu kem `#F5EDE1` — ở **cả hai** chế độ. Nó không hề đi theo `values-night/`.
+
+Đo được trên máy sau T105+T106:
+
+| Chế độ | Nền popup | Màu icon ra thật | Tương phản |
+|---|---|---|---|
+| Tối  | `#211F25` | `#F5EDE1` | 14,03:1 ✓ |
+| Sáng | `#F2EDF6` | `#F5EDE1` | **1,01:1 ✗** |
+
+Chữa đúng ở T107: tham chiếu thẳng `@color/overflow_icon_tint`, có cặp `values/` +
+`values-night/`. Một `@color/...` được giải theo **cấu hình tài nguyên** (ngày/đêm), không
+theo theme đang thổi phồng — nên nó thoát khỏi bẫy này.
+
+**Luật rút ra:** trong `res/menu/**` và trong bất kỳ layout nào nằm dưới một
+`ThemeOverlay` ghi cứng sáng hoặc tối, **đừng dùng `?attr/`** để lấy màu đi theo chế độ.
+Dùng `@color/` có bản `values-night/`.
+
+**Và:** chữa được một chế độ không có nghĩa là xong. Mỗi lần sửa màu, phải đo **cả hai**
+chế độ trước khi nói đã xong. T106 nếu đẩy lên một mình thì đã đổi một lỗi lấy một lỗi.

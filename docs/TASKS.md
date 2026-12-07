@@ -5680,3 +5680,89 @@ Android tự chọn theo thư mục. Không tự đặt `android:textColor`.
 Cả ba mục (Phím tắt, Ngôn ngữ, Giới thiệu) đều đo riêng, đều cùng kết quả.
 
 **Máy đã trả nguyên trạng:** 13 tệp `.cg`, Tiếng Việt, chế độ tối `auto`.
+
+---
+
+# T105 / T106 / T107 — Quét toàn bộ app ở chế độ tối
+
+Yêu cầu gốc của chủ dự án: *"Quét toàn bộ app ở chế độ tối"* (sau khi tự mắt thấy hai lỗi
+mà phép đo của tôi đã giấu mất: chữ hộp đổi ngôn ngữ tối, và icon không đổi màu).
+
+**Cách đo:** `uiautomator dump` lấy toạ độ chính xác từng thành phần, rồi lấy mẫu điểm ảnh
+từ ảnh chụp và tính độ sáng tương đối theo WCAG. Nền = màu xuất hiện nhiều nhất trong ô;
+chữ = điểm ảnh **xa nền nhất về độ sáng** (không phải "sáng nhất" — xem BẪY 68). Chỗ nào
+số nghe lạ thì in thẳng dải điểm ảnh ra nhìn.
+
+Máy: Galaxy Tab S10 FE, Android 16, ngang 2304×1440, mật độ 280, tiếng Việt.
+
+## Đã đo — ĐẠT
+
+| Màn hình | Kết quả |
+|---|---|
+| Màn hình chính (tên bài, icon thanh công cụ, nút Xem/Soạn, khuông nhạc) | 8,75 – 13,61:1 ✓ |
+| Màn hình đăng ký (tiêu đề, 3 ô nhập, nút, liên kết) | 8,75 – 9,48:1 ✓ |
+| Màn hình đăng nhập (tên app, 2 ô nhập, nút, 3 liên kết) | 5,66 – 6,21:1 ✓ |
+| Ngăn trượt — 4 mục trong danh sách | 8,75:1 ✓ |
+| Hộp Giới thiệu — tiêu đề | 13,48:1 ✓ |
+
+Hai dự đoán tĩnh của tôi ở đây **sai**: tôi đã đoán màn hình đăng nhập và đăng ký trượt vì
+chữ ghi cứng `#1C1B1F`. Thực tế ô nhập ở đó có nền trắng cố định (`LoginEditTextStyle`
+đặt `boxBackgroundColor` = `#FFFFFF`) nên chữ tối vẫn đọc tốt. Bài học: không kết luận
+từ mã, ra máy đo.
+
+## Đã đo — KHÔNG ĐẠT, đã giao T107
+
+| Chỗ | Chế độ tối | Chế độ sáng | Gốc |
+|---|---|---|---|
+| Ô nhập góp ý — chữ gõ vào | **1,16:1** | ok | nền `@android:drawable/editbox_background` là nine-patch TRẮNG CỐ ĐỊNH của hệ thống, không theo chế độ tối; chữ `#F5EDE1` |
+| Ô nhập góp ý — chữ gợi ý | 2,85:1 | 2,76:1 | `#999999` ghi cứng |
+| Dòng ghi công (`about_credits`) | 3,53:1 | 4,34:1 | `#777777` ghi cứng |
+| Dòng số phiên bản | 4,47:1 | 3,43:1 | `#888888` ghi cứng |
+| Dòng chân trang | 4,47:1 | 3,43:1 | `#888888` ghi cứng |
+| Icon trình đơn ba chấm (sau T105+T106) | 14,03:1 ✓ | **1,01:1** | `?attr/colorOnSurface` — xem BẪY 70 |
+
+Riêng ô nhập góp ý là nặng nhất: gõ chữ vào **không nhìn thấy gì**. Đã xác nhận bằng cách
+gõ thật trên máy rồi đo, không suy từ mã. (Chữ đã xoá sạch sau khi đo.)
+
+## Đã đo — KHÔNG ĐẠT, cố ý KHÔNG sửa
+
+| Chỗ | Số đo | Vì sao không sửa |
+|---|---|---|
+| Nút "Đăng nhập bằng Google" | 3,64:1 | Đó là `com.google.android.gms.common.SignInButton` — widget do Play Services tự vẽ. Màu chữ xám là của Google, không phải của ta. Đổi là phá thương hiệu của họ. |
+
+## Chưa đo được
+
+| Chỗ | Vì sao |
+|---|---|
+| Hộp thoại gói Premium (`view_subscription_dialog.xml`) | `PremiumFeatureManager.launchPremiumUpgrade` chặn khi chưa đăng nhập Firebase. Tôi không đăng nhập bằng tài khoản của chủ dự án. Soi mã thấy `@android:color/darker_gray` (`#AAAAAA`) và `#555555` ghi cứng — **nghi** trượt ở chế độ tối nhưng CHƯA CÓ SỐ. Gắn vào T30 (đường Premium khi đã đăng nhập). |
+
+## Lỗi riêng, không phải chuyện màu — ngăn trượt bị thanh trạng thái đè
+
+Thanh tab "Tập tin / Tài khoản" của ngăn trượt được vẽ **chui lên dưới thanh trạng thái**:
+đồng hồ, ngày tháng và icon thông báo của hệ thống đè chồng lên chữ.
+
+Có ở **CẢ HAI** chế độ → đây là lỗi cũ về inset/edge-to-edge, **không phải** lỗi chế độ tối.
+Thêm vào đó, riêng ở chế độ tối nền tab sáng lên thành `#F4B63F`, chữ trắng trên đó chỉ
+**1,81:1** (chế độ sáng nền `#9E6020`, đạt 5,06:1).
+
+Hai việc tách rời:
+- màu tab ở chế độ tối → thuộc nhóm T107, nhưng CHƯA giao (xem phần nợ dưới);
+- chui dưới thanh trạng thái → việc riêng, cần `WindowInsets`, chưa mở nhiệm vụ.
+
+## Nợ còn lại sau T107
+
+- [ ] Màu tab ngăn trượt ở chế độ tối (1,81:1) — `view_main_drawer.xml`
+- [ ] Ngăn trượt chui dưới thanh trạng thái (cả hai chế độ)
+- [ ] `view_main_drawer.xml` còn `#444444` (3 chỗ) và `#CCCCCC` (2 chỗ) ghi cứng — chưa đo
+- [ ] `view_compose_window_content.xml` còn `#33888888` — chưa đo
+- [ ] Hộp thoại gói Premium — chưa đo được, cần đăng nhập
+
+## T105 và T106 — vì sao CHƯA đẩy lên
+
+T105 (`7c5f327`) đặt `app:iconTint`, nhưng `TGMainMenu.forceShowIcons` xoá sạch (BẪY 69) →
+không có tác dụng nào.
+T106 (`bf229a1`, `9f92671`) mở ngoại lệ cho ba mục tràn → chế độ tối lên 14,03:1, **nhưng
+chế độ sáng tụt xuống 1,01:1** (BẪY 70).
+
+Ba commit đó một mình là đổi một lỗi lấy một lỗi, nên tôi giữ lại trên máy, không đẩy.
+T107 chữa đúng gốc; đẩy cả chuỗi sau khi T107 được nghiệm thu trên máy.
