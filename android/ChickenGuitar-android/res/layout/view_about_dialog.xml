@@ -202,9 +202,9 @@
                 android:textColor="@color/dark_orange"
                 android:layout_marginBottom="12dp"/>
 
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+            <LinearLayout android:id="@+id/about_youtube_row" android:clickable="true" android:focusable="true" android:background="?attr/selectableItemBackground" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
                 <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/youtube_image" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_youtube" android:textColor="?attr/colorOnSurface" />
+                <TextView android:id="@+id/about_youtube_text" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_youtube" android:textColor="?attr/colorSecondary" />
             </LinearLayout>
 
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
@@ -212,9 +212,9 @@
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_tiktok" android:textColor="?attr/colorOnSurface" />
             </LinearLayout>
 
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+            <LinearLayout android:id="@+id/about_sample_songs_row" android:clickable="true" android:focusable="true" android:background="?attr/selectableItemBackground" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
                 <ImageView android:layout_width="50dp" android:layout_height="50dp" android:src="@drawable/sample_song" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_sample_songs_url" android:textColor="?attr/colorOnSurface" />
+                <TextView android:id="@+id/about_sample_songs_text" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_sample_songs_url" android:textColor="?attr/colorSecondary" />
             </LinearLayout>
 
             <!-- Phần 3: Mẹo luyện tập -->
@@ -246,9 +246,9 @@
                 android:textColor="@color/dark_orange"
                 android:layout_marginBottom="12dp"/>
 
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
+            <LinearLayout android:id="@+id/about_privacy_row" android:clickable="true" android:focusable="true" android:background="?attr/selectableItemBackground" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="10dp">
                 <ImageView android:layout_width="50dp" android:layout_height="50dp" android:src="@drawable/privacy_policy" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_privacy_url" android:textColor="?attr/colorOnSurface" />
+                <TextView android:id="@+id/about_privacy_text" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="14sp" android:text="@string/about_privacy_url" android:textColor="?attr/colorSecondary" />
             </LinearLayout>
 
             <View

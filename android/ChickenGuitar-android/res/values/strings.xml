@@ -999,4 +999,7 @@
 	<string name="language_dialog_title">Choose language</string>
 	<string name="language_name_vi">Tiếng Việt</string>
 	<string name="language_name_en">English</string>
+
+	<!-- T101-B: ba lien ket trong man Gioi thieu mo bang trinh duyet ngoai. -->
+	<string name="about_link_open_failed">No app available to open this link</string>
 </resources>

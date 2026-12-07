@@ -1,7 +1,12 @@
 package app.chickenguitar.android.view.dialog.info;
 
 import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.text.SpannableString;
+import android.text.style.UnderlineSpan;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -40,6 +45,8 @@ public class TGAboutDialogController implements TGDialogController {
 		initVersion(activity, view);
 		// Xử lý gửi feedback
 		initFeedback(activity, view);
+		// T101-B: ba lien ket bam duoc
+		initLinks(activity, view);
 
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
 		builder.setView(view);
@@ -106,6 +113,72 @@ public class TGAboutDialogController implements TGDialogController {
 			} catch (PackageManager.NameNotFoundException e) {
 				e.printStackTrace();
 			}
+		}
+	}
+
+	/**
+	 * T101-B. Ba hang lien ket (YouTube, thu muc ban nhac mau tren Google Drive,
+	 * chinh sach quyen rieng tu) mo bang trinh duyet ngoai.
+	 *
+	 * <p>Truoc day chung chi la CHU: nguoi dung phai tu go lai ca dia chi.
+	 *
+	 * <p>Hang TikTok CO Y khong co o day: chuoi {@code about_tiktok} con la
+	 * "Kenh tiktok." chu khong phai mot dia chi, va khong ai duoc che ra mot
+	 * dia chi khong co that.
+	 *
+	 * <p>KHONG dung {@code android:autoLink="web"}: autoLink ve chu bang
+	 * {@code android:textColorLink} cua theme va BO QUA {@code textColor} dat
+	 * trong layout, nen mau lien ket se thoat khoi bang mau go/ho phach cua du
+	 * an (T45a). O day mau lay tu thuoc tinh theme {@code ?attr/colorSecondary}
+	 * trong layout - #944B00 o che do sang, #FFCC80 o che do toi - nen tu doi
+	 * theo {@code values-night/}. Da do do tuong phan tren chinh tam kinh cua
+	 * hop thoai (#F5ECDB sang / #392D23 toi): 5,48:1 va 9,02:1, ca hai qua
+	 * nguong 4,5:1 cua chu thuong.
+	 *
+	 * <p>Them gach chan o day chu khong o tep chuoi: cac tieu de trong chinh
+	 * hop thoai nay cung mang sac ho phach, nen rieng mau khong du de noi
+	 * "cai nay bam duoc".
+	 */
+	private void initLinks(final Context context, final View view) {
+		bindLink(context, view, R.id.about_youtube_row, R.id.about_youtube_text);
+		bindLink(context, view, R.id.about_sample_songs_row, R.id.about_sample_songs_text);
+		bindLink(context, view, R.id.about_privacy_row, R.id.about_privacy_text);
+	}
+
+	/**
+	 * Dia chi lay tu CHINH chu dang hien, khong viet lai o day: hai cho giu hai
+	 * ban cua cung mot dia chi la duong de chung lech nhau.
+	 */
+	private void bindLink(final Context context, final View view, int rowId, int textId) {
+		final TextView textView = view.findViewById(textId);
+		final View row = view.findViewById(rowId);
+		if (textView == null || row == null) {
+			return;
+		}
+
+		final String url = textView.getText().toString().trim();
+		if (!url.startsWith("http://") && !url.startsWith("https://")) {
+			// Chua co dia chi that: de nguyen la chu, khong bam duoc.
+			row.setClickable(false);
+			return;
+		}
+
+		SpannableString underlined = new SpannableString(url);
+		underlined.setSpan(new UnderlineSpan(), 0, underlined.length(), 0);
+		textView.setText(underlined);
+
+		row.setOnClickListener(v -> openInBrowser(context, url));
+	}
+
+	private void openInBrowser(Context context, String url) {
+		try {
+			Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+			// Hop thoai Gioi thieu song trong TGActivity; co NEW_TASK de trinh
+			// duyet mo thanh viec rieng, quay lai la ve dung cho dang doc.
+			intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+			context.startActivity(intent);
+		} catch (ActivityNotFoundException e) {
+			Toast.makeText(context, context.getString(R.string.about_link_open_failed), Toast.LENGTH_SHORT).show();
 		}
 	}
 
