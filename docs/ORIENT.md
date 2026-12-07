@@ -1603,3 +1603,33 @@ Nền thật sau khi dán, đo 07/12/2026:
 
 **Luật:** sắp đặt màu chữ trong một hộp thoại thì **tự dán kính lên nền thật rồi mới tính
 tương phản**, đừng tra bảng chú thích. Lệch tới 0,7 điểm là đủ để rơi từ đạt xuống không đạt.
+
+---
+
+## BẪY 67 — Đổi ngôn ngữ GIẾT HẲN tiến trình app, không chỉ tạo lại Activity
+
+Đo trên Galaxy Tab S10 FE, Android 16, 07/12/2026:
+
+```
+pid trước khi đổi ngôn ngữ: 16442
+pid sau khi đổi sang English: 17452
+```
+
+Mã tiến trình **đổi**, nghĩa là `AppCompatDelegate.setApplicationLocales` không chỉ làm
+Activity bị tạo lại — cả tiến trình bị giết rồi khởi động lại.
+
+**Hệ quả phải nhớ:**
+
+- Mọi thứ chỉ nằm trong bộ nhớ đều mất. Bản nhạc sống sót **không phải** vì app giữ được
+  nó, mà vì T101 đã ép ghi nó ra tệp khôi phục **trước** khi đổi.
+- Biến `static` / `companion object` **không** dùng để truyền trạng thái qua lần đổi ngôn
+  ngữ được. Phải đi qua `SharedPreferences`, và phải `commit()` chứ không `apply()`.
+- Muốn giữ thứ gì qua lần đổi ngôn ngữ thì phải **ghi ra đĩa**, không có đường tắt. Đó là
+  lý do T102 (giữ chế độ) rẻ — chỉ một chuỗi — còn giữ **lịch sử hoàn tác** thì đắt: phải
+  tuần tự hoá cả chồng hoàn tác.
+
+**Đừng suy từ tài liệu.** Tài liệu Android nói per-app locale làm "Activity recreate"; số đo
+trên máy thật nói tiến trình chết. Đo trước, đừng đoán.
+
+**Quyết định của chủ dự án 07/12/2026:** không lưu lịch sử hoàn tác qua lần đổi ngôn ngữ.
+Thay vào đó hiện hộp xác nhận báo trước rằng lịch sử hoàn tác sẽ mất (T103 phần 2).
