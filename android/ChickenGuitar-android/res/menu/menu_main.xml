@@ -42,6 +42,12 @@
         app:showAsAction="never" />
 
     <item
+        android:id="@+id/action_overflow_language"
+        android:icon="@drawable/cg_translate"
+        android:title="@string/action_menu_language"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_overflow_about"
         android:icon="@drawable/cg_seal_question"
         android:title="@string/action_menu_about"

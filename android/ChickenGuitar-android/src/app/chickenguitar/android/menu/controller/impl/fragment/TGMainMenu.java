@@ -26,6 +26,7 @@ import app.chickenguitar.android.menu.controller.impl.contextual.TGVelocityMenu;
 import app.chickenguitar.android.menu.util.TGToggleStyledIconHandler;
 import app.chickenguitar.android.mode.TGModeManager;
 import app.chickenguitar.android.view.dialog.info.TGAboutDialogController;
+import app.chickenguitar.android.view.dialog.language.TGLanguageDialogController;
 import app.chickenguitar.android.view.dialog.info.TGShortcutsHelpDialogController;
 import app.chickenguitar.android.menu.util.TGToggleStyledIconHelper;
 import app.chickenguitar.editor.action.edit.TGRedoAction;
@@ -124,6 +125,14 @@ public class TGMainMenu implements TGMenuController {
 		menu.findItem(R.id.action_overflow_shortcuts).setOnMenuItemClickListener(new MenuItem.OnMenuItemClickListener() {
 			public boolean onMenuItemClick(MenuItem item) {
 				getActivity().openDialog(new TGShortcutsHelpDialogController());
+				return true;
+			}
+		});
+		// T101 - "Ngon ngu". Cung khuon hai muc tran ben tren: mo thang hop
+		// thoai qua Activity, khong di vong qua he lenh.
+		menu.findItem(R.id.action_overflow_language).setOnMenuItemClickListener(new MenuItem.OnMenuItemClickListener() {
+			public boolean onMenuItemClick(MenuItem item) {
+				getActivity().openDialog(new TGLanguageDialogController());
 				return true;
 			}
 		});
