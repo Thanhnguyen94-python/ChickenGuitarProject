@@ -1636,3 +1636,29 @@ trên máy thật nói tiến trình chết. Đo trước, đừng đoán.
 
 **Quyết định của chủ dự án 07/12/2026:** không lưu lịch sử hoàn tác qua lần đổi ngôn ngữ.
 Thay vào đó hiện hộp xác nhận báo trước rằng lịch sử hoàn tác sẽ mất (T103 phần 2).
+
+---
+
+## BẪY 68 — Ghi cứng `ThemeOverlay.AppCompat.Light` cho trình đơn tràn
+
+Đo pixel từ ảnh chụp máy thật, 07/12/2026, trình đơn ba chấm trên thanh công cụ chính:
+
+| Chế độ | Nền trình đơn | Chữ | Tương phản |
+|---|---|---|---|
+| Sáng | `#F2EDF6` | `#1F1F20` | 14,29:1 đạt |
+| **Tối** | `#211F25` | `#000000` | **1,29:1 — gần như không đọc được** |
+
+Gốc: `res/layout/activity_tg.xml` ghi cứng `app:popupTheme="@style/ThemeOverlay.AppCompat.Light"`.
+Ở chế độ tối, **chữ** vẫn lấy màu tối của bản Light còn **nền** cửa sổ popup lại đi theo
+chế độ tối — hai bên lệch nhau, ra chữ đen trên nền đen.
+
+**Luật:** bất cứ `*Theme` / `ThemeOverlay` nào ghi thẳng `.Light` hay `.Dark` vào layout
+đều là một chỗ **không** đi theo chế độ sáng/tối. Phải để tài nguyên tự chọn qua thư mục
+(`res/values` và `res/values-night`), đừng ghi cứng.
+
+**Và một bài học về cách kiểm:** lần đầu tôi đo chỗ này, tôi giả định "nền tối thì chữ
+phải sáng hơn nền" nên lấy pixel sáng nhất làm màu chữ — ra 1,22:1 nhưng với cặp màu
+ngược. Chỉ khi in cả một hàng pixel ra xem mới thấy **chữ tối hơn nền**. Đo tương phản
+thì **đừng giả định bên nào sáng hơn**: lấy cả dải pixel ra nhìn trước.
+
+Người phát hiện: chủ dự án, bằng mắt, sau khi tôi đã báo "chế độ tối đều đạt".
