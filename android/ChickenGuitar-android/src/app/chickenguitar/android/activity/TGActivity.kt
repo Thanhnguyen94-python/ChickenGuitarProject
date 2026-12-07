@@ -209,10 +209,29 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             insets
         }
 
+        // T102. Doc-va-xoa co "vua doi ngon ngu" o DAY, truoc cong che do, chu
+        // khong o `setupManagers` nhu T101: cong che do chay truoc no, nen neu
+        // doc sau thi che do da bi `reset()` day ve Xem roi, khong con cach nao
+        // biet lan tao lai nay la do doi ngon ngu. Doc som hon KHONG lam yeu
+        // luat "co chi song mot lan" cua T101 - no con chac hon, vi day la
+        // duong di dau tien va duy nhat cua MOI lan `onCreate`, ke ca duong
+        // ACTION_VIEW va duong khoi phuc that bai.
+        val languageChangeRestart = consumeLanguageChangePendingFlag()
+
         // T24: app LUON mo o che do Xem, khong nho lai che do cu. Co y: nho lai
         // che do Soan thi hom sau nguoi dung cam dan len tap, ban nhac dang sua
         // duoc ngay duoi long ban tay - dung rui ro ma che do sinh ra de dap bo.
-        TGModeManager.getInstance(findContext()).reset()
+        //
+        // T102 mo dung MOT khe: lan tao lai do nguoi dung vua doi ngon ngu thi
+        // dat lai che do ho dang o. Doi ngon ngu khong phai mot lan "mo app" -
+        // ho khong he roi tay khoi may, va bi day ve Xem giua luc dang soan la
+        // mat cho dang lam. Moi duong khac (mo app binh thuong, mo lai sau khi
+        // bi giet, xoay man hinh, Intent VIEW) khong co co nen VAN ve Xem.
+        val modeManager = TGModeManager.getInstance(findContext())
+        modeManager.reset()
+        languageChangeRestart?.savedMode?.let { modeManager.setMode(it) }
+        // Dat che do TRUOC `setupModeChrome`: ham do tu ve chrome theo che do
+        // hien tai o cuoi, nen khong can mot lan ve thu hai.
         setupModeChrome()
 
         layoutManager = TGLayoutManager(this).apply { initialize() }
@@ -228,7 +247,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         // doi tai mot lan doi che do moi lo.
         nightModeFlags = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         applyThemeColors()
-        setupManagers(savedInstanceState)
+        setupManagers(savedInstanceState, languageChangeRestart != null)
 
         premiumManager.checkAndNotifySubscriptionStatus()
         syncSignedInUserSession()
@@ -346,7 +365,7 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         // Nay chung nam trong trinh don tran (ba cham) cua thanh chinh - luon
         // voi toi duoc o ca ba che do. Xem TGMainMenu.
     }
-    private fun setupManagers(savedInstanceState: Bundle?) {
+    private fun setupManagers(savedInstanceState: Bundle?, languageChangeRestart: Boolean) {
         registerForContextMenu(findViewById(R.id.root_layout))
 
         val bundle = TGResourceBundle.getBundle(context, LANGUAGE_RESOURCE, Locale.getDefault())
@@ -383,12 +402,10 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         //
         // Khong khoi phuc khi mo app bang Intent VIEW: luc do nguoi dung dang doi
         // hoi mot file cu the, dua bai khac len la sai y ho.
-        // T101. Doc-va-xoa co "vua doi ngon ngu" NGAY o day, khong dieu kien:
-        // co phai chet trong moi duong di cua onCreate, ke ca duong ACTION_VIEW
-        // va duong khoi phuc that bai. Mot co ngon ngu ket lai se bien MOI lan
-        // mo app sau do thanh mot lan khoi phuc - do la cai bay nang hon chinh
-        // loi dang sua.
-        val languageChangeRestart = consumeLanguageChangePendingFlag()
+        // T101/T102. Co "vua doi ngon ngu" da duoc doc VA xoa o dau `onCreate`
+        // (xem cho goi `consumeLanguageChangePendingFlag`), roi truyen vao day
+        // bang tham so. Khong doc lai o day: co da khong con, va doc lai la mo
+        // duong cho mot lan doc thu hai khong xoa.
 
         // T54. Khoi phuc bai dang soan do cua lan truoc, NEU lan truoc bi dung giua
         // duong ma chua luu.
@@ -828,9 +845,19 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             it.markDirty()
             it.flushNow()
         }
+        // T102: che do hien tai di CUNG mot lan `edit()...commit()` voi co. Hai
+        // lan ghi roi nhau co the chet giua hai lan (tien trinh bi dung ngay sau
+        // ham nay) va de lai mot cap lech nhau.
+        //
+        // Luu `name` chu khong `ordinal`: them hay doi thu tu mot gia tri trong
+        // `TGAppMode` se bien so cu thanh mot che do khac ma khong ai thay.
         getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE)
             .edit()
             .putBoolean(PREF_LANGUAGE_CHANGE_PENDING, true)
+            .putString(
+                PREF_LANGUAGE_CHANGE_MODE,
+                TGModeManager.getInstance(findContext()).mode.name
+            )
             .commit()
     }
 
@@ -842,14 +869,45 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
      * app bang Intent VIEW) va mot co khong duoc xoa se lam MOI lan mo app sau do
      * di nhanh khoi phuc. Co nay chi duoc song dung mot lan tao lai Activity.
      */
-    private fun consumeLanguageChangePendingFlag(): Boolean {
+    private fun consumeLanguageChangePendingFlag(): LanguageChangeRestart? {
         val prefs = getSharedPreferences("app_prefs", android.content.Context.MODE_PRIVATE)
-        if (!prefs.getBoolean(PREF_LANGUAGE_CHANGE_PENDING, false)) {
-            return false
+        val pending = prefs.getBoolean(PREF_LANGUAGE_CHANGE_PENDING, false)
+        val savedModeName = prefs.getString(PREF_LANGUAGE_CHANGE_MODE, null)
+
+        // T102: xoa CA HAI khoa trong cung mot nhip, va xoa truoc khi tra ve -
+        // truoc ca luc biet chuoi che do co doc duoc thanh `TGAppMode` khong.
+        // Mot gia tri che do ket lai se lam lan mo app sau nho che do Soan, dung
+        // cai luat T24 dap bo. Xoa ca khi `pending` la false: neu mot lan nao do
+        // tien trinh chet giua duong va chi con lai gia tri che do mo coi thi no
+        // cung bien mat ngay o lan `onCreate` dau tien.
+        if (pending || savedModeName != null) {
+            prefs.edit()
+                .remove(PREF_LANGUAGE_CHANGE_PENDING)
+                .remove(PREF_LANGUAGE_CHANGE_MODE)
+                .commit()
         }
-        prefs.edit().remove(PREF_LANGUAGE_CHANGE_PENDING).commit()
-        return true
+        if (!pending) {
+            return null
+        }
+        // Khong dung `TGAppMode.valueOf`: mot chuoi la (ban cu cua app, prefs bi
+        // sua) se nem ngoai le ngay trong `onCreate` va lam app khong mo len
+        // duoc. Khong doc duoc thi che do o lai Xem - mat mot tien nghi, khong
+        // mat ban nhac.
+        val savedMode = app.chickenguitar.android.mode.TGAppMode.values()
+            .firstOrNull { it.name == savedModeName }
+        return LanguageChangeRestart(savedMode)
     }
+
+    /**
+     * T102. Ket qua cua mot lan doc-va-xoa co ngon ngu. Chi duoc tao khi co
+     * THAT SU dang bat, nen `null` nghia la "khong phai lan doi ngon ngu".
+     *
+     * `savedMode` co the `null` ngay khi co bat: khi do chi khoi phuc ban nhac
+     * (T101), con che do o lai Xem.
+     */
+    private data class LanguageChangeRestart(
+        val savedMode: app.chickenguitar.android.mode.TGAppMode?
+    )
 
     /**
      * Nap bai mau qua chinh he lenh (`action.song.load`), khong goi thang
@@ -1044,5 +1102,15 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
          * khoi dong lai han tien trinh - bien tinh se mat.
          */
         private const val PREF_LANGUAGE_CHANGE_PENDING = "t101_language_change_pending"
+
+        /**
+         * T102: che do app dang o NGAY TRUOC khi nguoi dung doi ngon ngu, luu
+         * bang `TGAppMode.name`. Cung kho "app_prefs", cung mot lan `commit()`
+         * voi PREF_LANGUAGE_CHANGE_PENDING, va bi xoa cung luc voi no.
+         *
+         * Cung ly do nhu co tren: KHONG duoc la bien tinh, vi tu API 33 duong
+         * doi ngon ngu co the khoi dong lai han tien trinh.
+         */
+        private const val PREF_LANGUAGE_CHANGE_MODE = "t102_language_change_mode"
     }
 }
