@@ -572,6 +572,14 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             findViewById<app.chickenguitar.android.view.compose.TGComposeWindowView>(
                 R.id.tgComposeWindow
             )?.reloadThemeColors()
+            // T108: trinh don duoc thoi phong MOT lan trong TGMainMenu.inflate, va
+            // mau nhuom icon (app:iconTint="@color/overflow_icon_tint" trong
+            // res/menu/menu_main.xml, T107) duoc giai NGAY LUC DO. configChanges co
+            // uiMode nen Activity khong dung lai -> ba icon tran giu mau nhuom cua che
+            // do CU (do tren may that: doi sang sang ma khong khoi dong lai chi dat
+            // 1,01:1; khoi dong lai thi dung, 14,87:1). invalidateOptionsMenu() ep
+            // onCreateOptionsMenu chay lai -> inflate lai -> mau duoc giai theo cau hinh moi.
+            invalidateOptionsMenu()
         }
 
         // T78: manifest khai `orientation|screenSize`, nen xoay may KHONG dung
