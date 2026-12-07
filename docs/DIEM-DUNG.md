@@ -9,19 +9,31 @@ Chủ dự án đã chốt: nút nằm **trong trình đơn ba chấm**, chỉ *
 - `bdc982d` — mục "Ngôn ngữ" (icon `cg_translate`) giữa "Phím tắt" và "Giới thiệu" + hộp chọn `TGLanguageDialogController`.
 - `3c76855` — **Việc A**: sửa lỗi mất bản nhạc khi đổi ngôn ngữ (`TGActivity.kt` + `TGLanguageDialogController.java`, 101 dòng thêm). **CHƯA NGHIỆM THU TRÊN MÁY.**
 
-### Đang dở trong cây làm việc (Agent `a4d5976b178b6e61b` đang chạy)
-`git status` còn 4 tệp chưa commit — đó là **Việc B**: ba liên kết trong màn Giới thiệu
-(YouTube, Google Drive, chính sách riêng tư) phải bấm được, mở trình duyệt ngoài.
-TikTok vẫn để chữ thường vì chủ dự án chưa gửi đường liên kết.
-Màu chữ liên kết phải đọc được ở **cả chế độ sáng và tối**, không được ghi màu cứng.
+- `0df8993` — **Việc B**: ba liên kết (YouTube, Google Drive, chính sách riêng tư) bấm được,
+  mở trình duyệt ngoài. Địa chỉ đọc từ chính chữ đang hiện, không viết lại trong mã.
+  Màu `?attr/colorSecondary` + gạch chân: tương phản 5,48:1 (sáng) / 9,02:1 (tối) — Agent đo
+  trên nền kính thật của hộp thoại, không phải `colorSurface`. Hàng TikTok giữ nguyên chữ thường.
+  **CHƯA NGHIỆM THU TRÊN MÁY.** Cả 4 commit T101 đã đẩy lên.
+
+### Hai điều Agent báo lại, chờ tôi quyết
+1. **Hàng YouTube cao 24dp** (icon 24dp), mỏng bằng nửa ngưỡng 48dp của `app-ui-touch`.
+   Agent không tự sửa vì brief nói "không đổi bố cục". Chữa một dòng:
+   `android:minHeight="48dp"` vào `about_youtube_row`. → **nên làm**.
+2. Khôi phục do đổi ngôn ngữ **không hiện** Snackbar "Đã khôi phục bản nhạc"
+   (tham số `silent` mới). Đường khôi phục thật sau khi app bị giết vẫn hiện như cũ. → hợp lý, giữ.
+
+### Bẫy mới Agent đo được, CHƯA ghi vào ORIENT.md
+Con số tương phản trong chú thích `values/colors.xml` tính trên nền giấy `#FFBF5`, **không áp
+dụng cho hộp thoại dùng tấm kính 92%**. `?attr/colorPrimary` (`#A85C00`) tụt từ 5,0:1 xuống
+**4,27:1** trên nền kính — không đạt. Phải dán kính lên nền thật rồi mới tính.
 
 ## Việc PHẢI làm ngay khi mở phiên mới
-1. Nhận báo cáo Agent (hoặc đọc `git status`), commit + đẩy Việc B.
+1. Agent đã xong, không còn gì chưa commit. Bắt đầu thẳng từ bước dựng + nghiệm thu.
 2. **Tự dựng và tự kiểm trên máy thật** (chủ dự án không kiểm commit):
    - Dựng: `export JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"` rồi
      `cd app/android/build-scripts/chickenguitar-android && ./gradlew :apk:assembleDebug`
      (APK mới nhất: `ls -t *.apk | head -1`; luôn cài bản **debug**).
-   - Chuỗi đã từng gây lỗi: gõ một nốt ở chế độ Soạn → ⋮ (2249,109) → "Ngôn ngữ" (2104,208)
+   - Ba phép thử Việc A: (a) gõ một nốt ở chế độ Soạn → ⋮ (2249,109) → "Ngôn ngữ" (2104,208)
      → English (861,788). **Nốt phải còn trên tờ nhạc, chế độ không được nhảy về Xem.**
    - Bấm thử từng liên kết trong màn Giới thiệu, ở cả chế độ sáng và tối.
    - Xong thì **trả máy về Tiếng Việt** và kiểm `ls //sdcard/Download/*.cg | wc -l` = **13**.
