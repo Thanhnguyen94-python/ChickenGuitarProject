@@ -701,7 +701,7 @@
 	<string name="about_view">View: show/hide lyrics, annotations, chord names, chord diagrams and continuous scrolling.</string>
 	<string name="about_shortcuts">Shortcuts: the list of editing shortcuts. Note: only usable on devices with a physical keyboard.</string>
 	<string name="about_section2_title">4. VIDEO TUTORIALS &amp; SAMPLE SONGS</string>
-	<string name="about_youtube">Youtube channel.</string>
+	<string name="about_youtube">https://www.youtube.com/@ChickenGuitar-j2u</string>
 	<string name="about_tiktok">Tiktok channel.</string>
 	<string name="about_section3_title">5. PRACTICE TIPS</string>
 	<string name="about_tips_desc">1. Play slow: Lower the tempo so your fingers learn the shapes.\n2. Looping: Grind the hard passages.\n3. Practise in View mode: the score is locked, so brushing the screen cannot move a single note.\n4. Write it yourself: Composing by hand is the fastest way to master music theory. Basic theory is easy to read, but because it is so simple the brain does not imprint it deeply, so you forget it or never apply it. The best way to remember it is to write songs down yourself in ChickenGuitar!</string>
