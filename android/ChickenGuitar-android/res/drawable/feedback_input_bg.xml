@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- T107: nen o gop y trong hop Gioi thieu. Khong dung nua
+     @android:drawable/editbox_background vi do la nine-patch TRANG CO DINH cua
+     he thong, khong di theo che do toi; do tren may that: chu go vao chi dat
+     1,16:1 (go ma khong thay). Tep nay tro den @color/ co ban nen tu doi theo
+     values/ va values-night/. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/feedback_input_fill" />
+    <stroke android:width="1dp" android:color="@color/feedback_input_stroke" />
+    <corners android:radius="8dp" />
+</shape>
