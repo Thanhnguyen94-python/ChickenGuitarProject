@@ -993,4 +993,12 @@
 	<string name="processing_message">Đang xử lý</string>
 	<string name="subscription_contact_support">Liên hệ hỗ trợ</string>
 	<string name="subscription_not_available">Không khả dụng</string>
+
+	<!-- T101 - doi ngon ngu trong app (per-app locales cua AppCompat).
+	     Hai khoa language_name_* CO Y giong nhau o ca hai tep: ten mot
+	     ngon ngu luon viet bang chinh ngon ngu do. -->
+	<string name="action_menu_language">Ngôn ngữ</string>
+	<string name="language_dialog_title">Chọn ngôn ngữ</string>
+	<string name="language_name_vi">Tiếng Việt</string>
+	<string name="language_name_en">English</string>
 </resources>

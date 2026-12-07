@@ -18,7 +18,21 @@
 		android:roundIcon="@mipmap/ic_launcher_round"
 		android:label="@string/app_name"
 		android:theme="@style/TGTheme"
-		android:largeHeap="true" >
+		android:largeHeap="true"
+		android:localeConfig="@xml/locales_config" >
+		<!-- T101 - per-app locales cua AppCompat. Service nay bi tat (enabled=false),
+		     no chi la cho treo meta-data autoStoreLocales=true: AppCompat TU NHO
+		     lua chon ngon ngu giua cac lan mo app tren may duoi Android 13.
+		     Vi vay KHONG viet them SharedPreferences nao de nho lua chon do. -->
+		<service
+			android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+			android:enabled="false"
+			android:exported="false">
+			<meta-data
+				android:name="autoStoreLocales"
+				android:value="true" />
+		</service>
+
 		<activity
 			android:name=".activity.SplashActivity"
 			android:exported="true"

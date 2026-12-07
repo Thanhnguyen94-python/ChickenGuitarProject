@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  T101 - danh sach ngon ngu app THAT SU ho tro, dung cho per-app locales
+  cua AndroidX AppCompat (android:localeConfig o the <application>).
+
+  CO Y chi hai dong: vi va en. Cay res/ con mang 23 thu muc ngon ngu thua,
+  thua huong tu TuxGuitar (values-b+fr, values-b+zh+CN, ...) nhung chung
+  dung o 369 chuoi trong khi values/ co 776 va values-b+vi/ co 764, nen mo
+  chung ra se cho man hinh nua dich nua Anh. Dung them dong vao day truoc
+  khi mot ngon ngu thuc su duoc dich day du.
+-->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="vi" />
+    <locale android:name="en" />
+</locale-config>
