@@ -5555,3 +5555,52 @@ Máy đã trả về nguyên trạng: 13 tệp `.cg`, chế độ màu `auto`, n
    Chữa một dòng: `android:minHeight="48dp"` vào `about_youtube_row`.
 
 Bẫy mới rút ra: **BẪY 66** trong `docs/ORIENT.md`.
+
+---
+
+## T102 — Giữ nguyên chế độ Soạn khi đổi ngôn ngữ
+
+**Chủ dự án thấy gì khác:** đang soạn nhạc mà đổi ngôn ngữ thì app quay lại
+đúng chế độ Soạn, không bị đẩy về Xem như trước.
+
+**Gốc của lỗi:** `TGActivity.onCreate` gọi `TGModeManager.reset()` vô điều kiện
+(luật T24 — app LUÔN mở ở Xem). Lần tạo lại do đổi ngôn ngữ cũng đi qua đúng
+đường đó, nên chế độ bị xoá.
+
+**Cách chữa:** `prepareLanguageChange()` ghi tên chế độ hiện tại vào `app_prefs`
+trong **cùng một** `edit().commit()` với cờ `t102_language_change_pending`.
+`onCreate` đọc-và-xoá cặp khoá này **trước** khi gọi `reset()`, rồi đặt lại chế
+độ. Mọi đường khác (mở app bình thường, mở lại sau khi bị giết, xoay màn hình,
+Intent VIEW) không có cờ nên **vẫn về Xem** — T24 còn nguyên.
+
+Dùng `commit()` chứ không `apply()`: từ API 33 tiến trình có thể chết ngay sau
+`setApplicationLocales`, `apply()` chưa kịp xuống đĩa.
+
+**Commit:** `98f052e` — một tệp duy nhất, `TGActivity.kt`.
+
+### Đã tự kiểm trên máy thật (Galaxy Tab S10 FE, 07/12/2026)
+
+| Phép thử | Kết quả |
+|---|---|
+| Mở app bình thường → chế độ nào? | **Xem** ✓ (T24 còn nguyên) |
+| Vào Soạn → đổi sang English → chế độ nào? | **Edit** ✓ |
+| Bài nhạc sau khi đổi ngôn ngữ | nguyên vẹn ✓ |
+| `t102_*` trong `app_prefs.xml` sau khi đổi | đã xoá sạch ✓ |
+| Giết app → mở lại → chế độ nào? | **Xem** ✓ |
+| Đổi ngược English → Tiếng Việt | ngôn ngữ `vi`, chế độ giữ đúng ✓ |
+
+Chủ dự án cũng đã tự thử và xác nhận giữ nguyên chế độ Soạn.
+
+Đã đọc `TGModeManager.setMode` (dòng 183–213) để chắc việc khôi phục chế độ
+**không vòng qua cổng quyền nào**: hàm này là đúng đường mà nút chuyển chế độ
+trên màn hình vẫn đi, và nó đặt `playUnlocked = false` mỗi lần đổi. Nên khôi
+phục cả chế độ Phát cũng an toàn.
+
+**Máy đã trả về nguyên trạng:** 13 tệp `.cg` trong `/sdcard/Download/`, chế độ
+tối `auto`, ngôn ngữ app `vi`, không còn nốt lạc trong phiên khôi phục.
+
+### Còn nợ (chủ dự án chưa chọn làm)
+
+- Lịch sử hoàn tác vẫn mất khi đổi ngôn ngữ.
+- Con trỏ vẫn nhảy về ô nhịp 1 (có thể đi nhờ cùng cặp khoá T102).
+- Hàng YouTube trong Giới thiệu vẫn cao 24dp.
