@@ -20,6 +20,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import app.chickenguitar.graphics.control.TGLayout
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.OnBackPressedCallback
 import app.chickenguitar.action.TGActionManager
 import app.chickenguitar.android.R
 import app.chickenguitar.android.util.addClickEffect
@@ -106,6 +107,15 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     private var nightModeFlags = Configuration.UI_MODE_NIGHT_UNDEFINED
     private var isDialogShowing = false
     private lateinit var adManager: AdManager
+    /**
+     * Duong nhan nut Quay lai TREN MAY MOI (Android 16 tro len).
+     *
+     * App nham targetSdk 36. Tu Android 16, voi app nham API 36, he dieu hanh
+     * KHONG GOI `onBackPressed()` nua va khong gui KEYCODE_BACK theo duong cu -
+     * nut Quay lai di qua OnBackPressedDispatcher. Nen tren may moi, cai nay moi
+     * la duong song; `onBackPressed()` ben duoi la ma chet.
+     */
+    private var backPressedCallback: OnBackPressedCallback? = null
     private var chordOverlayPanel: app.chickenguitar.android.view.overlay.TGChordPlaybackOverlayPanel? = null
     private var modeChromeListener: app.chickenguitar.android.mode.TGModeListener? = null
 
@@ -187,6 +197,11 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
 //        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         destroyed = false
+
+        // Dang ky TRUOC createModules(): createModules() -> setupManagers() ->
+        // navigationManager.initialize(), ma ham do goi syncBackPressedCallback().
+        registerBackPressedCallback()
+
         attachInstance()
         createModules()
         setContentView(R.layout.activity_tg)
@@ -564,7 +579,19 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     }
 
     /**
-     * Nut Quay lai cua MAY (KEYCODE_BACK).
+     * Nut Quay lai cua MAY (KEYCODE_BACK) - CHI CON CHAY TREN MAY CU.
+     *
+     * DOC KY TRUOC KHI SUA GI O DAY: tren Android 16 tro len, ham nay LA MA CHET.
+     * App nham targetSdk 36 (apk/build.gradle:65), va tu Android 16 thi voi app
+     * nham API 36 he dieu hanh KHONG GOI `onBackPressed()` nua, cung khong gui
+     * KEYCODE_BACK theo duong cu - nut Quay lai di qua OnBackPressedDispatcher.
+     * Xem `registerBackPressedCallback()`: do la duong song tren may moi.
+     * Sua logic o day ma khong sua o do thi tren may cua nguoi dung khong doi gi.
+     *
+     * Giu lai ham nay vi tren Android 15 tro xuong duong cu VAN chay, va o do
+     * chinh ham nay la noi xu ly. Hai duong khong dap nhau: nhanh "con trang de
+     * quay ve" khong goi `super` nen dispatcher khong duoc danh thuc; nhanh con
+     * lai goi `super` nhung luc do callback dang TAT nen cung khong lam gi hai.
      *
      * BAY: `super.onBackPressed()` o day KET THUC ACTIVITY khi ngan xep fragment
      * cua FragmentManager rong. Ma `TGNavigationManager.processLoadFragment` dung
@@ -1222,6 +1249,45 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         val tgActionProcessor = TGActionProcessor(findContext(), TGProcessIntentAction.NAME)
         tgActionProcessor.setAttribute(TGProcessIntentAction.ATTRIBUTE_ACTIVITY, this)
         tgActionProcessor.process()
+    }
+
+    /**
+     * Khi CON trang de quay ve: callback BAT, va xu ly bang `callBackAction()` -
+     * dung ham ma mui ten Quay lai tren man hinh dang dung.
+     *
+     * Khi KHONG con trang nao: callback TAT, de HE DIEU HANH lam mac dinh (thoat
+     * app). Co y de he thong lam chu khong tu goi `finish()`: duong thoat hien
+     * nay da duoc do la chay dung tren may that, nen khong dong vao. Tat callback
+     * cung la cach duy nhat con giu duoc hieu ung "Quay lai doan truoc" (predictive
+     * back) cua Android 16 cho man ban nhac.
+     */
+    private fun registerBackPressedCallback() {
+        val callback = object : OnBackPressedCallback(false) {
+            override fun handleOnBackPressed() {
+                callBackAction()
+            }
+        }
+        backPressedCallback = callback
+        onBackPressedDispatcher.addCallback(this, callback)
+    }
+
+    /**
+     * Dong bo trang thai bat/tat cua callback voi danh sach trang.
+     *
+     * PHAI duoc goi moi lan danh sach trang doi, neu khong callback ket o trang
+     * thai cu. `TGNavigationManager` goi ham nay o DU CA BA cho sua danh sach
+     * (`initialize`, `processLoadFragment`, `removeLastFragment`) - da soat:
+     * `navigationFragments` khong bi sua o cho nao khac.
+     *
+     * Dung runOnUiThread vi duong dieu huong co the chay ngoai luong giao dien
+     * (`callOpenFragment` dung `processOnNewThread()`), con `isEnabled` thi bat
+     * buoc dat tren luong giao dien.
+     */
+    fun syncBackPressedCallback() {
+        val callback = backPressedCallback ?: return
+        runOnUiThread {
+            callback.isEnabled = navigationManager.hasPreviousFragment()
+        }
     }
 
     fun callBackAction() {

@@ -27,6 +27,8 @@ public class TGNavigationManager {
 
 	public void initialize() {
 		this.navigationFragments.clear();
+
+		this.activity.syncBackPressedCallback();
 	}
 
 	public void processLoadFragment(TGFragmentController<?> controller, String tagId) {
@@ -55,6 +57,12 @@ public class TGNavigationManager {
 		}
 
 		this.navigationFragments.add( nf );
+
+		// Nut Quay lai cua may di qua OnBackPressedDispatcher tren Android 16, va
+		// callback do chi biet co cho nao de quay ve hay khong neu duoc danh thuc
+		// moi lan danh sach nay doi.
+		this.activity.syncBackPressedCallback();
+
 		this.fireNavigationEvent(nf, backFrom);
     }
 
@@ -76,6 +84,8 @@ public class TGNavigationManager {
 		if( this.navigationFragments.size() > 0 ) {
 			this.navigationFragments.remove(this.navigationFragments.size() - 1);
 		}
+
+		this.activity.syncBackPressedCallback();
 	}
 
 	public boolean hasPreviousFragment() {
