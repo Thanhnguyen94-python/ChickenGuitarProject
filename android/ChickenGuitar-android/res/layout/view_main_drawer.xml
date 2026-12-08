@@ -212,6 +212,46 @@
                         app:icon="@drawable/cg_sign" app:iconGravity="textStart"
                         style="@style/Widget.MaterialComponents.Button.TextButton"/>
 
+                    <!-- Vung nguy hiem. T109: Google Play BAT BUOC moi app cho tao
+                         tai khoan phai co duong xoa tai khoan ngay trong app, va
+                         trang chinh sach da cong bo chi dung duong nay:
+                         ngan truot > the Tai khoan > Xoa tai khoan.
+
+                         Dat duoi cung, sau "Dang xuat", tach bang mot duong ke, chu
+                         mau @color/error - theo mau da duyet ("Cau 2", phuong an A).
+                         TGMainDrawer.setupAccountButtons() AN han nut nay khi dang la
+                         khach: khach khong co tai khoan nao de xoa. -->
+                    <View
+                        android:id="@+id/danger_zone_divider"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="20dp"
+                        android:layout_marginBottom="12dp"
+                        android:background="#444444" />
+
+                    <Button
+                        android:id="@+id/btn_delete_account"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:text="@string/delete_account_button"
+                        android:textColor="@color/error"
+                        app:icon="@drawable/cg_trash"
+                        app:iconGravity="textStart"
+                        app:iconTint="@color/error"
+                        app:rippleColor="@color/error"
+                        style="@style/Widget.MaterialComponents.Button.TextButton"/>
+
+                    <TextView
+                        android:id="@+id/delete_account_hint"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:layout_marginBottom="8dp"
+                        android:text="@string/delete_account_button_subtitle"
+                        android:textColor="#CCCCCC"
+                        android:textSize="12sp" />
+
 
                 </LinearLayout>
             </ScrollView>

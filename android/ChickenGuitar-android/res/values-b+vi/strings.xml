@@ -1011,4 +1011,30 @@
 
 	<!-- T101-B: ba lien ket trong man Gioi thieu mo bang trinh duyet ngoai. -->
 	<string name="about_link_open_failed">Không có ứng dụng nào mở được liên kết này</string>
+
+	<!-- ============ T109: xoa tai khoan (Google Play bat buoc phai co) ============ -->
+	<string name="delete_account_button">Xoá tài khoản</string>
+	<string name="delete_account_button_subtitle">Không hoàn lại được</string>
+	<string name="delete_account_dialog_title">Xoá tài khoản vĩnh viễn?</string>
+	<string name="delete_account_dialog_removed_header">Sẽ bị xoá hẳn:</string>
+	<string name="delete_account_dialog_removed_list">•  Tài khoản đăng nhập của bạn\n•  Danh sách thiết bị\n•  Thông tin gói của bạn\n•  Mọi góp ý bạn đã gửi cho chúng tôi</string>
+	<string name="delete_account_dialog_subscription_warning"><b>Xoá tài khoản KHÔNG huỷ gói đăng ký.</b> Bạn phải vào Google Play › Thanh toán và gói đăng ký › ChickenGuitar › Huỷ gói đăng ký trước, nếu không vẫn bị trừ tiền.</string>
+	<string name="delete_account_dialog_files_kept">Các bản nhạc .cg trong máy vẫn còn nguyên. Chúng tôi chưa bao giờ có bản sao của chúng.</string>
+	<string name="delete_account_dialog_irreversible">Xoá rồi là không lấy lại được. Chúng tôi cũng không khôi phục được.</string>
+	<string name="delete_account_dialog_confirm">Tôi hiểu, xoá tài khoản</string>
+	<string name="delete_account_dialog_keep">Giữ tài khoản</string>
+	<string name="delete_account_reauth_google_prompt">Vì an toàn, bạn cần đăng nhập lại trước khi xoá. Hãy chọn đúng tài khoản Google đang dùng.</string>
+	<string name="delete_account_reauth_password_label">Vì an toàn, bạn nhập lại mật khẩu trước khi xoá.</string>
+	<string name="delete_account_reauth_password_hint">Mật khẩu của bạn</string>
+	<string name="delete_account_reauth_password_empty">Bạn chưa nhập mật khẩu.</string>
+	<string name="delete_account_reauth_running">Đang xác nhận đúng là bạn…</string>
+	<string name="delete_account_reauth_cancelled">Bạn đã bỏ qua bước đăng nhập lại. Chưa có gì bị xoá.</string>
+	<string name="delete_account_deleting">Đang xoá tài khoản…</string>
+	<string name="delete_account_success">Đã xoá tài khoản của bạn. Bạn vẫn dùng ChickenGuitar bình thường mà không cần đăng nhập.</string>
+	<string name="delete_account_error_network">Không kết nối được với máy chủ nên chưa có gì bị xoá. Bạn kiểm tra mạng rồi thử lại.</string>
+	<string name="delete_account_error_permission">Máy chủ từ chối yêu cầu nên chưa có gì bị xoá. Bạn báo lại cho chúng tôi, dữ liệu của bạn vẫn còn nguyên.</string>
+	<string name="delete_account_error_wrong_account">Đây là một tài khoản khác. Bạn đăng nhập lại bằng đúng tài khoản ghi ở trên.</string>
+	<string name="delete_account_error_wrong_password">Mật khẩu không đúng. Chưa có gì bị xoá.</string>
+	<string name="delete_account_error_not_signed_in">Bạn chưa đăng nhập nên không có tài khoản nào để xoá.</string>
+	<string name="delete_account_error_unknown">Không xoá được tài khoản: %1$s. Chưa có gì bị xoá.</string>
 </resources>

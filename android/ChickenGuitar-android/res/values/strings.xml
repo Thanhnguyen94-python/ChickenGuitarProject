@@ -1009,4 +1009,30 @@
 
 	<!-- T101-B: ba lien ket trong man Gioi thieu mo bang trinh duyet ngoai. -->
 	<string name="about_link_open_failed">No app available to open this link</string>
+
+	<!-- ============ T109: xoa tai khoan (Google Play bat buoc phai co) ============ -->
+	<string name="delete_account_button">Delete account</string>
+	<string name="delete_account_button_subtitle">Cannot be undone</string>
+	<string name="delete_account_dialog_title">Delete your account for good?</string>
+	<string name="delete_account_dialog_removed_header">These are deleted for good:</string>
+	<string name="delete_account_dialog_removed_list">•  Your sign-in account\n•  Your list of devices\n•  Your subscription record\n•  Every piece of feedback you have sent us</string>
+	<string name="delete_account_dialog_subscription_warning"><b>Deleting your account does NOT cancel your subscription.</b> Go to Google Play › Payments and subscriptions › ChickenGuitar › Cancel subscription first, otherwise you keep being charged.</string>
+	<string name="delete_account_dialog_files_kept">The .cg scores on this phone are untouched. We never had a copy of them.</string>
+	<string name="delete_account_dialog_irreversible">This cannot be undone. We cannot bring the account back.</string>
+	<string name="delete_account_dialog_confirm">I understand, delete it</string>
+	<string name="delete_account_dialog_keep">Keep my account</string>
+	<string name="delete_account_reauth_google_prompt">For your safety, sign in again before we delete anything. Choose the same Google account.</string>
+	<string name="delete_account_reauth_password_label">For your safety, type your password before we delete anything.</string>
+	<string name="delete_account_reauth_password_hint">Your password</string>
+	<string name="delete_account_reauth_password_empty">Type your password first.</string>
+	<string name="delete_account_reauth_running">Checking it is really you…</string>
+	<string name="delete_account_reauth_cancelled">Sign-in was cancelled. Nothing was deleted.</string>
+	<string name="delete_account_deleting">Deleting your account…</string>
+	<string name="delete_account_success">Your account has been deleted. You can keep using ChickenGuitar without signing in.</string>
+	<string name="delete_account_error_network">No connection to the server, so nothing was deleted. Check your internet and try again.</string>
+	<string name="delete_account_error_permission">The server refused the request, so nothing was deleted. Please report this to us, nothing is lost.</string>
+	<string name="delete_account_error_wrong_account">That is a different account. Sign in again with the account shown above.</string>
+	<string name="delete_account_error_wrong_password">Wrong password. Nothing was deleted.</string>
+	<string name="delete_account_error_not_signed_in">You are not signed in, so there is no account to delete.</string>
+	<string name="delete_account_error_unknown">Could not delete the account: %1$s. Nothing was deleted.</string>
 </resources>

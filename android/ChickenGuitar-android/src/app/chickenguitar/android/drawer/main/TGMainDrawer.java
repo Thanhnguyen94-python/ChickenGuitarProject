@@ -38,6 +38,7 @@ import app.chickenguitar.android.manager.premium.PremiumFeatureManager;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.application.TGApplicationUtil;
 import app.chickenguitar.android.view.dialog.logout.TGLogoutDialogController;
+import app.chickenguitar.android.view.dialog.account.AccountDeletionDialog;
 import app.chickenguitar.util.TGContext;
 
 public class TGMainDrawer extends RelativeLayout {
@@ -320,6 +321,9 @@ public class TGMainDrawer extends RelativeLayout {
 		Button logoutBtn = findViewById(R.id.btn_logout);
 		Button manageDevicesBtn = findViewById(R.id.btn_manage_devices);
 		Button changePasswordBtn = findViewById(R.id.btn_change_password);
+		Button deleteAccountBtn = findViewById(R.id.btn_delete_account);
+		View dangerZoneDivider = findViewById(R.id.danger_zone_divider);
+		View deleteAccountHint = findViewById(R.id.delete_account_hint);
 
 		if (upgradeBtn != null) {
 			upgradeBtn.setOnClickListener(v -> premiumManager.launchPremiumUpgrade(this::updateUserInfo));
@@ -360,6 +364,30 @@ public class TGMainDrawer extends RelativeLayout {
 				// Ngược lại, hiển thị bình thường và gán sự kiện click (gọi hàm đã tách ở câu trước)
 				changePasswordBtn.setVisibility(View.VISIBLE);
 				changePasswordBtn.setOnClickListener(v -> requestPasswordReset());
+			}
+		}
+
+		// T109: duong xoa tai khoan. Ca vung nguy hiem (duong ke + nut + ghi chu)
+		// bien mat khi dang la khach: khach khong co tai khoan nao de xoa, nen mot
+		// nut do nam day chi lam nguoi ta so. Toan bo phan xac nhan, dang nhap lai
+		// va xoa nam trong AccountDeletionDialog - ngan truot chi mo hop thoai.
+		if (user == null) {
+			if (dangerZoneDivider != null) dangerZoneDivider.setVisibility(View.GONE);
+			if (deleteAccountBtn != null) deleteAccountBtn.setVisibility(View.GONE);
+			if (deleteAccountHint != null) deleteAccountHint.setVisibility(View.GONE);
+		} else {
+			if (dangerZoneDivider != null) dangerZoneDivider.setVisibility(View.VISIBLE);
+			if (deleteAccountHint != null) deleteAccountHint.setVisibility(View.VISIBLE);
+			if (deleteAccountBtn != null) {
+				deleteAccountBtn.setVisibility(View.VISIBLE);
+				deleteAccountBtn.setOnClickListener(v -> {
+					androidx.fragment.app.FragmentManager fm = findActivity().getSupportFragmentManager();
+					// Chan mo hai hop cung luc: hai luong xoa chay song song la hai
+					// lan goi user.delete(), lan thu hai chac chan that bai va bao
+					// loi vo co cho nguoi dung.
+					if (fm.findFragmentByTag(AccountDeletionDialog.FRAGMENT_TAG) != null) return;
+					new AccountDeletionDialog().show(fm, AccountDeletionDialog.FRAGMENT_TAG);
+				});
 			}
 		}
 

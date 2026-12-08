@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Khung canh bao trong hop "Xoa tai khoan".
+
+  Nen la @color/error pha 10% (#1A) chu khong phai mot ma mau cung: tam kinh
+  hop thoai la go sang o che do sang va go toi o che do toi (xem
+  rounded_dialog_bg_16dp_20per.xml va ban trong drawable-night/), nen mot nen
+  do nhat cung nhu modern_error_bg.xml se chim mat o che do toi. Vien dung
+  @color/error, von da co ban rieng cho values-night/.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#1AB3261E" />
+    <corners android:radius="12dp" />
+    <stroke android:width="1dp" android:color="@color/error" />
+</shape>
