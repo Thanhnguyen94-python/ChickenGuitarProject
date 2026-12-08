@@ -221,6 +221,11 @@
 	<string name="main_drawer_user_logout">Logout</string>
 	<string name="main_drawer_user_devices">Device Management</string>
 	<string name="main_drawer_user_title">Account management:</string>
+	<!-- T120b: tieu de bon THE cua tab "Tai khoan". -->
+	<string name="drawer_section_account">Account</string>
+	<string name="drawer_section_app">App</string>
+	<string name="drawer_section_session">This session</string>
+	<string name="drawer_section_danger">Danger zone</string>
 	<string name="main_drawer_thank">ChickenGuitar would like to thank you for your continued trust and support. Wishing you enjoyable music playing.</string>
 	<string name="main_drawer_info">Upgrade to save and open unlimited files, supporting application development!</string>
 

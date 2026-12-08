@@ -429,6 +429,21 @@
 		<item name="android:textColor">@color/mediumColor</item>
 	</style>
 
+	<!--
+	  T120b: tieu de nho cua moi THE trong tab "Tai khoan". Mau nhan
+	  (?attr/colorPrimary) de mat tim duoc ranh gioi giua cac the, co chu nho hon
+	  chu thuong vi no la nhan nhom chu khong phai noi dung.
+	-->
+	<style name="TGDrawer.CardTitle">
+		<item name="android:layout_width">match_parent</item>
+		<item name="android:layout_height">wrap_content</item>
+		<item name="android:textSize">13sp</item>
+		<item name="android:textStyle">bold</item>
+		<item name="android:textAllCaps">true</item>
+		<item name="android:textColor">?attr/colorPrimary</item>
+		<item name="android:layout_marginBottom">10dp</item>
+	</style>
+
 	<style name="TGDrawer.Toolbar">
 		<item name="android:background">?attr/mediumColor</item>
 		<item name="android:textColor">?attr/textLightColorSelector</item>

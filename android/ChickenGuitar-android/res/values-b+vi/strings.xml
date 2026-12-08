@@ -214,6 +214,11 @@
 	<string name="main_drawer_user_logout">Đăng xuất</string>
 	<string name="main_drawer_user_devices">Quản lý thiết bị</string>
 	<string name="main_drawer_user_title">Quản lý tài khoản:</string>
+	<!-- T120b: tieu de bon THE cua tab "Tai khoan". -->
+	<string name="drawer_section_account">Tài khoản</string>
+	<string name="drawer_section_app">Ứng dụng</string>
+	<string name="drawer_section_session">Phiên này</string>
+	<string name="drawer_section_danger">Vùng nguy hiểm</string>
 	<string name="main_drawer_thank">Gà xin cảm ơn Bạn đã luôn tin tưởng và ủng hộ Gà. Chúc Bạn chơi nhạc vui vẻ.</string>
 	<string name="main_drawer_info">Nâng cấp để lưu và mở file không giới hạn, hỗ trợ phát triển ứng dụng!</string>
 

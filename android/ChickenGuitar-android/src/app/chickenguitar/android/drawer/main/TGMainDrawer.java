@@ -323,6 +323,9 @@ public class TGMainDrawer extends RelativeLayout {
 		Button changePasswordBtn = findViewById(R.id.btn_change_password);
 		Button deleteAccountBtn = findViewById(R.id.btn_delete_account);
 		View dangerZoneDivider = findViewById(R.id.danger_zone_divider);
+		// T120b: tu khi vung nguy hiem nam trong mot THE rieng, phai an CA THE khi
+		// la khach. An rieng nut ben trong thi con lai mot khung vien do rong.
+		View dangerZoneCard = findViewById(R.id.danger_zone_card);
 		View deleteAccountHint = findViewById(R.id.delete_account_hint);
 
 		if (upgradeBtn != null) {
@@ -372,10 +375,12 @@ public class TGMainDrawer extends RelativeLayout {
 		// nut do nam day chi lam nguoi ta so. Toan bo phan xac nhan, dang nhap lai
 		// va xoa nam trong AccountDeletionDialog - ngan truot chi mo hop thoai.
 		if (user == null) {
+			if (dangerZoneCard != null) dangerZoneCard.setVisibility(View.GONE);
 			if (dangerZoneDivider != null) dangerZoneDivider.setVisibility(View.GONE);
 			if (deleteAccountBtn != null) deleteAccountBtn.setVisibility(View.GONE);
 			if (deleteAccountHint != null) deleteAccountHint.setVisibility(View.GONE);
 		} else {
+			if (dangerZoneCard != null) dangerZoneCard.setVisibility(View.VISIBLE);
 			if (dangerZoneDivider != null) dangerZoneDivider.setVisibility(View.VISIBLE);
 			if (deleteAccountHint != null) deleteAccountHint.setVisibility(View.VISIBLE);
 			if (deleteAccountBtn != null) {

@@ -62,9 +62,30 @@
                 <ListView
                     android:id="@+id/main_drawer_file_items"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent" />
+                    android:layout_height="match_parent"
+                    android:divider="@null"
+                    android:dividerHeight="0dp" />
             </FrameLayout>
 
+            <!--
+              Tab "Tai khoan" (T120b).
+
+              Truoc day day la mot cot Button roi rac ngan cach bang nhung duong
+              ke to cung mau #444444 - o che do sang nhung duong do den xi, va
+              khong co gi noi cho nguoi dung biet muc nao thuoc nhom nao. Nay gom
+              thanh BON THE, moi the mot tieu de nho:
+                1. "Tai khoan"     - ban la ai, hang gi, doi mat khau, nang cap
+                2. "Ung dung"      - cai dat cua app (T121)
+                3. "Phien nay"     - thiet bi dang dung, dang xuat
+                4. "Vung nguy hiem" - xoa tai khoan
+
+              Mau the dung ?attr/colorSurfaceVariant tren nen ngan truot
+              ?attr/colorSurface: ca hai da co san trong bang mau va da doi theo
+              che do sang/toi. Khong to cung ma mau moi o day.
+
+              MOI ID TRONG DAY DEU DANG DUOC TGMainDrawer.java TIM BANG
+              findViewById - doi ten id nao la app chet o do.
+            -->
             <ScrollView
                 android:id="@+id/main_drawer_tools_tab"
                 android:layout_width="match_parent"
@@ -75,183 +96,271 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="20dp">
+                    android:padding="16dp">
 
-                    <!-- Thông tin user -->
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/main_drawer_user_title" />
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginBottom="20dp"
-                        android:background="#444444" />
-
-                    <TextView
-                        android:id="@+id/user_email_text"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        tools:text="Email: user@example.com" />
-
-                    <TextView
-                        android:id="@+id/account_type_text"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/main_drawer_user_type_loading"
-                        android:textStyle="bold" />
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginBottom="20dp"
-                        android:background="#444444" />
-
-                    <!-- Container cảm ơn -->
-                    <LinearLayout
-                        android:id="@+id/ll_thanks_container"
+                    <!-- ============ THE 1: TAI KHOAN ============ -->
+                    <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:gravity="center"
-                        android:layout_marginBottom="18dp"
-                        android:visibility="gone"
-                        android:padding="10dp"
-                        android:background="@drawable/rounded_dialog_bg_16dp_20per">
+                        android:layout_marginBottom="12dp"
+                        app:cardBackgroundColor="?attr/colorSurfaceVariant"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="0dp">
 
-                        <ImageView
-                            android:id="@+id/chicken_mascot_image"
-                            android:layout_width="60dp"
-                            android:layout_height="60dp"
-                            android:scaleType="centerInside"
-                            android:src="@drawable/chickenguitar_image" />
-
-                        <TextView
-                            android:id="@+id/tv_thanks_message"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/main_drawer_thank"
-                            android:textColor="?attr/colorOnSurface"
-                            android:textSize="14sp"
-                            android:gravity="center"
-                            android:layout_marginTop="8dp" />
-                    </LinearLayout>
-                    <!-- Container nâng cấp -->
-                    <LinearLayout
-                        android:id="@+id/ll_upgrade_container"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:visibility="visible">
-
-                        <TextView
-                            android:id="@+id/tv_upgrade_desc"
+                        <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:text="@string/main_drawer_info"
-                            android:textColor="#CCCCCC"
-                            android:textSize="14sp"
-                            android:gravity="center"
-                            android:layout_marginBottom="16dp" />
-                        <Button
-                            android:id="@+id/btn_upgrade_premium"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/premium_upgrade_button"
-                            android:gravity="start|center_vertical"
-                            android:padding="8dp"
-                            android:textAllCaps="false"
-                            android:textColor="?attr/colorOnSurface"
-                            android:drawableTint="?attr/colorOnSurface"
-                            android:drawableTintMode="src_in"
-                            android:drawableEnd="@drawable/cg_crown"
-                            android:drawablePadding="8dp" />
+                            android:orientation="vertical"
+                            android:padding="16dp">
 
-                    </LinearLayout>
-                    <!-- Container quản lý thiết bị -->
-                    <View
+                            <TextView
+                                style="@style/TGDrawer.CardTitle"
+                                android:text="@string/drawer_section_account" />
+
+                            <TextView
+                                android:id="@+id/user_email_text"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textColor="?attr/colorOnSurface"
+                                tools:text="Email: user@example.com" />
+
+                            <TextView
+                                android:id="@+id/account_type_text"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/main_drawer_user_type_loading"
+                                android:textStyle="bold" />
+
+                            <!-- Container cảm ơn -->
+                            <LinearLayout
+                                android:id="@+id/ll_thanks_container"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:orientation="vertical"
+                                android:gravity="center"
+                                android:layout_marginTop="12dp"
+                                android:visibility="gone"
+                                android:padding="10dp"
+                                android:background="@drawable/rounded_dialog_bg_16dp_20per">
+
+                                <ImageView
+                                    android:id="@+id/chicken_mascot_image"
+                                    android:layout_width="60dp"
+                                    android:layout_height="60dp"
+                                    android:scaleType="centerInside"
+                                    android:src="@drawable/chickenguitar_image" />
+
+                                <TextView
+                                    android:id="@+id/tv_thanks_message"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/main_drawer_thank"
+                                    android:textColor="?attr/colorOnSurface"
+                                    android:textSize="14sp"
+                                    android:gravity="center"
+                                    android:layout_marginTop="8dp" />
+                            </LinearLayout>
+
+                            <!-- Container nâng cấp -->
+                            <LinearLayout
+                                android:id="@+id/ll_upgrade_container"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="12dp"
+                                android:orientation="vertical"
+                                android:visibility="visible">
+
+                                <!-- T120b: mau chu cu la #CCCCCC to cung - o che
+                                     do sang no gan nhu mat tren nen giay.
+                                     @color/steel la mau chu phu da co san va da
+                                     doi theo che do. -->
+                                <TextView
+                                    android:id="@+id/tv_upgrade_desc"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/main_drawer_info"
+                                    android:textColor="@color/steel"
+                                    android:textSize="14sp"
+                                    android:gravity="center"
+                                    android:layout_marginBottom="8dp" />
+                                <Button
+                                    android:id="@+id/btn_upgrade_premium"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:minHeight="48dp"
+                                    android:text="@string/premium_upgrade_button"
+                                    android:gravity="start|center_vertical"
+                                    android:padding="8dp"
+                                    android:textAllCaps="false"
+                                    android:textColor="?attr/colorOnSurface"
+                                    android:drawableTint="?attr/colorOnSurface"
+                                    android:drawableTintMode="src_in"
+                                    android:drawableEnd="@drawable/cg_crown"
+                                    android:drawablePadding="8dp" />
+
+                            </LinearLayout>
+
+                            <!-- Nút đổi mật khẩu: gộp chung với chức năng Quên mật khẩu bằng cách gửi email đặt lại.
+                                 TGMainDrawer AN nut nay khi dang la khach hoac khi dang nhap bang Google. -->
+                            <Button
+                                android:id="@+id/btn_change_password"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:minHeight="48dp"
+                                android:gravity="start|center_vertical"
+                                android:text="@string/drawer_password_reset_title"
+                                app:icon="@drawable/cg_password"
+                                app:iconGravity="textStart"
+                                style="@style/Widget.MaterialComponents.Button.TextButton" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- ============ THE 2: UNG DUNG ============
+                         Loi vao man Cai dat nam o day - xem T121. -->
+                    <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginBottom="20dp"
-                        android:background="#444444" />
-                    <TextView
-                        android:id="@+id/device_count_text"
-                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/main_drawer_user_devices_loading"
-                        android:textColor="#CCCCCC" />
-                    <Button
-                        android:id="@+id/btn_manage_devices"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/main_drawer_user_devices"
-                        app:icon="@drawable/cg_device" app:iconGravity="textStart"
-                        style="@style/Widget.MaterialComponents.Button.TextButton"/>
-                    <!-- Nút đổi mật khẩu: gộp chung với chức năng Quên mật khẩu bằng cách gửi email đặt lại -->
-                    <Button
-                        android:id="@+id/btn_change_password"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/drawer_password_reset_title"
-                        app:icon="@drawable/cg_password"
-                        app:iconGravity="textStart"
-                        style="@style/Widget.MaterialComponents.Button.TextButton"/>
-                    <!-- Container logout -->
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginBottom="20dp"
-                        android:background="#444444" />
-
-                    <Button
-                        android:id="@+id/btn_logout"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/main_drawer_user_logout"
-                        app:icon="@drawable/cg_sign" app:iconGravity="textStart"
-                        style="@style/Widget.MaterialComponents.Button.TextButton"/>
-
-                    <!-- Vung nguy hiem. T109: Google Play BAT BUOC moi app cho tao
-                         tai khoan phai co duong xoa tai khoan ngay trong app, va
-                         trang chinh sach da cong bo chi dung duong nay:
-                         ngan truot > the Tai khoan > Xoa tai khoan.
-
-                         Dat duoi cung, sau "Dang xuat", tach bang mot duong ke, chu
-                         mau @color/error - theo mau da duyet ("Cau 2", phuong an A).
-                         TGMainDrawer.setupAccountButtons() AN han nut nay khi dang la
-                         khach: khach khong co tai khoan nao de xoa. -->
-                    <View
-                        android:id="@+id/danger_zone_divider"
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginTop="20dp"
                         android:layout_marginBottom="12dp"
-                        android:background="#444444" />
+                        app:cardBackgroundColor="?attr/colorSurfaceVariant"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="0dp">
 
-                    <Button
-                        android:id="@+id/btn_delete_account"
-                        android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:id="@+id/app_section_container"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+
+                            <TextView
+                                style="@style/TGDrawer.CardTitle"
+                                android:text="@string/drawer_section_app" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- ============ THE 3: PHIEN NAY ============ -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:minHeight="48dp"
-                        android:text="@string/delete_account_button"
-                        android:textColor="@color/error"
-                        app:icon="@drawable/cg_trash"
-                        app:iconGravity="textStart"
-                        app:iconTint="@color/error"
-                        app:rippleColor="@color/error"
-                        style="@style/Widget.MaterialComponents.Button.TextButton"/>
+                        android:layout_marginBottom="12dp"
+                        app:cardBackgroundColor="?attr/colorSurfaceVariant"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="0dp">
 
-                    <TextView
-                        android:id="@+id/delete_account_hint"
-                        android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+
+                            <TextView
+                                style="@style/TGDrawer.CardTitle"
+                                android:text="@string/drawer_section_session" />
+
+                            <!-- T120b: mau cu #CCCCCC to cung, doi sang
+                                 @color/steel cung ly do nhu tv_upgrade_desc. -->
+                            <TextView
+                                android:id="@+id/device_count_text"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/main_drawer_user_devices_loading"
+                                android:textColor="@color/steel" />
+
+                            <Button
+                                android:id="@+id/btn_manage_devices"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:minHeight="48dp"
+                                android:gravity="start|center_vertical"
+                                android:text="@string/main_drawer_user_devices"
+                                app:icon="@drawable/cg_device"
+                                app:iconGravity="textStart"
+                                style="@style/Widget.MaterialComponents.Button.TextButton" />
+
+                            <Button
+                                android:id="@+id/btn_logout"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:minHeight="48dp"
+                                android:gravity="start|center_vertical"
+                                android:text="@string/main_drawer_user_logout"
+                                app:icon="@drawable/cg_sign"
+                                app:iconGravity="textStart"
+                                style="@style/Widget.MaterialComponents.Button.TextButton" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <!-- ============ THE 4: VUNG NGUY HIEM ============
+                         T109: Google Play BAT BUOC moi app cho tao tai khoan phai
+                         co duong xoa tai khoan ngay trong app, va trang chinh sach
+                         da cong bo chi dung duong nay:
+                           ngan truot > the Tai khoan > Xoa tai khoan.
+
+                         HANH VI GIU NGUYEN, chi doi vo: van la nut do mau
+                         @color/error kem dong "Khong hoan lai duoc", van bien mat
+                         khi dang la khach (khach khong co tai khoan nao de xoa),
+                         va van chi MO AccountDeletionDialog - toan bo phan xac
+                         nhan, dang nhap lai va xoa nam trong hop thoai do.
+
+                         The nay co id danger_zone_card de TGMainDrawer an CA THE
+                         khi la khach; neu chi an nut ben trong thi con lai mot
+                         khung do rong, trong nhu app bi loi. -->
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/danger_zone_card"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="16dp"
-                        android:layout_marginBottom="8dp"
-                        android:text="@string/delete_account_button_subtitle"
-                        android:textColor="#CCCCCC"
-                        android:textSize="12sp" />
+                        android:layout_marginBottom="12dp"
+                        app:cardBackgroundColor="?attr/colorSurfaceVariant"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/error"
+                        app:strokeWidth="1dp">
 
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="16dp">
+
+                            <TextView
+                                style="@style/TGDrawer.CardTitle"
+                                android:textColor="@color/error"
+                                android:text="@string/drawer_section_danger" />
+
+                            <!-- Duong ke cu cua vung nguy hiem. Cai the da tu
+                                 tach vung nay ra nen no khong con phai ve gi, nhung
+                                 id phai con: TGMainDrawer.setupAccountButtons() dang
+                                 dat visibility cho no. -->
+                            <View
+                                android:id="@+id/danger_zone_divider"
+                                android:layout_width="match_parent"
+                                android:layout_height="2dp" />
+
+                            <Button
+                                android:id="@+id/btn_delete_account"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:minHeight="48dp"
+                                android:gravity="start|center_vertical"
+                                android:text="@string/delete_account_button"
+                                android:textColor="@color/error"
+                                app:icon="@drawable/cg_trash"
+                                app:iconGravity="textStart"
+                                app:iconTint="@color/error"
+                                app:rippleColor="@color/error"
+                                style="@style/Widget.MaterialComponents.Button.TextButton" />
+
+                            <TextView
+                                android:id="@+id/delete_account_hint"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:text="@string/delete_account_button_subtitle"
+                                android:textColor="@color/steel"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
 
                 </LinearLayout>
             </ScrollView>
