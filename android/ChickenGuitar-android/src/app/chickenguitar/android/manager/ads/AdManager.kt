@@ -30,6 +30,13 @@ class AdManager private constructor(private val activity: Activity) {
      */
     private var premiumScope: CoroutineScope? = null
 
+    /**
+     * true chi khi mot banner da tai ve THANH CONG.
+     * Dung de khong bao gio hien o chua banner truoc khi biet quang cao co ve hay
+     * khong - day la nguyen nhan cac o vien rong tren ban Play.
+     */
+    private var bannerLoaded = false
+
     // ---------------------------------------------------------------------
     // QUANG CAO: ban debug tu dong dung Test Ad, ban release dung quang cao that.
     //
@@ -96,7 +103,8 @@ class AdManager private constructor(private val activity: Activity) {
                     interstitialAd = null // Giải phóng interstitial nếu đã load
                 } else {
                     showBannerIfNeeded()
-                    container?.visibility = View.VISIBLE
+                    // Chi hien o chua khi da co quang cao thuc su ve.
+                    container?.visibility = if (bannerLoaded) View.VISIBLE else View.GONE
                 }
             }
         }
@@ -123,6 +131,8 @@ class AdManager private constructor(private val activity: Activity) {
             return AdView(activity)
         }
         container.clipToOutline = true // ÉP CẮT THEO GÓC BO CỦA BACKGROUND XML
+        // An tu dau: chi hien khi onAdLoaded bao quang cao da ve.
+        container.visibility = View.GONE
 
         val adView = AdView(activity).apply {
             adUnitId = bannerAdUnitId
@@ -130,6 +140,19 @@ class AdManager private constructor(private val activity: Activity) {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             )
+            adListener = object : AdListener() {
+                override fun onAdLoaded() {
+                    bannerLoaded = true
+                    container.visibility =
+                        if (premiumRepo.isPremium.value) View.GONE else View.VISIBLE
+                }
+
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    // Tai that bai: an han o chua, neu khong se con lai o vien rong.
+                    bannerLoaded = false
+                    container.visibility = View.GONE
+                }
+            }
         }
 
         container.addView(adView)
@@ -144,8 +167,6 @@ class AdManager private constructor(private val activity: Activity) {
                     val adaptiveSize = getAdaptiveAdSize(container)
                     adView.setAdSize(adaptiveSize)
                     adView.loadAd(AdRequest.Builder().build())
-
-                    container.visibility = View.VISIBLE
                 }
             }
         })
@@ -162,6 +183,9 @@ class AdManager private constructor(private val activity: Activity) {
 
         if (bannerAdView != null) return
 
+        // An tu dau: chi hien khi onAdLoaded bao quang cao da ve.
+        container.visibility = View.GONE
+
         bannerAdView = AdView(activity).apply {
             adUnitId = bannerAdUnitId
             val adaptiveSize = getAdaptiveAdSize(container)
@@ -172,13 +196,24 @@ class AdManager private constructor(private val activity: Activity) {
                 ViewGroup.LayoutParams.WRAP_CONTENT
             )
             container.addView(this)
-            loadAd(AdRequest.Builder().build())
 
+            // Dat adListener TRUOC loadAd, neu khong co the mat callback.
             adListener = object : AdListener() {
                 override fun onAdLoaded() {
-                    container.visibility = if (premiumRepo.isPremium.value) View.GONE else View.VISIBLE
+                    bannerLoaded = true
+                    container.visibility =
+                        if (premiumRepo.isPremium.value) View.GONE else View.VISIBLE
+                }
+
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    // Tai that bai: an han o chua va chinh AdView.
+                    bannerLoaded = false
+                    visibility = View.GONE
+                    container.visibility = View.GONE
                 }
             }
+
+            loadAd(AdRequest.Builder().build())
         }
     }
     /**
