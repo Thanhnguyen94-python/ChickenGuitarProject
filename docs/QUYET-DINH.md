@@ -10,6 +10,40 @@ File này do Claude (vai điều phối) giữ. Agent làm nhiệm vụ **không
 
 ---
 
+## QĐ3 — Màn đăng nhập/đăng ký: thẻ gọn giữa màn hình (08/12/2026)
+
+**Vấn đề:** trên Tab S10 FE nằm ngang (2304×1440), ô Email và nút "Đăng nhập"
+kéo hết bề ngang màn hình. Chủ dự án nói thẳng: "thiết kế không giống ai".
+Đo lại thì đúng: ô nhập dài 2304 điểm ảnh trong khi chỗ gõ chỉ chiếm vài phân
+đầu, không app nào trên thị trường làm vậy.
+
+**Đã chọn:** kiểu A — toàn bộ nội dung nằm trong một thẻ bề ngang tối đa
+khoảng 430dp, đặt giữa màn hình. Áp cho cả `activity_login.xml` và
+`activity_register.xml`.
+
+**Đã loại:**
+- Kiểu B (chia đôi: trái là mảng màu giới thiệu, phải là chỗ nhập) — chủ dự án
+  thích kiểu này hơn về mặt nhìn, nhưng chọn A để đi nhanh. Lý do loại: B cần
+  nuôi thêm bố cục riêng cho màn hẹp, tức ba màn hình phải trông coi thay vì một.
+  **Nếu sau này quay lại B thì đọc mục này trước.**
+- Kiểu C (giữ nguyên nền, chỉ bóp hẹp cột) — ít việc nhất nhưng vẫn trống trải.
+
+**Hệ quả phải chấp nhận:** hai bên thẻ là khoảng trống trên màn hình rộng.
+Đổi lại, cùng một thẻ đó chạy đúng trên điện thoại, máy tính bảng, cả hai chiều
+xoay — chỉ phải chỉnh một lần.
+
+**Ràng buộc bắt buộc khi làm:** `LoginActivity.kt` có 9 chỗ gọi tới các ô và nút
+qua view binding; `RegisterActivity.kt` tương tự. Bố cục mới phải giữ **đủ** các
+`android:id` cũ, thiếu một cái là app sập ngay khi mở màn. Phải đếm lại sau khi
+sửa, không tin lời kể.
+
+**Luật câu chữ:** không chữ nào trong hai màn này được nhắc tới "máy tính bảng"
+hay bất kỳ loại máy nào. Chủ dự án nêu rõ: app không được tự đóng khung mình
+thành app riêng cho một loại máy.
+
+**Trang mẫu đã cho chủ dự án xem (giữ để sau này đối chiếu):**
+https://claude.ai/artifact/JxH8fy71SyoQzkjQVgzPoK
+
 ## QĐ2 — Chiến lược giấy phép: sống chung với LGPL, cắt sạch AGPL (06/12/2026)
 
 **Vấn đề.** Chủ dự án hỏi thẳng: *"nếu vậy kế hoạch marketing thương mại không
