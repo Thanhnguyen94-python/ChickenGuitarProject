@@ -48,6 +48,11 @@
 	<string name="action_file_open">Mở</string>
 	<string name="action_file_save">Lưu</string>
 	<string name="action_file_save_as">Lưu dạng</string>
+	<!-- T120b: mot dong giai thich duoi moi muc cua tab "Tap tin". -->
+	<string name="action_file_new_desc">Bắt đầu một bản nhạc trắng</string>
+	<string name="action_file_open_desc">Lấy một bản nhạc đã có trong máy</string>
+	<string name="action_file_save_desc">Ghi đè lên bản nhạc đang mở</string>
+	<string name="action_file_save_as_desc">Lưu thành một bản nhạc mới, giữ bản cũ</string>
 
 	<string name="action_undo">Huỷ bước</string>
 	<string name="action_redo">Làm lại</string>

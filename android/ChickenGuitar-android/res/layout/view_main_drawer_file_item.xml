@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Mot HANG cua tab "Tap tin" trong ngan truot (T120b).
+
+  TAI SAO CO TEP RIENG NAY: truoc day tab "Tap tin" dung chung
+  view_main_drawer_text_item.xml voi TGMainDrawerToolsListAdapter. Tep nay la
+  ban rieng cua danh sach tap tin, nen sua bo cuc o day khong cham vao bat ky
+  danh sach nao khac.
+
+  Hang cao toi thieu 56dp: do la vung cham nho nhat ma ngon tay bam khong truot
+  sang hang ben.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="56dp"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp">
+
+    <ImageView
+        android:id="@+id/main_drawer_file_item_icon"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:tint="?attr/colorPrimary"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="16dp"
+        android:orientation="vertical">
+
+        <!-- Ten muc: dung ?attr/colorOnSurface, mau chu manh nhat tren nen ngan
+             truot (nen la ?attr/darkestColor, doi theo che do sang/toi). -->
+        <TextView
+            android:id="@+id/main_drawer_file_item_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="16sp"
+            android:textColor="?attr/colorOnSurface" />
+
+        <!-- Mot dong giai thich, nho hon va mo hon. @color/steel la mau chu phu
+             da co trong bang mau va da doi theo che do (sang #4E5F6B / toi
+             #6E7C88) - khong to cung ma mau moi. -->
+        <TextView
+            android:id="@+id/main_drawer_file_item_desc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textSize="13sp"
+            android:textColor="@color/steel" />
+    </LinearLayout>
+
+</LinearLayout>

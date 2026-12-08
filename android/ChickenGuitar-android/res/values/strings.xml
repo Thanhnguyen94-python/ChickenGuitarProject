@@ -47,6 +47,11 @@
 	<string name="action_file_open">Open</string>
 	<string name="action_file_save">Save</string>
 	<string name="action_file_save_as">Save As</string>
+	<!-- T120b: mot dong giai thich duoi moi muc cua tab "Tap tin". -->
+	<string name="action_file_new_desc">Start a blank new score</string>
+	<string name="action_file_open_desc">Pick a score already on this phone</string>
+	<string name="action_file_save_desc">Write over the score you have open</string>
+	<string name="action_file_save_as_desc">Save as a new score and keep the old one</string>
 	<string name="save_success">File saved successfully</string>
 
 	<string name="action_undo">Undo</string>
