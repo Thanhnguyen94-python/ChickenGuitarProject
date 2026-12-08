@@ -1,89 +1,108 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Welcome to Firebase Hosting</title>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ChickenGuitar — soạn và đọc bản nhạc guitar trên Android</title>
+<meta name="description" content="ChickenGuitar: ứng dụng Android soạn, đọc và phát bản nhạc guitar. Bàn phím soạn nốt theo cần đàn, luyện tập lặp đoạn, mở tệp Guitar Pro, xuất PDF.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lora:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+.hero{padding-block:34px 10px;text-align:center}
+.hero h2{border:0;padding:0;font-size:1.5rem;color:var(--ink);margin:0 0 10px}
+.hero p{font-size:1.06rem;color:var(--ink-soft);max-width:54ch;margin:0 auto 20px}
+.feat{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin:26px 0}
+.feat .c{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px}
+.feat .c b{display:block;color:var(--amber-deep);margin-bottom:6px;font-size:1.02rem}
+.feat .c p{margin:0;font-size:.95rem;color:var(--ink)}
+.ic{font-size:26px;line-height:1;margin-bottom:8px;display:block}
+</style>
+</head>
+<body>
 
-    <!-- update the version number as needed -->
-    <script defer src="/__/firebase/12.12.1/firebase-app-compat.js"></script>
-    <!-- include only the Firebase features as you need -->
-    <script defer src="/__/firebase/12.12.1/firebase-auth-compat.js"></script>
-    <script defer src="/__/firebase/12.12.1/firebase-database-compat.js"></script>
-    <script defer src="/__/firebase/12.12.1/firebase-firestore-compat.js"></script>
-    <script defer src="/__/firebase/12.12.1/firebase-functions-compat.js"></script>
-    <script defer src="/__/firebase/12.12.1/firebase-messaging-compat.js"></script>
-    <script defer src="/__/firebase/12.12.1/firebase-storage-compat.js"></script>
-    <script defer src="/__/firebase/12.12.1/firebase-analytics-compat.js"></script>
-    <script defer src="/__/firebase/12.12.1/firebase-remote-config-compat.js"></script>
-    <script defer src="/__/firebase/12.12.1/firebase-performance-compat.js"></script>
-    <!-- 
-      initialize the SDK after all desired features are loaded, set useEmulator to false
-      to avoid connecting the SDK to running emulators.
-    -->
-    <script defer src="/__/firebase/init.js?useEmulator=true"></script>
-
-    <style media="screen">
-      body { background: #ECEFF1; color: rgba(0,0,0,0.87); font-family: Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; }
-      #message { background: white; max-width: 360px; margin: 100px auto 16px; padding: 32px 24px; border-radius: 3px; }
-      #message h2 { color: #ffa100; font-weight: bold; font-size: 16px; margin: 0 0 8px; }
-      #message h1 { font-size: 22px; font-weight: 300; color: rgba(0,0,0,0.6); margin: 0 0 16px;}
-      #message p { line-height: 140%; margin: 16px 0 24px; font-size: 14px; }
-      #message a { display: block; text-align: center; background: #039be5; text-transform: uppercase; text-decoration: none; color: white; padding: 16px; border-radius: 4px; }
-      #message, #message a { box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24); }
-      #load { color: rgba(0,0,0,0.4); text-align: center; font-size: 13px; }
-      @media (max-width: 600px) {
-        body, #message { margin-top: 0; background: white; box-shadow: none; }
-        body { border-top: 16px solid #ffa100; }
-      }
-    </style>
-  </head>
-  <body>
-    <div id="message">
-      <h2>Welcome</h2>
-      <h1>Firebase Hosting Setup Complete</h1>
-      <p>You're seeing this because you've successfully setup Firebase Hosting. Now it's time to go build something extraordinary!</p>
-      <a target="_blank" href="https://firebase.google.com/docs/hosting/">Open Hosting Documentation</a>
+<header class="hd">
+  <div class="in">
+    <div class="logo">&#127928;</div>
+    <h1>ChickenGuitar</h1>
+    <p class="sub vi">Soạn, đọc và phát bản nhạc guitar — ngay trên điện thoại và máy tính bảng</p>
+    <p class="sub en" hidden>Write, read and play guitar scores — on your phone or tablet</p>
+    <nav>
+      <a href="index.html" aria-current="page" class="vi">Trang chủ</a><a href="index.html" aria-current="page" class="en" hidden>Home</a>
+      <a href="privacy.html" class="vi">Bảo mật</a><a href="privacy.html" class="en" hidden>Privacy</a>
+      <a href="dieu-khoan.html" class="vi">Điều khoản</a><a href="dieu-khoan.html" class="en" hidden>Terms</a>
+      <a href="xoa-tai-khoan.html" class="vi">Xoá tài khoản</a><a href="xoa-tai-khoan.html" class="en" hidden>Delete account</a>
+    </nav>
+    <div class="langsw">
+      <button type="button" data-lang="vi" aria-pressed="true">Tiếng Việt</button>
+      <button type="button" data-lang="en" aria-pressed="false">English</button>
     </div>
-    <p id="load">Firebase SDK Loading&hellip;</p>
+  </div>
+</header>
 
-    <script>
-      document.addEventListener('DOMContentLoaded', function() {
-        const loadEl = document.querySelector('#load');
-        // // 🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥
-        // // The Firebase SDK is initialized and available here!
-        //
-        // firebase.auth().onAuthStateChanged(user => { });
-        // firebase.database().ref('/path/to/ref').on('value', snapshot => { });
-        // firebase.firestore().doc('/foo/bar').get().then(() => { });
-        // firebase.functions().httpsCallable('yourFunction')().then(() => { });
-        // firebase.messaging().requestPermission().then(() => { });
-        // firebase.storage().ref('/path/to/ref').getDownloadURL().then(() => { });
-        // firebase.analytics(); // call to activate
-        // firebase.analytics().logEvent('tutorial_completed');
-        // firebase.performance(); // call to activate
-        //
-        // // 🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥
+<main class="in">
 
-        try {
-          let app = firebase.app();
-          let features = [
-            'auth', 
-            'database', 
-            'firestore',
-            'functions',
-            'messaging', 
-            'storage', 
-            'analytics', 
-            'remoteConfig',
-            'performance',
-          ].filter(feature => typeof app[feature] === 'function');
-          loadEl.textContent = `Firebase SDK loaded with ${features.join(', ')}`;
-        } catch (e) {
-          console.error(e);
-          loadEl.textContent = 'Error loading the Firebase SDK, check the console.';
-        }
-      });
-    </script>
-  </body>
+<div class="vi">
+  <section class="hero">
+    <h2>Học nhạc lý bằng cách soạn nhạc, không bằng cách học thuộc</h2>
+    <p>Bàn phím soạn nốt của ChickenGuitar ánh xạ thẳng lên cần đàn. Bạn đặt nốt ở đâu, ngón tay bấm ở đó — nhớ vị trí nốt một cách tự nhiên, không phải ngồi học bảng.</p>
+    <a class="cta" href="https://play.google.com/store/apps/details?id=com.jay.chickenguitar" rel="noopener">Tải trên Google Play</a>
+  </section>
+
+  <div class="feat">
+    <div class="c"><span class="ic">&#127899;</span><b>Soạn theo cần đàn</b><p>Bàn phím ánh xạ toạ độ TAB đúng vị trí trên cần đàn. Đủ công cụ như trên máy tính: tempo, nhịp, dấu lặp, hiệu ứng nốt, nhiều track.</p></div>
+    <div class="c"><span class="ic">&#128260;</span><b>Luyện đoạn khó</b><p>Chọn một đoạn rồi cho lặp liên tục, chỉnh tốc độ nhanh chậm, đếm nhịp vào trước khi chơi. Thanh sáng chạy khớp từng nốt đang phát.</p></div>
+    <div class="c"><span class="ic">&#128193;</span><b>Mở được tệp quen thuộc</b><p>Guitar Pro (.gp3 .gp4 .gp5 .gpx), TuxGuitar (.tg), Power Tab (.ptb), TablEdit (.tef) — và định dạng riêng .cg. Xuất PDF để in hoặc chia sẻ.</p></div>
+    <div class="c"><span class="ic">&#127925;</span><b>Nghe đúng tiếng</b><p>Phát lại bằng bộ tiếng nhạc cụ thật, có máy đếm nhịp chạy kèm hoặc chạy riêng để luyện tập.</p></div>
+    <div class="c"><span class="ic">&#127769;</span><b>Chế độ tối</b><p>Toàn bộ giao diện đi theo chế độ sáng/tối của máy, đổi ngay giữa lúc đang dùng. Tập đàn buổi tối không bị loá mắt.</p></div>
+    <div class="c"><span class="ic">&#128241;</span><b>Làm cho màn hình cảm ứng</b><p>Xoay ngang dọc bằng một nút. Phóng to thu nhỏ bằng ngón tay. Có phím tắt riêng khi dùng máy tính bảng.</p></div>
+  </div>
+
+  <h2>Riêng tư</h2>
+  <p>Bản nhạc bạn soạn nằm trên máy bạn. Chúng tôi không đọc, không tải lên máy chủ, không giữ bản sao. Ứng dụng không dùng micro, không xin quyền vị trí, không đọc danh bạ hay ảnh của bạn.</p>
+  <p>Chi tiết đầy đủ: <a href="privacy.html">chính sách bảo mật</a> &middot; <a href="dieu-khoan.html">điều khoản sử dụng</a> &middot; <a href="xoa-tai-khoan.html">xoá tài khoản</a>.</p>
+
+  <h2>Liên hệ</h2>
+  <p>Góp ý, báo lỗi hoặc hỏi về dữ liệu: <a href="mailto:nguyenvanthanh110394@gmail.com">nguyenvanthanh110394@gmail.com</a>. Bạn cũng gửi góp ý được ngay trong ứng dụng: <em>trình đơn ba chấm &rarr; Giới thiệu</em>.</p>
+  <p>Kênh hướng dẫn: <a href="https://www.youtube.com/@ChickenGuitar-j2u" rel="noopener">YouTube @ChickenGuitar-j2u</a></p>
+</div>
+
+<div class="en" hidden>
+  <section class="hero">
+    <h2>Learn theory by writing music, not by memorising tables</h2>
+    <p>ChickenGuitar&rsquo;s note keyboard maps straight onto the fretboard. Where you place a note is where your finger goes — you learn note positions naturally while composing.</p>
+    <a class="cta" href="https://play.google.com/store/apps/details?id=com.jay.chickenguitar" rel="noopener">Get it on Google Play</a>
+  </section>
+
+  <div class="feat">
+    <div class="c"><span class="ic">&#127899;</span><b>Fretboard-mapped composing</b><p>The keyboard maps TAB coordinates to real fretboard positions. Desktop-grade tools: tempo, time signature, repeats, note effects, multiple tracks.</p></div>
+    <div class="c"><span class="ic">&#128260;</span><b>Drill the hard bars</b><p>Select a section and loop it, slow it down or speed it up, and get a count-in before you start. A moving highlight follows each note as it plays.</p></div>
+    <div class="c"><span class="ic">&#128193;</span><b>Opens the formats you have</b><p>Guitar Pro (.gp3 .gp4 .gp5 .gpx), TuxGuitar (.tg), Power Tab (.ptb), TablEdit (.tef) and our own .cg. Export to PDF to print or share.</p></div>
+    <div class="c"><span class="ic">&#127925;</span><b>Real instrument sound</b><p>Playback through a real soundbank, with a metronome that runs along with the piece or on its own.</p></div>
+    <div class="c"><span class="ic">&#127769;</span><b>Dark mode</b><p>The whole interface follows your device&rsquo;s light/dark setting and switches live. Practising at night will not dazzle you.</p></div>
+    <div class="c"><span class="ic">&#128241;</span><b>Built for touch</b><p>Rotate between portrait and landscape with one button, pinch to zoom, and use dedicated shortcuts on a tablet.</p></div>
+  </div>
+
+  <h2>Privacy</h2>
+  <p>Your scores stay on your device. We do not read them, upload them or keep a copy. The app does not use the microphone, does not request location, and does not read your contacts or photos.</p>
+  <p>Full detail: <a href="privacy.html">privacy policy</a> &middot; <a href="dieu-khoan.html">terms of use</a> &middot; <a href="xoa-tai-khoan.html">delete your account</a>.</p>
+
+  <h2>Contact</h2>
+  <p>Feedback, bug reports or data questions: <a href="mailto:nguyenvanthanh110394@gmail.com">nguyenvanthanh110394@gmail.com</a>. You can also send feedback inside the app: <em>overflow menu &rarr; About</em>.</p>
+  <p>Tutorials: <a href="https://www.youtube.com/@ChickenGuitar-j2u" rel="noopener">YouTube @ChickenGuitar-j2u</a></p>
+</div>
+
+</main>
+
+<footer class="in">
+  <div class="row">
+    <a href="privacy.html" class="vi">Chính sách bảo mật</a><a href="privacy.html" class="en" hidden>Privacy policy</a>
+    <a href="dieu-khoan.html" class="vi">Điều khoản sử dụng</a><a href="dieu-khoan.html" class="en" hidden>Terms of use</a>
+    <a href="xoa-tai-khoan.html" class="vi">Xoá tài khoản</a><a href="xoa-tai-khoan.html" class="en" hidden>Delete account</a>
+  </div>
+  <p style="margin:0">ChickenGuitar &middot; <code>com.jay.chickenguitar</code> &middot; <span class="vi">phát triển từ mã nguồn mở TuxGuitar (LGPL-2.1)</span><span class="en" hidden>built on the open-source TuxGuitar project (LGPL-2.1)</span></p>
+</footer>
+
+<script src="lang.js"></script>
+</body>
 </html>
