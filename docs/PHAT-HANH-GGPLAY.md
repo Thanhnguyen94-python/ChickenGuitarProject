@@ -260,10 +260,46 @@ bộ là mời người sau dùng nhầm bộ sai.
   theo chế độ, xoá tài khoản trong app.
 - Kiểm thế nào: `wc -m` từng tệp, so với giới hạn; dán thử vào Console xem có bị cắt.
 
-**T118 — Bài viết giới thiệu**
-Chủ dự án nói *"bài viết"* mà chưa nói viết **cho đâu**. Tôi cần biết chỗ đăng
-mới viết đúng giọng: YouTube (`@ChickenGuitar-j2u`), Facebook, hay một trang blog
-trên chính miền web? Sẽ hỏi trước khi viết, không đoán.
+**T118 — Bài viết giới thiệu — HOÃN**
+Hỏi chủ dự án 08/12/2026: *"chưa cần bài viết lúc này"*. Không mở nhiệm vụ.
+Khi nào cần thì phải hỏi chỗ đăng trước (Facebook / mô tả YouTube / blog trên
+miền web), vì ba chỗ đó khác nhau cả giọng lẫn độ dài.
+
+### Đợt C2 — ba lỗi giao diện chủ dự án quyết kéo vào bản này
+
+Quyết định của chủ dự án **08/12/2026**: cả ba việc dưới đây, trước định đẩy
+sang bản update sau, **được kéo vào bản phát hành này** — vì người dùng thấy
+ngay và dễ thành đánh giá một sao.
+
+**T119 — Ngăn trượt không chui dưới thanh trạng thái** *(nặng nhất trong ba)*
+- Chủ dự án thấy gì khác: mở ngăn trượt, đồng hồ và icon thông báo của máy
+  **không** còn đè lên chữ "Tập tin / Tài khoản".
+- Kiểm thế nào: chụp ảnh máy thật ở **cả hai** chế độ sáng/tối, **cả hai** hướng
+  dọc/ngang, và **mở bằng mắt xem** — không chỉ đo số. Lỗi này từng thoát khỏi
+  phép đo tự động của tôi một lần rồi.
+- KHÔNG thuộc việc này: thanh điều hướng dưới, tai thỏ, màu thanh trạng thái.
+- Rủi ro phải nói trước: đây là việc `WindowInsets`, dễ lan ra chỗ khác. Nếu
+  Agent thấy phải sửa ngoài `view_main_drawer.xml` và lớp giữ ngăn trượt thì
+  **dừng và báo**, đừng tự mở rộng.
+
+**T120 — Màu tab ngăn trượt ở chế độ tối**
+- Chủ dự án thấy gì khác: chữ trên tab "Tập tin / Tài khoản" ở chế độ tối đọc
+  rõ, không còn mờ nhoè trên nền vàng.
+- Kiểm thế nào: đo trên máy thật **cả hai** chế độ; đạt ≥4,5:1 ở cả hai. Chế độ
+  sáng hiện 5,06:1 — **không được tụt xuống**. (BẪY 70: sửa một chế độ không
+  phải là xong.)
+- KHÔNG thuộc việc này: 5 chỗ màu ghi cứng còn lại trong cùng tệp (`#444444`,
+  `#CCCCCC`) — chưa đo, để bản sau.
+
+**T121 — Trang Cài đặt có cửa vào**
+- Chủ dự án thấy gì khác: có một mục dẫn tới trang Cài đặt, tìm thấy được mà
+  không cần ai chỉ.
+- Kiểm thế nào: trên máy thật, từ lúc mở app tới lúc vào được trang Cài đặt —
+  đi được bằng mắt, không dùng `adb`. Và trang đó mở ra **không crash**, mọi mục
+  trong đó bấm được.
+- KHÔNG thuộc việc này: sửa nội dung hay chức năng bên trong trang Cài đặt.
+- Phải hỏi trước khi làm: đặt cửa vào ở **đâu** — trình đơn ba chấm, hay trong
+  ngăn trượt. Tôi sẽ dựng mẫu cho chủ dự án xem rồi chọn, không tự đoán.
 
 ### Đợt D — gửi
 
@@ -294,20 +330,14 @@ Theo đúng quyết định của chủ dự án ngày 08/12/2026: những việ
 
 - Làm lại luồng soạn nhạc (ưu tiên số 1 của chủ dự án, xong bước 1/4)
 - Ý tưởng công cụ bám trên sheet — còn đang gác lại, bàn cùng lúc với luồng soạn nhạc
-- Màu tab ngăn trượt ở chế độ tối (1,81:1) và việc ngăn trượt chui dưới thanh trạng thái
 - `view_main_drawer.xml` còn 5 chỗ màu ghi cứng chưa đo; `view_compose_window_content.xml` còn `#33888888`
 - Hộp thoại gói Premium — chưa đo được tương phản, cần đăng nhập (gộp T30)
 - `.gp5` âm thầm mất 4 dòng lời (T12)
 - Cuộn 19–20 ms/khung; `TGTransportCache` có tranh chấp
-- Trang Cài đặt chưa có cửa vào
 - 23 thư mục ngôn ngữ thừa của TuxGuitar, đóng băng ở 369 chuỗi
 - T82 hộp thoại gọn, T83 biểu đồ bend
 
-**Riêng ba việc này đáng cân nhắc kéo vào bản phát hành**, vì chúng dễ thành đánh
-giá một sao chứ không phải chuyện kỹ thuật:
-1. **Ngăn trượt chui dưới thanh trạng thái** — người dùng nào cũng thấy ngay, ở cả
-   hai chế độ sáng và tối.
-2. **Màu tab ngăn trượt ở chế độ tối 1,81:1** — gần như không đọc được.
-3. **Trang Cài đặt không có cửa vào** — một trang có thật mà không ai tới được.
-
-Tôi nêu ra để chủ dự án quyết, không tự kéo vào.
+**Ba việc tôi đã nêu để cân nhắc — chủ dự án quyết KÉO VÀO bản này** (08/12/2026):
+ngăn trượt chui dưới thanh trạng thái, màu tab ngăn trượt ở chế độ tối, và cửa
+vào trang Cài đặt. Đã thành T119, T120, T121 ở Đợt C2 bên trên, nên ba dòng
+tương ứng đã bỏ khỏi danh sách hoãn ở đầu mục này.
