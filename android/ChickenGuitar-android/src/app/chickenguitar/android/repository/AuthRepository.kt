@@ -23,8 +23,13 @@ class AuthRepository(private val context: Context) {
     companion object {
         /** Tag co dinh de loc logcat: adb logcat -s CGAuth */
         const val TAG = "CGAuth"
-        /** Han cho Firebase Auth tra loi. Het han thi coi nhu mat ket noi. */
-        const val AUTH_TIMEOUT_MS = 30_000L
+        /**
+         * Han cho Firebase Auth tra loi. Het han thi coi nhu mat ket noi.
+         *
+         * 15 giay, khong phai 30: do tren may that, 30 giay dung yen lam nguoi
+         * dung tuong app hong va tat di truoc khi thay bao loi.
+         */
+        const val AUTH_TIMEOUT_MS = 15_000L
     }
 
     private val auth = FirebaseAuth.getInstance()

@@ -1053,7 +1053,7 @@
 	<string name="delete_account_error_wrong_password">Mật khẩu không đúng. Chưa có gì bị xoá.</string>
 	<string name="delete_account_error_not_signed_in">Bạn chưa đăng nhập nên không có tài khoản nào để xoá.</string>
 	<string name="delete_account_error_unknown">Không xoá được tài khoản: %1$s. Chưa có gì bị xoá.</string>
-	<string name="auth_error_timeout">Không kết nối được máy chủ. Bạn kiểm tra lại mạng rồi thử lại nhé.</string>
+	<string name="auth_error_timeout">Không kết nối được máy chủ. Nếu bạn đang dùng Wi-Fi, hãy chuyển sang mạng di động rồi đăng nhập lại.</string>
 	<string name="auth_error_google_failed">Đăng nhập bằng Google chưa được. Bạn thử lại nhé.</string>
 	<string name="auth_error_google_no_token">Google chưa trả về mã đăng nhập. Bạn thử lại nhé.</string>
 </resources>
