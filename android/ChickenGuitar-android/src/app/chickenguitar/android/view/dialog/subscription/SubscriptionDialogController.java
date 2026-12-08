@@ -95,6 +95,12 @@ public class SubscriptionDialogController implements TGDialogController {
 
         btnCancel.setOnClickListener(v -> dialog.dismiss());
 
+        // BAY: openDialog() da TAT thanh cong cu (setAppBarInteraction(false)) truoc
+        // khi hop thoai nay mo. Neu khong co dong duoi day thi MOI loi thoat - bam
+        // ra ngoai, nut Huy, nut Quay lai, hay chon goi roi sang man mua - de nut ba
+        // gach chet vinh vien, phai tat app moi mo lai duoc ngan keo.
+        dialog.setOnDismissListener(d -> activity.resetDialogState());
+
         dialog.show();
         TGDialogUIUtils.applyStandardSize(activity, dialog);
 

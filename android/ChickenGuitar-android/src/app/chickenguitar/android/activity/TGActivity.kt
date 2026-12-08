@@ -490,6 +490,30 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     }
 
     /**
+     * Luoi an toan cho thanh cong cu.
+     *
+     * `openDialog` TAT het con cua Toolbar roi trong cho hop thoai tu goi lai
+     * `resetDialogState()`. Bat cu lop hop thoai nao quen mot dong
+     * `setOnDismissListener` la nut ba gach chet VINH VIEN - phai tat app moi
+     * mo lai duoc ngan keo (do dung o hop thoai chon goi thue bao).
+     *
+     * Khoa cua cho nay: mot hop thoai doi tieu diem cua so KHOI Activity, nen
+     * khi Activity LAY LAI tieu diem thi hop thoai (hoac man mua hang) chac chan
+     * da dong. Luc do bat lai thanh cong cu, khong can biet doi tuong hop thoai
+     * la gi. Nho vay lop hop thoai moi co quen cung khong lam chet nut ba gach.
+     *
+     * Goi `resetDialogState()` lap lai la vo hai: no chi dat co ve false va bat
+     * `isEnabled = true` cho cac con cua Toolbar (xem ngay ben tren) - cac lop
+     * san co da goi lap (vua o nut dong y, vua o dismiss listener) tu truoc.
+     */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && isDialogShowing) {
+            resetDialogState()
+        }
+    }
+
+    /**
      * Vo giao dien doi theo che do (T24b, mo rong o T57, thu gon o T81).
      *
      * T57 giau thanh `toolbar_edit_actions` o Xem/Phat de lay lai 48dp cho ban
