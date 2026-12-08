@@ -85,6 +85,11 @@ Mỗi thứ chỉ cần một dòng trả lời:
    trả tiền, nên thiếu phần này là người xét duyệt không vào được.
 10. **Cảnh báo về mức API đích** hoặc yêu cầu **đăng ký ứng dụng (app
     registration)**: có không?
+11. **Người dùng và quyền (Users and permissions)**: có **tài khoản dịch vụ**
+    (service account, địa chỉ dạng `...@....iam.gserviceaccount.com`) nào đã
+    được mời vào không, và nó có quyền gì? Tôi hỏi vì tôi có sẵn một khoá tài
+    khoản dịch vụ của Google Cloud, muốn biết nó đã được cấp quyền dùng Play
+    Developer API hay chưa. **Chỉ đọc, đừng mời thêm ai và đừng đổi quyền.**
 
 ## Cách báo lại
 
