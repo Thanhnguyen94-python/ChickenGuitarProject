@@ -234,6 +234,8 @@ class AdManager private constructor(private val activity: Activity) {
 
     private fun showBannerIfNeeded() {
         if (premiumRepo.isPremium.value) return
+        // Chi hien khi banner da thuc su tai ve, neu khong se la o vien rong.
+        if (!bannerLoaded) return
         bannerAdView?.visibility = View.VISIBLE
     }
 
@@ -295,6 +297,18 @@ class AdManager private constructor(private val activity: Activity) {
         }
 
         container.clipToOutline = true
+        // An tu dau: chi hien khi onAdLoaded bao quang cao da ve.
+        container.visibility = View.GONE
+
+        /**
+         * Co rieng CHO BANNER NAY.
+         * Co y la bien cuc bo chu khong phai thuoc tinh cua AdManager: ham nay
+         * duoc goi nhieu lan, moi hop thoai mot banner doc lap, nen mot co dung
+         * chung se lam banner hop thoai nay tuong minh da tai vi hop thoai khac
+         * da tai xong. Moi lan goi ham sinh mot bien rieng, khong can map va
+         * khong de lai gi khi hop thoai dong.
+         */
+        var thisBannerLoaded = false
 
         val adView = AdView(activity).apply {
             adUnitId = bannerAdUnitId
@@ -305,6 +319,24 @@ class AdManager private constructor(private val activity: Activity) {
         }
 
         container.addView(adView)
+
+        // Dat adListener TRUOC loadAd (loadAd goi trong onLayoutChange ben duoi),
+        // neu khong co the mat callback.
+        adView.adListener = object : AdListener() {
+            override fun onAdLoaded() {
+                thisBannerLoaded = true
+                val hide = premiumRepo.isPremium.value
+                container.visibility = if (hide) View.GONE else View.VISIBLE
+                adView.visibility = if (hide) View.GONE else View.VISIBLE
+            }
+
+            override fun onAdFailedToLoad(error: LoadAdError) {
+                // Tai that bai: an han, neu khong se con lai o vien rong trong hop thoai.
+                thisBannerLoaded = false
+                container.visibility = View.GONE
+                adView.visibility = View.GONE
+            }
+        }
 
         // Observer mạnh + tự destroy
         val dialogScope = CoroutineScope(Dispatchers.Main + Job())
@@ -320,8 +352,10 @@ class AdManager private constructor(private val activity: Activity) {
                     } catch (e: Exception) {}
                     container.removeAllViews()     // Xóa sạch view quảng cáo
                 } else {
-                    container.visibility = View.VISIBLE
-                    adView.visibility = View.VISIBLE
+                    // Chi hien khi chinh banner NAY da co quang cao ve.
+                    val show = if (thisBannerLoaded) View.VISIBLE else View.GONE
+                    container.visibility = show
+                    adView.visibility = show
                 }
             }
         }
