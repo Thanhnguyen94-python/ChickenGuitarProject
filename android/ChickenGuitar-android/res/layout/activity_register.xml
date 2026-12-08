@@ -1,4 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Man dang ky (T120b).
+
+  Lam cho dong bo ve thi giac voi man dang nhap: cung logo, cung co chu tieu de,
+  cung le 24dp, cung co nut 56dp, cung mau. Khong co nut Google o day - nguoi
+  dung Google khong can dang ky, ho bam thang nut Google o man dang nhap.
+
+  KHONG co id nao bi doi. Ba o nhap, nut dang ky, thanh tien trinh, dong bao loi
+  va dong "ve dang nhap" giu nguyen id ma RegisterActivity.kt dung qua
+  ActivityRegisterBinding. logoRegisterImageView la id MOI (chi co trong layout,
+  khong co ma nao doc) nen khong anh huong gi.
+
+  LUU Y: RegisterViewModel goi isDeviceRegisteredForTrial truoc khi dang ky -
+  tep nay khong cham vao logic do.
+-->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -11,18 +26,28 @@
         android:layout_height="wrap_content"
         android:padding="24dp">
 
+        <ImageView
+            android:id="@+id/logoRegisterImageView"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:src="@drawable/ic_app_logo"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="24dp" />
+
         <TextView
             android:id="@+id/registerTitleTextView"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/register_dlg_title"
-            android:textSize="24sp"
+            android:textSize="28sp"
             android:textStyle="bold"
             android:textColor="?attr/colorPrimary"
-            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/logoRegisterImageView"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            android:layout_marginTop="32dp" />
+            android:layout_marginTop="12dp" />
 
         <!-- Email -->
         <com.google.android.material.textfield.TextInputLayout
@@ -34,7 +59,7 @@
             app:layout_constraintTop_toBottomOf="@id/registerTitleTextView"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            android:layout_marginTop="32dp">
+            android:layout_marginTop="28dp">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/emailRegisterEditText"
@@ -100,7 +125,7 @@
             app:layout_constraintTop_toBottomOf="@id/confirmPasswordTextInputLayout"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            android:layout_marginTop="24dp" />
+            android:layout_marginTop="20dp" />
 
         <ProgressBar
             android:id="@+id/registerProgressBar"
@@ -126,6 +151,8 @@
             android:id="@+id/backToLoginTextView"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:gravity="center"
             android:text="@string/register_dlg_back_to_login"
             android:textColor="?attr/colorPrimary"
             android:textStyle="bold"

@@ -554,6 +554,8 @@
 
 	<!-- Login dialog -->
 	<string name="login_dlg_button">Login</string>
+	<!-- T120b: vach "hoac" giua nut Google va o email/mat khau o man dang nhap. -->
+	<string name="login_or_divider">or</string>
 	<string name="login_dlg_username_label">Username:</string>
 	<string name="login_dlg_password_label">Password:</string>
 	<string name="login_dlg_hide_unhide_password">Hide/Show Password</string>
