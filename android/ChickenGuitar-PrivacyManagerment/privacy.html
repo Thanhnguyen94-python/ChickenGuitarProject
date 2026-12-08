@@ -109,7 +109,13 @@
 <p>Báo cáo sự cố <strong>không chứa nội dung bản nhạc của bạn</strong>, không chứa tên tệp, không chứa những gì bạn gõ.</p>
 
 <h3>3.3 Khi quảng cáo được hiển thị</h3>
-<p>Bản miễn phí có quảng cáo do <strong>Google AdMob</strong> cung cấp. AdMob dùng:</p>
+<div class="box">
+  <b class="t">Từ bản tháng 12/2026: quảng cáo đang TẮT</b>
+  <p>Bản này <strong>không hiển thị quảng cáo nào</strong>. Ứng dụng <strong>không gọi lệnh khởi tạo</strong> thư viện quảng cáo và <strong>không yêu cầu một quảng cáo nào</strong>, nên không có quảng cáo nào được tải về và chúng tôi <strong>không dùng mã quảng cáo thiết bị cho bất cứ việc gì</strong>.</p>
+  <p>Nói cho thật đầy đủ: thư viện của Google <em>vẫn nằm trong gói cài đặt</em> và vẫn khai quyền đọc mã quảng cáo thiết bị — chúng tôi giữ nguyên để bản cập nhật sau bật lại được mà không phải dựng lại từ đầu. Vì vậy quyền đó vẫn hiện trên trang Google Play, dù ứng dụng không dùng tới. Chúng tôi viết ra đây thay vì để bạn tự thắc mắc khi nhìn danh sách quyền.</p>
+  <p>Phần 3.3 dưới đây mô tả những gì sẽ xảy ra <em>khi nào</em> chúng tôi bật quảng cáo trở lại ở một bản cập nhật sau — và chúng tôi sẽ cập nhật chính sách này cùng lúc với bản đó.</p>
+</div>
+<p>Khi quảng cáo được bật, AdMob dùng:</p>
 <ul>
   <li><strong>Mã quảng cáo thiết bị</strong> (Android Advertising ID) — bạn <em>đặt lại hoặc xoá được</em> trong <em>Cài đặt máy &rarr; Google &rarr; Quảng cáo</em>.</li>
   <li><strong>Địa chỉ IP</strong>, từ đó suy ra <strong>vị trí ước chừng</strong> ở mức thành phố hoặc vùng. Ứng dụng <strong>không</strong> xin quyền vị trí và <strong>không</strong> đọc GPS của bạn.</li>
@@ -120,6 +126,22 @@
 <h3>3.4 Khi bạn mua gói trả phí</h3>
 <p>Giao dịch diễn ra hoàn toàn trong <strong>Google Play</strong>. Chúng tôi <strong>không bao giờ nhìn thấy số thẻ, số tài khoản ngân hàng hay bất kỳ thông tin thanh toán nào của bạn</strong>.</p>
 <p>Qua <strong>RevenueCat</strong>, chúng tôi chỉ nhận mã giao dịch do Google Play cấp, loại gói bạn mua kèm ngày hết hạn, và mã tài khoản của bạn để gắn gói đó với đúng người.</p>
+
+<h3>3.5 Khi bạn gửi phản hồi cho chúng tôi</h3>
+<p>Trong ứng dụng, mục <em>Giới thiệu</em> có ô để bạn gửi góp ý. Khi bạn bấm gửi, bản ghi được lưu trên Cloud Firestore gồm:</p>
+<ul>
+  <li><strong>Nội dung bạn viết</strong></li>
+  <li><strong>Email và mã tài khoản</strong> của bạn, nếu lúc đó bạn đang đăng nhập — để chúng tôi trả lời được. Nếu bạn không đăng nhập, hai trường này được ghi là <code>anonymous</code> và <code>no-email</code>.</li>
+  <li><strong>Thời điểm gửi</strong></li>
+</ul>
+<p>Góp ý chỉ được gửi khi bạn chủ động bấm nút. Khi bạn xoá tài khoản, <strong>các góp ý của bạn cũng bị xoá</strong>.</p>
+
+<h3>3.6 Mã nhận dạng thiết bị, dùng cho bản dùng thử</h3>
+<p>Ứng dụng cho mỗi thiết bị <strong>một lần</strong> dùng thử gói trả phí. Để biết một thiết bị đã dùng lượt đó chưa, chúng tôi lưu trên Cloud Firestore <strong>một mã nhận dạng thiết bị</strong> kèm <strong>thời điểm cấp bản dùng thử</strong>. Bản ghi này <strong>không chứa email, không chứa mã tài khoản</strong>, và không dùng cho quảng cáo hay phân tích.</p>
+<div class="warn">
+  <b class="t">Bản ghi này được giữ lại sau khi bạn xoá tài khoản</b>
+  <p>Chúng tôi nói rõ điều này vì nó là ngoại lệ duy nhất. Nếu xoá luôn, một người có thể xoá rồi tạo lại tài khoản không giới hạn lần để nhận bản dùng thử mãi mãi. Bản ghi chỉ gắn với <em>thiết bị</em>, không gắn với <em>bạn</em>: sau khi tài khoản bị xoá, không còn đường nào nối mã thiết bị đó về lại danh tính của bạn.</p>
+</div>
 
 <h2 id="vi-4">4. Những gì chúng tôi KHÔNG thu</h2>
 <p>Liệt kê rõ, vì cái không làm cũng quan trọng như cái làm:</p>
@@ -163,7 +185,9 @@
   <li><strong>Email và bản ghi tài khoản</strong> — giữ cho tới khi bạn xoá tài khoản. Xoá xong là mất hẳn, không khôi phục được.</li>
   <li><strong>Nhật ký sự cố</strong> — Crashlytics tự xoá sau tối đa <strong>90 ngày</strong>.</li>
   <li><strong>Nhật ký mua hàng</strong> — do Google Play giữ theo quy định kế toán của họ, kể cả sau khi bạn đã xoá tài khoản ở phía chúng tôi. Phần này chúng tôi không có quyền xoá.</li>
-  <li><strong>Dữ liệu quảng cáo</strong> — do Google giữ theo chính sách của Google.</li>
+  <li><strong>Góp ý bạn gửi</strong> — giữ cho tới khi bạn xoá tài khoản; xoá tài khoản thì góp ý bị xoá cùng.</li>
+  <li><strong>Mã nhận dạng thiết bị của bản dùng thử</strong> — giữ <strong>vô thời hạn</strong>, kể cả sau khi bạn xoá tài khoản, để một thiết bị không nhận bản dùng thử nhiều lần. Xem <a href="#vi-3">mục 3.6</a>.</li>
+  <li><strong>Dữ liệu quảng cáo</strong> — do Google giữ theo chính sách của Google. Ở bản hiện tại không có dữ liệu nào, vì quảng cáo đang tắt.</li>
 </ul>
 
 <h2 id="vi-8">8. Quyền của bạn</h2>
@@ -197,6 +221,7 @@
 <h2 id="vi-12">12. Khi chính sách thay đổi</h2>
 <p>Khi có thay đổi, chúng tôi cập nhật trang này và đổi ngày ở đầu trang. Nếu là thay đổi lớn — thu thêm một loại dữ liệu mới, hoặc thêm một bên thứ ba — chúng tôi sẽ báo ngay trong ứng dụng ở lần mở tiếp theo, chứ không sửa lặng lẽ.</p>
 <p><strong>Thay đổi lần này (08/12/2026):</strong> bỏ phần nói về quyền micro, vì quyền đó đã được gỡ khỏi ứng dụng; bổ sung Firebase Crashlytics và RevenueCat vốn bị thiếu; bỏ phần nhắc Google Analytics vì ứng dụng không dùng dịch vụ đó; tách phần xoá tài khoản ra một trang riêng; viết lại toàn bộ cho rõ hơn và thêm bảng tóm tắt.</p>
+<p><strong>Bổ sung cùng ngày, sau khi soát lại mã nguồn:</strong> thêm mục 3.5 về góp ý bạn gửi trong ứng dụng (có kèm email của bạn) và mục 3.6 về mã nhận dạng thiết bị dùng cho bản dùng thử — <strong>đây là dữ liệu duy nhất được giữ lại sau khi bạn xoá tài khoản</strong>, chúng tôi nói rõ thay vì để im; ghi rõ quảng cáo đang tắt ở bản này. Hai mục đó vốn đã tồn tại trong ứng dụng nhưng bản chính sách trước đó không nhắc tới — thiếu sót của chúng tôi.</p>
 
 <h2 id="vi-13">13. Liên hệ</h2>
 <p>Mọi câu hỏi hoặc yêu cầu về dữ liệu, xin gửi về:</p>
@@ -254,11 +279,27 @@
 <p>Crash reports contain <strong>none of your score content</strong>, no file names and nothing you typed.</p>
 
 <h3>3.3 When an ad is shown</h3>
-<p>The free version shows ads supplied by <strong>Google AdMob</strong>, which uses your <strong>advertising ID</strong> (resettable in <em>device Settings &rarr; Google &rarr; Ads</em>), your <strong>IP address</strong> — from which an <strong>approximate location</strong> at city or regional level is inferred — and whether an ad was displayed or tapped. The app does <strong>not</strong> request location permission and does <strong>not</strong> read your GPS.</p>
+<div class="box">
+  <b class="t">As of the December 2026 version, ads are OFF</b>
+  <p>This version shows <strong>no ads at all</strong>. The app <strong>does not call the ads library&rsquo;s initialisation</strong> and <strong>never requests an ad</strong>, so no ad is loaded and we <strong>do not use the advertising ID for anything</strong>.</p>
+  <p>To be completely accurate: Google&rsquo;s library <em>is still bundled in the installed app</em> and still declares the permission to read the advertising ID — we kept it so a later update can switch ads back on without rebuilding from scratch. That is why the permission still appears on the Google Play listing even though the app does not use it. We say so here rather than leave you wondering when you read the permission list.</p>
+  <p>Section 3.3 below describes what will happen <em>if and when</em> we turn ads back on in a later update — and we will update this policy at the same time.</p>
+</div>
+<p>When ads are enabled, AdMob uses your <strong>advertising ID</strong> (resettable in <em>device Settings &rarr; Google &rarr; Ads</em>), your <strong>IP address</strong> — from which an <strong>approximate location</strong> at city or regional level is inferred — and whether an ad was displayed or tapped. The app does <strong>not</strong> request location permission and does <strong>not</strong> read your GPS.</p>
 <p><strong>Buying a paid plan turns ads off</strong>, and AdMob is then no longer called.</p>
 
 <h3>3.4 When you buy a paid plan</h3>
 <p>The transaction happens entirely inside <strong>Google Play</strong>. We <strong>never see your card number, bank details or any payment information</strong>. Through <strong>RevenueCat</strong> we receive only the Google Play transaction identifier, which plan you bought with its expiry date, and your account ID.</p>
+
+<h3>3.5 When you send us feedback</h3>
+<p>The <em>About</em> screen has a box for sending us comments. When you tap send, a record is stored in Cloud Firestore containing <strong>what you wrote</strong>, <strong>your email address and account ID</strong> if you were signed in at the time (so that we can reply; if not, these are recorded as <code>anonymous</code> and <code>no-email</code>), and <strong>the time you sent it</strong>. Feedback is only ever sent when you tap the button yourself. When you delete your account, <strong>your feedback is deleted with it</strong>.</p>
+
+<h3>3.6 A device identifier, used for the free trial</h3>
+<p>Each device gets <strong>one</strong> free trial of the paid plan. To know whether a device has used it, we store in Cloud Firestore <strong>a device identifier</strong> and <strong>the time the trial was granted</strong>. That record holds <strong>no email and no account ID</strong>, and is never used for advertising or analytics.</p>
+<div class="warn">
+  <b class="t">This record is kept after you delete your account</b>
+  <p>We state this plainly because it is the only exception. If it were deleted too, somebody could delete and recreate an account indefinitely to keep getting trials. The record is tied to the <em>device</em>, not to <em>you</em>: once the account is gone, nothing links that device identifier back to your identity.</p>
+</div>
 
 <h2 id="en-4">4. What we do NOT collect</h2>
 <ul>
@@ -300,7 +341,9 @@
   <li><strong>Email and account record</strong> — until you delete your account. Deletion is permanent.</li>
   <li><strong>Crash logs</strong> — deleted by Crashlytics after at most <strong>90 days</strong>.</li>
   <li><strong>Purchase history</strong> — kept by Google Play under their accounting rules, even after you delete your account with us. This part is not ours to delete.</li>
-  <li><strong>Advertising data</strong> — kept by Google under Google&rsquo;s policy.</li>
+  <li><strong>Feedback you send</strong> — kept until you delete your account; deleting the account deletes it too.</li>
+  <li><strong>The free-trial device identifier</strong> — kept <strong>indefinitely</strong>, including after you delete your account, so that one device cannot receive the trial repeatedly. See <a href="#en-3">section 3.6</a>.</li>
+  <li><strong>Advertising data</strong> — kept by Google under Google&rsquo;s policy. In the current version there is none, because ads are off.</li>
 </ul>
 
 <h2 id="en-8">8. Your rights</h2>
@@ -333,6 +376,7 @@
 <h2 id="en-12">12. Changes to this policy</h2>
 <p>When something changes we update this page and the date at the top. For significant changes — a new data type, or a new third party — we will say so in the app the next time you open it rather than changing this quietly.</p>
 <p><strong>This revision (8 December 2026):</strong> removed the section about microphone access, since that permission has been removed from the app; added Firebase Crashlytics and RevenueCat, which were missing; removed the mention of Google Analytics, which the app does not use; moved account deletion to its own page; rewrote the whole document for clarity.</p>
+<p><strong>Added the same day, after re-reading the source code:</strong> section 3.5 on the feedback you send from inside the app (which carries your email address) and section 3.6 on the free-trial device identifier — <strong>the only data kept after you delete your account</strong>, stated plainly rather than left out; and a note that ads are off in this version. Both already existed in the app but the earlier policy did not mention them. That was our omission.</p>
 
 <h2 id="en-13">13. Contact</h2>
 <p><strong>Email:</strong> <a href="mailto:nguyenvanthanh110394@gmail.com">nguyenvanthanh110394@gmail.com</a><br>
