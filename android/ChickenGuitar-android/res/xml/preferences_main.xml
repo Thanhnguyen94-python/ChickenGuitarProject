@@ -19,7 +19,13 @@
         android:title="@string/preferences_storage_category_title"
         app:iconSpaceReserved="false">
 
-        <CheckBoxPreference
+        <!-- PHAI la TGStringBooleanCheckBoxPreference, KHONG duoc dung
+             CheckBoxPreference tran: tang luu tru cua app ghi gia tri nay duoi
+             dang CHUOI "true"/"false" (TGSharedPreferencesWriter chi co
+             putString), con CheckBoxPreference doc bang getBoolean() nen sap
+             ngay voi ClassCastException. Doc chu thich day du trong
+             TGStringBooleanCheckBoxPreference.java. -->
+        <app.chickenguitar.android.properties.TGStringBooleanCheckBoxPreference
             android:key="storage.use.saf.provider"
             android:title="@string/preferences_storage_storage_use_saf_provider_title"
             android:summary="@string/preferences_storage_storage_use_saf_provider_summary"
