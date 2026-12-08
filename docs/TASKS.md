@@ -295,6 +295,7 @@ song song với `PremiumFeatureManager`; **`itextpdf` vẫn còn** trong
 | Hai nhãn trơn trong **Tuỳ chọn hiển thị** còn 14sp, lệch nhãn công tắc 15sp (`option_perspective_strength_label`, nhãn vòng chọn nốt) | T62 | Việc nhỏ, gộp vào đợt hộp thoại sau |
 | Hộp **Phím tắt**: còn lẫn "**Xóa**" và "**Xoá**" giữa các chuỗi | T64, 29/11 | Hai lỗi nặng hơn đã sửa ở T65 ("Đặt ngăn", "Mở menu Xem"). Còn lại là chuyện thống nhất một cách viết trên toàn bộ tệp chuỗi, nên gom vào một lượt riêng |
 | **Test chưa bao giờ chạy** (4 module có `src/test/` mà không module nào khai `testImplementation`/junit) và `lint.xml` **rỗng**, chưa từng có cổng chặn lint | Tồn đọng kỹ thuật | Chưa ai mở việc. Test không biên dịch được thì coi như không tồn tại |
+| **Ô nhập ở màn Đăng nhập/Đăng ký giữ nền TRẮNG ở chế độ tối** nên chói mắt và lệch hẳn với thẻ nền nâu quanh nó | QĐ3, chủ dự án đo trên máy thật 08/12/2026 | Lỗi có sẵn, **không sửa trong QĐ3**. Gốc: `LoginEditTextStyle` trong `values/styles.xml` viết cứng `boxBackgroundColor="#FFFFFF"` (và `android:textColorHint="#49454F"`). Cách sửa đúng là cho nền ô **đi theo chế độ** (thêm màu nền ô ở `values/colors.xml` + `values-night/colors.xml`, bỏ mã màu cứng trong style), rồi màu mực `login_input_ink` cũng phải đổi theo cho đủ tương phản. Đụng vào style dùng chung nên phải đo lại cả hai chế độ trên máy thật trước khi nhận là xong |
 
 ### Thấp — dọn dẹp, chưa ai thấy
 

@@ -213,4 +213,11 @@
          O che do toi dung chu muc toi: 9,43:1. Che do sang giu trang: 5,06:1. -->
     <color name="drawer_tab_text">#FFFFFF</color>
     <color name="drawer_tab_indicator">#FFFFFF</color>
+    <!-- QD3: mau muc cho o nhap o man dang nhap/dang ky. LoginEditTextStyle
+         dat boxBackgroundColor="#FFFFFF" nen nen o nhap la TRANG o CA hai che
+         do - vi vay mau chu phai la muc toi o ca hai che do, KHONG duoc dung
+         ?attr/colorOnSurface (no lat sang mau sang o che do toi, chu se gan
+         nhu vo hinh tren nen trang). Da do tren may that. Dinh nghia giong
+         nhau o values/ va values-night/, co y. -->
+    <color name="login_input_ink">#1C1B1F</color>
 </resources>

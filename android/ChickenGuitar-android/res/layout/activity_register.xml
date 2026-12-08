@@ -93,7 +93,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="textEmailAddress"
-                        android:textColor="?attr/colorOnSurface" />
+                        android:textColor="@color/login_input_ink" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- Mat khau -->
@@ -114,7 +114,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="textPassword"
-                        android:textColor="?attr/colorOnSurface" />
+                        android:textColor="@color/login_input_ink" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- Nhap lai mat khau -->
@@ -135,7 +135,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="textPassword"
-                        android:textColor="?attr/colorOnSurface" />
+                        android:textColor="@color/login_input_ink" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.button.MaterialButton
