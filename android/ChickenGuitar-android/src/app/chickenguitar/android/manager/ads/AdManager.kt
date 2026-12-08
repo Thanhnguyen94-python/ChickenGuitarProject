@@ -54,16 +54,22 @@ class AdManager private constructor(private val activity: Activity) {
 
     /**
      * Bat/tat quang cao.
-     * - Ban release: LUON bat.
+     * - Ban release: theo ADS_MASTER_ENABLED (cong tac chinh).
      * - Ban debug  : theo SHOW_ADS_IN_DEBUG, mac dinh TAT de khong bi lam phien
      *                khi dang xay dung tinh nang.
      */
     private val adsEnabled: Boolean =
-        if (isDebuggableBuild) SHOW_ADS_IN_DEBUG else true
+        if (isDebuggableBuild) SHOW_ADS_IN_DEBUG else ADS_MASTER_ENABLED
 
     init {
         if (!adsEnabled) {
-            Log.i(TAG, "AdMob: quang cao DA TAT (ban debug). Doi SHOW_ADS_IN_DEBUG=true neu can bat lai.")
+            // Khong goi MobileAds.initialize(): SDK khong khoi tao thi khong thu ma
+            // quang cao thiet bi, nen loi khai An toan du lieu tren Play moi khop su that.
+            Log.i(
+                TAG,
+                "AdMob: quang cao DA TAT. Bat lai bang SHOW_ADS_IN_DEBUG (ban debug) " +
+                    "hoac ADS_MASTER_ENABLED (ban release)."
+            )
         } else {
             // Khởi tạo SDK - chi khi thuc su dung quang cao
             MobileAds.initialize(activity)
@@ -345,6 +351,15 @@ class AdManager private constructor(private val activity: Activity) {
          * Khong anh huong ban release: ban release luon co quang cao.
          */
         private const val SHOW_ADS_IN_DEBUG = false
+
+        /**
+         * CONG TAC CHINH cua quang cao tren ban RELEASE.
+         * false (08/12/2026) = tat han quang cao. Ly do: tai khoan AdMob cu da chet,
+         *   ID that khong tra quang cao nua, nen ban tren Play chi hien o vien rong.
+         * true  = bat lai. Khi bat lai PHAI thay LIVE_BANNER_AD_UNIT_ID va
+         *   LIVE_INTERSTITIAL_AD_UNIT_ID bang ID cua tai khoan AdMob moi truoc da.
+         */
+        private const val ADS_MASTER_ENABLED = false
 
         // Ad Unit ID test chinh thuc cua Google - khong tinh tien, khong vi pham
         private const val TEST_BANNER_AD_UNIT_ID = "ca-app-pub-3940256099942544/6300978111"
