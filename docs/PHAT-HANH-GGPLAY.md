@@ -407,3 +407,32 @@ hệ thống, phải khoanh tay vào đoạn `x 345…420` của chữ "khoản"
 ### Thiết bị đã trả về nguyên trạng
 Chế độ đêm → `auto`; 13 tệp `.cg` trong `/sdcard/Download/` còn đủ; đã xoá tệp
 tạm `u_t120.xml`, không còn tệp `u*.xml` nào trên máy.
+
+## 5. Nghiệm thu T119 trên máy thật (08/12/2026)
+
+Bản dựng `ChickenGuitar-1.0.261208.0823-debug.apk`. Commit `59dc322`.
+
+**Đã hết đè, ở cả hai chế độ.** Thanh tab "Tập tin / Tài khoản" giờ bắt đầu
+**dưới** thanh trạng thái; đồng hồ `08:24`, ngày `T.3, 8 Th12` và các icon thông
+báo nằm trong dải riêng của chúng, không chạm vào chữ tab nữa. Xem ảnh
+`D:\01_PROJECTS\ChickenGuitar\_verify-T119\sang_c.png` và `toi_c.png`.
+
+Kiểm thêm: ngăn trượt không bị bóp méo, bốn mục "Mới / Mở / Lưu / Lưu dạng"
+hiện đủ, panel dưới đáy không chui xuống dưới thanh điều hướng.
+
+### Agent bắt được một lỗi trong brief của tôi
+
+Tôi viết trong brief rằng tấm ngăn trượt "được thổi phồng muộn, lúc chạy, ở
+`TGSingleFragmentLayout.onOpenFragment`", và dựng cả một mục "Vấn đề thứ tự"
+quanh giả định đó. **Sai.** Tấm ngăn trượt là `R.id.left_drawer`, một
+`FrameLayout` **khai sẵn trong `activity_tg.xml`**, đã tồn tại ngay sau
+`setContentView`. Cái được thổi phồng muộn chỉ là **nội dung bên trong** nó.
+
+Hệ quả: không cần `requestApplyInsets`, không cần sửa
+`TGSingleFragmentLayout.java`. Bản sửa gọn còn **một tệp, 26 dòng thêm, 0 dòng
+xoá** — nên hai đoạn đệm `appBarLayout` và `contentFrame` đang chạy đúng thì
+không thể bị đụng tới, chứng minh được bằng chính con số 0 dòng xoá.
+
+Đây là lần thứ năm Agent bắt lỗi trong brief của tôi. Giữ nguyên thói quen:
+brief phải nói rõ "chỗ nào trong brief của tôi sai" là một mục bắt buộc trong
+báo cáo.
