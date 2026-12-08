@@ -11,6 +11,7 @@ import app.chickenguitar.android.action.impl.storage.TGSaveDocumentAsAction;
 import app.chickenguitar.android.action.impl.track.TGGoToTrackAction;
 import app.chickenguitar.android.fragment.TGFragmentController;
 import app.chickenguitar.android.fragment.impl.TGChannelListFragmentController;
+import app.chickenguitar.android.fragment.impl.TGPreferencesFragmentController;
 import app.chickenguitar.android.menu.controller.TGMenuController;
 import app.chickenguitar.android.view.dialog.TGDialogController;
 import app.chickenguitar.android.view.dialog.info.TGSongInfoDialogController;
@@ -67,6 +68,16 @@ public class TGMainDrawerActionHandler {
 
 	public TGActionProcessorListener createOpenInstrumentsAction() {
 		return this.createFragmentAction(TGChannelListFragmentController.getInstance(this.mainDrawer.findContext()));
+	}
+
+	/**
+	 * T121: loi vao man Cai dat. Man hinh nay (TGPreferencesFragment +
+	 * res/xml/preferences_main.xml) da co san tu truoc nhung KHONG CO CHO NAO MO
+	 * NO - TGPreferencesFragmentController khong co mot noi goi nao trong ca du an.
+	 * Nay the "Ung dung" cua ngan truot la duong vao do.
+	 */
+	public TGActionProcessorListener createOpenSettingsAction() {
+		return this.createFragmentAction(TGPreferencesFragmentController.getInstance(this.mainDrawer.findContext()));
 	}
 
 	public TGActionProcessorListener createOpenInfoAction() {

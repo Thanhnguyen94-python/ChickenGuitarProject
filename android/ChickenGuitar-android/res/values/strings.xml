@@ -226,6 +226,9 @@
 	<string name="drawer_section_app">App</string>
 	<string name="drawer_section_session">This session</string>
 	<string name="drawer_section_danger">Danger zone</string>
+	<!-- T121: loi vao man Cai dat, nam trong the "Ung dung". -->
+	<string name="drawer_settings_button">Settings</string>
+	<string name="drawer_settings_hint">MIDI sound and how files are saved</string>
 	<string name="main_drawer_thank">ChickenGuitar would like to thank you for your continued trust and support. Wishing you enjoyable music playing.</string>
 	<string name="main_drawer_info">Upgrade to save and open unlimited files, supporting application development!</string>
 

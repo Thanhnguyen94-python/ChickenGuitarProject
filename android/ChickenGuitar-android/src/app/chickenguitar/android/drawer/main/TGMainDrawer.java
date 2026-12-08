@@ -332,6 +332,13 @@ public class TGMainDrawer extends RelativeLayout {
 			upgradeBtn.setOnClickListener(v -> premiumManager.launchPremiumUpgrade(this::updateUserInfo));
 		}
 
+		// T121: loi vao man Cai dat trong the "Ung dung". Khong can dang nhap -
+		// cai dat MIDI va cach luu tap tin la viec cua may, khong phai cua tai khoan.
+		Button settingsBtn = findViewById(R.id.btn_settings);
+		if (settingsBtn != null) {
+			settingsBtn.setOnClickListener(this.actionHandler.createOpenSettingsAction());
+		}
+
 		if (manageDevicesBtn != null) {
 			// Quan ly thiet bi la viec THAT SU can danh tinh: khong co tai khoan
 			// thi khong co danh sach thiet bi nao de hien. Khach bam vao duoc moi

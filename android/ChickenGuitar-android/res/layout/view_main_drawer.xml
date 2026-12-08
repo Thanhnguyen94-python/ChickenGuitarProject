@@ -236,6 +236,28 @@
                             <TextView
                                 style="@style/TGDrawer.CardTitle"
                                 android:text="@string/drawer_section_app" />
+
+                            <!-- T121: loi vao man Cai dat. Man hinh do
+                                 (TGPreferencesFragment) da co san tu truoc nhung
+                                 truoc T121 khong co cho nao mo no duoc. -->
+                            <Button
+                                android:id="@+id/btn_settings"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:minHeight="48dp"
+                                android:gravity="start|center_vertical"
+                                android:text="@string/drawer_settings_button"
+                                app:icon="@drawable/cg_gear"
+                                app:iconGravity="textStart"
+                                style="@style/Widget.MaterialComponents.Button.TextButton" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:text="@string/drawer_settings_hint"
+                                android:textColor="@color/steel"
+                                android:textSize="12sp" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 

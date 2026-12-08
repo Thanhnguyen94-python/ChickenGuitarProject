@@ -219,6 +219,9 @@
 	<string name="drawer_section_app">Ứng dụng</string>
 	<string name="drawer_section_session">Phiên này</string>
 	<string name="drawer_section_danger">Vùng nguy hiểm</string>
+	<!-- T121: loi vao man Cai dat, nam trong the "Ung dung". -->
+	<string name="drawer_settings_button">Cài đặt</string>
+	<string name="drawer_settings_hint">Âm thanh MIDI và cách lưu tập tin</string>
 	<string name="main_drawer_thank">Gà xin cảm ơn Bạn đã luôn tin tưởng và ủng hộ Gà. Chúc Bạn chơi nhạc vui vẻ.</string>
 	<string name="main_drawer_info">Nâng cấp để lưu và mở file không giới hạn, hỗ trợ phát triển ứng dụng!</string>
 
