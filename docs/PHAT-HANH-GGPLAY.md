@@ -341,3 +341,69 @@ Theo đúng quyết định của chủ dự án ngày 08/12/2026: những việ
 ngăn trượt chui dưới thanh trạng thái, màu tab ngăn trượt ở chế độ tối, và cửa
 vào trang Cài đặt. Đã thành T119, T120, T121 ở Đợt C2 bên trên, nên ba dòng
 tương ứng đã bỏ khỏi danh sách hoãn ở đầu mục này.
+
+---
+
+## 4. Nghiệm thu trên máy thật — T110, T120 (08/12/2026)
+
+Bản dựng `ChickenGuitar-1.0.261208.0755-debug.apk`, Galaxy Tab S10 FE, Android 16,
+ngang 2304×1440, mật độ 280.
+
+### T110 — bỏ quyền `RECORD_AUDIO`
+
+Không tin diff, kiểm trên **gói đã cài**:
+`adb shell dumpsys package com.jay.chickenguitar` → danh sách quyền còn lại:
+`INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `AD_ID`,
+`ACCESS_ADSERVICES_*`, `BILLING`, `READ_GSERVICES`, `FOREGROUND_SERVICE`,
+`DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`.
+**`RECORD_AUDIO` đã biến mất.** ✓
+
+Ghi chú nảy ra từ đây: manifest sau khi trộn mang thêm `AD_ID` và ba quyền
+`ACCESS_ADSERVICES_*` do SDK quảng cáo tự thêm. Lời khai Data Safety **đã** có
+"mã nhận dạng thiết bị" nên phần này khớp — nhưng phải nhớ khi rà lại T112.
+
+### T120 — màu chữ tab ngăn trượt
+
+| Tình huống | Nền đo được | Chữ đo được | Trước | Sau |
+|---|---|---|---|---|
+| Chế độ sáng, mở app sạch | `#9E6020` | `#FFFFFF` | 5,06:1 | **5,06:1** ✓ không tụt |
+| Chế độ tối, mở app sạch | `#F4B63F` | `#221A13` | **1,81:1** ✗ | **9,48:1** ✓ |
+| Đang chạy, đổi sáng→tối, mở lại ngăn trượt | `#F4B63F` | `#221A13` | 1,81:1 | **9,48:1** ✓ |
+| Đang chạy, đổi tối→sáng, mở lại ngăn trượt | `#9E6020` | `#FFFFFF` | 5,06:1 | **5,06:1** ✓ |
+
+Tính trước khi sửa là 9,43:1, đo được 9,48:1 — lệch do nền thật sau khi hợp ảnh
+là `#F4B63F` chứ không đúng `#FFB300` như trong `values-night/colors.xml`.
+
+**Không dính bẫy T108.** Ngăn trượt **tự đóng** khi đổi chế độ, và khi mở lại thì
+được thổi phồng lại nên màu đã đúng ngay, không cần khởi động lại app. Khác với
+trình đơn tràn (T108) vốn chỉ thổi phồng một lần.
+
+**Không có mã nào đè lên XML.** Agent nêu đúng một nghi ngờ: có thể có
+`setTabTextColors` ở đâu đó (đúng hình dáng BẪY 69). Tôi tự grep:
+`TGMainDrawer.java:428` chỉ `findViewById` rồi `addTab`, **không** đặt màu.
+
+### Hai lần phép đo tự động suýt lừa tôi
+
+1. Lần đo đầu ra **4,90:1 / 8,75:1** — nghe hợp lý, nhưng sai: tôi lấy nhầm vùng
+   dưới tab (panel nội dung), không phải chữ tab. Nhận ra vì nền ra `#FEFBF6`
+   chứ không phải nền vàng.
+2. Đo lúc đổi chế độ giữa chừng ra **1,00:1** — nghe như lỗi nặng. Mở ảnh ra
+   nhìn: **ngăn trượt đã tự đóng**, tôi đang đo thanh công cụ trống. Mở lại ngăn
+   trượt thì ra 9,48:1.
+
+Cả hai lần đều chỉ phát hiện được bằng cách **cắt ảnh ra nhìn**, không phải bằng
+cách tin con số. Đây là lần thứ ba quy tắc này cứu một kết luận sai.
+
+### T119 — đã nhìn thấy tận mắt, chưa sửa
+
+Ảnh chụp ở **cả hai** chế độ cho thấy đồng hồ `07:56`, ngày `T.3, 8 Th12` và
+icon thông báo Facebook của hệ thống **đè thẳng lên** chữ "Tập tin" và
+"Tài khoản". Chữ tab nằm ở `y ≈ 26…58`, tức là hoàn toàn trong vùng thanh trạng
+thái. Đây chính là lý do phép đo tự động khó: vùng chữ tab lẫn cả chữ trắng của
+hệ thống, phải khoanh tay vào đoạn `x 345…420` của chữ "khoản" mới đo sạch được.
+
+Ảnh bằng chứng: `D:\01_PROJECTS\ChickenGuitar\_verify-T120\`.
+
+### Thiết bị đã trả về nguyên trạng
+Chế độ đêm → `auto`; 13 tệp `.cg` trong `/sdcard/Download/` còn đủ; đã xoá tệp
+tạm `u_t120.xml`, không còn tệp `u*.xml` nào trên máy.
