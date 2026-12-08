@@ -563,7 +563,30 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         savedInstanceState.putBoolean("TG_STATE_SAVED", true)
     }
 
+    /**
+     * Nut Quay lai cua MAY (KEYCODE_BACK).
+     *
+     * BAY: `super.onBackPressed()` o day KET THUC ACTIVITY khi ngan xep fragment
+     * cua FragmentManager rong. Ma `TGNavigationManager.processLoadFragment` dung
+     * `replace(...).commitAllowingStateLoss()` ma KHONG goi `addToBackStack(...)`,
+     * nen ngan xep do LUON rong. Hau qua: dang o mot trang khong phai ban nhac
+     * (Cai dat, Nhac cu, trinh chon tep) ma bam Quay lai thi app bi day ra man
+     * hinh chinh cua may, thay vi ve ban nhac.
+     *
+     * Duong cua MUI TEN tren man hinh thi dung, vi no khong di qua day:
+     * `onOptionsItemSelected` -> `TGDrawerManager.onOptionsItemSelected` ->
+     * `callOpenPreviousFragment()`.
+     *
+     * Nen khi CON trang de quay ve, khong goi `super` nua - de `callBackAction()`
+     * (TGBackAction -> callOpenPreviousFragment) lam dung mot viec nhu mui ten.
+     * Khi KHONG con trang nao de quay ve (dang o ban nhac) thi giu y nguyen hanh
+     * vi cu: `super` roi `callBackAction()` - do la duong thoat app, khong doi.
+     */
     override fun onBackPressed() {
+        if (navigationManager.hasPreviousFragment()) {
+            callBackAction()
+            return
+        }
         super.onBackPressed()
         callBackAction()
     }
