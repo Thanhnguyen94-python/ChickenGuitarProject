@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Man dang nhap (T120b).
+  Man dang nhap (T120b, bo cuc lai theo QD3).
 
-  THU TU MOI: nut Google LEN DAU. Dang nhap bang Google la duong nhanh nhat va
-  it sai nhat cho nguoi dung - khong phai nghi ra mat khau, khong phai go. Nen
-  no dung ngay duoi ten app, roi mot vach "hoac" moi den o email/mat khau cho
-  nguoi muon cach cu.
+  QD3: toan bo noi dung nam trong MOT the (MaterialCardView) be ngang toi da
+  430dp, dat giua man hinh theo chieu ngang. Duoi 430dp thi the co theo man
+  hinh. Mot bo cuc duy nhat cho moi co may - khong co thu muc layout-w###dp.
+
+  THU TU GIU NGUYEN: nut Google LEN DAU. Dang nhap bang Google la duong nhanh
+  nhat va it sai nhat cho nguoi dung - khong phai nghi ra mat khau, khong phai
+  go. Nen no dung ngay duoi ten app, roi mot vach "hoac" moi den o email/mat
+  khau cho nguoi muon cach cu.
 
   MOI ID TRONG DAY DEU DANG DUOC LoginActivity.kt dung qua ActivityLoginBinding
   (hoac findViewById voi adContainer). Doi mot id la app chet.
@@ -26,214 +30,243 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
+        <!-- Khung can giua: chi lam mot viec la dat the vao giua. -->
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="24dp">
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="16dp">
 
-            <ImageView
-                android:id="@+id/logoImageView"
-                android:layout_width="96dp"
-                android:layout_height="96dp"
-                android:src="@drawable/ic_app_logo"
+            <!-- THE: match_constraint + layout_constraintWidth_max=430dp.
+                 Man rong -> dung lai o 430dp va nam giua; man hep -> co lai
+                 vua man. -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/loginCard"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                app:layout_constraintWidth_max="430dp"
+                app:layout_constraintWidth_default="spread"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="6dp"
+                app:cardBackgroundColor="?attr/colorSurface"
                 app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                android:layout_marginTop="24dp" />
-
-            <TextView
-                android:id="@+id/appTitleTextView"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="CHICKEN GUITAR"
-                android:textSize="28sp"
-                android:textStyle="bold"
-                android:textColor="?attr/colorPrimary"
-                app:layout_constraintTop_toBottomOf="@id/logoImageView"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                android:layout_marginTop="12dp" />
-
-            <!-- ===== GOOGLE LEN DAU ===== -->
-            <com.google.android.gms.common.SignInButton
-                android:id="@+id/googleSignInButton"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                app:buttonSize="wide"
-                app:colorScheme="auto"
-                app:layout_constraintTop_toBottomOf="@id/appTitleTextView"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                android:layout_marginTop="28dp" />
-
-            <!-- Vach "hoac": noi ranh gioi giua hai cach dang nhap. Dung
-                 @color/steel cho ca duong ke va chu - mau chu phu da co san va
-                 da doi theo che do sang/toi. -->
-            <LinearLayout
-                android:id="@+id/orDividerContainer"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                app:layout_constraintTop_toBottomOf="@id/googleSignInButton"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                android:layout_marginTop="20dp">
-
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1"
-                    android:background="@color/steel" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_marginEnd="12dp"
-                    android:text="@string/login_or_divider"
-                    android:textSize="13sp"
-                    android:textColor="@color/steel" />
-
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1"
-                    android:background="@color/steel" />
-            </LinearLayout>
-
-            <!-- Email Field - sử dụng style đã khai báo -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/emailTextInputLayout"
-                style="@style/LoginEditTextStyle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:hint="@string/login_dlg_email"
-                app:layout_constraintTop_toBottomOf="@id/orDividerContainer"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                android:layout_marginTop="20dp">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/emailEditText"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textEmailAddress"
-                    android:textColor="#1C1B1F" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- Password Field -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/passwordTextInputLayout"
-                style="@style/LoginEditTextStyle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:hint="@string/login_dlg_password"
-                app:endIconMode="password_toggle"
-                app:layout_constraintTop_toBottomOf="@id/emailTextInputLayout"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                android:layout_marginTop="12dp">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/passwordEditText"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textPassword"
-                    android:textColor="#1C1B1F" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/loginButton"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:text="@string/login_dlg_button"
-                android:textAllCaps="false"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                app:cornerRadius="8dp"
-                app:backgroundTint="?attr/colorPrimary"
-                android:textColor="?attr/colorOnPrimary"
-                app:layout_constraintTop_toBottomOf="@id/passwordTextInputLayout"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                android:layout_marginTop="20dp" />
-
-            <ProgressBar
-                android:id="@+id/loginProgressBar"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:visibility="gone"
-                app:layout_constraintTop_toBottomOf="@id/loginButton"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                android:layout_marginTop="20dp" />
-
-            <TextView
-                android:id="@+id/statusTextView"
-                style="@style/ModernErrorText"
-                android:layout_width="0dp"
-                android:visibility="gone"
-                app:layout_constraintTop_toBottomOf="@id/loginProgressBar"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                android:layout_marginTop="8dp" />
-            <!-- Quên mật khẩu? -->
-            <TextView
-                android:id="@+id/forgotPasswordTextView"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:gravity="center"
-                android:text="@string/login_forgot_password"
-                android:textColor="?attr/colorPrimary"
-                android:textStyle="bold"
-                android:padding="8dp"
-                app:layout_constraintTop_toBottomOf="@id/statusTextView"
-                app:layout_constraintBottom_toTopOf="@id/goToRegisterTextView"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintVertical_chainStyle="spread" />
-
-            <!-- Đăng ký ngay -->
-            <TextView
-                android:id="@+id/goToRegisterTextView"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:gravity="center"
-                android:text="@string/login_dlg_transfer_register_message"
-                android:textColor="?attr/colorPrimary"
-                android:textStyle="bold"
-                android:padding="8dp"
-                app:layout_constraintTop_toBottomOf="@id/forgotPasswordTextView"
-                app:layout_constraintBottom_toTopOf="@id/continueAsGuestButton"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent" />
-
-            <!-- T30: duong ra. Man hinh nay khong con la cong chan, nguoi moi
-                 phai nhin thay ngay rang ho dung duoc app ma khong can tai khoan. -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/continueAsGuestButton"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:text="@string/login_guest_button"
-                android:textAllCaps="false"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                app:cornerRadius="8dp"
-                app:layout_constraintTop_toBottomOf="@id/goToRegisterTextView"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                android:layout_marginTop="12dp"
-                android:layout_marginBottom="8dp" />
-            <!-- Banner Ad container -->
+                app:layout_constraintEnd_toEndOf="parent">
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="24dp">
+
+                    <ImageView
+                        android:id="@+id/logoImageView"
+                        android:layout_width="96dp"
+                        android:layout_height="96dp"
+                        android:src="@drawable/ic_app_logo"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        android:layout_marginTop="8dp" />
+
+                    <TextView
+                        android:id="@+id/appTitleTextView"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/login_app_title"
+                        android:textSize="28sp"
+                        android:textStyle="bold"
+                        android:textColor="?attr/colorPrimary"
+                        app:layout_constraintTop_toBottomOf="@id/logoImageView"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        android:layout_marginTop="12dp" />
+
+                    <!-- ===== GOOGLE LEN DAU ===== -->
+                    <com.google.android.gms.common.SignInButton
+                        android:id="@+id/googleSignInButton"
+                        android:layout_width="0dp"
+                        android:layout_height="56dp"
+                        app:buttonSize="wide"
+                        app:colorScheme="auto"
+                        app:layout_constraintTop_toBottomOf="@id/appTitleTextView"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        android:layout_marginTop="24dp" />
+
+                    <!-- Vach "hoac": noi ranh gioi giua hai cach dang nhap.
+                         Dung @color/steel cho ca duong ke va chu - mau chu phu
+                         da co san va da doi theo che do sang/toi. -->
+                    <LinearLayout
+                        android:id="@+id/orDividerContainer"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        app:layout_constraintTop_toBottomOf="@id/googleSignInButton"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        android:layout_marginTop="20dp">
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1"
+                            android:background="@color/steel" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_marginEnd="12dp"
+                            android:text="@string/login_or_divider"
+                            android:textSize="13sp"
+                            android:textColor="@color/steel" />
+
+                        <View
+                            android:layout_width="0dp"
+                            android:layout_height="1dp"
+                            android:layout_weight="1"
+                            android:background="@color/steel" />
+                    </LinearLayout>
+
+                    <!-- Email -->
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/emailTextInputLayout"
+                        style="@style/LoginEditTextStyle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/login_dlg_email"
+                        app:layout_constraintTop_toBottomOf="@id/orDividerContainer"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        android:layout_marginTop="20dp">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/emailEditText"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="textEmailAddress"
+                            android:textColor="?attr/colorOnSurface" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <!-- Mat khau -->
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/passwordTextInputLayout"
+                        style="@style/LoginEditTextStyle"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/login_dlg_password"
+                        app:endIconMode="password_toggle"
+                        app:layout_constraintTop_toBottomOf="@id/emailTextInputLayout"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        android:layout_marginTop="12dp">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/passwordEditText"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="textPassword"
+                            android:textColor="?attr/colorOnSurface" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/loginButton"
+                        android:layout_width="0dp"
+                        android:layout_height="56dp"
+                        android:text="@string/login_dlg_button"
+                        android:textAllCaps="false"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        app:cornerRadius="8dp"
+                        app:backgroundTint="?attr/colorPrimary"
+                        android:textColor="?attr/colorOnPrimary"
+                        app:layout_constraintTop_toBottomOf="@id/passwordTextInputLayout"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        android:layout_marginTop="20dp" />
+
+                    <ProgressBar
+                        android:id="@+id/loginProgressBar"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:visibility="gone"
+                        app:layout_constraintTop_toBottomOf="@id/loginButton"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        android:layout_marginTop="16dp" />
+
+                    <TextView
+                        android:id="@+id/statusTextView"
+                        style="@style/ModernErrorText"
+                        android:layout_width="0dp"
+                        android:visibility="gone"
+                        app:layout_constraintTop_toBottomOf="@id/loginProgressBar"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        android:layout_marginTop="8dp" />
+
+                    <!-- Quen mat khau? -->
+                    <TextView
+                        android:id="@+id/forgotPasswordTextView"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:gravity="center"
+                        android:text="@string/login_forgot_password"
+                        android:textColor="?attr/colorPrimary"
+                        android:textStyle="bold"
+                        android:padding="8dp"
+                        app:layout_constraintTop_toBottomOf="@id/statusTextView"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        android:layout_marginTop="8dp" />
+
+                    <!-- Dang ky ngay -->
+                    <TextView
+                        android:id="@+id/goToRegisterTextView"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:gravity="center"
+                        android:text="@string/login_dlg_transfer_register_message"
+                        android:textColor="?attr/colorPrimary"
+                        android:textStyle="bold"
+                        android:padding="8dp"
+                        app:layout_constraintTop_toBottomOf="@id/forgotPasswordTextView"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent" />
+
+                    <!-- T30: duong ra. Man hinh nay khong con la cong chan,
+                         nguoi moi phai nhin thay ngay rang ho dung duoc app ma
+                         khong can tai khoan. -->
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/continueAsGuestButton"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="56dp"
+                        android:text="@string/login_guest_button"
+                        android:textAllCaps="false"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        app:cornerRadius="8dp"
+                        app:layout_constraintTop_toBottomOf="@id/goToRegisterTextView"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        android:layout_marginTop="12dp"
+                        android:layout_marginBottom="8dp" />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+            </com.google.android.material.card.MaterialCardView>
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
 
+    <!-- Banner Ad container -->
     <FrameLayout
         android:id="@+id/adContainer"
         android:layout_width="match_parent"

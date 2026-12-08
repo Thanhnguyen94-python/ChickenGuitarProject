@@ -547,6 +547,7 @@
 	<string name="login_dlg_button">Đăng nhập</string>
 	<!-- T120b: vach "hoac" giua nut Google va o email/mat khau o man dang nhap. -->
 	<string name="login_or_divider">hoặc</string>
+	<string name="login_app_title">CHICKEN GUITAR</string>
 	<string name="login_dlg_username_label">Tên đăng nhập:</string>
 	<string name="login_dlg_password_label">Mật khẩu:</string>
 	<string name="login_dlg_hide_unhide_password">Ẩn/hiện mật khẩu</string>
