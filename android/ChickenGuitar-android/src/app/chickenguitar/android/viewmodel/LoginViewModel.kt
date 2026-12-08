@@ -5,7 +5,10 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import android.util.Log
 import app.chickenguitar.android.repository.AuthRepository
+import app.chickenguitar.android.R
 
 sealed class LoginUiEvent {
     data class ShowToast(val message: String) : LoginUiEvent()
@@ -22,6 +25,13 @@ data class LoginUiState(
 )
 
 class LoginViewModel(application: Application) : AndroidViewModel(application) {
+
+    companion object {
+        /** Tag co dinh de loc logcat: adb logcat -s CGAuth */
+        private const val TAG = AuthRepository.TAG
+        /** Han cho buoc ghi thong tin thiet bi. Buoc nay khong duoc chan viec vao app. */
+        private const val SAVE_DEVICE_TIMEOUT_MS = 10_000L
+    }
 
     private val authRepository = AuthRepository(getApplication())
 
@@ -81,34 +91,66 @@ class LoginViewModel(application: Application) : AndroidViewModel(application) {
                 val task = com.google.android.gms.auth.api.signin.GoogleSignIn.getSignedInAccountFromIntent(data)
                 val account = task.getResult(com.google.android.gms.common.api.ApiException::class.java)
                 val idToken = account.idToken
+                Log.d(TAG, "handleGoogleSignInIntent: lay duoc account tu Google, idToken null? " + (idToken == null))
                 if (idToken != null) {
                     val result = authRepository.signInWithGoogle(idToken)
                     _uiState.update { it.copy(isLoading = false) }
                     result.onSuccess { user ->
-                        // Ensure user document and device info exist for Google sign-in users as well.
-                        try {
-                            val deviceId = android.provider.Settings.Secure.getString(
-                                getApplication<android.app.Application>().contentResolver,
-                                android.provider.Settings.Secure.ANDROID_ID
-                            )
-                            val deviceName = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}"
-                            // Attempt to save/merge user document with device info. Ignore failure here.
-                            authRepository.saveUserAndDevice(user.email ?: "", deviceId, deviceName)
-                        } catch (_: Exception) {
-                            // ignore
-                        }
+                        // Ghi them thong tin thiet bi. Buoc nay chay roi, khong duoc chan NavigateToMain:
+                        // Firestore ghi vao bo dem cuc bo truoc roi tu dong dong bo len may chu sau.
+                        startSaveUserAndDevice(user.email ?: "")
+                        Log.d(TAG, "handleGoogleSignInIntent: phat NavigateToMain")
                         _event.emit(LoginUiEvent.NavigateToMain)
                     }.onFailure { e ->
-                        _uiState.update { it.copy(errorMessage = e.message ?: "Google đăng nhập thất bại") }
+                        Log.d(TAG, "handleGoogleSignInIntent: dang nhap that bai " + e.javaClass.simpleName + ": " + e.message)
+                        _uiState.update {
+                            it.copy(errorMessage = e.message ?: getString(R.string.auth_error_google_failed))
+                        }
                     }
                 } else {
-                    _uiState.update { it.copy(isLoading = false, errorMessage = "Không lấy được token từ Google") }
+                    Log.d(TAG, "handleGoogleSignInIntent: khong co idToken trong account")
+                    _uiState.update {
+                        it.copy(isLoading = false, errorMessage = getString(R.string.auth_error_google_no_token))
+                    }
                 }
             } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false, errorMessage = e.message ?: "Google Sign-In failed") }
+                Log.d(TAG, "handleGoogleSignInIntent: loi truoc khi goi Firebase " + e.javaClass.simpleName + ": " + e.message)
+                _uiState.update {
+                    it.copy(isLoading = false, errorMessage = e.message ?: getString(R.string.auth_error_google_failed))
+                }
             }
         }
     }
+
+    /**
+     * Ghi thong tin nguoi dung + thiet bi, chay trong mot coroutine rieng co han 10 giay.
+     * // muc dich: buoc phu nay hong hay treo thi nguoi dung van vao duoc app
+     */
+    private fun startSaveUserAndDevice(email: String) {
+        viewModelScope.launch {
+            try {
+                val deviceId = android.provider.Settings.Secure.getString(
+                    getApplication<android.app.Application>().contentResolver,
+                    android.provider.Settings.Secure.ANDROID_ID
+                )
+                val deviceName = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}"
+                Log.d(TAG, "saveUserAndDevice: truoc khi goi, deviceId=" + deviceId)
+                val saved = withTimeoutOrNull(SAVE_DEVICE_TIMEOUT_MS) {
+                    authRepository.saveUserAndDevice(email, deviceId, deviceName)
+                }
+                if (saved == null) {
+                    Log.d(TAG, "saveUserAndDevice: HET GIO sau " + SAVE_DEVICE_TIMEOUT_MS + "ms, bo qua, khong chan vao app")
+                } else {
+                    Log.d(TAG, "saveUserAndDevice: sau khi goi, thanh cong? " + saved.isSuccess)
+                }
+            } catch (e: Exception) {
+                Log.d(TAG, "saveUserAndDevice: bo qua loi " + e.javaClass.simpleName + ": " + e.message)
+            }
+        }
+    }
+
+    private fun getString(resId: Int): String =
+        getApplication<android.app.Application>().getString(resId)
 
     fun navigateToRegister() {
         viewModelScope.launch {

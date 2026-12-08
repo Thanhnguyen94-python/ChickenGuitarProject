@@ -12,10 +12,20 @@ import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.TimeoutCancellationException
+import android.util.Log
 import com.google.firebase.firestore.SetOptions
 import app.chickenguitar.android.R
 
 class AuthRepository(private val context: Context) {
+
+    companion object {
+        /** Tag co dinh de loc logcat: adb logcat -s CGAuth */
+        const val TAG = "CGAuth"
+        /** Han cho Firebase Auth tra loi. Het han thi coi nhu mat ket noi. */
+        const val AUTH_TIMEOUT_MS = 30_000L
+    }
 
     private val auth = FirebaseAuth.getInstance()
     private val firestore = FirebaseFirestore.getInstance()
@@ -40,11 +50,23 @@ class AuthRepository(private val context: Context) {
      */
     suspend fun signInWithEmail(email: String, password: String): Result<FirebaseUser> = withContext(Dispatchers.IO) {
         try {
-            val result = auth.signInWithEmailAndPassword(email, password).await()
-            result.user?.let {
-                Result.success(it)
-            } ?: Result.failure(Exception("User is null after sign-in"))
+            Log.d(TAG, "signInWithEmail: truoc khi goi signInWithEmailAndPassword")
+            val result = withTimeout(AUTH_TIMEOUT_MS) {
+                auth.signInWithEmailAndPassword(email, password).await()
+            }
+            val user = result.user
+            if (user != null) {
+                Log.d(TAG, "signInWithEmail: thanh cong, uid=" + user.uid)
+                Result.success(user)
+            } else {
+                Log.d(TAG, "signInWithEmail: that bai, Firebase tra ve user null")
+                Result.failure(Exception("User is null after sign-in"))
+            }
+        } catch (e: TimeoutCancellationException) {
+            Log.d(TAG, "signInWithEmail: HET GIO sau " + AUTH_TIMEOUT_MS + "ms, Firebase khong tra loi")
+            Result.failure(Exception(context.getString(R.string.auth_error_timeout)))
         } catch (e: Exception) {
+            Log.d(TAG, "signInWithEmail: that bai " + e.javaClass.simpleName + ": " + e.message)
             Result.failure(e)
         }
     }
@@ -55,11 +77,23 @@ class AuthRepository(private val context: Context) {
     suspend fun signInWithGoogle(idToken: String): Result<FirebaseUser> = withContext(Dispatchers.IO) {
         try {
             val credential = GoogleAuthProvider.getCredential(idToken, null)
-            val result = auth.signInWithCredential(credential).await()
-            result.user?.let {
-                Result.success(it)
-            } ?: Result.failure(Exception("User is null after Google sign-in"))
+            Log.d(TAG, "signInWithGoogle: truoc khi goi signInWithCredential")
+            val result = withTimeout(AUTH_TIMEOUT_MS) {
+                auth.signInWithCredential(credential).await()
+            }
+            val user = result.user
+            if (user != null) {
+                Log.d(TAG, "signInWithGoogle: thanh cong, uid=" + user.uid)
+                Result.success(user)
+            } else {
+                Log.d(TAG, "signInWithGoogle: that bai, Firebase tra ve user null")
+                Result.failure(Exception("User is null after Google sign-in"))
+            }
+        } catch (e: TimeoutCancellationException) {
+            Log.d(TAG, "signInWithGoogle: HET GIO sau " + AUTH_TIMEOUT_MS + "ms, signInWithCredential khong tra loi")
+            Result.failure(Exception(context.getString(R.string.auth_error_timeout)))
         } catch (e: Exception) {
+            Log.d(TAG, "signInWithGoogle: that bai " + e.javaClass.simpleName + ": " + e.message)
             Result.failure(e)
         }
     }
@@ -163,9 +197,12 @@ class AuthRepository(private val context: Context) {
             // fields created by other flows (e.g. premiumExpiry created by PremiumFeatureManager).
             batch.set(firestore.collection("users").document(uid), userData, SetOptions.merge())
             batch.set(firestore.collection("device_trials").document(deviceId), deviceData)
+            Log.d(TAG, "saveUserAndDevice: truoc khi commit batch Firestore cho uid=" + uid)
             batch.commit().await()
+            Log.d(TAG, "saveUserAndDevice: commit xong")
             Result.success(Unit)
         } catch (e: Exception) {
+            Log.d(TAG, "saveUserAndDevice: that bai " + e.javaClass.simpleName + ": " + e.message)
             Result.failure(e)
         }
     }
