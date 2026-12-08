@@ -193,6 +193,22 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         val appBarLayout = findViewById<View>(R.id.toolbar).parent as? View  // AppBarLayout
         val contentFrame = findViewById<View>(R.id.content_frame)
 
+        // T119. Tam ngan truot (`left_drawer`) la mot con KHAC cua DrawerLayout,
+        // khong nam trong nhanh LinearLayout chua AppBarLayout + contentFrame.
+        // Bo xu ly inset o duoi chi dem cho hai thu do, nen bo sot tam ngan
+        // truot. App nham targetSdk 36 nen Android BAT BUOC ve tran vien: moi
+        // con cua goc layout tu bat dau tu y = 0, tuc nam duoi thanh trang
+        // thai. Do tren may that: chu hai tab "Tap tin" / "Tai khoan" nam o
+        // y 26-58 px, dong ho va icon thong bao cua he thong de chong len.
+        // Co o ca che do sang va che do toi, nen khong phai loi mau.
+        //
+        // Dem o DAY, trong chinh bo xu ly da co, de khong sinh co che thu hai
+        // tranh nhau. Khong can `requestApplyInsets` lai: `left_drawer` la con
+        // TINH, khai bao san trong `activity_tg.xml`, nen da ton tai ngay sau
+        // `setContentView` - cai duoc thoi phong muon o `onOpenFragment` chi la
+        // NOI DUNG ben trong no (`view_main_drawer`), khong phai ban than tam.
+        val leftDrawer = findViewById<View>(R.id.left_drawer)
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root_layout)) { _, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
 
@@ -203,6 +219,16 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
             contentFrame?.setPadding(
                 systemBars.left,
                 0,
+                systemBars.right,
+                systemBars.bottom
+            )
+
+            // T119. Tam ngan truot phai tu dem ca bon phia: tren de khong bi
+            // thanh trang thai de, duoi de khong bi thanh dieu huong de, trai
+            // phai cho tai tho / man hinh khuyet khi nam ngang.
+            leftDrawer?.setPadding(
+                systemBars.left,
+                systemBars.top,
                 systemBars.right,
                 systemBars.bottom
             )
