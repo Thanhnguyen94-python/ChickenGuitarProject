@@ -1,0 +1,112 @@
+rules_version = '2';
+
+// ChickenGuitar - quy tac bao mat Cloud Firestore
+// Ban 08/12/2026. Ban truoc do: 19/04/2026.
+//
+// Vi sao file nay nam trong git: ban cu chi ton tai tren Firebase Console,
+// khong ai soat duoc, khong co lich su, va khong ai biet no da ho tu bao gio.
+//
+// GIOI HAN PHAI BIET: moi thu o day deu chay o phia may chu Firebase nhung
+// chi kiem duoc DANG cua yeu cau. Chong lam dung triet de phai lam bang
+// Cloud Functions (phia may chu), ma Cloud Functions doi goi Blaze co tinh
+// phi. Du an dang o goi Spark mien phi, nen day la muc chac chan nhat co the
+// dat duoc ma khong doi goi.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------------------------------------------------------
+    // users/{userId} - ho so tai khoan. Truong `devices` nam trong chinh
+    // document nay, khong phai subcollection.
+    // ---------------------------------------------------------------
+    match /users/{userId} {
+      // Chi chinh chu doc va ghi. `write` da bao gom create/update/delete.
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      // DA GO BO (08/12/2026): `allow create: if request.auth != null;`
+      // Dong do cho BAT KY nguoi dang nhap nao tao document tai uid cua
+      // NGUOI KHAC, mien la document do chua ton tai. Khong luong nao cua
+      // app can dieu do - moi luong deu tao ho so cho chinh minh, da duoc
+      // dong `write` o tren cho phep.
+    }
+
+    // ---------------------------------------------------------------
+    // device_trials/{deviceId} - moi thiet bi mot lan dung thu.
+    // ---------------------------------------------------------------
+    // TRUOC 08/12/2026 o day la `allow read: if true; allow write: if true;`
+    // tuc la MO CHO CA INTERNET, khong can dang nhap. Bat ky ai biet ma du an
+    // deu co the: doc toan bo danh sach ma thiet bi; XOA ban ghi cua minh de
+    // nhan ban dung thu vo han; hoac ghi rac hang loat lam can han muc cua goi
+    // Spark mien phi, khi do app hong voi tat ca moi nguoi.
+    //
+    // Ba duong do bi bit theo ba cach khac nhau, vi khong cung muc rui ro:
+    //   - liet ke     -> cam han (`list: false`)
+    //   - xoa         -> cam han (`delete: false`); sua thi phai dang nhap
+    //   - doc mot ban -> van mo, vi app CAN hoi truoc khi co tai khoan
+    match /device_trials/{deviceId} {
+      // `get` = lay DUNG MOT ban ghi theo deviceId. Phai de mo cho ca nguoi
+      // chua dang nhap: RegisterViewModel.kt:86 hoi "thiet bi nay dang ky chua"
+      // TRUOC khi tai khoan ton tai. Dong cua se khong chan duoc ai - 
+      // AuthRepository.kt:88 nuot ngoai le va tra ve false, nen cong "moi thiet
+      // bi mot lan dang ky" se LANG LE ngung hoat dong, dung cai lo dang muon bit.
+      // Doc duoc mot ban ghi thi phai biet truoc deviceId, nen ro ri rat han che.
+      allow get:    if true;
+
+      // `list` = liet ke CA COLLECTION. Day moi la duong lay duoc danh sach ma
+      // thiet bi cua moi nguoi. Khong luong nao cua app can liet ke. DONG.
+      allow list:   if false;
+
+      allow create: if request.auth != null;
+
+      // Cho sua, NHUNG mot khi da cap ban dung thu thi `trialGrantedAt`
+      // khong doi duoc nua. Day la chot chong lam dung chinh.
+      // Luong that: DeviceManager.createNewUserWithDevice tao document voi
+      // status="registered" (chua co trialGrantedAt), sau do
+      // PremiumFeatureManager ghi them trialGrantedAt bang SetOptions.merge().
+      // Lan ghi dau duoc phep vi resource.data chua co truong do; tu lan sau
+      // moi gia tri khac deu bi tu choi.
+      allow update: if request.auth != null
+                    && (!('trialGrantedAt' in resource.data)
+                        || request.resource.data.trialGrantedAt == resource.data.trialGrantedAt);
+
+      // Khong ai xoa duoc. Xoa duoc la mat sach y nghia cua gioi han dung thu.
+      allow delete: if false;
+    }
+
+    // ---------------------------------------------------------------
+    // feedbacks/{feedbackId} - gop y nguoi dung gui tu muc Gioi thieu.
+    // Moi ban ghi co: uid, email, content, timestamp, app_name.
+    // ---------------------------------------------------------------
+    match /feedbacks/{feedbackId} {
+      // Khong client nao duoc doc gop y cua nguoi khac. Chi doc qua Console.
+      // `get` dong: khong ai lay duoc mot ban gop y le theo id.
+      allow get:    if false;
+
+      // `list` mo RAT HEP: chi liet ke duoc gop y cua CHINH MINH, va Firestore
+      // chi cho qua khi cau truy van mang dung rang buoc whereEqualTo("uid", uid);
+      // collection("feedbacks").get() khong rang buoc van bi tu choi.
+      //
+      // Vi sao BUOC phai co: gop y ghi bang .add() nen id tu sinh va app khong
+      // luu id nao. Khong liet ke duoc thi khong biet xoa document nao - rieng
+      // `allow delete` la vo dung. Ma xoa gop y la dieu trang chinh sach da hua.
+      allow list:   if request.auth != null
+                    && resource.data.uid == request.auth.uid;
+
+      allow create: if request.auth != null;
+      allow update: if false;
+
+      // MOI (08/12/2026): chinh chu xoa duoc gop y cua MINH.
+      // Bat buoc phai co: Google yeu cau app co duong xoa tai khoan, va trang
+      // chinh sach da cong bo hua rang xoa tai khoan thi gop y bi xoa theo.
+      // Ban cu de `delete: if false` nen loi hua do khong thuc hien duoc.
+      allow delete: if request.auth != null
+                    && resource.data.uid == request.auth.uid;
+    }
+
+    // KHONG co luat bao trum o day, va khong can:
+    // Firestore mac dinh TU CHOI moi duong dan khong khop luat nao. Mot luat
+    // `match /{document=**} { allow read, write: if false; }` khong he "chan
+    // lai" cac luat tren - Firestore cho phep khi BAT KY luat nao cho phep -
+    // nen no chi lam nguoi doc sau tuong nham la minh duoc bao ve.
+  }
+}
