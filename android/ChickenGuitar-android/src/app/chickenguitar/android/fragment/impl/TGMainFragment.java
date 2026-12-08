@@ -19,6 +19,20 @@ public class TGMainFragment extends TGCachedFragment {
 	public void onPostCreate(Bundle savedInstanceState) {
 		this.attachInstance();
 		this.createActionBar(true, false, R.string.app_name);
+
+		// Dat lai TEN BAI ngay sau khi dat tieu de.
+		//
+		// createActionBar o tren vua ghi "ChickenGuitar" (R.string.app_name) len
+		// thanh tieu de. Luc moi mo app dieu do khong ai thay, vi onResume cua
+		// TGActivity goi updateSongTitle() ngay sau do. Nhung khi QUAY VE day tu
+		// mot trang khac (Cai dat, Nhac cu, trinh chon tep) thi Activity khong he
+		// roi trang thai resumed, nen onResume KHONG chay lai - thanh tieu de
+		// treo o chu "ChickenGuitar" thay vi ten ban nhac dang mo, cho den khi co
+		// mot lan ve lai ban nhac bat ky (updateCache) tinh co sua no.
+		//
+		// updateSongTitle() tu doc ten tu TGDocumentManager, va tu lo truong hop
+		// chua co bai, nen goi o day la an toan ca luc khoi dong.
+		this.findActivity().updateSongTitle();
 	}
 
 	@Override
