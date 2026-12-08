@@ -205,4 +205,12 @@
     <color name="feedback_input_fill">#FFFFFF</color>
     <color name="feedback_input_stroke">#DADCE0</color>
     <color name="feedback_hint">#5F5F5F</color>
+
+    <!-- T120: chu va vach chi cua tab ngan truot ("Tap tin" / "Tai khoan").
+         Nen tab la ?attr/mediumColor, doi theo che do: #A85C00 (sang) /
+         #FFB300 (toi); do tren may that nen that sau khi hop anh la #9E6020
+         va #F4B63F. Chu trang chi dat 1,81:1 tren nen toi - khong doc duoc.
+         O che do toi dung chu muc toi: 9,43:1. Che do sang giu trang: 5,06:1. -->
+    <color name="drawer_tab_text">#FFFFFF</color>
+    <color name="drawer_tab_indicator">#FFFFFF</color>
 </resources>

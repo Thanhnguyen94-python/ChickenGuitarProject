@@ -127,4 +127,8 @@
     <color name="feedback_input_fill">#3A312A</color>
     <color name="feedback_input_stroke">#5A4A38</color>
     <color name="feedback_hint">#B8ADA0</color>
+
+    <!-- T120: xem chu thich o values/colors.xml -->
+    <color name="drawer_tab_text">#241A12</color>
+    <color name="drawer_tab_indicator">#241A12</color>
 </resources>
