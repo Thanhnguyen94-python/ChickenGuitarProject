@@ -1,6 +1,7 @@
 package app.chickenguitar.android.manager.ads
 
 import android.app.Activity
+import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.util.Log
 import android.view.View
@@ -65,8 +66,7 @@ class AdManager private constructor(private val activity: Activity) {
      * - Ban debug  : theo SHOW_ADS_IN_DEBUG, mac dinh TAT de khong bi lam phien
      *                khi dang xay dung tinh nang.
      */
-    private val adsEnabled: Boolean =
-        if (isDebuggableBuild) SHOW_ADS_IN_DEBUG else ADS_MASTER_ENABLED
+    private val adsEnabled: Boolean = areAdsPossible(activity)
 
     init {
         if (!adsEnabled) {
@@ -429,6 +429,24 @@ class AdManager private constructor(private val activity: Activity) {
          *   LIVE_INTERSTITIAL_AD_UNIT_ID bang ID cua tai khoan AdMob moi truoc da.
          */
         private const val ADS_MASTER_ENABLED = false
+
+        /**
+         * Quang cao co duoc phep chay hay khong - NGUON CHAN LY DUY NHAT.
+         *
+         * Ca AdManager (khoi tao SDK khi co Activity, tai banner, tai
+         * interstitial) va TGApplication.onCreate (khoi tao SDK som) deu phai
+         * hoi ham nay. Nho vay doi ADS_MASTER_ENABLED thanh true la CA HAI cho
+         * cung bat, khong ai phai nho sua cho thu hai.
+         *
+         * Nhan Context chu khong phai Activity vi TGApplication goi no truoc
+         * khi co Activity nao ton tai.
+         */
+        @JvmStatic
+        fun areAdsPossible(context: Context): Boolean {
+            val debuggable =
+                (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+            return if (debuggable) SHOW_ADS_IN_DEBUG else ADS_MASTER_ENABLED
+        }
 
         // Ad Unit ID test chinh thuc cua Google - khong tinh tien, khong vi pham
         private const val TEST_BANNER_AD_UNIT_ID = "ca-app-pub-3940256099942544/6300978111"

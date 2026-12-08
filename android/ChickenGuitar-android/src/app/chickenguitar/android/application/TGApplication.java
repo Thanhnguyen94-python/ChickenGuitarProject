@@ -1,11 +1,11 @@
 package app.chickenguitar.android.application;
 
 import android.content.Context;
-import android.content.pm.ApplicationInfo;
 import android.util.Log;
 import androidx.multidex.MultiDex;
 import androidx.multidex.MultiDexApplication;
 import com.google.android.gms.ads.MobileAds;
+import app.chickenguitar.android.manager.ads.AdManager;
 import app.chickenguitar.android.manager.billing.RevenueCatManager;
 import app.chickenguitar.android.manager.ads.PremiumStatusRepository;
 
@@ -35,24 +35,25 @@ public class TGApplication extends MultiDexApplication {
 	@Override
 	public void onCreate() {
 		super.onCreate();
-		// Khoi tao AdMob SDK.
-		// Ban debug: BO QUA han, de khi dang xay dung tinh nang khong bi WebView
-		// quang cao nap nen va khong goi mang toi AdMob.
-		// Ban release: luon khoi tao binh thuong.
-		if (isDebuggableBuild()) {
-			Log.i("TGApplication", "Ban debug: bo qua MobileAds.initialize()");
-		} else {
+		// Khoi tao AdMob SDK - CHI khi quang cao duoc phep chay.
+		//
+		// Dieu kien hoi AdManager.areAdsPossible() chu khong tu xet lai, de chi
+		// co MOT nguon chan ly: doi ADS_MASTER_ENABLED trong AdManager la ca
+		// day nay va AdManager cung bat/tat.
+		//
+		// Vi sao PHAI bo qua khi quang cao tat: SDK khong khoi tao thi khong doc
+		// va khong gui ma quang cao thiet bi, nen loi khai An toan du lieu va
+		// trang chinh sach rieng tu moi khop su that. Ngoai ra khi dang xay dung
+		// tinh nang thi khong bi WebView quang cao nap nen.
+		if (AdManager.areAdsPossible(this)) {
 			MobileAds.initialize(this);
+		} else {
+			Log.i("TGApplication", "Quang cao DA TAT: bo qua MobileAds.initialize()");
 		}
 		// Khởi tạo RevenueCat SDK cho quản lý đăng ký
 		RevenueCatManager.initialize(this);
 		// Khởi tạo premium cache (sẽ tự động load cache và lắng nghe)
 		PremiumStatusRepository.getInstance(this);
-	}
-
-	/** true khi apk duoc build o che do debug (android:debuggable). */
-	private boolean isDebuggableBuild() {
-		return (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
 	}
 
 	@Override
