@@ -9,7 +9,9 @@ import app.chickenguitar.action.TGActionManager;
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.fragment.TGFragmentController;
+import app.chickenguitar.android.drawer.main.TGMainDrawer;
 import app.chickenguitar.android.navigation.TGNavigationFragment;
+import app.chickenguitar.android.view.layout.TGSingleFragmentLayout;
 import app.chickenguitar.util.TGContext;
 
 import androidx.appcompat.app.ActionBarDrawerToggle;
@@ -65,6 +67,11 @@ public class TGDrawerManager {
 				// Dang mo thi tra lai moi cu chi: vuot sang trai de dong, cham ra
 				// ngoai de dong. Luc nay khong con dai mep nao de ma an mat.
 				TGDrawerManager.this.drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_UNLOCKED);
+				// T122: moi lan MO ngan keo thi nap lai phan Tai khoan. Day la cua
+				// bao phu MOI duong lam doi trang thai dang nhap khi Activity con
+				// song (dang nhap tu trong app khong dung lai Activity vi
+				// TGActivity la singleTask).
+				TGDrawerManager.this.refreshAccountSection();
 				TGDrawerManager.this.onVisibilityChanged();
 			}
 		};
@@ -165,6 +172,29 @@ public class TGDrawerManager {
 		TGNavigationFragment current = this.activity.getNavigationManager().getCurrentFragment();
 		if( current != null ) {
 			this.onOpenFragment(current.getController());
+		}
+	}
+
+	/**
+	 * T122: nap lai phan Tai khoan cua ngan keo chinh, neu dang co ngan keo chinh.
+	 *
+	 * {@code R.id.left_drawer} la mot {@code FrameLayout} TAM CHUA, khong phai
+	 * {@link TGMainDrawer}: noi dung ngan keo ({@code view_main_drawer}, goc la
+	 * {@code TGMainDrawer}) duoc thoi vao lam CON cua tam do trong
+	 * {@link TGSingleFragmentLayout#onOpenFragment}. Nen phai duyet con, khong
+	 * duoc ep kieu chinh cai tam.
+	 *
+	 * Khong lam gi khi dang o trang khong co ngan keo chinh (Cai dat, Nhac cu...).
+	 */
+	public void refreshAccountSection() {
+		if( this.drawerView == null ) {
+			return;
+		}
+		for( int i = 0 ; i < this.drawerView.getChildCount() ; i ++ ) {
+			View child = this.drawerView.getChildAt(i);
+			if( child instanceof TGMainDrawer ) {
+				((TGMainDrawer) child).refreshAccountSection();
+			}
 		}
 	}
 

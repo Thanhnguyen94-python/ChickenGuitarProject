@@ -646,6 +646,15 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         super.onNewIntent(intent)
         setIntent(intent)
         callProcessIntent()
+        // T122: manifest khai TGActivity la `singleTask`, nen dang nhap tu BEN
+        // TRONG app (LoginActivity chi `startActivity(TGActivity)` roi `finish()`)
+        // KHONG dung lai Activity nay - no chi duoc dua len truoc qua day. Ngan
+        // keo khong duoc thoi lai, nen phan Tai khoan dung o trang thai khach va
+        // hien "Chua dang nhap." du da dang nhap thanh cong. Nap lai ngay o day
+        // de dung ca khi nguoi dung chua mo ngan keo.
+        if (::drawerManager.isInitialized) {
+            drawerManager.refreshAccountSection()
+        }
     }
 
 

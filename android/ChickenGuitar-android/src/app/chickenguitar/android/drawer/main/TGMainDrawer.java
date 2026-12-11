@@ -130,6 +130,34 @@ public class TGMainDrawer extends RelativeLayout {
 		}
 	}
 
+	/**
+	 * T122: nap lai TOAN BO phan Tai khoan theo trang thai dang nhap hien tai.
+	 *
+	 * Vi sao can: {@code setupAccountButtons()} doc
+	 * {@code FirebaseAuth.getCurrentUser()} MOT lan trong {@code onFinishInflate}
+	 * roi quyet dinh ca giao dien khach/da-dang-nhap (nhan nut {@code btn_logout},
+	 * an/hien {@code danger_zone_card}, {@code btn_change_password}). Dang nhap tu
+	 * BEN TRONG app khong dung lai Activity ({@code TGActivity} la
+	 * {@code singleTask}, {@code LoginActivity} chi {@code startActivity} nen
+	 * Activity cu chi duoc dua len truoc qua {@code onNewIntent}), nen ngan keo
+	 * khong duoc thoi lai va phan Tai khoan dung o trang thai khach - dang nhap
+	 * thanh cong ma van hien "Chua dang nhap.".
+	 *
+	 * An toan khi goi lai nhieu lan: {@code updateUserInfo()} go listener Firestore
+	 * cu truoc khi gan listener moi, va {@code setupAccountButtons()} chi dung
+	 * {@code setOnClickListener} (ghi de, khong cong don) cung voi
+	 * {@code setVisibility}/{@code setText}.
+	 */
+	public void refreshAccountSection() {
+		// premiumManager duoc tao trong onFinishInflate; neu chua co thi layout
+		// cung chua san sang - khong co gi de nap lai.
+		if (this.premiumManager == null) {
+			return;
+		}
+		updateUserInfo();
+		setupAccountButtons();
+	}
+
 	private void updateUserInfo() {
 		TextView emailText = findViewById(R.id.user_email_text);
 		TextView accountTypeText = findViewById(R.id.account_type_text);
