@@ -63,10 +63,10 @@ import app.chickenguitar.util.TGContext;
  * cuoi trong bien, nen du prefs co gia tri rac thi cua so van khong mat.
  *
  * <h3>Be rong tu co lai o man hinh doc (T78)</h3>
- * T77 dat be rong co dinh 336dp trong XML va ep che do Soan sang man hinh ngang.
+ * T77 dat be rong co dinh trong XML va ep che do Soan sang man hinh ngang.
  * Viec ep do da bo o T78 (Android 16 + app nham API 36 BO QUA moi rang buoc huong
  * man hinh tren man hinh lon sw >= 600dp), nen cua so phai dung duoc o CA man hinh
- * doc. {@link #onMeasure} la cho duy nhat quyet dinh be rong: 336dp khi con cho,
+ * doc. {@link #onMeasure} la cho duy nhat quyet dinh be rong: 384dp khi con cho,
  * nhung khong bao gio qua 92% be rong khung - o man hinh hep cua so tu co lai,
  * khong tran ra ngoai, va van con thay ban nhac hai ben.
  *
@@ -109,8 +109,18 @@ public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 			R.id.compose_tab_tools_underline, R.string.compose_tab_tools },
 	};
 
-	/** Be rong mong muon khi con cho - 4 cot phim x 84dp. */
-	private static final int PREFERRED_WIDTH_DP = 336;
+	/**
+	 * Be rong mong muon khi con cho.
+	 *
+	 * <p>QD4: 336 -> 384 = 8 o x 48dp. Hang truong do co them o LIEN 3 (o thu 8),
+	 * va 48dp la vung cham toi thieu cua du an - bop o xuong 42dp de giu 336 thi
+	 * pha chinh luat do. So nay cung chia chan cho 4 cot phim so (96dp mot cot).
+	 *
+	 * <p>CHU Y: tren man hinh hep con so nay KHONG dat duoc - tran
+	 * {@link #MAX_WIDTH_FRACTION_PERCENT} cat truoc. 384dp chi lot khi khung rong
+	 * tu ~418dp tro len; may 360dp chi duoc 331dp, tuc moi o con ~41dp.
+	 */
+	private static final int PREFERRED_WIDTH_DP = 384;
 	/** Tran be rong theo % khung: con vien hai ben de con thay ban nhac. */
 	private static final int MAX_WIDTH_FRACTION_PERCENT = 92;
 	/** Be rong vien thuoc luc thu gon. 64dp x 48dp cao - du vung cham. */
@@ -271,9 +281,9 @@ public class TGComposeWindowView extends FrameLayout implements TGModeListener {
 	 * {@code match_parent}, nen moi so dp co dinh dat o XML deu bi ham nay de len.
 	 *
 	 * <p>Vi sao can: khong con ep man hinh ngang (T78) nen cua so phai dung o man
-	 * hinh DOC. Mot con so co dinh 336dp vua o man hinh ngang 822dp thi o may hep
-	 * 360dp la gan het be rong - che mat cho dang sua. Nen: thich 336dp, nhung
-	 * tran la 92% be rong khung.
+	 * hinh DOC. Mot con so co dinh 384dp vua o man hinh ngang 822dp thi o may hep
+	 * 360dp la rong hon ca man hinh - che mat cho dang sua. Nen: thich 384dp,
+	 * nhung tran la 92% be rong khung.
 	 *
 	 * <p>Dung {@code MeasureSpec.getSize(widthMeasureSpec)} chu KHONG phai
 	 * {@code getParent().getWidth()}: luc lam cua so lan dau khung chua co be rong

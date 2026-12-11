@@ -390,7 +390,7 @@ public class TGNeckView extends View {
 	 * Hien duoc may ngan trong cho nay.
 	 *
 	 * <p>Khong cung 5: be rong cua so do {@code TGComposeWindowView.onMeasure}
-	 * quyet dinh (336dp khi con cho, nhung khong qua 92% be rong khung), nen o
+	 * quyet dinh (384dp khi con cho, nhung khong qua 92% be rong khung), nen o
 	 * man hinh doc hep cho co the chi con ~230dp cho ban can. Cung 5 ngan thi
 	 * moi ngan con 46dp - duoi vung cham toi thieu. Tha hien it ngan hon con
 	 * hon la de mot ngan khong bam duoc.

@@ -14,15 +14,18 @@ import android.widget.Toast;
 
 import app.chickenguitar.android.R;
 import app.chickenguitar.android.action.TGActionProcessorListener;
+import app.chickenguitar.document.TGDocumentContextAttributes;
 import app.chickenguitar.android.application.TGApplicationUtil;
 import app.chickenguitar.android.view.dialog.viewoptions.TGViewOptionsPrefs;
 import app.chickenguitar.android.view.tablature.TGSongViewController;
 import app.chickenguitar.editor.action.duration.TGChangeDottedDurationAction;
+import app.chickenguitar.editor.action.duration.TGSetDivisionTypeDurationAction;
 import app.chickenguitar.editor.action.duration.TGSetEighthDurationAction;
 import app.chickenguitar.editor.action.duration.TGSetHalfDurationAction;
 import app.chickenguitar.editor.action.duration.TGSetQuarterDurationAction;
 import app.chickenguitar.editor.action.duration.TGSetSixteenthDurationAction;
 import app.chickenguitar.editor.action.duration.TGSetWholeDurationAction;
+import app.chickenguitar.song.models.TGDivisionType;
 import app.chickenguitar.song.models.TGDuration;
 import app.chickenguitar.util.TGContext;
 
@@ -74,6 +77,7 @@ public class TGDurationRowView extends View {
 		TGDuration.EIGHTH,
 		TGDuration.SIXTEENTH,
 		TGNoteGlyph.KIND_DOTTED,
+		TGNoteGlyph.KIND_DIVISION,
 		TGNoteGlyph.KIND_REST,
 	};
 
@@ -84,6 +88,9 @@ public class TGDurationRowView extends View {
 		R.string.compose_duration_eighth,
 		R.string.compose_duration_sixteenth,
 		R.string.compose_duration_dotted,
+		// Dung lai dung cai ten cua khai niem nay trong app ("Lien ba") thay vi
+		// de ra mot khoa chuoi thu hai cho cung mot thu - xem docs/TU-NGU.md.
+		R.string.action_set_duration_division_type_3,
 		R.string.compose_duration_rest,
 	};
 
@@ -95,6 +102,9 @@ public class TGDurationRowView extends View {
 		TGSetEighthDurationAction.NAME,
 		TGSetSixteenthDurationAction.NAME,
 		TGChangeDottedDurationAction.NAME,
+		// Lien 3 KHONG co action "dao qua lai" nhu cham doi - phai goi
+		// TGSetDivisionTypeDurationAction voi mot ti le CU THE, xem activate().
+		null,
 		null,
 	};
 
@@ -110,6 +120,11 @@ public class TGDurationRowView extends View {
 
 	private int selectedDuration = TGDuration.QUARTER;
 	private boolean dotted;
+	/**
+	 * O lien 3 dang bat? KHONG co khoa trong kho tuy chon, co y - xem
+	 * {@link #syncFromCaret()}.
+	 */
+	private boolean triplet;
 	private boolean restMode;
 
 	/** O dang bi ngon tay de len - de "nen chi sang len luc cham" (T77 muc 4). */
@@ -176,6 +191,9 @@ public class TGDurationRowView extends View {
 		int kind = CELL_KINDS[index];
 		if( kind == TGNoteGlyph.KIND_DOTTED ) {
 			return this.dotted;
+		}
+		if( kind == TGNoteGlyph.KIND_DIVISION ) {
+			return this.triplet;
 		}
 		if( kind == TGNoteGlyph.KIND_REST ) {
 			return this.restMode;
@@ -309,6 +327,12 @@ public class TGDurationRowView extends View {
 			// Dau lang khong co trang thai tuong ung tren con tro - chi la cach
 			// doc cu cham tiep theo. Khong goi action nao.
 			this.restMode = !this.restMode;
+		} else if( kind == TGNoteGlyph.KIND_DIVISION ) {
+			// Bat = 3:2, tat = 1:1. Doc con tro chu khong tin cai minh nho,
+			// cung ly do voi cham doi o nhanh duoi.
+			boolean wanted = !this.isCaretTriplet(caretDuration);
+			this.setCaretDivision(caretDuration, wanted ? TGDivisionType.TRIPLET : TGDivisionType.NORMAL);
+			this.triplet = wanted;
 		} else if( kind == TGNoteGlyph.KIND_DOTTED ) {
 			boolean wanted = !this.dotted;
 			if( caretDuration == null || caretDuration.isDotted() != wanted ) {
@@ -322,6 +346,10 @@ public class TGDurationRowView extends View {
 			this.selectedDuration = kind;
 			this.dotted = false;
 		}
+		// Lien am KHONG bi doi truong do xoa: cac TGSet*DurationAction chi dung
+		// toi value/dotted/doubleDotted (da doc tung action mot). Nen o day khong
+		// phai dat lai this.triplet - va cung khong doc lai duoc, action chay o
+		// luong khac, doc ngay thi van la gia tri cu.
 		this.saveState();
 		this.invalidate();
 		this.setContentDescription(this.getResources().getString(CELL_NAMES[index]));
@@ -335,6 +363,33 @@ public class TGDurationRowView extends View {
 		if( context != null ) {
 			new TGActionProcessorListener(context, actionName).processEvent(this, null);
 		}
+	}
+
+	/** Con tro dang o lien 3 (3:2)? */
+	private boolean isCaretTriplet(TGDuration caretDuration) {
+		return (caretDuration != null && caretDuration.getDivision() != null
+				&& caretDuration.getDivision().isEqual(TGDivisionType.TRIPLET));
+	}
+
+	/**
+	 * Dat ti le lien am cho not dang chon.
+	 *
+	 * <p>Khong dung {@link #fireAction(String)} duoc: action nay can HAI thuoc
+	 * tinh (truong do + ti le), giong cach {@code TGDivisionTypeDialogController}
+	 * goi no. {@code TGChangeDivisionTypeDurationAction} co san chi dao qua lai
+	 * 1:1 <-> 3:2 va se tat nham khi not dang o mot ti le khac (5:4 chang han),
+	 * nen o day dat thang gia tri muon co.
+	 */
+	private void setCaretDivision(TGDuration caretDuration, TGDivisionType divisionType) {
+		TGContext context = TGApplicationUtil.findContext(this);
+		if( context == null || caretDuration == null ) {
+			return;
+		}
+		TGActionProcessorListener processor = new TGActionProcessorListener(
+				context, TGSetDivisionTypeDurationAction.NAME);
+		processor.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_DURATION, caretDuration);
+		processor.setAttribute(TGSetDivisionTypeDurationAction.PROPERTY_DIVISION_TYPE, divisionType);
+		processor.processEvent(this, null);
 	}
 
 	/**
@@ -370,6 +425,7 @@ public class TGDurationRowView extends View {
 		}
 		this.selectedDuration = caretDuration.getValue();
 		this.dotted = caretDuration.isDotted();
+		this.triplet = this.isCaretTriplet(caretDuration);
 		this.saveState();
 		this.invalidate();
 	}

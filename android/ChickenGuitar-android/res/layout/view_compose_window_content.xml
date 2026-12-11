@@ -7,7 +7,7 @@
   mot lenh, thay vi phai di dat lai tung mau cua hang chuc view con.
 
   T78 - BE RONG: `match_parent`. Be rong that do `TGComposeWindowView.onMeasure`
-  quyet dinh: 336dp o man hinh rong, nhung khong bao gio qua 92% be rong khung,
+  quyet dinh: 384dp o man hinh rong, nhung khong bao gio qua 92% be rong khung,
   nen o man hinh DOC cua so khong tran ra ngoai va khong che het ban nhac. Dung
   dat lai so dp co dinh o day.
 
@@ -144,7 +144,8 @@
 
 		<!--
 		  HANG TRUONG DO - LUON HIEN, ngay duoi thanh tay cam. Thu thay the
-		  vong chon not. Bay o x 48dp = dung 336dp be ngang cua so.
+		  vong chon not. QD4: TAM o x 48dp = dung 384dp be ngang cua so (o thu 8
+		  la LIEN 3, ngay sau cham doi).
 
 		  T79: hang nay KHONG thuoc the nao - doi the chi doi phan DUOI no. Co y:
 		  nguoi dung doi truong do gan nhu moi not mot lan, giau no sau mot the la
