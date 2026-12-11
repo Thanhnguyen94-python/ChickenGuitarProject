@@ -148,18 +148,22 @@
 	<string name="action_set_duration_sixtyfourth">Móc bốn</string>
 	<string name="action_set_duration_dotted">Chấm</string>
 	<string name="action_set_duration_doubledotted">Hai chấm</string>
-	<string name="action_set_duration_division_type">Chùm ba</string>
+	<string name="action_set_duration_division_type">Liên âm</string>
 
-	<string name="action_set_duration_division_type_1">Không chùm</string>
-	<string name="action_set_duration_division_type_3">3 – Chùm ba</string>
-	<string name="action_set_duration_division_type_5">5 – Chùm năm</string>
-	<string name="action_set_duration_division_type_6">6 – Chùm sáu</string>
-	<string name="action_set_duration_division_type_7">7 – Chùm bảy</string>
-	<string name="action_set_duration_division_type_9">9 – Chùm chín</string>
-	<string name="action_set_duration_division_type_10">10 – Chùm mười</string>
-	<string name="action_set_duration_division_type_11">11 – Chùm mười một</string>
-	<string name="action_set_duration_division_type_12">12 – Chùm mười hai</string>
-	<string name="action_set_duration_division_type_13">13 – Chùm mười ba</string>
+	<!-- QD4: từ vựng chốt là "liên", không dùng "chùm" nữa.
+	     Ô 1:1 giữ nguyên nhãn cũ, chỉ đổi từ. -->
+	<string name="action_set_duration_division_type_1">Không liên âm</string>
+	<string name="action_set_duration_division_type_2">Liên hai</string>
+	<string name="action_set_duration_division_type_3">Liên ba</string>
+	<string name="action_set_duration_division_type_4">Liên bốn</string>
+	<string name="action_set_duration_division_type_5">Liên năm</string>
+	<string name="action_set_duration_division_type_6">Liên sáu</string>
+	<string name="action_set_duration_division_type_7">Liên bảy</string>
+	<string name="action_set_duration_division_type_9">Liên chín</string>
+	<string name="action_set_duration_division_type_10">Liên mười</string>
+	<string name="action_set_duration_division_type_11">Liên mười một</string>
+	<string name="action_set_duration_division_type_12">Liên mười hai</string>
+	<string name="action_set_duration_division_type_13">Liên mười ba</string>
 
 	<string name="action_set_velocity_ppp">Cực nhẹ (ppp)</string>
 	<string name="action_set_velocity_pp">Rất nhẹ (pp)</string>
@@ -847,7 +851,7 @@
 	<string name="ctxgrid_duration_thirtysecond">Móc ba</string>
 	<string name="ctxgrid_duration_sixtyfourth">Móc bốn</string>
 	<string name="ctxgrid_duration_double_dotted">Hai chấm</string>
-	<string name="ctxgrid_duration_tuplet">Chùm ba</string>
+	<string name="ctxgrid_duration_tuplet">Liên âm</string>
 	<string name="ctxgrid_vibrato">Rung dây</string>
 	<string name="ctxgrid_bend">Nhíu dây</string>
 	<string name="ctxgrid_tremolo_bar">Cần nhún</string>
@@ -982,7 +986,7 @@
 	<string name="chord_library_hint">Thư viện thế bấm — chạm để chọn, giữ lâu để xoá</string>
 	<string name="chord_fret_range_label">Ngăn 1–5</string>
 	<string name="chord_save_to_library_button">Lưu vào thư viện</string>
-	<string name="division_type_dialog_title">Chọn liên âm (Tuplet)</string>
+	<string name="division_type_dialog_title">Chọn liên âm</string>
 	<string name="toolbar_toggle_layout_desc">Đổi bố cục</string>
 	<string name="toolbar_loop_options_desc">Tuỳ chọn phát lặp</string>
 	<string name="subscription_price_loading">Đang tải...</string>

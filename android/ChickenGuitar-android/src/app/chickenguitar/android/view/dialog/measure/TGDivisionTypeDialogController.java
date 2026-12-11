@@ -5,6 +5,7 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -40,13 +41,19 @@ public class TGDivisionTypeDialogController implements TGDialogController {
         for (TGDivisionType dt : divisionTypes) {
             View cell = inflater.inflate(R.layout.grid_division_item, grid, false);
             ImageView icon = cell.findViewById(R.id.icon);
+            TextView name = cell.findViewById(R.id.division_name);
             TextView label = cell.findViewById(R.id.label);
 
             int iconResId = getTupletIconResId(activity, dt.getEnters());
             icon.setImageResource(iconResId);
 
+            String nameText = getDivisionTypeName(activity, dt.getEnters());
+            name.setText(nameText);
+
             String labelText = dt.getEnters() + ":" + dt.getTimes();
             label.setText(labelText);
+
+            cell.setContentDescription(nameText + " " + labelText);
 
             cell.setOnClickListener(v -> {
                 TGActionProcessor processor = new TGActionProcessor(activity.findContext(), TGSetDivisionTypeDurationAction.NAME);
@@ -57,6 +64,9 @@ public class TGDivisionTypeDialogController implements TGDialogController {
             });
             grid.addView(cell);
         }
+
+        Button btnClose = view.findViewById(R.id.btn_cancel);
+        btnClose.setOnClickListener(v -> dismiss());
 
         AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
         builder.setView(view);
@@ -71,6 +81,19 @@ public class TGDivisionTypeDialogController implements TGDialogController {
 
         // điều chỉnh kích thước dialog
         TGDialogUIUtils.applyStandardSize(activity, dialog);
+    }
+
+    /**
+     * Ten tieng Viet cua mot ti le, lay tu {@code @string/} - KHONG viet cung.
+     *
+     * <p>Dung lai dung bo khoa {@code action_set_duration_division_type_<enters>}
+     * da co san trong app (QD4). Thieu khoa nao thi o do chi con dong ti le, chu
+     * khong sap va khong hien ten tieng Anh cua khoa.
+     */
+    private String getDivisionTypeName(TGActivity activity, int enters) {
+        String key = "action_set_duration_division_type_" + enters;
+        int resId = activity.getResources().getIdentifier(key, "string", activity.getPackageName());
+        return (resId != 0 ? activity.getString(resId) : "");
     }
 
     private int getTupletIconResId(TGActivity activity, int enters) {

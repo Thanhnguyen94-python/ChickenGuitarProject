@@ -18,6 +18,7 @@ public abstract class TGDivisionType {
 
 	public static final TGDivisionType[] DIVISION_TYPES = new TGDivisionType[]{
 		newDivisionType(1,1),	// normal
+		newDivisionType(2,3),	// Lien hai (duplet) - QD4
 		newDivisionType(3,2),	// Triplet
 		newDivisionType(4,3),	//Liên 4
 		newDivisionType(5,4),
@@ -32,6 +33,31 @@ public abstract class TGDivisionType {
 
 	// Alias for better code readability
 	public static final TGDivisionType NORMAL = DIVISION_TYPES[0];
+
+	/**
+	 * Lien ba (3:2).
+	 *
+	 * <p>CO TEN rieng chu khong de ai danh chi so cung vao {@link #DIVISION_TYPES}:
+	 * QD4 chen 2:3 vao giua, va moi cho dung {@code DIVISION_TYPES[1]} de chi lien
+	 * ba da thanh sai mot o. Them mot ti le nua thi lai lech lan nua - nen tra cuu
+	 * bang {@link #getDivisionType(int)} hoac dung hang so nay.
+	 */
+	public static final TGDivisionType TRIPLET = getDivisionType(3);
+
+	/**
+	 * Lay ti le theo so not "vao" (enters). Tra ve {@link #NORMAL} neu khong co.
+	 *
+	 * <p>Moi gia tri enters trong {@link #DIVISION_TYPES} la duy nhat, nen mot con
+	 * so la du de chi dung mot ti le, va khong phu thuoc thu tu trong mang.
+	 */
+	public static TGDivisionType getDivisionType(int enters) {
+		for(int i = 0; i < DIVISION_TYPES.length; i ++) {
+			if( DIVISION_TYPES[i].getEnters() == enters ) {
+				return DIVISION_TYPES[i];
+			}
+		}
+		return NORMAL;
+	}
 
 	/**
 	 * Cantidad de Duraciones que entran en los tiempos

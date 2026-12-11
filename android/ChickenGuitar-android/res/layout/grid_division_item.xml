@@ -19,13 +19,27 @@
         android:focusable="true"
         app:tint="?attr/colorOnSurface" />
 
+    <!--
+      QD4 - O co HAI dong: tren la TEN ("Lien ba"), duoi la TI LE ("3:2").
+      Chi mot con so 3:2 thi nguoi khong doc nhac khong biet no la gi; chi mot
+      cai ten thi nguoi doc nhac khong biet no muon may not. Phai co ca hai.
+    -->
     <TextView
-        android:id="@+id/label"
+        android:id="@+id/division_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:maxWidth="88dp"
         android:textSize="14sp"
         android:textStyle="bold"
         android:gravity="center"
         android:layout_marginTop="4dp" />
+
+    <TextView
+        android:id="@+id/label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="12sp"
+        android:alpha="0.6"
+        android:gravity="center" />
 
 </LinearLayout>

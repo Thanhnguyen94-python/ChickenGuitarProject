@@ -395,8 +395,8 @@ public class TestFileFormat20 {
 		assertEquals(TGDuration.HALF, voice.getDuration().getValue());
 		assertFalse(voice.getDuration().isDotted());
 		assertFalse(voice.getDuration().isDoubleDotted());
-		assertEquals(TGDivisionType.DIVISION_TYPES[1].getEnters(), voice.getDuration().getDivision().getEnters());
-		assertEquals(TGDivisionType.DIVISION_TYPES[1].getTimes(), voice.getDuration().getDivision().getTimes());
+		assertEquals(TGDivisionType.TRIPLET.getEnters(), voice.getDuration().getDivision().getEnters());
+		assertEquals(TGDivisionType.TRIPLET.getTimes(), voice.getDuration().getDivision().getTimes());
 		assertTrue(voice.isEmpty());
 
 		// track 1, other measures

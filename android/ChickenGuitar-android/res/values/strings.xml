@@ -157,16 +157,20 @@
 	<string name="action_set_duration_doubledotted">Double-Dotted</string>
 	<string name="action_set_duration_division_type">Division Type (Tuplet)</string>
 
+	<!-- QD4: ten mot dong cho moi o trong cua so chon lien am. KHONG con so
+	     dan dau: o da co san dong thu hai la ti le (2:3, 3:2...). -->
 	<string name="action_set_duration_division_type_1">No Division</string>
-	<string name="action_set_duration_division_type_3">3 - Triplet</string>
-	<string name="action_set_duration_division_type_5">5 - Quintuplet</string>
-	<string name="action_set_duration_division_type_6">6 - Sextuplet</string>
-	<string name="action_set_duration_division_type_7">7 - Septuplet</string>
-	<string name="action_set_duration_division_type_9">9 - Nonuplet</string>
-	<string name="action_set_duration_division_type_10">10 - Decuplet</string>
-	<string name="action_set_duration_division_type_11">11 - Undecuplet</string>
-	<string name="action_set_duration_division_type_12">12 - Dodecuplet</string>
-	<string name="action_set_duration_division_type_13">13 - Tridecuplet</string>
+	<string name="action_set_duration_division_type_2">Duplet</string>
+	<string name="action_set_duration_division_type_3">Triplet</string>
+	<string name="action_set_duration_division_type_4">Quadruplet</string>
+	<string name="action_set_duration_division_type_5">Quintuplet</string>
+	<string name="action_set_duration_division_type_6">Sextuplet</string>
+	<string name="action_set_duration_division_type_7">Septuplet</string>
+	<string name="action_set_duration_division_type_9">Nonuplet</string>
+	<string name="action_set_duration_division_type_10">Decuplet</string>
+	<string name="action_set_duration_division_type_11">Undecuplet</string>
+	<string name="action_set_duration_division_type_12">Dodecuplet</string>
+	<string name="action_set_duration_division_type_13">Tridecuplet</string>
 
 	<string name="action_set_velocity_ppp">Piano Pianissimo</string>
 	<string name="action_set_velocity_pp">Pianissimo</string>

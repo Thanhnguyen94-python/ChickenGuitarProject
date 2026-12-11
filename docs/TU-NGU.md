@@ -102,12 +102,16 @@ cùng một thứ.
 | **Trường độ** — nốt dài bao lâu (tròn, trắng, đen, đơn, kép) | `TGDuration` | độ dài · nhịp |
 | ✱ **Chấm dôi** — **một** chấm, làm nốt dài thêm một nửa | `dotted` | chấm đôi |
 | **Chấm dôi kép** — **hai** chấm. Engine có, **chưa có giao diện nào gọi tới** | `doubleDotted` | chấm dôi |
+| ✱ **Liên âm** — khái niệm chung: nhét N nốt vào chỗ của M nốt (3:2, 5:4…). Từng cái gọi là **liên hai, liên ba, liên năm…** | `TGDivisionType`, `action_set_duration_division_type_*` | chùm · chùm nốt · chùm ba · tuplet |
+| **Không liên âm** — ô 1:1, nghĩa là nốt chạy theo trường độ thường | `TGDivisionType.NORMAL` | bỏ liên âm · tắt chùm |
 | **Ngăn** — ô bấm trên cần đàn, đánh số từ 0 | `fret`, và `TGNote.value` | phím · nốt |
 | **Dây** | `string` | — |
 | **Cường độ** — gảy mạnh hay nhẹ (`ppp`…`fff`), **theo từng nốt** | `velocity` | âm lượng |
 | **Âm lượng** — to nhỏ của cả **kênh** | `volume` | cường độ |
 | **Khuông nhạc** — năm dòng kẻ, nốt tròn có đuôi | bit `DISPLAY_SCORE` | tab · sheet |
 | **Tab** — các con số trên sáu dòng dây | bit `DISPLAY_TABLATURE` | khuông nhạc · sheet |
+
+**Sự cố ✱ (QĐ4, 11/12):** app từng dùng **cả hai** chữ cho cùng một thứ — tiếng Việt ghi "Chùm ba" ở nhãn lệnh nhưng tiêu đề cửa sổ lại ghi "Chọn liên âm (Tuplet)". Chủ dự án chốt **chỉ dùng "liên"**: "liên hai, liên ba, liên năm…", và khái niệm chung là **"liên âm"**. Chữ "chùm" đã bị gỡ khỏi mọi nhãn tiếng Việt. Bản tiếng Anh giữ thuật ngữ Anh (Duplet, Triplet, Quadruplet…).
 
 **Sự cố ✱ (T92):** sổ này từng chốt `TGTrack` = **"Bè"** và cấm gọi "dải", nhưng
 app đã hiện **"Dải"** ở hơn 10 nhãn suốt nhiều tháng, đồng thời dùng **"Bè"** cho

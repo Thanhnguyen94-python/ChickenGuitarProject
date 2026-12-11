@@ -44,11 +44,14 @@
         android:padding="0dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
+        <!-- QD4: nut nay truoc day KHONG duoc dat chu o dau ca - mot nut trang
+             o day cua so. Dung lai @string/global_button_close ("Dong"). -->
         <Button
             android:id="@+id/btn_cancel"
             style="?attr/buttonBarButtonStyle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1" />
+            android:layout_weight="1"
+            android:text="@string/global_button_close" />
     </LinearLayout>
 </LinearLayout>
