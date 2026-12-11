@@ -10,6 +10,52 @@ File này do Claude (vai điều phối) giữ. Agent làm nhiệm vụ **không
 
 ---
 
+## QĐ4 — Liên âm: vẽ lại bằng nốt nhạc, thêm liên hai, đưa liên 3 ra hàng trường độ (11/12/2026)
+
+**Vấn đề.** Chủ dự án: *"cửa sổ chọn liên âm (tuplet) hiện tại phiên bản cũ do tôi
+thiết kế khá xấu, icon thì tôi chụp hình rồi nhờ AI chuyển nên độ nét chưa đúng và
+rõ (chỉ có icon liên 3 thì ok), về mặt nhạc lý thì chưa biết đúng không."*
+
+**Đo được trước khi quyết (Claude, trên máy thật + mã nguồn):**
+
+| Chỗ hỏng | Bằng chứng |
+|---|---|
+| `ic_tuplet_11/12/13.xml` **giống nhau từng byte** (md5 `8e07f426…`) | ba liên âm hiện chung một hình |
+| Khổ hình từ 22×22 tới 582×244 | `ImageView` 75dp `fitCenter` nên hình bẹt bị thu nhỏ lại |
+| Số liên âm trên ngoặc nhỏ tới mức không đọc nổi | ảnh chụp dialog trên Tab S10 FE |
+| Nút `btn_cancel` ở đáy **không được đặt chữ** ở đâu cả | `view_division_type_dialog.xml` + controller không gọi `setText` |
+| Tên tiếng Việt từng liên âm **có mà không hiện** | `action_set_duration_division_type_*` chỉ được gọi từ `res/menu/menu_duration.xml`, là mã chết (T80) |
+
+**Nhạc lý: 11/11 tỉ lệ ĐÚNG.** Luật "mượn luỹ thừa 2 gần nhất ở dưới" (Gould,
+*Behind Bars*): 3:2 · 5:4 6:4 7:4 · 9:8 → 13:8. `4:3` chủ dự án tự thêm cũng đúng
+(liên bốn cho nhịp kép). **Không có gì phải sửa về tỉ lệ.**
+
+**Đã chọn (chủ dự án, 11/12, sau khi xem trang mẫu):**
+
+1. **Kiểu B — vẽ lại nốt nhạc**: liên 2…7 vẽ dầm + đầu nốt + ngoặc + số; **từ liên 9
+   trở lên quay về kiểu số lớn** vì 9–13 đầu nốt dính vào nhau không đọc được.
+2. **Thêm liên hai (2:3)** — bạn đôi của 4:3, dùng nhiều ở nhịp 6/8 và 9/8.
+3. **Gọi tên: "liên ba, liên năm…"**, bỏ "chùm" và "chùm nốt". Thống nhất khắp app.
+4. **Nút liên 3 vào hàng trường độ**, cạnh nút chấm dôi — cùng bản chất bật/tắt sửa
+   nốt đang chọn. **Cửa sổ soạn rộng 336dp → 384dp** (8 ô × 48dp).
+
+**Đã loại:**
+- *Kiểu A — số lớn dưới ngoặc*: đọc được ở mọi cỡ nhưng chủ dự án thấy thiếu chất nhạc.
+- *Đổi ô "1:1" thành "Bỏ liên âm"*: chủ dự án **không chọn**. Giữ nguyên ý nghĩa ô đó;
+  chỉ dùng lại nhãn **đã có sẵn** trong app (`..._division_type_1`), chuyển theo từ
+  vựng mới. **Không tự ý đặt tên mới cho ô này.**
+- *Thu ô xuống 42dp để giữ 336dp*: phá luật nút tối thiểu 48dp của dự án.
+
+**Hệ quả phải chấp nhận:** cửa sổ soạn rộng thêm 48dp, ngược chiều với T78 (thu gọn).
+Chủ dự án đã xem con số và đồng ý.
+
+**Một lỗi Claude tự gây rồi tự sửa:** trang mẫu bản đầu nói 10 hình "đen chết cứng
+nên nền tối là đen trên đen". **Sai** — `grid_division_item.xml` có
+`app:tint="?attr/colorOnSurface"` nên hình được nhuộm lúc chạy. Suy từ thuộc tính
+thay vì đo trên máy, đúng lỗi đã bị cấm trong sổ ghi nhớ.
+
+Trang mẫu: https://claude.ai/artifact/6rruCmKAAdXKkVTebh4wpd
+
 ## QĐ3 — Màn đăng nhập/đăng ký: thẻ gọn giữa màn hình (08/12/2026)
 
 **Vấn đề:** trên Tab S10 FE nằm ngang (2304×1440), ô Email và nút "Đăng nhập"
