@@ -8,6 +8,40 @@
 	<uses-permission android:name="android.permission.INTERNET" />
 	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+	<!-- T134 - GO QUYEN DOC MA QUANG CAO KHOI BAN KHAI BAO TONG HOP.
+	     Vi sao: quang cao da tat han tu 08/12/2026 (AdManager.ADS_MASTER_ENABLED = false),
+	     ca hai cho goi MobileAds.initialize deu bi chan nen SDK quang cao khong bao gio
+	     khoi tao. Nhung thu vien play-services-ads:24.8.0 van con trong build.gradle, va
+	     play-services-ads-api tu khai bon quyen duoi day, nen chung van chui vao ban khai
+	     bao tong hop. Google Play doc QUYEN TRONG TEP, khong doc co trong ma: de nguyen
+	     thi to khai "An toan du lieu" (muc advertising ID) se lech voi ban dung, va khai
+	     lech muc nay la bi GO APP khoi store.
+	     Quyen com.google.android.gms.permission.AD_ID con duoc play-services-ads-identifier
+	     keo theo, ma thu vien do lai do CA play-services-ads VA RevenueCat purchases:8.0.0
+	     keo vao - nen khong the bo quyen nay bang cach go thu vien quang cao. Phai go o day.
+	     App khong co doan ma nao tu doc ma quang cao (khong goi AdvertisingIdClient, khong
+	     goi collectDeviceIdentifiers cua RevenueCat), nen go di khong hong gi.
+	     Hai quyen ACCESS_ADSERVICES_ATTRIBUTION va ACCESS_ADSERVICES_TOPICS (Privacy
+	     Sandbox) cung go: nguoi dung duy nhat cua chung la SDK quang cao, ma SDK do khong
+	     khoi tao. Chung thuoc muc bao ve "normal", thieu thi loi goi tra ve khong kha dung
+	     chu khong nem loi.
+	     Du an KHONG dung Firebase Analytics (khong co firebase-analytics trong
+	     releaseRuntimeClasspath). Crashlytics khong doc ma quang cao, nen bao su co van
+	     chay binh thuong sau khi go.
+	     *** CANH BAO CHO NGUOI LAM T84 (bat lai quang cao) ***
+	     Neu sau nay bat lai quang cao thi PHAI XOA BON DONG tools:node="remove" duoi day
+	     TRUOC, roi moi doi ADS_MASTER_ENABLED thanh true. Neu quen, quang cao se chay ma
+	     khong co ma dinh danh: khong nham duoc doi tuong, gia moi quang cao tut, doanh thu
+	     kem han. Dong thoi phai sua lai to khai "An toan du lieu" tren Play Console. -->
+	<uses-permission android:name="com.google.android.gms.permission.AD_ID"
+		tools:node="remove" />
+	<uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID"
+		tools:node="remove" />
+	<uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION"
+		tools:node="remove" />
+	<uses-permission android:name="android.permission.ACCESS_ADSERVICES_TOPICS"
+		tools:node="remove" />
+
 	<application
 		android:name="app.chickenguitar.android.application.TGApplication"
 		android:allowBackup="false"
