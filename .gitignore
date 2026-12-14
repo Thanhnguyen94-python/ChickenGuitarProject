@@ -37,3 +37,10 @@ keystore.properties
 
 # Anh chup man hinh khi tu kiem chung tren may that - khong thuoc ma nguon.
 _verify-*/
+
+# So tay noi bo cua chu du an - KHONG dua len kho cong khai.
+# Cac tep nay van nam tren o dia va van duoc dung binh thuong,
+# chi la git khong theo doi chung nua. Go khoi kho ngay 14/12/2026.
+docs/
+CLAUDE.md
+.claude/

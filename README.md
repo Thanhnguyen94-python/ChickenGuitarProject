@@ -68,7 +68,6 @@ mật phía máy chủ, không dựa vào việc giấu các chuỗi này.
 | `common/` | Phần lõi không phụ thuộc nền tảng: mô hình bản nhạc, đọc/ghi tệp, bộ phát MIDI |
 | `android/ChickenGuitar-android/` | Giao diện Android |
 | `android/build-scripts/` | Cấu hình Gradle, module đóng gói APK/AAB |
-| `docs/` | Tài liệu nội bộ của dự án (tiếng Việt) |
 
 ## Định dạng tệp đọc/ghi được
 
