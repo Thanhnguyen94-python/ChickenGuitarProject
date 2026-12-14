@@ -124,7 +124,18 @@ public class TGPlayDeckView extends View implements TGModeListener {
 	private static final long GROOVE_SPIN_MS = 3400L;
 	/** Chu ky dap bi kep trong khoang nay: nhanh hon thi nhay, cham hon thi nhu treo. */
 	private static final long BEAT_MIN_MS = 200L;
-	private static final long BEAT_MAX_MS = 2000L;
+	/**
+	 * T126b: 3000 chu KHONG phai 2000. Tran nay sinh ra de dia khong trong nhu
+	 * dang treo, nhung dap SAI NHIP con te hon dap cham - nguoi ta nhin dia de
+	 * dem phach, dap lech la dem lech. Ma o nhip ghep nhan chu ky mot phach len
+	 * 1.5 lan (6/8 dap theo dotted-quarter) con nhip cat nhan len 2 lan (2/2 dap
+	 * theo not trang), nen cai tran nao cung keo HAI loai nhip do vao vung sai
+	 * nhip som hon 4/4. O 2000ms, 2/2 cham tran ngay tu tempo not den 60 o toc do
+	 * 100% - toc do cuc thuong. O 3000ms thi 2/2 phai xuong tempo <= 40 va 6/8
+	 * phai xuong bpm hieu dung <= 30 (dotted-quarter = 20) moi cham, deu la
+	 * ngoai vung ai do choi that.
+	 */
+	private static final long BEAT_MAX_MS = 3000L;
 	/** Phan dau chu ky danh cho cu phong: 18%, phan con lai dung yen. */
 	private static final float BEAT_ATTACK = 0.18f;
 	private static final float BEAT_SCALE = 0.085f;
@@ -1088,8 +1099,10 @@ public class TGPlayDeckView extends View implements TGModeListener {
 	 * Chu ky mot PHACH theo tempo + o nhip cua O NHIP DANG TRO va thanh toc do.
 	 *
 	 * <p>Khoang kep {@code BEAT_MIN_MS}/{@code BEAT_MAX_MS} ap SAU CUNG. Luu y:
-	 * nhip ghep nhan chu ky len 1.5 lan nen cham tran 2000ms som hon - 6/8 cham
-	 * tran khi {@code songTempo * speedPercent / 100 <= 45} (xem bao cao T126).
+	 * nhip ghep nhan chu ky len 1.5 lan nen cham tran 3000ms som hon 4/4 - 6/8
+	 * cham tran khi {@code songTempo * speedPercent / 100 <= 30}, con nhip cat
+	 * 2/2 (nhan 2 lan) cham tran khi bpm hieu dung {@code <= 40}; 4/4 phai xuong
+	 * {@code <= 20} (xem bao cao T126b).
 	 */
 	private long beatPeriodMs() {
 		float bpm = ((this.songTempo * this.speedPercent) / 100f);
