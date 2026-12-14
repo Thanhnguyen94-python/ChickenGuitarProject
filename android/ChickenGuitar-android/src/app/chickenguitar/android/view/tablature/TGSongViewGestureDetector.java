@@ -360,7 +360,10 @@ public class TGSongViewGestureDetector extends GestureDetector.SimpleOnGestureLi
 		// (che do Xem, cham trung not da co, cham ra ngoai khuon nhac) thi
 		// tapNoteController tra false va duong cu chay nguyen nhu truoc.
 		// Quyet dinh nam GON trong TGTapNoteController, khong rai ra day.
-		if( this.songView.getController().getTapNoteController().tap(e.getX(), e.getY()) ) {
+		// T124: dang go loi thi cu cham CHI dich con tro. Chen not o day la chen
+		// mot not khong ai yeu cau giua luc nguoi dung dang danh van loi bai hat.
+		if(!this.songView.isLyricTypingActive()
+				&& this.songView.getController().getTapNoteController().tap(e.getX(), e.getY()) ) {
 			// TGDropNoteAction tu dua con tro ve dung not vua dat - goi
 			// moveToAxisPosition nua la dich con tro hai lan.
 			return true;

@@ -1073,6 +1073,19 @@ public class TGSongView extends View {
 		return Math.min(obstructed, (height * 0.75f));
 	}
 
+	/**
+	 * Dang o che do go loi (T124) khong.
+	 *
+	 * <p>Lop cu chi hoi ham nay de KHONG chen not khi cham vao ban nhac: o che do
+	 * go loi, mot cu cham la "chon not de go chu vao", y nhu cham vao mot chu
+	 * trong trang van ban. Neu khong hoi thi cham vao cho trong se chen luon mot
+	 * not moi (T69) - nguoi dang viet loi khong he yeu cau mot not nao.
+	 */
+	public boolean isLyricTypingActive() {
+		TGLyricBarView bar = this.findLyricBar();
+		return (bar != null && bar.isActive());
+	}
+
 	/** Tim mot lan roi nho lai - y nhu {@link #findPlayDeck}. */
 	private TGLyricBarView findLyricBar() {
 		if( this.lyricBar == null ) {
