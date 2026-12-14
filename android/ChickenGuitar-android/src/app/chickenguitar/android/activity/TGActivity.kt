@@ -22,6 +22,7 @@ import app.chickenguitar.graphics.control.TGLayout
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.OnBackPressedCallback
 import app.chickenguitar.action.TGActionManager
+import app.chickenguitar.android.view.tablature.TGLyricBarView
 import app.chickenguitar.android.R
 import app.chickenguitar.android.util.addClickEffect
 import app.chickenguitar.android.view.metronom.TGMetronomeManager
@@ -634,6 +635,15 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
      * vi cu: `super` roi `callBackAction()` - do la duong thoat app, khong doi.
      */
     override fun onBackPressed() {
+        // T124: dang go loi thi Quay lai chi THOAT che do go, khong quay trang.
+        // Phai chan o DAY tren may cu: `super.onBackPressed()` ben duoi danh
+        // thuc OnBackPressedDispatcher, tuc la callback cua chinh thanh go loi
+        // se chay - roi `callBackAction()` ngay sau do van chay tiep va day
+        // nguoi dung ra khoi app. Tren Android 16 thi ham nay khong duoc goi,
+        // va duong song la callback cua thanh go (TGLyricBarView).
+        if (stopLyricBarIfActive()) {
+            return
+        }
         if (navigationManager.hasPreviousFragment()) {
             callBackAction()
             return
@@ -1316,6 +1326,16 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
      * (`callOpenFragment` dung `processOnNewThread()`), con `isEnabled` thi bat
      * buoc dat tren luong giao dien.
      */
+    /** @return true neu vua thoat che do go loi (T124), tuc la da xu ly xong. */
+    private fun stopLyricBarIfActive(): Boolean {
+        val bar = findViewById<View>(R.id.tgLyricBar)
+        if (bar is TGLyricBarView && bar.isActive) {
+            bar.stop()
+            return true
+        }
+        return false
+    }
+
     fun syncBackPressedCallback() {
         val callback = backPressedCallback ?: return
         runOnUiThread {

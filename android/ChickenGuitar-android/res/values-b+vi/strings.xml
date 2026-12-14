@@ -834,6 +834,12 @@
 	<string name="ctxgrid_track_up">Lên trên</string>
 	<string name="ctxgrid_track_down">Xuống dưới</string>
 	<string name="ctxgrid_lyrics">Lời nhạc</string>
+	<string name="ctxgrid_lyric_typing">Gõ lời</string>
+	<!-- T124 - thanh go loi bam tren mep ban phim -->
+	<string name="lyric_bar_hint">Chữ của nốt này</string>
+	<string name="lyric_bar_done">Xong</string>
+	<string name="lyric_bar_position">Ô nhịp %1$d · nốt %2$d</string>
+	<string name="lyric_bar_no_slot">Nốt này không mang được chữ</string>
 	<string name="ctxgrid_measure_copy">Sao chép</string>
 	<string name="ctxgrid_measure_paste">Dán</string>
 	<string name="ctxgrid_measure_add">Thêm ô nhịp</string>

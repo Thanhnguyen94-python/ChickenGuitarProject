@@ -19,6 +19,8 @@ import app.chickenguitar.android.action.TGActionProcessorListener;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.application.TGApplicationUtil;
 import app.chickenguitar.android.view.dialog.chord.TGChordDialogController;
+import app.chickenguitar.android.view.tablature.TGLyricBarView;
+import app.chickenguitar.android.view.tablature.TGSongViewController;
 import app.chickenguitar.android.view.menu.GridMenuItem;
 import app.chickenguitar.document.TGDocumentContextAttributes;
 import app.chickenguitar.song.models.TGVelocities;
@@ -248,6 +250,20 @@ public class TGToolsPaneView extends LinearLayout {
 	private static final String ACTION_CHORD_DIALOG = TGChordDialogController.class.getName();
 
 	/**
+	 * O "Go loi" (T124) - o thu HAI cua bang nay khong chay bang mot action.
+	 *
+	 * <p>No khong LAM mot viec, no BAT MOT CHE DO: thanh go hien ra tren mep ban
+	 * phim va o day cho toi khi nguoi dung bam Xong. Khong co action nao dien ta
+	 * duoc viec do (mot action chay mot phat roi het), nen o nay mang mot TEN DANH
+	 * DAU y nhu {@link #ACTION_CHORD_DIALOG} va {@link #bind} di duong rieng.
+	 *
+	 * <p>O {@code cg_lyrics} cu (dan ca bai qua hop thoai) GIU NGUYEN ngay ben
+	 * canh - chu du an chot 29/11. Hai duong ghi vao CUNG mot chuoi loi nen khong
+	 * the lech nhau.
+	 */
+	private static final String ACTION_LYRIC_BAR = TGLyricBarView.class.getName();
+
+	/**
 	 * HANG 1 - "Sua not dang chon": moi lenh doi mot thuoc tinh cua not/phach
 	 * dang o duoi con tro.
 	 *
@@ -333,6 +349,9 @@ public class TGToolsPaneView extends LinearLayout {
 		// ghi chu o ACTION_CHORD_DIALOG.
 		new GridMenuItem(R.drawable.cg_chord, R.string.ctxgrid_chord, ACTION_CHORD_DIALOG),
 		new GridMenuItem(R.drawable.cg_lyrics, R.string.ctxgrid_lyrics, TGOpenLyricsDialogAction.NAME),
+		// T124 - go tung chu ngay tren ban nhac. Dat canh o dan ca bai o tren:
+		// hai duong vao cua cung mot viec, nguoi dung phai thay ca hai cung luc.
+		new GridMenuItem(R.drawable.cg_lyric_type, R.string.ctxgrid_lyric_typing, ACTION_LYRIC_BAR),
 		new GridMenuItem(R.drawable.cg_text, R.string.ctxgrid_text, TGOpenTextDialogAction.NAME),
 		new GridMenuItem(0, R.string.compose_tool_move_beats_left, TGMoveBeatsLeftAction.NAME),
 		new GridMenuItem(0, R.string.compose_tool_move_beats_right, TGMoveBeatsRightAction.NAME),
@@ -653,6 +672,23 @@ public class TGToolsPaneView extends LinearLayout {
 	 * san, nen no ghi de duoc gia tri theo con tro.
 	 */
 	private void bind(View cell, GridMenuItem item) {
+		if( ACTION_LYRIC_BAR.equals(item.getActionName()) ) {
+			// T124 - bat che do go loi. Khong di qua TGActionProcessor: khong co
+			// action nao o day, va mot action thi post-execution listener
+			// TGHideSoftInputListener se dong ngay cai ban phim vua mo.
+			final TGActivity activity = (TGActivity) this.getContext();
+			cell.setOnClickListener(new OnClickListener() {
+				@Override
+				public void onClick(View view) {
+					View found = activity.findViewById(R.id.tgLyricBar);
+					if( found instanceof TGLyricBarView ) {
+						((TGLyricBarView) found).start(
+							TGSongViewController.getInstance(activity.findContext()));
+					}
+				}
+			});
+			return;
+		}
 		if( ACTION_CHORD_DIALOG.equals(item.getActionName()) ) {
 			// Hop am khong co action - xem ghi chu o ACTION_CHORD_DIALOG. Mot
 			// controller MOI cho moi lan bam: controller giu tham chieu toi cac

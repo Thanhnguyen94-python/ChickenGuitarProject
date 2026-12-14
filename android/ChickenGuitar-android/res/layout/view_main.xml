@@ -85,6 +85,25 @@
         <include layout="@layout/view_compose_window" />
 
         <!--
+          Thanh GO LOI (T124). Bam sat mep tren ban phim mem: tu hoi inset cua
+          ban phim roi tu nang minh len bang translationY - xem ghi chu trong
+          TGLyricBarView. An (GONE) cho toi khi nguoi dung bam o "Go loi".
+
+          Khai SAU cua so soan nhac (thu tu khai bao = thu tu xep lop) de no nam
+          TREN cua so do: luc dang go thi thanh nay la thu duy nhat phai cham toi.
+          Khong khai sau chip che do: chip nam o goc tren PHAI, khong de len nhau.
+
+          match_parent be ngang: khi hien thi thi ca dai man hinh ngay tren ban
+          phim la cua no, khong co gi khac o do de phai nhuong cu cham.
+        -->
+        <app.chickenguitar.android.view.tablature.TGLyricBarView
+            android:id="@+id/tgLyricBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:visibility="gone" />
+
+        <!--
           Chip che do (T24) nam TREN CUNG, de len ban nhac. Phai la phan tu cuoi
           trong FrameLayout de khong bi cua so soan nhac phu kin. Khong dat thanh
           mot thanh rieng: no chi cao 38dp va de len, khong an cho ve ban nhac.

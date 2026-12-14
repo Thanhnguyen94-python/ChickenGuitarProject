@@ -1,0 +1,40 @@
+<!--
+  T124 - o "Go loi" cua hang "Them vao ban nhac".
+
+  Khac han `cg_lyrics` (hop thoai dan ca bai): hinh nay la MOT dong loi dang
+  duoc go, co con tro nhap nhay o cuoi - de nguoi dung phan biet "dan ca bai"
+  voi "go tung chu tren ban nhac" ma khong phai doc nhan.
+
+  Mot mau #000000 nhu moi icon cua luoi cong cu (T60): TGToolsPaneView to lai
+  bang mau chu cua o, neu khong thi o che do TOI hinh gan nhu mat (BAY 41).
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <!-- Not nhac: dau not + duoi -->
+  <path
+      android:pathData="M8.2,2.8h1.5v7.9h-1.5z"
+      android:fillColor="#000000"/>
+  <path
+      android:pathData="M6.6,8.6m-2.5,0a2.5,2.5 0 1,0 5,0a2.5,2.5 0 1,0 -5,0z"
+      android:fillColor="#000000"/>
+  <!-- Hai dong loi dang nam duoi not -->
+  <path
+      android:pathData="M2.8,14.4h12.4v1.7h-12.4z"
+      android:fillColor="#000000"/>
+  <path
+      android:pathData="M2.8,18.1h8.6v1.7h-8.6z"
+      android:fillColor="#000000"/>
+  <!-- Con tro nhap lieu o cuoi dong -->
+  <path
+      android:pathData="M17.6,12.6h1.6v8.8h-1.6z"
+      android:fillColor="#000000"/>
+  <path
+      android:pathData="M15.6,12.6h5.6v1.4h-5.6z"
+      android:fillColor="#000000"/>
+  <path
+      android:pathData="M15.6,20.0h5.6v1.4h-5.6z"
+      android:fillColor="#000000"/>
+</vector>

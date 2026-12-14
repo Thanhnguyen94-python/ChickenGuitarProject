@@ -118,6 +118,7 @@ public class TGSongView extends View {
 	private final UIRectangle unobstructed = new UIRectangle();
 	/** T36a: thanh cong cu ngu canh cua vung chon. Tim mot lan roi nho lai. */
 	private TGSelectionToolbarView selectionToolbar;
+	private TGLyricBarView lyricBar;
 	/** Vung sang cua che do Phat, tinh san luc ve ban nhac. */
 	private boolean playFocusValid;
 	private float playFocusFrom;
@@ -831,6 +832,9 @@ public class TGSongView extends View {
 			// day. No tu bo qua khi khong co gi doi, nen khong sinh vong ve lai.
 			this.syncSelectionToolbar();
 
+			// T124 - thanh go loi doc con tro tu dung lan ve nay.
+			this.syncLyricBar();
+
 			// Vong ve lai LIEN TUC trong luc phat. Khong cho su kien "doi not" nua:
 			// su kien do chi den moi not mot lan (hon 600ms o tempo 90) nen ban nhac
 			// dung im roi giat. postInvalidateOnAnimation bam theo nhip quet man hinh
@@ -1042,12 +1046,67 @@ public class TGSongView extends View {
 	}
 
 	/**
+	 * Bao nhieu pixel o DAY khung nhin dang bi THANH GO LOI + ban phim mem che
+	 * mat (T124). Khong o che do go loi thi thanh an va ham tra 0.
+	 *
+	 * <p>Cong thang vao cung mot con so voi ban dieu khien che do Phat, nen moi
+	 * phep "not dang chon co nhin thay khong" va gia tri cuon toi da deu tu dung
+	 * theo - khong co duong tinh thu hai. Day la ly do thanh go loi la mot View
+	 * con cua {@code main_body} chu khong phai mot {@code PopupWindow}.
+	 *
+	 * <p><b>Vi sao chan o 3/4 khung nhin chu khong 1/2 nhu ban dieu khien.</b>
+	 * Ban phim mem + thanh go an gan het nua man hinh doc; chan o 1/2 nhu
+	 * {@link #getPlayDeckInset} thi khe con lai khong du de ke "not dang chon
+	 * phai nhin thay duoc", ma do la ca muc dich cua T124. Van phai co chan:
+	 * tru het 100% thi khung nhin bang 0 va phep cuon chia cho 0.
+	 */
+	private float getLyricBarInset() {
+		TGLyricBarView bar = this.findLyricBar();
+		if( bar == null ) {
+			return 0f;
+		}
+		float obstructed = bar.getObstructedHeight();
+		float height = this.getHeight();
+		if( obstructed <= 0f || height <= 0f ) {
+			return 0f;
+		}
+		return Math.min(obstructed, (height * 0.75f));
+	}
+
+	/** Tim mot lan roi nho lai - y nhu {@link #findPlayDeck}. */
+	private TGLyricBarView findLyricBar() {
+		if( this.lyricBar == null ) {
+			View root = this.getRootView();
+			if( root != null ) {
+				View found = root.findViewById(R.id.tgLyricBar);
+				if( found instanceof TGLyricBarView ) {
+					this.lyricBar = (TGLyricBarView) found;
+				}
+			}
+		}
+		return this.lyricBar;
+	}
+
+	/**
+	 * Thanh go loi (T124) phai biet con tro vua doi cho. Dong bo o DAY vi cung
+	 * mot ly do voi {@link #syncSelectionToolbar}: moi duong lam con tro dich
+	 * (cu cham, phim mui ten, hoan tac, dau cach) deu di qua vong ve nay. Thanh
+	 * tu bo qua khi khong o che do go loi va khi not khong doi.
+	 */
+	private void syncLyricBar() {
+		TGLyricBarView bar = this.findLyricBar();
+		if( bar != null ) {
+			bar.syncTo(this.controller);
+		}
+	}
+
+	/**
 	 * Khung nhin con NHIN THAY DUOC: {@code area} tru phan bi ban dieu khien
 	 * che (T55). Khong bi che thi tra ve chinh {@code area}, khong dung toi o
 	 * dem - de duong di thuong khong khac gi truoc.
 	 */
 	private UIRectangle unobstructedArea(UIRectangle area) {
-		float inset = this.getPlayDeckInset();
+		float inset = (this.getPlayDeckInset() + this.getLyricBarInset());
 		if (inset <= 0f || area == null) {
 			return area;
 		}

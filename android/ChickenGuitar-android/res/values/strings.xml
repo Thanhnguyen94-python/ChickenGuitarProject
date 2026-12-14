@@ -856,6 +856,12 @@
 	<string name="ctxgrid_track_up">Move up</string>
 	<string name="ctxgrid_track_down">Move down</string>
 	<string name="ctxgrid_lyrics">Lyrics</string>
+	<string name="ctxgrid_lyric_typing">Type lyrics</string>
+	<!-- T124 - thanh go loi bam tren mep ban phim -->
+	<string name="lyric_bar_hint">Word for this note</string>
+	<string name="lyric_bar_done">Done</string>
+	<string name="lyric_bar_position">Measure %1$d · note %2$d</string>
+	<string name="lyric_bar_no_slot">This note cannot carry a word</string>
 	<string name="ctxgrid_measure_copy">Copy</string>
 	<string name="ctxgrid_measure_paste">Paste</string>
 	<string name="ctxgrid_measure_add">Add measure</string>
