@@ -168,7 +168,32 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
         return super.onOptionsItemSelected(item)
     }
 
+    /**
+     * T125: ESC la duong thoat THU BA cua che do go loi (hai duong cu: nut
+     * "Xong" tren thanh go, va nut Quay lai cua may). May bang cua chu du an co
+     * ban phim cung gan lien nen tay luon o tren phim.
+     *
+     * Dat o DAY chu KHONG o [TGLyricBarView]: lop do co luat sat da "khong bat
+     * phim tho" (xem javadoc cua no) vi bo go Telex phai giu duoc
+     * `InputConnection` moi sua lai duoc chu vua go (mai + x -> mai nga).
+     * `Activity.onKeyDown` chay NGOAI han o nhap chu - no chi duoc goi khi o chu
+     * da tra ve `false` - nen khong dung gi toi `InputConnection`.
+     *
+     * Khong o che do go loi thi [stopLyricBarIfActive] tra ve `false` va ESC
+     * chay tiep xuong `shortcutManager` nhu cu (`TGBackAction`) - khong nuot oan.
+     *
+     * CHUA CHUNG MINH DUOC (xem bao cao T125): tu Android 15,
+     * `TextView.doKeyDown` co mot nhanh `KEYCODE_ESCAPE` khoa sau co
+     * `com.android.text.flags.escape_clears_focus`. Co do bat thi cu ESC DAU
+     * TIEN bi chinh o chu nuot (no tu bo tieu diem + an ban phim) va khong toi
+     * day; cu THU HAI moi toi (luc do o chu khong con tieu diem) va thoat che do
+     * go. Truong hop xau nhat la phai bam hai cai, khong bao gio la phim chet
+     * va khong bao gio chay nham hanh dong khac.
+     */
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_ESCAPE && stopLyricBarIfActive()) {
+            return true
+        }
         if (shortcutManager.handleKeyDown(keyCode, event)) {
             return true
         }
