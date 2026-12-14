@@ -6,8 +6,18 @@
     android:orientation="vertical"
     android:padding="8dp"
     android:gravity="center"
+    android:clickable="true"
+    android:focusable="true"
     android:background="?attr/selectableItemBackground">
 
+    <!--
+      HINH KHONG duoc nhan cham. Truoc day no co `clickable`/`focusable`, ma
+      listener lai gan o O CHA (`TGDivisionTypeDialogController`) - anh nuot cu
+      cham roi khong truyen len, nen bam dung giua hinh thi KHONG an, phai bam
+      vao chu moi an. Do tren Galaxy Tab S10 FE. Vung cham phai la ca o.
+      `importantForAccessibility="no"` de TalkBack doc contentDescription cua o
+      cha ("Lien hai 2:3") thay vi doc rieng mot cai anh khong ten.
+    -->
     <ImageView
         android:id="@+id/icon"
         android:background="@drawable/rounded_dialog_bg_16dp_20per"
@@ -15,8 +25,7 @@
         android:layout_height="75dp"
         android:padding="4dp"
         android:scaleType="fitCenter"
-        android:clickable="true"
-        android:focusable="true"
+        android:importantForAccessibility="no"
         app:tint="?attr/colorOnSurface" />
 
     <!--
