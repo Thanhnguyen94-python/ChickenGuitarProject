@@ -169,31 +169,60 @@ class TGActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResul
     }
 
     /**
-     * T125: ESC la duong thoat THU BA cua che do go loi (hai duong cu: nut
+     * T125b: ESC la duong thoat THU BA cua che do go loi (hai duong cu: nut
      * "Xong" tren thanh go, va nut Quay lai cua may). May bang cua chu du an co
-     * ban phim cung gan lien nen tay luon o tren phim.
+     * ban phim cung gan lien nen tay luon o tren phim. Phai thoat bang MOT cai
+     * bam, ke ca khi o nhap chu dang giu tieu diem.
+     *
+     * VI SAO o `dispatchKeyEvent` chu khong o `onKeyDown` (T125 dat nham cho,
+     * da do tren may that): tren may chu du an (Android 16) co
+     * `com.android.text.flags.escape_clears_focus` DANG BAT, nen
+     * `TextView.doKeyDown` co nhanh `KEYCODE_ESCAPE` tu bo tieu diem + an ban
+     * phim roi NUOT luon su kien. `Activity.onKeyDown` chi chay SAU khi cay view
+     * tra `false`, nen cu ESC thu nhat khong bao gio toi noi - phai bam hai cai.
+     * Do duoc: cai thu nhat chi lam gach chan doi tu CAM sang XAM (mat tieu
+     * diem), thanh go van con; cai thu hai moi thoat.
+     *
+     * `Activity.dispatchKeyEvent` thi chay TRUOC ca cay view. Duong di that
+     * trong ma nguon Android (android-36.1):
+     * `ViewRootImpl.ViewPostImeInputStage.processKeyEvent` ->
+     * `mView.dispatchKeyEvent` (= `DecorView.dispatchKeyEvent`) ->
+     * `Window.Callback.dispatchKeyEvent` (= Activity nay) ->
+     * `win.superDispatchKeyEvent` -> cay view -> o nhap chu. Nen chan o day la
+     * chan truoc khi o chu kip nuot.
      *
      * Dat o DAY chu KHONG o [TGLyricBarView]: lop do co luat sat da "khong bat
      * phim tho" (xem javadoc cua no) vi bo go Telex phai giu duoc
      * `InputConnection` moi sua lai duoc chu vua go (mai + x -> mai nga).
-     * `Activity.onKeyDown` chay NGOAI han o nhap chu - no chi duoc goi khi o chu
-     * da tra ve `false` - nen khong dung gi toi `InputConnection`.
+     * `dispatchKeyEvent` cua Activity nam NGOAI cay view, khong dung gi toi
+     * `InputConnection`.
      *
-     * Khong o che do go loi thi [stopLyricBarIfActive] tra ve `false` va ESC
-     * chay tiep xuong `shortcutManager` nhu cu (`TGBackAction`) - khong nuot oan.
+     * KHONG lam hong ban phim: dieu kien chi lot dung ESCAPE + `ACTION_DOWN`
+     * khi DANG go loi; moi phim khac (chu, dau cach, Ctrl+S, Ctrl+Z...) roi
+     * thang xuong `super.dispatchKeyEvent`, va day chuyen
+     * `super.dispatchKeyEvent` -> `Activity.onKeyDown` -> [shortcutManager] van
+     * nguyen. `ACTION_UP` cua ESC cung di tiep xuong `super` nhu thuong, va da
+     * soat ca ba cho no co the roi vao: `TextView.onKeyUp` khong he co nhanh
+     * `KEYCODE_ESCAPE`; `PhoneWindow.onKeyUp` chi lo phim am luong / phat nhac;
+     * `Activity.onKeyUp` co nhanh ESCAPE nhung doi `event.isTracking()`, ma
+     * tracking chi bat dau o `Activity.onKeyDown` - cho ma cu DOWN khong con toi
+     * nua - nen no tra `false`. Khong ai nhan oan mot cu UP le.
      *
-     * CHUA CHUNG MINH DUOC (xem bao cao T125): tu Android 15,
-     * `TextView.doKeyDown` co mot nhanh `KEYCODE_ESCAPE` khoa sau co
-     * `com.android.text.flags.escape_clears_focus`. Co do bat thi cu ESC DAU
-     * TIEN bi chinh o chu nuot (no tu bo tieu diem + an ban phim) va khong toi
-     * day; cu THU HAI moi toi (luc do o chu khong con tieu diem) va thoat che do
-     * go. Truong hop xau nhat la phai bam hai cai, khong bao gio la phim chet
-     * va khong bao gio chay nham hanh dong khac.
+     * Khong o che do go loi thi [stopLyricBarIfActive] tra ve `false`, `&&`
+     * chap mach, va ESC chay tiep xuong `shortcutManager` nhu cu
+     * (`TGBackAction`) - khong nuot oan.
      */
-    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
-        if (keyCode == KeyEvent.KEYCODE_ESCAPE && stopLyricBarIfActive()) {
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.keyCode == KeyEvent.KEYCODE_ESCAPE
+            && event.action == KeyEvent.ACTION_DOWN
+            && stopLyricBarIfActive()
+        ) {
             return true
         }
+        return super.dispatchKeyEvent(event)
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         if (shortcutManager.handleKeyDown(keyCode, event)) {
             return true
         }
