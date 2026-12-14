@@ -10,6 +10,57 @@ File này do Claude (vai điều phối) giữ. Agent làm nhiệm vụ **không
 
 ---
 
+## QĐ5 — Gõ lời ngay trên bản nhạc: thanh gõ cố định trên bàn phím (14/12/2026)
+
+**Vấn đề.** Muốn viết lời phải mở hộp thoại Lời nhạc, gõ cả bài vào một ô chữ
+mù, bấm OK rồi mới biết chữ nào rơi vào nốt nào. Chủ dự án giao 29/11: phải gõ
+được lời ngay trên bản nhạc, chọn nốt rồi gõ, dấu cách nhảy sang nốt kế.
+
+**Cách lời nhạc đang được lưu (đo trong mã, không suy diễn).**
+- `TGLyric` giữ **một chuỗi chữ cho cả bè**, cộng `from` = số ô nhịp bắt đầu.
+  **Không có ô chữ riêng cho từng nốt.**
+- `getLyricBeats()` cắt chuỗi đó bằng **dấu cách** (`REGEX = " "`, sau khi đổi
+  `\n`/`\r` thành dấu cách). Kết quả được **nhớ lại**, chỉ xoá khi
+  `TGLyricImpl.update()` chạy (tức khi lời hoặc `from` đổi).
+- `TGMeasureImpl.getLyricsByBeat()` (dòng 336-375) rải chữ thứ N vào **nốt thật
+  thứ N** tính từ ô nhịp `from`: **bỏ qua dấu lặng** (`isRestBeat()`) và **bỏ qua
+  nốt bị nối** (`lyric.isTiedBeat(beat)`).
+- Hộp thoại cũ ghi nguyên chuỗi qua `TGSetTrackLyricsAction`
+  (`TGLyricsDialogController.java:73-76`).
+
+**Bốn hệ quả bắt buộc của cách lưu này:**
+1. Dấu cách **luôn luôn** có nghĩa "xong chữ này, sang nốt sau" — một chữ không
+   được chứa dấu cách.
+2. Con trỏ phải nhảy tới **nốt thật** kế tiếp, không phải ô kế tiếp.
+3. Một từ ngân qua nhiều nốt nối chỉ tốn **một** chữ — đúng như hát.
+4. **Xoá hẳn một chữ ở giữa làm mọi chữ phía sau dồn lên một nốt.** Nên ô trống
+   phải giữ bằng một chữ giữ chỗ, không được để mất.
+
+**Đã chọn: phương án B — thanh gõ cố định ngay trên bàn phím.**
+Một thanh nằm sát mép trên bàn phím mềm, chứa **một ô nhập chữ thật**
+(`EditText`) hiện chữ của nốt đang chọn. Bản nhạc tự cuộn để nốt đang chọn luôn
+nhìn thấy. Chạm vào nốt để chọn; **dấu cách = ghi chữ và nhảy sang nốt thật kế
+tiếp**.
+
+**Đã loại: phương án A — ô gõ dính ngay dưới nốt.** Sát ý "viết lên bản nhạc"
+hơn, nhưng ô phải bay theo nốt: thêm một chỗ để sai, và ở mép màn hình thì ô bị
+đẩy lệch hoặc bị bàn phím che.
+
+**Rủi ro số 1: gõ tiếng Việt.** Bộ gõ Telex phải được quyền **sửa lại chữ vừa
+gõ** (`mai` + `x` → `mãi`). Chặn phím thô là chữ ra không dấu. Nên **bắt buộc
+dùng một `EditText` thật và để nó giữ `InputConnection`** — không được tự bắt
+phím. App đã có sẵn một lỗi mất dấu khi nhập `.gp5`, không đẻ thêm cái thứ hai.
+
+**Hệ quả phải chấp nhận.**
+- Hiện **không có** `EditText` hay `InputMethodManager` nào trong `view/compose/`
+  và `view/tablature/` — đây là vùng đất mới, không có mẫu sẵn để chép.
+- **Giữ nguyên hộp thoại Lời nhạc** (chủ dự án chốt 29/11). Hai đường ghi vào
+  **cùng một chuỗi** nên tự khớp nhau, không sinh luật thứ hai.
+- **Không** tự cắt từ theo gạch nối. **Không** đụng vào lỗi mất 4 dòng lời khi
+  nhập `.gp5`.
+
+Trang mẫu đã chốt: https://claude.ai/artifact/Fvgdf4fb9XTcFi7JDtdCd1
+
 ## QĐ4 — Liên âm: vẽ lại bằng nốt nhạc, thêm liên hai, đưa liên 3 ra hàng trường độ (11/12/2026)
 
 **Vấn đề.** Chủ dự án: *"cửa sổ chọn liên âm (tuplet) hiện tại phiên bản cũ do tôi
