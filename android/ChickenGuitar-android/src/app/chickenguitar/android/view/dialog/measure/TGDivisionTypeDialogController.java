@@ -7,8 +7,8 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
-import android.widget.TextView;
 
+import androidx.appcompat.widget.TooltipCompat;
 import androidx.gridlayout.widget.GridLayout;
 
 import app.chickenguitar.android.R;
@@ -41,19 +41,20 @@ public class TGDivisionTypeDialogController implements TGDialogController {
         for (TGDivisionType dt : divisionTypes) {
             View cell = inflater.inflate(R.layout.grid_division_item, grid, false);
             ImageView icon = cell.findViewById(R.id.icon);
-            TextView name = cell.findViewById(R.id.division_name);
-            TextView label = cell.findViewById(R.id.label);
 
             int iconResId = getTupletIconResId(activity, dt.getEnters());
             icon.setImageResource(iconResId);
 
+            // O chi con HINH, khong con chu (chu du an chot cho gon). Ten cua o
+            // phai di duong khac, neu khong o thanh cam: `contentDescription`
+            // cho trinh doc man hinh, `TooltipCompat` cho cu nhan giu. Dung
+            // cung mot chuoi, cung mot cach voi cac nut trong cua so soan.
             String nameText = getDivisionTypeName(activity, dt.getEnters());
-            name.setText(nameText);
-
             String labelText = dt.getEnters() + ":" + dt.getTimes();
-            label.setText(labelText);
+            String cellText = (nameText.length() > 0 ? nameText + " " + labelText : labelText);
 
-            cell.setContentDescription(nameText + " " + labelText);
+            cell.setContentDescription(cellText);
+            TooltipCompat.setTooltipText(cell, cellText);
 
             cell.setOnClickListener(v -> {
                 TGActionProcessor processor = new TGActionProcessor(activity.findContext(), TGSetDivisionTypeDurationAction.NAME);

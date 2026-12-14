@@ -29,26 +29,12 @@
         app:tint="?attr/colorOnSurface" />
 
     <!--
-      QD4 - O co HAI dong: tren la TEN ("Lien ba"), duoi la TI LE ("3:2").
-      Chi mot con so 3:2 thi nguoi khong doc nhac khong biet no la gi; chi mot
-      cai ten thi nguoi doc nhac khong biet no muon may not. Phai co ca hai.
+      KHONG co chu duoi hinh - chu du an chot "chi giu hinh, cho gon" sau khi
+      xem ban that. Ten cua o van noi ra duoc bang HAI duong, dat trong
+      `TGDivisionTypeDialogController`: `contentDescription` cho trinh doc man
+      hinh, va `TooltipCompat` cho cu nhan giu. Bo chu thi ca o chi con mot
+      hinh 75dp co dinh, nen moi o deu dung 91x91dp - hang cot deu nhau hon
+      luc con chu (truoc day o "Lien muoi mot" cao va rong hon o "Lien ba").
     -->
-    <TextView
-        android:id="@+id/division_name"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:maxWidth="88dp"
-        android:textSize="14sp"
-        android:textStyle="bold"
-        android:gravity="center"
-        android:layout_marginTop="4dp" />
-
-    <TextView
-        android:id="@+id/label"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textSize="12sp"
-        android:alpha="0.6"
-        android:gravity="center" />
 
 </LinearLayout>
