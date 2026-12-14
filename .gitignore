@@ -44,3 +44,6 @@ _verify-*/
 docs/
 CLAUDE.md
 .claude/
+
+# So cai git thu hai cua kho so tay rieng tu - KHONG bao gio len kho cong khai.
+.git-sotay/
