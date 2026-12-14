@@ -733,6 +733,8 @@
 	<string name="about_feedback_send">Send feedback</string>
 	<string name="about_footer">ChickenGuitar – Compose your own melody!</string>
 	<string name="about_credits">ChickenGuitar is built on the TuxGuitar open source project (LGPL-2.1). Thanks to the TuxGuitar developers for their work.</string>
+	<string name="about_source_code">ChickenGuitar is a fork of the TuxGuitar project, distributed under the GNU Lesser General Public License version 2.1 or later (LGPL-2.1-or-later). The complete corresponding source code of this app is available at:</string>
+	<string name="about_source_code_url">https://github.com/Thanhnguyen94-python/ChickenGuitarProject</string>
 
 	<!-- Shortcuts help dialog -->
 	<string name="shortcuts_header_key">Shortcut</string>

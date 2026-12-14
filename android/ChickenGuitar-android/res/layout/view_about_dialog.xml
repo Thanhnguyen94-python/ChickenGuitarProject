@@ -336,6 +336,48 @@
                 android:textColor="@color/about_text_muted"
                 android:textSize="11sp" />
 
+            <!--
+                Nghia vu LGPL-2.1-or-later: nguoi cai app phai LAY DUOC ma nguon,
+                nen dia chi kho phai nam ngay trong app, khong phai chi o store.
+            -->
+            <TextView
+                android:id="@+id/about_source_code"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:layout_marginTop="10dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="@string/about_source_code"
+                android:textColor="@color/about_text_muted"
+                android:textSize="11sp" />
+
+            <!--
+                autoLink tu dung URLSpan + LinkMovementMethod nen khong can
+                Intent thu cong. NHUNG autoLink BO QUA android:textColor va ve
+                chu bang textColorLink cua theme (T101-B), nen phai dat
+                textColorLink thang o day de mau khong thoat khoi bang mau
+                go/ho phach cua du an. ?attr/colorSecondary tu doi theo
+                values-night/ - giong ba hang lien ket phia tren.
+                TextView nay KHONG nam trong hang clickable nao, nen khong co
+                cha nao cuop su kien cham cua URLSpan.
+            -->
+            <TextView
+                android:id="@+id/about_source_code_url"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="8dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:minHeight="48dp"
+                android:autoLink="web"
+                android:linksClickable="true"
+                android:text="@string/about_source_code_url"
+                android:textColorLink="?attr/colorSecondary"
+                android:textSize="11sp" />
+
         </LinearLayout>
     </ScrollView>
 
