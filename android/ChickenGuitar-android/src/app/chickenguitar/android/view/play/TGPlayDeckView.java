@@ -36,7 +36,9 @@ import app.chickenguitar.android.view.dialog.viewoptions.TGViewOptionsPrefs;
 import app.chickenguitar.android.view.tablature.TGSongView;
 import app.chickenguitar.player.base.MidiPlayer;
 import app.chickenguitar.player.base.MidiPlayerMode;
+import app.chickenguitar.song.models.TGDuration;
 import app.chickenguitar.song.models.TGMeasureHeader;
+import app.chickenguitar.song.models.TGTimeSignature;
 import app.chickenguitar.util.TGContext;
 
 /**
@@ -184,9 +186,21 @@ public class TGPlayDeckView extends View implements TGModeListener {
 	 * khung hinh ve ra.
 	 */
 	private ValueAnimator beatAnimator;
-	/** Chu ky dap dang chay (ms). Doi tempo/toc do thi dat lai moc. */
+	/** Chu ky dap dang chay (ms). Doi tempo/toc do/o nhip thi dat lai moc. */
 	private long beatPeriodMs;
 	private long beatAnchorMs;
+	/**
+	 * T126: do dai MOT PHACH cua o nhip dang tro, do bang don vi "not den".
+	 *
+	 * <p>Tempo trong ban nhac la so NOT DEN moi phut, nhung dia phai dap theo
+	 * PHACH chu khong phai theo not den. Hai cai do chi trung nhau o nhip co mau
+	 * so 4 (4/4, 3/4, 2/4...). Nhip ghep 6/8 co cam giac nhac la 2 phach, moi
+	 * phach mot not den co cham doi = 1.5 not den; nhip cat 2/2 co 2 phach, moi
+	 * phach mot not trang = 2.0 not den.
+	 *
+	 * <p>Du phong 4/4 (= 1.0) cho ban nhac moi hoac ban nhac doc loi.
+	 */
+	private float beatInQuarters = 1f;
 
 	private final Runnable commitLoopTask = new Runnable() {
 		public void run() {
@@ -1037,13 +1051,56 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		});
 	}
 
-	/** Chu ky mot nhip theo tempo cua O NHIP DANG TRO va thanh toc do. */
+	/**
+	 * T126: do dai mot PHACH tinh ra don vi "not den", theo o nhip.
+	 *
+	 * <p>{@code quartersPerDenominator = TGDuration.QUARTER / denominator} - mau
+	 * so 8 cho 0.5, mau so 4 cho 1.0, mau so 2 cho 2.0.
+	 *
+	 * <p>Nhip GHEP (6/8, 9/8, 12/8) co mot phach = BA don vi mau so, tuc la mot
+	 * not co cham doi. Dieu kien: tu so chia het cho 3, tu so tu 6 tro len, va
+	 * mau so tu 8 tro len.
+	 * <ul>
+	 * <li>{@code numerator >= 6} de 3/8 KHONG bi coi la ghep: 3/8 duoc dem 3
+	 *     phach moc don. Mot so sach coi 3/8 nhanh la nhip ghep mot phach, nhung
+	 *     dap nhieu thi con dem duoc, dap it qua thi mat nhip.
+	 * <li>{@code denominator >= 8} de 6/4 KHONG bi coi la ghep - cung ly do an
+	 *     toan. (Nhac co dien thuong dem 6/4 la 2 phach; day la lua chon co y.)
+	 * </ul>
+	 *
+	 * <p>Nhip le (5/4, 7/8) khong gop duoc thanh nhom ba deu nen dap thang theo
+	 * mau so.
+	 */
+	private static float beatInQuarters(TGTimeSignature signature) {
+		int numerator = signature.getNumerator();
+		TGDuration denominator = signature.getDenominator();
+		int value = (denominator != null ? denominator.getValue() : TGDuration.QUARTER);
+		if( value <= 0 ) {
+			// Ban nhac hong: khong duoc chia cho 0, du phong mau so 4.
+			value = TGDuration.QUARTER;
+		}
+		float quartersPerDenominator = (TGDuration.QUARTER / (float) value);
+		boolean compound = ((numerator % 3) == 0 && numerator >= 6 && value >= TGDuration.EIGHTH);
+		return (compound ? (3f * quartersPerDenominator) : quartersPerDenominator);
+	}
+
+	/**
+	 * Chu ky mot PHACH theo tempo + o nhip cua O NHIP DANG TRO va thanh toc do.
+	 *
+	 * <p>Khoang kep {@code BEAT_MIN_MS}/{@code BEAT_MAX_MS} ap SAU CUNG. Luu y:
+	 * nhip ghep nhan chu ky len 1.5 lan nen cham tran 2000ms som hon - 6/8 cham
+	 * tran khi {@code songTempo * speedPercent / 100 <= 45} (xem bao cao T126).
+	 */
 	private long beatPeriodMs() {
 		float bpm = ((this.songTempo * this.speedPercent) / 100f);
 		if( bpm <= 0f ) {
 			return BEAT_MAX_MS;
 		}
-		long period = Math.round(60000f / bpm);
+		float beats = this.beatInQuarters;
+		if( beats <= 0f ) {
+			beats = 1f;
+		}
+		long period = Math.round((60000f / bpm) * beats);
 		return Math.max(BEAT_MIN_MS, Math.min(BEAT_MAX_MS, period));
 	}
 
@@ -1088,8 +1145,8 @@ public class TGPlayDeckView extends View implements TGModeListener {
 			if( period == this.beatPeriodMs ) {
 				return;
 			}
-			// Tempo hoac phan tram vua doi: dat lai chu ky va moc ngay, neu khong
-			// bai cham van dap theo nhip cu.
+			// Tempo, phan tram hoac O NHIP (T126) vua doi: dat lai chu ky va moc
+			// ngay, neu khong bai cham van dap theo nhip cu.
 			this.beatPeriodMs = period;
 			this.beatAnchorMs = SystemClock.uptimeMillis();
 			return;
@@ -1628,6 +1685,10 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		int measure = this.focusMeasure;
 		int tempo = this.songTempo;
 		int count = this.measureCount;
+		// T126: du phong 4/4 khi doc o nhip that bai hoac header khong co o nhip,
+		// chu KHONG giu lai gia tri cu - ban nhac vua bi thay thi gia tri cu la
+		// cua bai khac.
+		float beats = 1f;
 		try {
 			TGTransport transport = TGTransport.getInstance(context);
 			measure = transport.getFocusMeasureNumber();
@@ -1635,6 +1696,12 @@ public class TGPlayDeckView extends View implements TGModeListener {
 			TGMeasureHeader header = transport.getSong().getMeasureHeader(measure - 1);
 			if( header != null && header.getTempo() != null ) {
 				tempo = header.getTempo().getQuarterValue();
+			}
+			// T126: o nhip phai doc CUNG CHO, CUNG VONG HOI voi tempo. Doc o cho
+			// khac thi chay tu doan 4/4 sang doan 6/8 giua bai la dia van dap
+			// theo o nhip cu.
+			if( header != null && header.getTimeSignature() != null ) {
+				beats = beatInQuarters(header.getTimeSignature());
 			}
 		} catch (Throwable throwable) {
 			// Ban nhac co the dang bi thay giua chung - khong duoc de mot dong
@@ -1645,13 +1712,15 @@ public class TGPlayDeckView extends View implements TGModeListener {
 		// ngon tay. Mode van la nguon su that - chi hoan lai toi luc nha tay.
 		boolean editingLoop = (this.dragHandle != HANDLE_NONE || this.loopCommitPending);
 		if( running != this.playing || metronomeOn != this.metronome || measure != this.focusMeasure
-				|| tempo != this.songTempo || count != this.measureCount
+				|| tempo != this.songTempo || beats != this.beatInQuarters
+				|| count != this.measureCount
 				|| (!editingLoop && (start != this.loopStart || end != this.loopEnd))
 				|| (!this.speedDragging && percent != this.speedPercent) ) {
 			this.playing = running;
 			this.metronome = metronomeOn;
 			this.focusMeasure = measure;
 			this.songTempo = tempo;
+			this.beatInQuarters = beats;
 			this.measureCount = count;
 			if(!editingLoop ) {
 				this.loopStart = start;
