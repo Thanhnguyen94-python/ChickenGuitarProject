@@ -166,6 +166,14 @@ public class TGMainDrawer extends RelativeLayout {
 		FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
 		if (user != null) {
 			if (emailText != null) emailText.setText(getContext().getString(R.string.drawer_email_prefix) + user.getEmail());
+			// Phai dua o loai tai khoan hien lai: nhanh "khach" ben duoi an no di. Neu
+			// khong dat lai VISIBLE o day thi sau khi dang xuat roi dang nhap lai TREN
+			// CUNG MOT ngan keo, o nay se an vinh vien. Dat lai chu cho ("Loai: Dang
+			// tai...") de khong chop lai chu cu truoc khi listener Firestore ban ve.
+			if (accountTypeText != null) {
+				accountTypeText.setText(getContext().getString(R.string.main_drawer_user_type_loading));
+				accountTypeText.setVisibility(View.VISIBLE);
+			}
 			if (deviceCountText != null) deviceCountText.setVisibility(View.VISIBLE);
 
 			if (userDocumentListener != null) {
@@ -183,7 +191,11 @@ public class TGMainDrawer extends RelativeLayout {
 					});
 		} else {
 			if (emailText != null) emailText.setText(R.string.main_drawer_guest);
-			if (accountTypeText != null) accountTypeText.setText(getContext().getString(R.string.main_drawer_guest));
+			// Truoc day o nay cung duoc gan "Chua dang nhap." giong het o email ngay
+			// ben tren, nen the Tai khoan hien HAI DONG trung nhau (mot thuong, mot
+			// dam). Khach khong co loai goi nao de hien - an han o di, dung cach ma
+			// deviceCountText ngay ben duoi da dung.
+			if (accountTypeText != null) accountTypeText.setVisibility(View.GONE);
 			// Khach khong co danh sach thiet bi nao de tai. De nguyen "Devices:
 			// Dang tai..." thi dong chu do treo mai mai - trong nhu app bi loi.
 			if (deviceCountText != null) deviceCountText.setVisibility(View.GONE);
