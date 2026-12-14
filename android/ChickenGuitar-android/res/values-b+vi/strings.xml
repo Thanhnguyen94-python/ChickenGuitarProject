@@ -706,9 +706,11 @@
 	<string name="about_feedback_hint">Ý kiến của bạn giúp chúng tôi hoàn thiện hơn...</string>
 	<string name="about_feedback_send">Gửi phản hồi</string>
 	<string name="about_footer">ChickenGuitar – Viết nên giai điệu của riêng bạn!</string>
-	<string name="about_credits">ChickenGuitar dựng trên nền dự án nguồn mở TuxGuitar (giấy phép LGPL-2.1). Xin cảm ơn những người làm nên TuxGuitar.</string>
+	<string name="about_credits">ChickenGuitar dựng trên nền dự án nguồn mở TuxGuitar (giấy phép LGPL-2.1-or-later). Xin cảm ơn những người làm nên TuxGuitar.</string>
 	<string name="about_source_code">ChickenGuitar là bản rẽ nhánh của dự án TuxGuitar, phát hành theo giấy phép GNU Lesser General Public License phiên bản 2.1 hoặc mới hơn (LGPL-2.1-or-later). Toàn bộ mã nguồn tương ứng của ứng dụng này có tại:</string>
 	<string name="about_source_code_url">https://github.com/Thanhnguyen94-python/ChickenGuitarProject</string>
+	<string name="about_license">Giấy phép LGPL-2.1 (toàn văn)</string>
+	<string name="about_license_read_failed">Không mở được văn bản giấy phép.</string>
 
 	<!-- Shortcuts help dialog -->
 	<string name="shortcuts_header_key">Phím tắt</string>

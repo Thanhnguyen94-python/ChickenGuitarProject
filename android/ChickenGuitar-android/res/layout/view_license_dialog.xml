@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    T132. Hop thoai hien NGUYEN VAN giay phep LGPL-2.1.
+
+    Nghia vu giay phep: ban phat hanh phai KEM theo mot ban sao cua chinh giay
+    phep, khong phai chi kem dia chi ma nguon. Nguoi cai app phai doc duoc no
+    NGAY TRONG APP, ke ca khi khong co mang - nen van ban nam o
+    res/raw/copying_lesser.txt, dong goi san trong APK.
+
+    Khuon nay chep tu view_shortcuts_help_dialog.xml (tieu de + ScrollView +
+    hang nut dong), KHONG de ra cach thu hai.
+
+    KHAC mot diem co y so voi khuon goc: khuon goc dat
+    android:textColor="@color/text_color_white" cung. O day dung
+    ?attr/colorOnSurface de mau tu doi theo values-night/ - #241A12 o che do
+    sang tren tam kinh kem #EDE4D4, #F5EDE1 o che do toi tren tam kinh xanh
+    toi (drawable-night/rounded_dialog_bg_16dp_80per.xml). Ca hai chieu deu
+    tuong phan cao; day la loi du an da mac o o nhap lieu dang nhap (nen trang
+    cung) nen khong lap lai.
+
+    Chu la MONOSPACE: van ban giay phep dung thut dau bang khoang trang de
+    tach tieu de muc va cac muc danh so; phong chu ty le se lam mat cau truc
+    do. 11sp de nhieu chu lot vao mot dong tren man hinh hep.
+
+    CHI cuon doc (mot truc). Co y KHONG long HorizontalScrollView: cuon hai
+    truc trong mot hop thoai nho rat kho cham. Doi lai, dong dai hon be ngang
+    hop se tu xuong dong - noi dung van du va dung tung chu, chi hoi rang le.
+
+    textIsSelectable: cho phep boi den va chep van ban giay phep ra ngoai.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:background="@drawable/rounded_dialog_bg_16dp_80per"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:minWidth="280dp">
+
+    <TextView
+        style="@style/TGDialogTitle"
+        android:id="@+id/license_title"
+        android:text="@string/about_license" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:padding="16dp"
+        android:clipToPadding="false">
+
+        <TextView
+            android:id="@+id/license_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="11sp"
+            android:typeface="monospace"
+            android:textIsSelectable="true" />
+    </ScrollView>
+
+    <LinearLayout
+        android:background="@drawable/rounded_bottom_bg"
+        android:orientation="horizontal"
+        android:gravity="end"
+        android:padding="12dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <Button
+            android:id="@+id/btn_close"
+            android:text="@string/global_button_close"
+            style="?attr/buttonBarButtonStyle"
+            android:minHeight="48dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+</LinearLayout>

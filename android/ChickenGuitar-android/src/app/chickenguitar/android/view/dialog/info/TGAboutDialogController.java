@@ -26,6 +26,10 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -33,6 +37,7 @@ import app.chickenguitar.android.R;
 import app.chickenguitar.android.activity.TGActivity;
 import app.chickenguitar.android.view.dialog.TGDialogContext;
 import app.chickenguitar.android.view.dialog.TGDialogController;
+import app.chickenguitar.android.view.util.TGDialogUIUtils;
 
 public class TGAboutDialogController implements TGDialogController {
 
@@ -47,6 +52,8 @@ public class TGAboutDialogController implements TGDialogController {
 		initFeedback(activity, view);
 		// T101-B: ba lien ket bam duoc
 		initLinks(activity, view);
+		// T132: hang mo nguyen van giay phep LGPL-2.1
+		bindLicenseRow(activity, view);
 
 		AlertDialog.Builder builder = new AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
 		builder.setView(view);
@@ -168,6 +175,114 @@ public class TGAboutDialogController implements TGDialogController {
 		textView.setText(underlined);
 
 		row.setOnClickListener(v -> openInBrowser(context, url));
+	}
+
+	/**
+	 * T132. Hang "Giay phep LGPL-2.1 (toan van)" trong hop Gioi thieu.
+	 *
+	 * <p>Dia chi ma nguon (T131, da xong) MOI CHI la mot nua nghia vu. Giay
+	 * phep con doi ban phat hanh phai KEM THEO chinh van ban giay phep, cho
+	 * nguoi cai app doc duoc ngay trong app - ke ca khi khong co mang. Nen van
+	 * ban nam o {@code res/raw/copying_lesser.txt}, dong goi san trong APK.
+	 *
+	 * <p>Gach chan dat o day chu khong o tep chuoi, dung ly do nhu
+	 * {@link #bindLink}: cac tieu de trong chinh hop thoai nay cung mang sac ho
+	 * phach, nen rieng mau khong du de noi "cai nay bam duoc".
+	 */
+	private void bindLicenseRow(final TGActivity activity, final View view) {
+		final View row = view.findViewById(R.id.about_license_row);
+		final TextView textView = view.findViewById(R.id.about_license_text);
+		if (row == null || textView == null) {
+			return;
+		}
+
+		SpannableString underlined = new SpannableString(textView.getText().toString());
+		underlined.setSpan(new UnderlineSpan(), 0, underlined.length(), 0);
+		textView.setText(underlined);
+
+		row.setOnClickListener(v -> showLicenseDialog(activity));
+	}
+
+	/**
+	 * Hop thoai cuon duoc hien nguyen van giay phep.
+	 *
+	 * <p>Khuon chep tu {@code TGShortcutsHelpDialogController} (cung thu muc):
+	 * cung {@code R.style.MyCustomAlertDialogTheme}, cung nen trong suot de lo
+	 * drawable bo goc, cung {@code TGDialogUIUtils.applyStandardSize}. KHONG de
+	 * ra cach thu hai.
+	 *
+	 * <p>Van ban giay phep la TIENG ANH, KHONG DICH, va KHONG nam trong cac tep
+	 * strings.xml: ban tieng Anh moi la ban co hieu luc phap ly, va dich no di
+	 * la lam hong chinh thu dang phai kem theo. Chi NHAN cua hang bam la song
+	 * ngu.
+	 *
+	 * <p>Doc bang {@code R.raw.copying_lesser} - tham chieu TRUC TIEP, co y
+	 * khong dung {@code getResources().getIdentifier()}. Ban release bat
+	 * {@code shrinkResources true}; tep trong {@code res/raw/} chi duoc giu khi
+	 * co ma tham chieu {@code R.raw.<ten>}. Neu nap bang ten chuoi thi R8 coi
+	 * no la rac va XOA khoi ban release ma luc dung KHONG bao gi - nguoi dung
+	 * ban release se bam vao hang nay va thay hop rong.
+	 *
+	 * <p>CO Y khong dat {@code setOnDismissListener -> resetDialogState()} nhu
+	 * khuon goc: hop nay la hop CON mo chong len hop Gioi thieu, hop Gioi thieu
+	 * van dang mo phia sau. Reset trang thai o day se bao voi TGActivity la
+	 * "het hop thoai" trong khi con mot hop dang hien.
+	 */
+	private void showLicenseDialog(final TGActivity activity) {
+		final String licenseText = readLicenseText(activity);
+		if (licenseText == null) {
+			Toast.makeText(activity, activity.getString(R.string.about_license_read_failed), Toast.LENGTH_SHORT).show();
+			return;
+		}
+
+		View view = LayoutInflater.from(activity).inflate(R.layout.view_license_dialog, null);
+
+		TextView body = view.findViewById(R.id.license_text);
+		if (body != null) {
+			body.setText(licenseText);
+		}
+
+		androidx.appcompat.app.AlertDialog.Builder builder =
+				new androidx.appcompat.app.AlertDialog.Builder(activity, R.style.MyCustomAlertDialogTheme);
+		builder.setView(view);
+		builder.setCancelable(true);
+		final androidx.appcompat.app.AlertDialog dialog = builder.create();
+
+		if (dialog.getWindow() != null) {
+			dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+		}
+
+		Button closeButton = view.findViewById(R.id.btn_close);
+		if (closeButton != null) {
+			closeButton.setOnClickListener(v -> dialog.dismiss());
+		}
+
+		dialog.show();
+		TGDialogUIUtils.applyStandardSize(activity, dialog);
+	}
+
+	/**
+	 * Tra ve nguyen van giay phep, hoac {@code null} neu khong doc duoc.
+	 *
+	 * <p>26 KB nam san trong APK nen doc thang tren luong giao dien: khong co
+	 * dia, khong co mang, do tre khong dang ke. Chi doc KHI BAM, khong doc luc
+	 * dung hop Gioi thieu.
+	 *
+	 * <p>Doc theo UTF-8 ro rang, khong theo bang ma mac dinh cua may.
+	 */
+	private String readLicenseText(Context context) {
+		try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+				context.getResources().openRawResource(R.raw.copying_lesser), StandardCharsets.UTF_8))) {
+			StringBuilder builder = new StringBuilder(32 * 1024);
+			String line;
+			while ((line = reader.readLine()) != null) {
+				builder.append(line).append('\n');
+			}
+			return builder.toString();
+		} catch (IOException | android.content.res.Resources.NotFoundException e) {
+			e.printStackTrace();
+			return null;
+		}
 	}
 
 	private void openInBrowser(Context context, String url) {

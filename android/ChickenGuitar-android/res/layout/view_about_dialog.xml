@@ -378,6 +378,44 @@
                 android:textColorLink="?attr/colorSecondary"
                 android:textSize="11sp" />
 
+            <!--
+                T132. Dia chi ma nguon o tren MOI CHI la mot nua nghia vu:
+                giay phep con doi kem theo chinh VAN BAN giay phep. Hang nay mo
+                hop thoai cuon duoc hien nguyen van LGPL-2.1 doc tu
+                res/raw/copying_lesser.txt - doc duoc ca khi may khong co mang.
+
+                Day KHONG phai mot dia chi web nen khong dung autoLink: hang
+                nay la mot hang bam duoc theo dung khuon ba hang lien ket phia
+                tren (LinearLayout clickable + selectableItemBackground +
+                minHeight 48dp), va mau chu lay tu ?attr/colorSecondary de
+                khong thoat khoi bang mau go/ho phach (T101-B / T45a). Gach
+                chan do bindLicenseRow() dat trong ma, giong bindLink().
+            -->
+            <LinearLayout
+                android:id="@+id/about_license_row"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?attr/selectableItemBackground"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="8dp">
+
+                <TextView
+                    android:id="@+id/about_license_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:text="@string/about_license"
+                    android:textColor="?attr/colorSecondary"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
         </LinearLayout>
     </ScrollView>
 
