@@ -13,6 +13,7 @@ import app.chickenguitar.android.action.impl.track.TGOpenLyricsDialogAction
 import app.chickenguitar.android.action.impl.transport.TGTransportPlayAction
 import app.chickenguitar.android.activity.TGActivity
 import app.chickenguitar.android.view.dialog.text.TGTextDialogController
+import app.chickenguitar.android.view.tablature.TGSongViewController
 import app.chickenguitar.android.view.dialog.viewoptions.TGViewOptionsDialogController
 import app.chickenguitar.editor.action.TGActionProcessor
 import app.chickenguitar.editor.action.duration.TGChangeDottedDurationAction
@@ -38,9 +39,39 @@ import app.chickenguitar.editor.action.note.TGShiftNoteUpAction
 class TGShortcutManager(private val activity: TGActivity) {
 
     /**
+     * Dang o che do go loi (T124) khong.
+     *
+     * Hoi THANG `TGSongView.isLyricTypingActive()` - dung cai ma
+     * `TGSongViewGestureDetector` dang hoi, va ham do chi chuyen tiep cau hoi
+     * cho `TGLyricBarView.isActive()`. Mot co duy nhat, khong co ban sao nao o
+     * day de phai nho dong bo.
+     */
+    private fun isLyricTypingActive(): Boolean {
+        val songView = TGSongViewController.getInstance(activity.findContext()).songView
+        return (songView != null && songView.isLyricTypingActive)
+    }
+
+    /**
      * @return true if the key event was handled, false otherwise.
      */
     fun handleKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        // T124 - DANG GO LOI thi KHONG mot phim tat nao duoc chay. Do duoc tren
+        // may that (may bang co ban phim cung roi, `show_ime_with_hard_keyboard
+        // = 0` nen khong co ban phim mem): o nhap chu rong roi ma bam Backspace
+        // them mot cai la `TextView.onKeyDown` tra `false`, phim noi len toi
+        // `TGActivity.onKeyDown` va `TGDeleteNoteOrRestAction` XOA LUON NOT
+        // NHAC - nguoi dung dang nhin o chu nen khong he biet.
+        //
+        // Chan o DAY chu khong o `TGLyricBarView`: day la cho DUY NHAT moi phim
+        // tat phai di qua. Va o day moi thay het be rong cua lo hong - khong chi
+        // Backspace ma ca ESCAPE (`TGBackAction`), TAB (`TGInsertRestBeatAction`
+        // - chen dau lang), DPAD len/xuong, va ca PHIM SO: go chu "Verse 1" thi
+        // so 1 chay vao `TGSetNoteFretNumberAction`. Va duoi cung: ai them mot
+        // phim tat moi ngay mai cung duoc chan san, khong phai nho gi.
+        if (isLyricTypingActive()) {
+            return false
+        }
+
         val tgActionManager = TGActionManager.getInstance(activity.findContext())
 
         // ----- Ctrl + X shortcuts -----
