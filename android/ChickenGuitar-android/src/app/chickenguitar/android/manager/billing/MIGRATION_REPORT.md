@@ -24,6 +24,17 @@ Successfully migrated the ChickenGuitar Android application from native Google P
 + implementation 'com.revenuecat.purchases:purchases:7.11.1'
 ```
 
+> **Update December 14, 2026 (task T135):** this line is now
+> `implementation 'com.revenuecat.purchases:purchases:9.0.0'`, set identically in
+> both `build-scripts/chickenguitar-android/apk/build.gradle` and
+> `ChickenGuitar-android/build.gradle`. Google Play Console rejected the release
+> because RevenueCat 8.0.0 pulled `com.android.billingclient:billing:7.0.0`
+> transitively, below the required 8.0.0. RevenueCat 9.0.0 is the lowest version
+> that pulls `billing:8.0.0`. Note that removing the direct `billing-ktx`
+> dependency did **not** remove Play Billing from the build — it still arrives
+> transitively through RevenueCat, and `BillingManager.kt` still compiles
+> against it. See the note in section 5.
+
 ### 2. New Files Created (8 files)
 
 #### Code Files
@@ -122,6 +133,22 @@ These files continue to work without changes:
 
 - `manager/billing/BillingManager.kt` - Replaced by RevenueCatManager
   - **Keep in version control branch first for rollback safety**
+
+> **Update December 14, 2026 (task T135):** this file was never deleted. It is
+> unreferenced dead code — no other source file mentions `BillingManager` — but
+> it is still compiled, so its direct use of the Play Billing API is not
+> cosmetic: it broke the build on the upgrade to RevenueCat 9.0.0 / Play Billing
+> 8.0.0 and had to be migrated to the Billing 8 API:
+>
+> - `enablePendingPurchases()` now requires a `PendingPurchasesParams` argument
+>   (`enableOneTimeProducts()`, matching this file's INAPP one-time products).
+> - `queryProductDetailsAsync` now hands the callback a
+>   `QueryProductDetailsResult` instead of a `List<ProductDetails>`; the list is
+>   read via `queryResult.productDetailsList`.
+>
+> This migration was never exercised at runtime, because nothing calls this
+> class. Deleting the file remains the cleaner option and would have avoided the
+> work; it was left in place to keep the T135 change minimal.
 
 ---
 

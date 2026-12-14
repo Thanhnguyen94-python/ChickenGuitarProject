@@ -219,7 +219,7 @@ dependencies {
 	implementation 'com.google.android.gms:play-services-ads:24.8.0'
 	
 	// RevenueCat for Subscriptions
-	implementation 'com.revenuecat.purchases:purchases:8.0.0'
+	implementation 'com.revenuecat.purchases:purchases:9.0.0'
 
 	implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
 	implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3'
